@@ -68,7 +68,7 @@ fcFicha=function(){var d=fcDlg(),c=document.getElementById('fc-dlg-c');var f=doc
  if(f.parentNode!==c)c.appendChild(f);f.style.display='';
  /* no Arsenal fica só o cartão que abre o diálogo */
  var s=arsSec();if(s&&!document.getElementById('fc-abre')){s.innerHTML='<button type="button" id="fc-abre" class="fc-abre"><img alt="" src="'+(typeof ARTE_R!=='undefined'?ARTE_R:'')+'">'+
-  '<span><b>Ficha do Campista</b><small>e Diário do Semideus · abre com senha</small></span><i>🔒 abrir</i></button>';
+  '<span><b>Ficha do Campista</b><small>quem você é · abre com senha</small></span><i>🔒 abrir</i></button>';
   document.getElementById('fc-abre').onclick=fcAbreDlg;}};
 cfMonta=function(){var c0=document.getElementById('fc-dlg-c'),f=document.getElementById('fc-ficha');if(!c0||!f)return;var c=document.getElementById('cf-cofre');
  if(!c){c=document.createElement('div');c.id='cf-cofre';c.className='cf';

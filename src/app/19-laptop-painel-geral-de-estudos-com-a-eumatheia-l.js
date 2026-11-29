@@ -544,7 +544,7 @@ function lvFolhaLimpa(){var t=document.getElementById('lv-folha-ed');if(t){t.inn
 fcFicha=function(){fcDlg();lvMonta();
  /* no Arsenal fica só o cartão que abre o livro */
  var s=arsSec();if(s&&!document.getElementById('fc-abre')){s.innerHTML='<button type="button" id="fc-abre" class="fc-abre"><img alt="" src="'+(typeof ARTE_R!=='undefined'?ARTE_R:'')+'">'+
-  '<span><b>Ficha do Campista</b><small>e Diário do Semideus · abre com senha</small></span><i>🔒 abrir</i></button>';
+  '<span><b>Ficha do Campista</b><small>quem você é · abre com senha</small></span><i>🔒 abrir</i></button>';
   document.getElementById('fc-abre').onclick=fcAbreDlg;}};
 cfMonta=function(){fcDlg();lvMonta();};
 arqNoDialogo=function(){lvMonta();};
