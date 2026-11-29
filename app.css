@@ -6878,33 +6878,44 @@ body.eg #cf-dlg-c .cl-section-head>div>span,body.eg #cf-dlg-c #cf-diario .cf-dh 
 #fo .fo-ac button[data-fovira][aria-pressed="true"]{background:rgba(201,164,90,.22)!important}
 #lv .lv-fita[data-lvsec="Profecia"]{display:none!important}
 
-/* dobra 4 · Profecia do ciclo: o cabeçalho do cartão lateral sai, o alter ego fica em coluna */
+/* dobra 4 · alter ego nos três temas (o #hk-ficha antigo fica escondido aqui) */
+#fo #hk-ficha{display:none!important}
+#fo .fi-ae-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0 0 14px;border:1px solid rgba(154,107,58,.45);border-radius:6px;overflow:hidden}
+#fo .fi-ae-tabs button{display:flex;flex-direction:column;align-items:center;gap:1px;width:auto!important;margin:0!important;padding:7px 4px!important;border:0!important;border-radius:0!important;background:transparent!important;color:#6f5a45!important;font:700 12px Georgia,serif!important;letter-spacing:.04em;cursor:pointer;box-shadow:none!important}
+#fo .fi-ae-tabs button+button{border-left:1px solid rgba(154,107,58,.45)!important}
+#fo .fi-ae-tabs button small{font:600 7.5px var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+#fo .fi-ae-tabs button[aria-selected="true"]{background:var(--c)!important;color:#fbf3df!important}
+#fo .fi-ae-tabs button:not([aria-selected="true"]):hover{background:rgba(154,107,58,.12)!important}
+#fo .fi-ae-c{display:flex;flex-direction:column;gap:8px}
+#fo .fi-ae-img{display:block;width:58%;max-width:190px;height:auto;margin:0 auto 6px;padding:5px 5px 16px;background:#fffdf7;box-shadow:0 2px 6px rgba(60,40,20,.28);transform:rotate(-2deg)}
+#fo .fi-ae-k{font:700 9px var(--mono,monospace);letter-spacing:.18em;text-transform:uppercase;color:var(--c)}
+#fo .fi-ae-c h3{margin:0;font:400 22px/1.15 Georgia,serif;color:#2a2418}
+#fo .fi-ae-c h3 i{font-size:15px;color:var(--c)}
+#fo .fi-ae-sub{margin:0;font:italic 12.5px/1.4 Georgia,serif;color:#6f5a45}
+#fo .fi-ae-af{margin:4px 0;padding:4px 0 4px 14px;border-left:3px solid var(--c);font:italic 14px/1.45 Georgia,serif;color:#2a2418}
+#fo .fi-ae-b{margin:6px 0 0}
+#fo .fi-ae-b>b{display:block;margin:0 0 6px;padding-top:8px;border-top:1px solid rgba(154,107,58,.3);font:700 12px Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:#8a2f22}
+#fo .fi-ae-b ul{margin:0;padding-left:18px}
+#fo .fi-ae-b li,#fo .fi-ae-b p{margin:0 0 4px;font:13.5px/1.45 Georgia,serif;color:#2a2418}
+#fo .fi-ae-b em{color:var(--c)}
+#fo .fi-ae-fz{list-style:none;padding:0!important}
+#fo .fi-ae-fz li{display:flex;flex-direction:column;gap:1px;padding:5px 0;border-bottom:1px dotted rgba(154,107,58,.35)}
+#fo .fi-ae-fz span{color:#3d5a2a}
+#fo .fi-ae-fz s{color:#8a6f55;font-size:12.5px}
+#fo .fi-ae-fz span::before,#fo .fi-ae-fz s::before{display:inline-block;margin-right:6px;font:700 8px var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase;color:#9a6b3a}
+#fo .fi-ae-fz span::before{content:"faz"}#fo .fi-ae-fz s::before{content:"não faz";text-decoration:none}
+
+/* dobra 5 · profecia do ciclo (sem o cabeçalho do cartão lateral) */
 #fo .lv-prof{margin:0!important;padding:0!important}
 #fo .lv-prof>header{display:none!important}
-#fo .hk{display:flex!important;flex-direction:column;gap:10px;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
-#fo .hk .hk-corpo{float:none!important;position:static!important;display:block;width:62%!important;max-width:200px;height:auto!important;margin:0 auto 4px!important;padding:5px 5px 18px;background:#fffdf7;box-shadow:0 2px 6px rgba(60,40,20,.28);transform:rotate(-2deg)}
-#fo .hk .hk-k{font:700 9px var(--mono,monospace)!important;letter-spacing:.18em;text-transform:uppercase;color:#9a6b3a!important}
-#fo .hk h3{margin:2px 0!important;font:400 22px/1.15 Georgia,serif!important;color:#2a2418!important}
-#fo .hk h3 i{font-size:15px;color:#8a6f55}
-#fo .hk .hk-sub{margin:0!important;font:italic 12.5px/1.4 Georgia,serif!important;color:#6f5a45!important}
-#fo .hk .hk-af{margin:4px 0!important;padding:4px 0 4px 14px!important;border-left:3px solid #8a2f22!important;background:none!important;font:italic 14px/1.45 Georgia,serif!important;color:#2a2418!important}
-#fo .hk .hk-gr{display:block!important}
-#fo .hk .hk-gr>div{margin:0 0 12px!important}
-#fo .hk b{display:block;margin:0 0 6px;font:700 13px Georgia,serif;letter-spacing:.1em;text-transform:uppercase;color:#8a2f22}
-#fo .hk ul{margin:0!important;padding-left:18px!important}
-#fo .hk li,#fo .hk p{font-size:13.5px!important;line-height:1.45!important}
-#fo .hk table{width:100%;border-collapse:collapse}
-#fo .hk table td{display:block;padding:3px 0!important;font:13px/1.35 Georgia,serif!important}
-#fo .hk table tr{display:block;padding:5px 0;border-bottom:1px dotted rgba(154,107,58,.35)}
-#fo .hk table td:first-child{color:#3d5a2a!important}
-#fo .hk table td:first-child::before{content:"faz · ";font:700 8.5px var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase;color:#9a6b3a}
-#fo .hk table td+td{color:#8a6f55!important;text-decoration:line-through}
-#fo .hk table td+td::before{content:"não faz · ";display:inline-block;margin-right:4px;font:700 8.5px var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:#9a6b3a}
-#fo .lv-prof .corrente,#fo .lv-prof .ign{margin:14px 0 0!important}
-#fo .lv-prof .ign{display:block!important}
+#fo .lv-prof .corrente{margin:0!important}
+#fo .lv-prof .ign{display:block!important;margin:14px 0 0!important}
 #fo .lv-prof .ign .col{margin:0 0 10px!important;padding:10px 12px!important}
+#fo .fi-folha[data-folha="dos-fi-dia"]{padding-bottom:6px!important}
+#fo .lv-folha[data-folha="profecia"]{padding-top:6px!important}
+#fo .lv-prof .focobar{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 
-/* dobra 5 · designações: a tabela vira linhas de ficha (rótulo à esquerda, valor à direita) */
+/* dobra 6 · designações: a tabela vira linhas de ficha (rótulo à esquerda, valor à direita) */
 #fo table.classif{display:block!important;width:100%!important;margin:0 0 16px!important;border:0!important;background:none!important}
 #fo table.classif thead{display:none!important}
 #fo table.classif tbody{display:block!important}
@@ -6915,7 +6926,7 @@ body.eg #cf-dlg-c .cl-section-head>div>span,body.eg #cf-dlg-c #cf-diario .cf-dh 
 #fo table.classif td .mn,#fo table.classif td .coden{display:block;font-size:11px!important;color:#8a6f55!important}
 
 /* profecia do dia, em bloco de folheto */
-#fo .prot{margin:0 0 18px!important;padding:12px 0 0!important;border:0!important;border-top:2px solid rgba(138,47,34,.55)!important;background:none!important;box-shadow:none!important}
+#fo .prot{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
 #fo .prot .pcab{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
 #fo .prot .pauto{flex-basis:100%;margin:2px 0 0!important}
 #fo .prot .pds{font:13.5px/1.45 Georgia,serif!important}
@@ -6923,8 +6934,8 @@ body.eg #cf-dlg-c .cl-section-head>div>span,body.eg #cf-dlg-c #cf-diario .cf-dh 
 #fo .prot .pbar{display:flex!important;flex-direction:column;gap:6px}
 #fo .prot .pbar button{width:100%!important;margin:0!important;text-align:left}
 
-/* dobra 6 · títulos */
-#fo .desigbox{margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+/* títulos */
+#fo .desigbox{margin:8px 0 0!important;padding:12px 0 0!important;border:0!important;border-top:2px solid rgba(138,47,34,.55)!important;background:none!important;box-shadow:none!important}
 #fo .desigbox .desig{padding:0!important;border:0!important;background:none!important}
 #fo .desigbox .modo{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 8px!important}
 #fo .desigbox .modo button{width:100%!important;margin:0!important}
@@ -6935,3 +6946,4 @@ body.eg #cf-dlg-c .cl-section-head>div>span,body.eg #cf-dlg-c #cf-diario .cf-dh 
 #fo .desigbox .lin2 button{width:auto!important;margin:0!important}
 #fo table.classif td .st,#fo .prot .pauto{display:inline-block!important;width:auto!important;max-width:100%}
 #fo .prot .pauto{flex-basis:auto}
+#fo .prot .pcab>.k6{display:none!important}
