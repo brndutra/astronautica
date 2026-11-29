@@ -230,24 +230,3 @@ document.addEventListener('keydown',function(e){
  if(e.key==='Enter'&&e.ctrlKey&&e.target&&e.target.id==='cl-quick-input'){e.preventDefault();var b=document.querySelector('[data-cl-save-quick]');if(b)b.click();}
 });
 setTimeout(function(){try{clMountBordo();}catch(e){}},0);
-
-
-/* Acesso permanente ao diário no rodapé real do site, independente do cartão .op-l. */
-(function(){
- var style=document.createElement('style');
- style.textContent='#rod-apps #cl-bordo-rod{position:relative;z-index:8;display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;align-self:center;gap:4px;padding:7px 10px;border:1px solid #b69551;border-radius:4px;background:#f6e8c7;color:#392b1f;font:700 12px Georgia,serif;cursor:pointer;white-space:nowrap} #rod-apps #cl-bordo-rod:hover,#rod-apps #cl-bordo-rod:focus-visible{background:#ffedba;outline:2px solid #b69551;outline-offset:2px} body.tv #rod-apps #cl-bordo-rod{background:#392c24;color:#f6e0ac} body.eg #rod-apps #cl-bordo-rod{background:#17385d;color:#f6e0ac} @media(max-width:700px){#rod-apps #cl-bordo-rod{padding:5px;font-size:10px;white-space:normal}}';
- document.head.appendChild(style);
- function montaBordoRod(){
-  var rod=document.getElementById('rod-apps'),top=rod&&rod.querySelector('.rod-top');
-  if(!top)return;
-  var b=document.getElementById('cl-bordo-rod');
-  if(!b){b=document.createElement('button');b.type='button';b.id='cl-bordo-rod';b.textContent='Diário de Bordo';b.setAttribute('aria-haspopup','dialog');b.title='Ficha do Personagem, Registros do Dia e Diário do Semideus';
-   b.addEventListener('click',function(e){e.preventDefault();CL_IR=null;fcAbreDlg();try{clMountBordo();}catch(z){}});
-  }
-  if(b.parentNode!==top)top.appendChild(b);
- }
- var paint=opPinta;
- opPinta=function(){var r=paint.apply(this,arguments);montaBordoRod();return r;};
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',montaBordoRod,{once:true});
- montaBordoRod();setTimeout(montaBordoRod,500);
-})();

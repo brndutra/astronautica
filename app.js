@@ -3849,13 +3849,13 @@ function cpEnfeita(){var h=document.querySelector('.vx-hero');if(!h||h.querySele
  h.insertAdjacentHTML('beforeend','<div class="cp-postal" aria-hidden="true"><div class="fr"><div><small>Greetings from</small><b>Camp<br>Half-Blood</b><span>Long Island, N.Y.</span></div></div><svg class="cp-selo" viewBox="0 0 44 52"><defs><mask id="cpSeloM"><rect width="44" height="52" fill="#fff"/><g fill="#000">'+[4,12,20,28,36,44].map(function(x){return '<circle cx="'+x+'" cy="0" r="2.2"/><circle cx="'+x+'" cy="52" r="2.2"/>';}).join('')+[4,12,20,28,36,44,52].map(function(y){return '<circle cx="0" cy="'+y+'" r="2.2"/><circle cx="44" cy="'+y+'" r="2.2"/>';}).join('')+'</g></mask></defs><rect width="44" height="52" fill="#fffdf4" mask="url(#cpSeloM)"/><rect x="5" y="5" width="34" height="42" fill="#2d4a6c"/><circle cx="22" cy="22" r="9" fill="#f2a33a"/><g stroke="#f2a33a" stroke-width="1.3" stroke-linecap="round">'+[0,1,2,3,4,5,6,7].map(function(i){var a=i*Math.PI/4;return '<path d="M'+(22+12*Math.cos(a)).toFixed(1)+' '+(22+12*Math.sin(a)).toFixed(1)+' L'+(22+15*Math.cos(a)).toFixed(1)+' '+(22+15*Math.sin(a)).toFixed(1)+'"/>';}).join('')+'</g><path d="M14 22h16M26 18l4 4-4 4" stroke="#2d4a6c" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="22" y="43" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="7" fill="#fff4d4">ΔΩ · 3¢</text></svg><svg class="cp-carimbo" viewBox="0 0 58 40" fill="none" stroke="#3a2f4a" stroke-width="1.2"><circle cx="18" cy="20" r="15"/><circle cx="18" cy="20" r="11"/><text x="18" y="18" text-anchor="middle" font-family="Georgia,serif" font-size="4.6" fill="#3a2f4a" stroke="none">LONG IS.</text><text x="18" y="25" text-anchor="middle" font-family="Georgia,serif" font-size="4.6" fill="#3a2f4a" stroke="none">N.Y.</text><path d="M33 12q6-3 12 0t12 0M33 20q6-3 12 0t12 0M33 28q6-3 12 0t12 0"/></svg></div>'+
   '<div class="cp-dracmas" title="dracmas"><i class="mosaico">Δ</i><i class="mosaico">Ω</i><i class="mosaico">Ψ</i><i class="mosaico">Δ</i></div>');}
 (function(){var r0=vxRender;vxRender=function(){r0();try{cpEnfeita();}catch(e){console.error('cabeçalho:',e);}};})();
-/* ---------- Acampamento: horário do dia, colar de contas, Captura da Bandeira e Guia do Campista ---------- */
+/* ---------- Acampamento: horário do dia, colar de contas e Captura da Bandeira ---------- */
 var AC_MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 var AC_GLIFOS=['Α','Β','Γ','Δ','Ε','Ζ','Η','Θ','Ι','Κ','Λ','Μ','Ω','Ψ','Φ','Σ','☉','☾','✦'];
 var AC_CORES=['#d99b52','#c9a227','#7f9a68','#6b8fb3','#b86b5a','#9a7bb0'];
 (function(){var n0=normaliza;normaliza=function(p){var b=n0(p);
  b.colar=(p&&p.colar&&typeof p.colar==='object')?p.colar:{};b.bandeira=(p&&p.bandeira&&typeof p.bandeira==='object')?p.bandeira:{};
- b.guiaVisto=!!(p&&p.guiaVisto);return b;};})();
+ return b;};})();
 (function(){var x0=gmXP;gmXP=function(){var x=x0(),f=0;Object.keys(S.bandeira||{}).forEach(function(k){if(S.bandeira[k]&&S.bandeira[k].ok)f+=20;});
  x.bandeira=f;x.total+=f;return x;};})();
 GM_REGRAS.push(['bandeira da semana capturada','+20']);
@@ -3899,31 +3899,6 @@ function acPos(){var v=vxData();if(v.view!=='op'||v.edit)return;var body=documen
 (function(){var r0=vxRender;vxRender=function(){r0();try{acPos();}catch(e){console.error('acampamento:',e);}};})();
 
 
-/* Guia do Campista */
-var AC_GUIA=[
- ['Bem-vindo, meio-sangue','Se você abriu isto, o pior já passou: alguém te reconheceu, você chegou inteiro e ganhou um chalé. Este app é o acampamento inteiro no bolso. Ele não exige que você seja um herói o dia todo. Exige só o próximo passo.'],
- ['As regras da casa','<ol><li><b>Um bloco de cada vez.</b> Quíron nunca cobrou a lista inteira de ninguém.</li><li><b>Três missões por dia, no máximo.</b> Profecias longas demais terminam mal.</li><li><b>Dia ruim também conta.</b> Sobreviver é uma atividade oficial do acampamento.</li><li><b>Anote antes de esquecer.</b> A Névoa apaga tudo o que fica só na cabeça.</li><li><b>Fechou o dia, apaga a fogueira.</b> O checklist de fim de dia existe por um motivo.</li></ol>'],
- ['O dia no acampamento','<ul class="ac-horas"><li><b>06h</b> alvorada e treino leve</li><li><b>09h</b> treino na arena: o bloco mais pesado do dia</li><li><b>12h</b> almoço no pavilhão</li><li><b>15h</b> atividades do acampamento</li><li><b>18h</b> jantar e oferenda à fogueira</li><li><b>21h</b> fogueira e toque de recolher</li></ul>A faixa de agora aparece na Casa Grande e na extensão. O que você escreve na Semana vira a escala de cada faixa.'],
- ['As abas e os painéis','<ul><li><b>Casa Grande</b>: o banner com o mural e o registro do dia, a Grade semanal, o spread do mês e o rastreador de hábitos.</li><li><b>Missões</b>: o Mural de Missões (tarefas do Chalé, Diárias e do Conselho, as missões do Oráculo e o desafio da Profecia) e o Bunker 9, com projetos e retomadas.</li><li><b>Laptop de Dédalo</b>, à direita: Táticas de Guerra (concurso e roda do ciclo) e Grego Antigo e Outras (línguas).</li><li><b>Arsenal</b>: o kit do Hékatos e a forja abrem pelo menu de ferramentas ou pelo cartão do Arsenal, à esquerda.</li><li><b>Bolsa de Dracmas</b>: o seu dinheiro de verdade, com Diário de Bordo, Carga, Enfermaria e Bunker 9.</li><li><b>À esquerda</b>: nível, arsenal, Dracmas de Ouro, Copa dos Chalés, colar, bandeira, vitórias e a Enfermaria do Acampamento.</li></ul>'],
- ['Dracmas, XP e nível','Foco, estudo, hábitos, missões e etapas rendem XP. A cada 100 XP você sobe de nível. As <b>Dracmas de Ouro</b> são a moeda do acampamento: 10 por hora de foco ou de estudo. Com elas você compra temas de chalé, insígnias do crachá e sons ambientes na Loja do acampamento (ícone de ferramentas, no alto). A <b>Bolsa de Dracmas</b> é outra coisa: é o seu dinheiro de verdade, na aba 05.'],
- ['Colar de contas','No fim de cada verão os campistas ganham uma conta com o símbolo do que viveram. Aqui é uma por mês: toque na conta do mês, escreva o marco e escolha o símbolo. Em dezembro você tem o ano inteiro pendurado no pescoço.'],
- ['Captura da Bandeira','Toda semana tem uma bandeira: a meta que, se cair até sexta, vale a semana. Escreva qual é na segunda, capture até sexta (com tolerância até domingo) e ganhe +20 XP. As bandeiras das últimas semanas ficam marcadas embaixo.'],
- ['A extensão','Pelo atalho Alt+Shift+A você abre o acampamento de qualquer aba do navegador: treino com timer, ciclo de estudos, humor, contadores, captura, hábitos e gastos. Tudo chega aqui na próxima sincronização.']];
-function acGuia(){var w=document.getElementById('ac-guia');if(w)w.remove();w=document.createElement('div');w.id='ac-guia';w.setAttribute('role','dialog');w.setAttribute('aria-label','Guia do Campista');
- w.innerHTML='<div class="acg-bk"></div><div class="acg-bx"><button type="button" class="acg-x" aria-label="Fechar">✕</button>'+
-  '<span class="acg-k">guia de sobrevivência</span><h2>Guia do Campista</h2>'+
-  '<nav class="acg-ix">'+AC_GUIA.map(function(g,i){return '<button type="button" data-acg="'+i+'">'+g[0]+'</button>';}).join('')+'</nav>'+
-  '<div class="acg-corpo">'+AC_GUIA.map(function(g,i){return '<section id="acg-'+i+'"><h3>'+g[0]+'</h3><div>'+g[1]+'</div></section>';}).join('')+'</div></div>';
- document.body.appendChild(w);
- function fecha(){w.remove();if(!S.guiaVisto){S.guiaVisto=true;grava();}}
- w.querySelector('.acg-x').onclick=fecha;w.querySelector('.acg-bk').onclick=fecha;
- w.addEventListener('keydown',function(e){if(e.key==='Escape')fecha();});
- w.querySelector('.acg-ix').onclick=function(e){var b=e.target.closest('[data-acg]');if(!b)return;var t=w.querySelector('#acg-'+b.dataset.acg);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});};
- try{w.querySelector('.acg-x').focus();}catch(e){}}
-function acGuiaBotao(){var h=document.querySelector('.vx-hero');if(!h||h.querySelector('.cp-guia'))return;
- h.insertAdjacentHTML('beforeend','<button type="button" class="cp-guia">Guia do Campista</button>');h.querySelector('.cp-guia').onclick=acGuia;}
-(function(){var r0=vxRender;vxRender=function(){r0();try{acGuiaBotao();}catch(e){console.error('guia:',e);}};})();
-setTimeout(function(){try{if(!S.guiaVisto)acGuia();}catch(e){}},1200);
 /* ---------- Referências do acampamento: medalhão do Chalé 7, louros, carta do dia e mosaico ---------- */
 (function(){var n0=normaliza;normaliza=function(p){var b=n0(p);
  b.campista=(p&&p.campista&&typeof p.campista==='object')?p.campista:{nome:'Duke',chale:'7'};
@@ -16170,27 +16145,6 @@ document.addEventListener('keydown',function(e){
  if(e.key==='Enter'&&e.ctrlKey&&e.target&&e.target.id==='cl-quick-input'){e.preventDefault();var b=document.querySelector('[data-cl-save-quick]');if(b)b.click();}
 });
 setTimeout(function(){try{clMountBordo();}catch(e){}},0);
-
-
-/* Acesso permanente ao diário no rodapé real do site, independente do cartão .op-l. */
-(function(){
- var style=document.createElement('style');
- style.textContent='#rod-apps #cl-bordo-rod{position:relative;z-index:8;display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;align-self:center;gap:4px;padding:7px 10px;border:1px solid #b69551;border-radius:4px;background:#f6e8c7;color:#392b1f;font:700 12px Georgia,serif;cursor:pointer;white-space:nowrap} #rod-apps #cl-bordo-rod:hover,#rod-apps #cl-bordo-rod:focus-visible{background:#ffedba;outline:2px solid #b69551;outline-offset:2px} body.tv #rod-apps #cl-bordo-rod{background:#392c24;color:#f6e0ac} body.eg #rod-apps #cl-bordo-rod{background:#17385d;color:#f6e0ac} @media(max-width:700px){#rod-apps #cl-bordo-rod{padding:5px;font-size:10px;white-space:normal}}';
- document.head.appendChild(style);
- function montaBordoRod(){
-  var rod=document.getElementById('rod-apps'),top=rod&&rod.querySelector('.rod-top');
-  if(!top)return;
-  var b=document.getElementById('cl-bordo-rod');
-  if(!b){b=document.createElement('button');b.type='button';b.id='cl-bordo-rod';b.textContent='Diário de Bordo';b.setAttribute('aria-haspopup','dialog');b.title='Ficha do Personagem, Registros do Dia e Diário do Semideus';
-   b.addEventListener('click',function(e){e.preventDefault();CL_IR=null;fcAbreDlg();try{clMountBordo();}catch(z){}});
-  }
-  if(b.parentNode!==top)top.appendChild(b);
- }
- var paint=opPinta;
- opPinta=function(){var r=paint.apply(this,arguments);montaBordoRod();return r;};
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',montaBordoRod,{once:true});
- montaBordoRod();setTimeout(montaBordoRod,500);
-})();
 /* ===== Ficha do Personagem: a ficha vira um folheto de frente e verso =====
    Nome canônico: "Ficha do Personagem" (no código: ficha, #fo, prefixo fo-/fi-).
    É o mesmo componente nos três temas; só o rótulo muda (FO_CFG.t e o Panteão):
@@ -16300,4 +16254,68 @@ lvEstado=(function(e0){return function(){var r=e0.apply(this,arguments);try{fiMo
 lvMonta=(function(m0){return function(){var r=m0.apply(this,arguments);try{fiMonta();}catch(e){console.error('ficha:',e);}return r;};})(lvMonta);
 /* a tabela é redesenhada pelo painel: os rótulos das colunas voltam a cada pintura */
 (function(){if(typeof pinta!=='function')return;var p0=pinta;pinta=function(){var r=p0.apply(this,arguments);try{fiRotulos(document.querySelector('#fo table.classif'));}catch(e){}return r;};})();
+/* Integração da Clepsidra: reaproveita as estruturas vivas da aplicação. */
+(function(){
+var tab='mural',day=null,open=false,root=null;
+var tabs=[['rota','Plano de Navegação'],['mural','Mural'],['prog','Programação'],['rast','Rastreio']];
+var allowed=function(k){return tabs.some(function(t){return t[0]===k;});};
+var originalVai=ctVai, originalAbre=ctTemploAbre;
+CT_ABAS=CT_ABAS.filter(function(x){return !allowed(x[0]);});
+CT_TP=[];CT_FORA=[];
+function dateShift(d,n){var x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
+function bounds(d){var a=new Date(d+'T00:00:00'),b=new Date(a);b.setDate(b.getDate()+1);return [+a,+b];}
+function minute(t,b){if(t<=b[0])return 0;if(t>=b[1])return 1440;var x=new Date(t);return x.getHours()*60+x.getMinutes()+x.getSeconds()/60;}
+function pct(m){return Math.max(0,Math.min(100,m/14.4));}
+function blocks(d){var A=arD(),b=bounds(d),L=A.seg.slice();if(A.at)L.push(Object.assign({},A.at,{f:Date.now(),active:true}));return L.map(function(x){return Object.assign({},x,{i:Math.max(b[0],x.i),f:Math.min(b[1],x.f)});}).filter(function(x){return x.f>x.i;}).sort(function(a,b){return a.i-b.i;});}
+function bar(i,f,t,c){if(!isFinite(i)||!isFinite(f)||f<=i)return '';return '<span class="ci-bar" style="left:'+pct(i)+'%;width:'+Math.max(.15,pct(f)-pct(i))+'%;background:'+c+'" title="'+esc(clHM(i)+'–'+clHM(f)+' · '+t)+'">'+esc(t)+'</span>';}
+function timeline(){var d=hoje(),b=bounds(d),now=minute(Date.now(),b),plan='',ag='',real='';
+try{tbkDoDia(d).forEach(function(x){plan+=bar(x.i,x.f,x.t||'Bloco','#d5b97a');});}catch(e){}
+try{agDoDia(d).forEach(function(x){var i=x.dia?0:minute(+x.ini,b),f=x.dia?1440:minute(+x.fim,b);ag+=bar(i,f>i?f:Math.min(1440,i+15),x.t||'Agenda','#c0a7d0');});}catch(e){}
+blocks(d).forEach(function(x){var a=arArea(x.a);real+=bar(minute(x.i,b),minute(x.f,b),a[1],a[2]);});
+(S.log||[]).filter(function(x){return x&&x.dia===d;}).forEach(function(x){var m=String(x.t||'').match(/(\d{1,2}):(\d{2})/);if(m)real+='<i class="ci-dot" style="left:'+pct(+m[1]*60+(+m[2]))+'%" title="'+esc(String(x.d||'').replace(/<[^>]*>/g,''))+'"></i>';});
+var next='';try{var p=rtProx();if(p){var n=Math.max(0,rtMin(p.h)-now);next='Próximo: '+p.h+' '+p.n+' · '+arHM(n*60000);}}catch(e){}
+return '<header class="ci-head"><b>Clepsidra · Rota da Travessia</b><span>'+clHM(now)+' · '+Math.floor(pct(now))+'% do dia</span><span class="ci-next">'+esc(next)+'</span><button type="button" data-ci-toggle aria-expanded="'+open+'">'+(open?'Recolher':'Abrir Clepsidra')+'</button></header><div class="ci-grid"><div></div><div class="ci-hours">'+[0,3,6,9,12,15,18,21,24].map(function(h){return '<span>'+String(h).padStart(2,'0')+'h</span>';}).join('')+'</div><label>Plano</label><div class="ci-track">'+plan+'</div><label>Agenda</label><div class="ci-track">'+ag+'</div><label>Diário</label><div class="ci-track">'+real+'</div><div class="ci-mer"><i style="left:'+pct(now)+'%"></i></div></div>';}
+function daily(){var A=arD(),d=hoje();A.d[d]=A.d[d]||{};var D=A.d[d];D.prioridades=Array.isArray(D.prioridades)?D.prioridades:[];while(D.prioridades.length<3)D.prioridades.push({t:'',min:60});return D;}
+function missionForm(){var D=daily();return '<h2>Definição do dia</h2><label>Missão do Dia<input name="mission" value="'+esc(D.m||'')+'" maxlength="140"></label><div class="ci-priorities">'+D.prioridades.slice(0,3).map(function(p,i){return '<label>Prioridade '+(i+1)+'<input name="p'+i+'" value="'+esc(p.t||'')+'" maxlength="140"><span>Duração (min) <input name="m'+i+'" type="number" min="15" max="240" step="15" value="'+(+p.min||60)+'"></span></label>';}).join('')+'</div><div class="ci-buttons"><button type="submit">Guardar definições</button><button type="submit" value="plan">Gerar blocos disponíveis</button><output></output></div>';}
+function plan(D){var d=hoje();if(tbkTr(d))return 'Dia bloqueado; nenhuma alteração.';var B=tbkD(),L=B[d]||(B[d]=[]),occupied=L.map(function(x){return [x.i,x.f];}),b=bounds(d);
+try{agDoDia(d).forEach(function(x){if(!x.dia)occupied.push([minute(+x.ini,b),minute(+x.fim,b)]);});}catch(e){}
+var start=Math.max(360,Math.ceil(minute(Date.now(),b)/15)*15),count=0,missing=[];
+D.prioridades.forEach(function(p,i){if(!p.t)return;if(L.some(function(x){return x.ciPriority===i+1;})){missing.push('P'+(i+1)+' já tem bloco');return;}
+var dur=Math.max(15,Math.min(240,+p.min||60)),t=start;while(t+dur<=1440&&occupied.some(function(x){return t<x[1]&&t+dur>x[0];}))t+=15;
+if(t+dur>1440){missing.push('P'+(i+1)+' sem horário');return;}L.push({id:tbkId(),i:t,f:t+dur,t:p.t,ciPriority:i+1,tema:clTemaAtual()});occupied.push([t,t+dur]);count++;});
+if(count)tbkSalva([d]);return count+' bloco(s) criado(s). '+missing.join(' · ');}
+function renderMission(){var box=document.getElementById('ci-mission');if(!box)return;if(!box._init){box.innerHTML=missionForm();box._init=true;box.addEventListener('submit',function(e){e.preventDefault();var D=daily(),F=new FormData(box);D.m=String(F.get('mission')||'').trim();D.prioridades=[0,1,2].map(function(i){return {t:String(F.get('p'+i)||'').trim(),min:Math.max(15,Math.min(240,+F.get('m'+i)||60))};});grava();var out=box.querySelector('output');out.textContent=e.submitter&&e.submitter.value==='plan'?plan(D):'Definições guardadas.';refresh();});}}
+function view(k){if(!allowed(k))k='mural';tab=k;open=true;try{ctFecha();}catch(e){}document.body.classList.add('ci-open');document.body.dataset.ciTab=k;
+try{bnTelaSet(k==='prog'?'prog':'visao');}catch(e){}
+try{if(k==='prog')tbkPinta();if(k==='rast')pinta();}catch(e){}refresh();}
+function close(){open=false;document.body.classList.remove('ci-open');delete document.body.dataset.ciTab;try{bnTelaSet('visao');}catch(e){}refresh();}
+ctVai=function(k){if(allowed(k)){view(k);return;}if(open)close();return originalVai.apply(this,arguments);};
+ctTemploAbre=function(k){if(allowed(k))return view(k);return originalVai('manual');};
+var oldHash=ctHash;window.addEventListener('hashchange',function(){var m=location.hash.match(/^#central=(mural|prog|rast)$/);if(m)view(m[1]);});
+var oldBN=bnTelaBotoes;bnTelaBotoes=function(){var r=oldBN.apply(this,arguments);document.querySelectorAll('#hero-box .bn-telas,#hero-box #tpl-a').forEach(function(n){n.hidden=true;});return r;};
+function areaHTML(){var A=arD(),d=hoje(),D=A.d[d]||{},a=A.at;return '<div class="ci-area-buttons"><button type="button" data-ci-arrive>'+esc(D.ch?'Chegada '+D.ch:'Cheguei ao Gabinete')+'</button>'+AREAS_V.map(function(x){return '<button type="button" data-ci-area="'+x[0]+'" aria-pressed="'+!!(a&&a.a===x[0])+'" style="--area:'+x[2]+'">'+esc(x[1])+(a&&a.a===x[0]?' · '+arRel(Date.now()-a.i):'')+'</button>';}).join('')+'</div>';}
+function history(d){var b=bounds(d),t=arSoma(b[0],b[1]);return '<div class="ci-date"><button type="button" data-ci-day="-1">‹</button><input type="date" data-ci-date max="'+hoje()+'" value="'+d+'"><button type="button" data-ci-day="1" '+(d>=hoje()?'disabled':'')+'>›</button></div><div class="ci-totals">'+AREAS_V.map(function(a){return '<span style="border-color:'+a[2]+'">'+esc(a[1])+' <b>'+arHM(t[a[0]]||0)+'</b></span>';}).join('')+'</div><div class="ci-history">'+blocks(d).map(function(x){return '<div>'+clHM(minute(x.i,b))+'–'+clHM(minute(x.f,b))+' · '+esc(arArea(x.a)[1])+' · '+arHM(x.f-x.i)+' '+clTemaBadge(x.tema||'legado')+'</div>';}).join('')+'</div>';}
+arPara=function(){var A=arD();if(!A.at)return;var f=Date.now();if(f>A.at.i)A.seg.push({a:A.at.a,i:A.at.i,f:f,tema:A.at.tema||'legado'});A.at=null;};
+arLiga=function(k){var A=arD(),same=A.at&&A.at.a===k;arPara();if(!same)A.at={a:k,i:Date.now(),tema:clTemaAtual()};grava();refresh();};
+function mountAreas(){var host=document.getElementById('cf-registros-dia');if(!host||host.hidden)return;var w=document.getElementById('ci-areas');if(!w){w=document.createElement('section');w.id='ci-areas';w.innerHTML='<h4>Áreas · tempo dedicado</h4><div class="ci-area"></div><div class="ci-hist"></div>';host.prepend(w);}
+var c=w.querySelector('.ci-area'),h=areaHTML();if(c._h!==h){c.innerHTML=h;c._h=h;}var l=w.querySelector('.ci-hist');if(!l.contains(document.activeElement)){h=history(day||hoje());if(l._h!==h){l.innerHTML=h;l._h=h;}}}
+function refresh(){try{var old=document.querySelector('#modo-op .op-areas');if(old)old.remove();var rod=document.getElementById('rod-apps'),m=document.getElementById('argo-mar');if(rod){if(!m){m=document.createElement('div');m.id='argo-mar';rod.appendChild(m);}m.classList.add('ci-strip');m.setAttribute('role','region');m.setAttribute('aria-label','Clepsidra');var h=timeline();if(m._h!==h){m.innerHTML=h;m._h=h;}}
+var wr=document.querySelector('.wrap');if(wr){
+var detail=document.getElementById('ci-detail');
+if(!detail){
+ detail=document.createElement('div');
+ detail.id='ci-detail';
+ wr.prepend(detail);
+}
+if(open&&tab==='rota'&&!detail.contains(document.activeElement)){
+ var panel=clTimelineHTML();
+ if(detail._h!==panel){detail.innerHTML=panel;detail._h=panel;}
+}
+if(!root){root=document.createElement('nav');root.id='ci-tabs';root.setAttribute('role','tablist');document.body.appendChild(root);}var nav=tabs.map(function(t){return '<button type="button" role="tab" data-ci-tab="'+t[0]+'" aria-selected="'+(tab===t[0])+'">'+t[1]+'</button>';}).join('');if(root._h!==nav){root.innerHTML=nav;root._h=nav;}var hb=document.getElementById('hero-box');if(hb&&!document.getElementById('ci-mission')){var f=document.createElement('form');f.id='ci-mission';hb.prepend(f);}renderMission();}mountAreas();}catch(e){console.warn('Clepsidra:',e);}}
+arPinta=refresh;argoMarPinta=refresh;argoMarGR=timeline;
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ci-toggle],[data-ci-tab],[data-ci-area],[data-ci-day],[data-ci-arrive]');if(!b)return;e.preventDefault();if(b.hasAttribute('data-ci-toggle')){if(open)close();else view('rota');}else if(b.dataset.ciTab)view(b.dataset.ciTab);else if(b.dataset.ciArea)arLiga(b.dataset.ciArea);else if(b.hasAttribute('data-ci-arrive')){var A=arD(),D=A.d[hoje()]||(A.d[hoje()]={});if(!D.ch){D.ch=arAgoraHM();try{cxDiario('Cheguei no gabinete às '+D.ch+'.');}catch(z){}}if(!A.at||A.at.a!=='gab'){arPara();A.at={a:'gab',i:Date.now(),tema:clTemaAtual()};}grava();refresh();}else{day=dateShift(day||hoje(),+b.dataset.ciDay);refresh();}},true);
+document.addEventListener('change',function(e){if(e.target.matches('[data-ci-date]')){day=e.target.value||hoje();e.target.blur();refresh();}});
+document.addEventListener('keydown',function(e){if(open&&e.key==='Escape'&&!document.querySelector('dialog[open]'))close();});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refresh,{once:true});setInterval(refresh,1000);
+})();
 })();

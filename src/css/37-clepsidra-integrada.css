@@ -1,16 +1,16 @@
 /* Clepsidra integrada: uma superfície marítima que sobe da base e substitui o convés. */
-html body #rod-apps.rod{position:fixed!important;left:0!important;right:0!important;bottom:0!important;padding-bottom:118px!important}
-html body #rod-apps#rod-apps #argo-mar.ci-strip{display:block!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;height:118px!important;padding:6px 18px!important;box-sizing:border-box!important;background:linear-gradient(180deg,#347788,#17475f)!important;border-top:2px solid #d5b36e!important;color:#fff4d8!important;overflow:hidden!important;z-index:4!important}
+html body #rod-apps.rod{position:fixed!important;left:0!important;right:0!important;bottom:0!important;padding-bottom:144px!important}
+html body #rod-apps#rod-apps #argo-mar.ci-strip{display:block!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;height:144px!important;padding:6px 18px!important;box-sizing:border-box!important;background:linear-gradient(180deg,#347788,#17475f)!important;border-top:2px solid #d5b36e!important;color:#fff4d8!important;overflow:hidden!important;z-index:4!important}
 html body.tv #rod-apps#rod-apps #argo-mar.ci-strip{background:linear-gradient(#476c75,#173b4b)!important}
 html body.eg #rod-apps#rod-apps #argo-mar.ci-strip{background:linear-gradient(#337f91,#153c5d)!important}
-.ci-strip .ci-head{position:relative;display:flex;align-items:center;gap:12px;height:25px;font:11px var(--mono,monospace);white-space:nowrap}
+.ci-strip .ci-head{position:relative;display:flex;align-items:center;gap:12px;height:28px;font:12px var(--mono,monospace);white-space:nowrap}
 .ci-strip .ci-head b{font:small-caps 700 15px Georgia,serif;color:#fff2cf}.ci-strip .ci-next{margin-left:auto;overflow:hidden;text-overflow:ellipsis}
 .ci-strip button,#ci-tabs button{cursor:pointer;width:auto!important;margin:0!important;border:1px solid #c6a265!important;color:#fff2cf!important;background:#17475f!important;padding:4px 12px!important;font:600 12px Georgia,serif!important;border-radius:3px!important}
 .ci-grid{position:relative;display:grid;grid-template-columns:65px minmax(0,1fr);gap:3px 7px;margin-top:5px;font:10px var(--mono,monospace)}
-.ci-grid label{align-self:center;color:#ffe1a0;text-transform:uppercase;font-size:8px}
+.ci-grid label{align-self:center;color:#ffe1a0;text-transform:uppercase;font-size:10px}
 .ci-hours{display:flex;justify-content:space-between;position:relative;color:#ffedc5;line-height:11px}
-.ci-track{height:15px;position:relative;background:rgba(255,255,255,.09);border:1px solid rgba(238,222,182,.28);box-sizing:border-box;overflow:hidden;border-radius:2px}
-.ci-bar{position:absolute;top:0;bottom:0;color:#17313c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px;box-sizing:border-box;font:9px/13px Georgia,serif;opacity:.95}
+.ci-track{height:23px;position:relative;background:#204b61;border:1px solid rgba(238,222,182,.28);box-sizing:border-box;overflow:hidden;border-radius:2px}
+.ci-bar{position:absolute;top:0;bottom:0;color:#17313c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px;box-sizing:border-box;font:12px/21px Georgia,serif;opacity:.95}
 .ci-dot{position:absolute;top:3px;width:7px;height:7px;border-radius:50%;background:#fff1b5;border:1px solid #604c25;z-index:2}
 .ci-mer{position:absolute;left:72px;right:0;top:0;bottom:0;pointer-events:none}
 .ci-mer i{position:absolute;top:0;bottom:0;border-left:2px solid #fff1a7;filter:drop-shadow(0 0 2px #74501d)}
@@ -18,17 +18,17 @@ html body.eg #rod-apps#rod-apps #argo-mar.ci-strip{background:linear-gradient(#3
 html body #hero-box .bn-telas,html body #hero-box #tpl-a{display:none!important}
 html body.ci-open{overflow:hidden!important}
 html body.ci-open #modo-op{visibility:hidden!important;pointer-events:none!important}
-html body.ci-open #rod-apps#rod-apps.rod{position:fixed!important;top:0!important;bottom:auto!important;height:118px!important;padding:0!important;z-index:340!important;background:#17475f!important;animation:ci-rise .38s cubic-bezier(.2,.7,.3,1) both}
+html body.ci-open #rod-apps#rod-apps.rod{position:fixed!important;top:0!important;bottom:auto!important;height:144px!important;padding:0!important;z-index:340!important;background:#17475f!important;animation:ci-rise .38s cubic-bezier(.2,.7,.3,1) both}
 html body.ci-open #rod-apps#rod-apps .rod-top,html body.ci-open #rod-apps#rod-apps>:not(#argo-mar){display:none!important}
 html body.ci-open #rod-apps#rod-apps #argo-mar.ci-strip{top:0!important;bottom:auto!important}
-@keyframes ci-rise{from{transform:translateY(calc(100vh - 118px))}to{transform:translateY(0)}}
-html body.ci-open #ci-tabs{display:flex!important;position:fixed;top:118px;left:0;right:0;z-index:339;justify-content:center;align-items:center;gap:4px;height:45px;background:#17475f;border-bottom:1px solid #c6a265;box-sizing:border-box}
-#ci-tabs button{min-width:min(24vw,170px);font-size:15px!important;padding:8px 12px!important}
+@keyframes ci-rise{from{transform:translateY(calc(100vh - 144px))}to{transform:translateY(0)}}
+html body.ci-open #ci-tabs{display:flex!important;position:fixed;top:144px;left:0;right:0;z-index:339;justify-content:center;align-items:center;gap:4px;height:45px;background:#17475f;border-bottom:1px solid #c6a265;box-sizing:border-box}
+#ci-tabs button{min-width:min(20vw,170px);font-size:15px!important;padding:8px 12px!important}
 #ci-tabs button[aria-selected=true]{background:#e8d4a2!important;color:#244657!important}
-html body.ci-open .wrap.wrap{display:block!important;visibility:visible!important;position:fixed!important;inset:163px 0 0!important;z-index:337!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;zoom:1!important;transform:none!important;margin:0!important;padding:12px clamp(10px,3vw,42px) 24px!important;overflow:auto!important;box-sizing:border-box!important;background:linear-gradient(180deg,#286579,#16475f)!important;animation:ci-content .38s cubic-bezier(.2,.7,.3,1) both;border:0!important}
+html body.ci-open .wrap.wrap{display:block!important;visibility:visible!important;position:fixed!important;inset:189px 0 0!important;z-index:337!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;zoom:1!important;transform:none!important;margin:0!important;padding:12px clamp(10px,3vw,42px) 24px!important;overflow:auto!important;box-sizing:border-box!important;background:linear-gradient(180deg,#286579,#16475f)!important;animation:ci-content .38s cubic-bezier(.2,.7,.3,1) both;border:0!important}
 @keyframes ci-content{from{transform:translateY(80vh)}to{transform:none}}
 html body.ci-open .wrap::before,html body.ci-open .wrap::after{display:none!important}
-html body.ci-open .wrap>:not(#hero-box):not(.tb):not(.rt):not(#rt-base){display:none!important}
+html body.ci-open .wrap>:not(#hero-box):not(.tb):not(.rt):not(#rt-base):not(#ci-detail){display:none!important}
 html body.ci-open .wrap>#hero-box{display:none!important}
 html body.ci-open .wrap>.tb,html body.ci-open .wrap>.rt,html body.ci-open .wrap>#rt-base{display:none!important}
 html body.ci-open[data-ci-tab=mural] .wrap>#hero-box{display:block!important;position:relative!important;inset:auto!important;width:auto!important;height:auto!important;min-height:0!important;max-width:none!important;margin:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important}
@@ -58,3 +58,25 @@ html body.ci-open[data-ci-tab=mural] #ci-mission{display:block!important;margin:
 #ci-areas .ci-history{display:grid;gap:4px;margin-top:8px;max-height:180px;overflow:auto;font-size:12px}
 @media(max-width:650px){.ci-strip .ci-next{display:none}.ci-strip .ci-head{gap:6px}.ci-strip .ci-head b{font-size:11px}.ci-strip .ci-head span{font-size:9px}#ci-mission .ci-priorities{grid-template-columns:1fr}html body #rod-apps#rod-apps #argo-mar.ci-strip{padding:6px!important}.ci-grid{grid-template-columns:42px minmax(0,1fr)}.ci-mer{left:49px}}
 @media(prefers-reduced-motion:reduce){html body.ci-open #rod-apps#rod-apps.rod,html body.ci-open .wrap.wrap{animation:none!important}}
+
+html body #rod-apps#rod-apps #argo-mar.ci-strip::before,
+html body #rod-apps#rod-apps #argo-mar.ci-strip::after {
+  height: 8px !important;
+  bottom: 0 !important;
+  opacity: .2 !important;
+  animation: none !important;
+  pointer-events: none;
+}
+#ci-detail { display: none !important }
+html body.ci-open[data-ci-tab=rota] .wrap > #ci-detail {
+  display: block !important;
+  margin: 0 auto;
+  max-width: 1200px;
+}
+html body.ci-open:not([data-ci-tab=rast]) .wrap :is(.rt, #rt-base) {
+  display: none !important;
+}
+@media (max-width: 650px) {
+  #ci-tabs button { font-size: 11px !important; padding: 5px 6px !important }
+  .ci-bar { font-size: 10px }
+}
