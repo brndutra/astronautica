@@ -184,7 +184,7 @@ function clReal(d){
  var L=[];
  try{
   var A=arD(),a=+new Date(d+'T00:00:00'),b=a+864e5,seg=A.seg.slice();
-  if(A.at)seg.push({a:A.at.a,i:A.at.i,f:Date.now()});
+  if(A.at)seg.push({a:A.at.a,i:A.at.i,f:Math.floor(Date.now()/6e4)*6e4});/* arredonda ao minuto: a linha só muda uma vez por minuto */
   seg.forEach(function(x){
    var i=Math.max(a,x.i),f=Math.min(b,x.f);if(f<=i)return;
    var ar=arArea(x.a),mi=(i-a)/6e4,mf=(f-a)/6e4;

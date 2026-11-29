@@ -16126,7 +16126,7 @@ function clReal(d){
  var L=[];
  try{
   var A=arD(),a=+new Date(d+'T00:00:00'),b=a+864e5,seg=A.seg.slice();
-  if(A.at)seg.push({a:A.at.a,i:A.at.i,f:Date.now()});
+  if(A.at)seg.push({a:A.at.a,i:A.at.i,f:Math.floor(Date.now()/6e4)*6e4});/* arredonda ao minuto: a linha só muda uma vez por minuto */
   seg.forEach(function(x){
    var i=Math.max(a,x.i),f=Math.min(b,x.f);if(f<=i)return;
    var ar=arArea(x.a),mi=(i-a)/6e4,mf=(f-a)/6e4;
@@ -16710,8 +16710,11 @@ argoMarGR=function(){var hj=hoje(),tb=S.tb||{},a=opMin(),p=Math.max(0,Math.min(1
   '<div class="rg-box"><span><small>vigia de Linceu · próximo</small>'+(px?'<span class="rg-hora">'+esc(px.h)+'</span><b style="display:inline;font-variant:normal;font-size:13px">'+esc(px.t)+'</b> <em>em '+em+'</em>':'<b style="font-size:13px">nada mais hoje</b>')+'</span></div>'+
   lmCtl();};
 /* Depois de repintar o mar, no celular a faixa rola até o agora */
-argoMarPinta=(function(f0){return function(){var m=document.getElementById('argo-mar'),h0=m&&m._h;var r=f0.apply(this,arguments);
- m=document.getElementById('argo-mar');if(m&&m._h!==h0){var sc=m.querySelector('.lm-sc');if(sc&&sc.scrollWidth>sc.clientWidth+4){sc.scrollLeft=Math.max(0,sc.scrollWidth*opMin()/1440-sc.clientWidth/2);}}
+/* Só centraliza na primeira pintura; nas seguintes guarda a rolagem de quem está olhando a linha. */
+var LM_CENTROU=false;
+argoMarPinta=(function(f0){return function(){var m=document.getElementById('argo-mar'),h0=m&&m._h,s0=m&&m.querySelector('.lm-sc'),x0=s0?s0.scrollLeft:null;var r=f0.apply(this,arguments);
+ m=document.getElementById('argo-mar');if(m&&m._h!==h0){var sc=m.querySelector('.lm-sc');if(sc&&sc.scrollWidth>sc.clientWidth+4){
+  if(!LM_CENTROU||x0==null){sc.scrollLeft=Math.max(0,sc.scrollWidth*opMin()/1440-sc.clientWidth/2);LM_CENTROU=true;}else sc.scrollLeft=x0;}}
  return r;};})(argoMarPinta);
 /* Clepsidra completa na versão expandida */
 function lmClep(){var r=document.getElementById('rod-apps'),c=document.getElementById('rod-corpo');if(!r||!c)return;
