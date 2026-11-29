@@ -1,0 +1,89 @@
+/* Clepsidra · uso integral da área expandida, sem rolagem vertical geral */
+html body.ci-open .wrap.wrap{
+  display:flex!important;flex-direction:column!important;gap:0!important;
+  overflow:hidden!important;min-height:0!important;height:100%!important;
+  padding:8px clamp(10px,2vw,28px) 10px!important;
+}
+html body.ci-open #lm-clep{
+  display:none!important;box-sizing:border-box;min-width:0;min-height:0;
+  padding:0!important;margin:0!important;border:0!important;background:transparent!important;
+}
+html body.ci-open[data-ci-tab=plano] #lm-clep,
+html body.ci-open[data-ci-tab=prog] #lm-clep,
+html body.ci-open[data-ci-tab=rast] #lm-clep{display:grid!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}
+html body.ci-open[data-ci-tab=plano] #lm-clep{
+  grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);
+  grid-template-rows:auto minmax(0,1fr);column-gap:12px;row-gap:8px;
+}
+html body.ci-open[data-ci-tab=plano] #lm-clep .ci-linha-detalhe{grid-column:1/-1;min-height:0;margin:0!important}
+html body.ci-open[data-ci-tab=plano] #lm-clep #ci-rotina{grid-column:1;grid-row:2;min-height:0;overflow:hidden;padding:8px 10px!important}
+html body.ci-open[data-ci-tab=plano] #lm-clep #ci-rotina .ci-toques{gap:4px}
+html body.ci-open[data-ci-tab=plano] #lm-clep #ci-rotina .ci-toques>span{min-height:38px;flex:1 1 90px}
+html body.ci-open[data-ci-tab=plano] #lm-clep #ci-hoje{display:none!important}
+html body.ci-open[data-ci-tab=plano] #lm-clep #ci-periodos,
+html body.ci-open[data-ci-tab=plano] #lm-clep #ci-mission,
+html body.ci-open[data-ci-tab=plano] #lm-clep #ci-programacao-dia{display:none!important}
+html body.ci-open[data-ci-tab=plano] #lm-clep #ci-habitos-dia{
+  grid-column:2;grid-row:2;min-width:0;min-height:0;overflow:auto;
+  padding:10px 12px;background:var(--ci-lane);border:1px solid var(--ci-line);border-radius:7px;
+  scrollbar-width:thin;scrollbar-color:var(--ci-gold) var(--ci-well);
+}
+#ci-habitos-dia>header{display:flex;justify-content:space-between;gap:8px;align-items:center;padding-bottom:7px;border-bottom:1px solid var(--ci-line);margin-bottom:7px}
+#ci-habitos-dia>header small,#ci-programacao-dia .ci-pd-head small{font:700 9px/1.3 var(--mono,monospace);letter-spacing:.12em;color:var(--ci-gold)}
+#ci-habitos-dia>header h3{margin:2px 0;color:var(--ci-ink);font:700 20px/1.1 Georgia,serif}
+#ci-habitos-dia>header p{margin:2px 0;color:var(--ci-muted);font:italic 11px Georgia,serif}
+#ci-habitos-dia .hj-mis{display:block!important;max-height:none!important;overflow:visible!important;background:transparent!important;border:0!important;padding:0!important}
+#ci-habitos-dia .hj-mis header{display:flex;align-items:center;justify-content:space-between;padding:4px 0 7px;border:0!important}
+#ci-habitos-dia .hj-mis header span{color:var(--ci-gold);font:700 9px var(--mono,monospace);text-transform:uppercase}
+#ci-habitos-dia .hj-mis ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;list-style:none;margin:0;padding:0}
+#ci-habitos-dia .hj-mis li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;gap:6px;padding:7px;background:var(--ci-well);border:1px solid var(--ci-line);border-radius:5px;font:12px/1.25 var(--sans,system-ui)}
+#ci-habitos-dia .hj-mis li>span{color:var(--ci-ink)}
+#ci-habitos-dia .hj-mis li em{color:var(--ci-muted);font:700 8px var(--mono,monospace);text-transform:uppercase}
+#ci-habitos-dia .hj-mis li.ok>span{text-decoration:line-through;opacity:.65}
+#ci-habitos-dia .hj-mis button.hj-ck{width:18px!important;height:18px!important;padding:0!important;display:grid;place-items:center;border:1px solid var(--ci-edge)!important;background:transparent!important;color:var(--ci-ink)!important;border-radius:4px}
+#ci-habitos-dia .hj-mis button.hj-ck.on{background:var(--ci-mark)!important;color:var(--ci-dark)!important}
+html body.ci-open[data-ci-tab=prog] #lm-clep{
+  display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:6px;
+}
+html body.ci-open[data-ci-tab=prog] #lm-clep .ci-linha-detalhe,
+html body.ci-open[data-ci-tab=prog] #lm-clep #ci-rotina,
+html body.ci-open[data-ci-tab=prog] #lm-clep #ci-habitos-dia,
+html body.ci-open[data-ci-tab=prog] #lm-clep #ci-periodos,
+html body.ci-open[data-ci-tab=prog] #lm-clep #ci-mission{display:none!important}
+html body.ci-open[data-ci-tab=prog] #lm-clep #ci-programacao-dia{display:block!important;min-width:0;padding:8px 12px;background:var(--ci-lane);border:1px solid var(--ci-line);border-radius:7px}
+#ci-programacao-dia .ci-pd-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+#ci-programacao-dia h2{margin:2px 0;color:var(--ci-ink);font:700 21px/1.1 Georgia,serif}
+#ci-programacao-dia p{margin:2px 0;color:var(--ci-muted);font:italic 11px Georgia,serif}
+#ci-programacao-dia label{display:flex;flex-direction:column;gap:4px;color:var(--ci-gold);font:700 9px var(--mono,monospace);letter-spacing:.05em;text-transform:uppercase}
+#ci-programacao-dia input,#ci-programacao-dia select{min-width:0;box-sizing:border-box;padding:6px 8px;border:1px solid var(--ci-line);border-radius:4px;background:var(--ci-well);color:var(--ci-ink);font:12px var(--sans,system-ui);text-transform:none}
+#ci-programacao-dia .ci-pd-head>label{flex:0 0 190px}
+#ci-programacao-dia .ci-pd-mission{margin-bottom:7px}
+#ci-programacao-dia .ci-pd-priorities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#ci-programacao-dia .ci-pd-priorities>label{padding:7px;background:rgba(12,43,60,.3);border:1px solid var(--ci-line);border-radius:5px}
+#ci-programacao-dia .ci-pd-priorities small{color:var(--ci-muted);font:9px var(--mono,monospace)}
+#ci-programacao-dia footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+#ci-programacao-dia footer>div{display:flex;gap:6px}
+#ci-programacao-dia button{width:auto!important;margin:0!important;padding:6px 10px!important;border:1px solid var(--ci-line)!important;border-radius:5px!important;background:var(--ci-well)!important;color:var(--ci-ink)!important;font:700 9px var(--mono,monospace);cursor:pointer}
+#ci-programacao-dia .ci-pd-save{background:var(--ci-plan)!important;color:var(--ci-dark)!important;border-color:var(--ci-gold)!important}
+#ci-programacao-dia output{color:var(--ci-muted);font:10px var(--mono,monospace)}
+html body.ci-open[data-ci-tab=prog] .wrap>.tb{display:block!important;flex:1 1 0!important;min-height:0!important;max-height:none!important;overflow:hidden!important;margin:0!important;padding:6px 0 0!important}
+html body.ci-open[data-ci-tab=prog] .wrap>.tb #tb-g{max-height:100%!important;overflow:auto!important}
+html body.ci-open[data-ci-tab=prog] .wrap>.tb #tb-g .tbk-corpo{max-height:calc(100dvh - 350px)!important;overflow-y:auto!important}
+html body.ci-open[data-ci-tab=rast] #lm-clep{display:none!important}
+html body.ci-open[data-ci-tab=rast] .wrap>.tb{display:none!important}
+html body.ci-open[data-ci-tab=rast] .wrap>.rt,
+html body.ci-open[data-ci-tab=rast] .wrap>#rt-base{display:block!important;flex:1 1 0!important;min-height:0!important;max-height:none!important;overflow:hidden!important;margin:0!important;padding:8px 0!important}
+html body.ci-open[data-ci-tab=rast] .wrap>.rt{overflow:auto!important}
+html body.ci-open[data-ci-tab=rast] .wrap>#rt-base{flex:0 0 auto!important}
+@media(max-width:850px){
+ html body.ci-open[data-ci-tab=plano] #lm-clep{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr)}
+ html body.ci-open[data-ci-tab=plano] #lm-clep #ci-rotina{grid-column:1;grid-row:2}
+ html body.ci-open[data-ci-tab=plano] #lm-clep #ci-habitos-dia{grid-column:1;grid-row:3}
+ #ci-habitos-dia .hj-mis ul{grid-template-columns:1fr}
+ #ci-programacao-dia .ci-pd-priorities{grid-template-columns:1fr}
+}
+@media(max-height:760px){
+ html body.ci-open[data-ci-tab=plano] #lm-clep .ci-linha-detalhe{max-height:220px;overflow:hidden}
+ #ci-programacao-dia .ci-pd-head h2{font-size:18px}
+ #ci-programacao-dia .ci-pd-priorities>label{padding:5px}
+}
