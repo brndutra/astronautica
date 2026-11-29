@@ -213,7 +213,7 @@ function clTimelineHTML(){
  var agenda=E.map(function(x){return clBarHTML(x,'agenda');}).join('');
  try{rtD().toques.forEach(function(x){if(x.on)D.push({m:rtMin(x.h),h:x.h,t:x.n,k:'toque'});});}catch(e){}
  try{rtGradeHoje().forEach(function(x){D.push({m:x.m,h:x.h,t:x.t,k:'grade'});});}catch(e){}
- try{(S.log||[]).filter(function(x){return x&&x.dia===hj;}).slice(0,20).forEach(function(x){
+ try{(S.log||[]).filter(function(x){return x&&x.dia===hj&&!x.pz;}).slice(0,20).forEach(function(x){
   var m=String(x.t||'').match(/(\d{1,2}):(\d{2})/);if(m)D.push({m:+m[1]*60+(+m[2]),h:x.t,t:x.d||'Registro',k:'registro'});
  });}catch(e){}
  D.sort(function(x,y){return x.m-y.m;});

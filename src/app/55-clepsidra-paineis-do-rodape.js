@@ -1,7 +1,7 @@
 /* Integração da Clepsidra: reaproveita as estruturas vivas da aplicação. */
 (function(){
 var tab='plano',day=null,open=false,root=null,origin=null;
-var tabs=[['plano','Plano de Navegação'],['mural','Mural'],['prog','Programação'],['rast','Rastreio']];
+var tabs=[['plano','Plano de Navegação'],['prog','Programação'],['rast','Rastreio']];
 var allowed=function(k){return tabs.some(function(t){return t[0]===k;});};
 var originalVai=ctVai, originalAbre=ctTemploAbre;
 function dateShift(d,n){var x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
@@ -18,7 +18,7 @@ var dur=Math.max(15,Math.min(240,+p.min||60)),t=start;while(t+dur<=1440&&occupie
 if(t+dur>1440){missing.push('P'+(i+1)+' sem horário');return;}L.push({id:tbkId(),i:t,f:t+dur,t:p.t,ciPriority:i+1,tema:clTemaAtual()});occupied.push([t,t+dur]);count++;});
 if(count)tbkSalva([d]);return count+' bloco(s) criado(s). '+missing.join(' · ');}
 function renderMission(){var box=document.getElementById('ci-mission');if(!box)return;if(!box._init){box.innerHTML=missionForm();box._init=true;box.addEventListener('submit',function(e){e.preventDefault();var D=daily(),F=new FormData(box);D.m=String(F.get('mission')||'').trim();D.prioridades=[0,1,2].map(function(i){return {t:String(F.get('p'+i)||'').trim(),min:Math.max(15,Math.min(240,+F.get('m'+i)||60))};});grava();var out=box.querySelector('output');out.textContent=e.submitter&&e.submitter.value==='plan'?plan(D):'Definições guardadas.';refresh();});}}
-function view(k){if(!allowed(k))k='mural';tab=k;open=true;try{ctFecha();}catch(e){}document.body.classList.add('ci-open');document.body.dataset.ciTab=k;try{pzHero();}catch(e){}
+function view(k){if(!allowed(k))k='plano';tab=k;open=true;try{ctFecha();}catch(e){}document.body.classList.add('ci-open');document.body.dataset.ciTab=k;try{pzHero();}catch(e){}
 try{bnTelaSet(k==='prog'?'prog':'visao');}catch(e){}
 try{if(k==='prog')tbkPinta();if(k==='rast')pinta();}catch(e){}refresh();}
 function close(){open=false;document.body.classList.remove('ci-open');delete document.body.dataset.ciTab;try{pzHero();}catch(e){}try{bnTelaSet('visao');}catch(e){}refresh();}
@@ -30,6 +30,27 @@ arPara=function(){var A=arD();if(!A.at)return;var f=Date.now();if(f>A.at.i)A.seg
 arLiga=function(k){var A=arD(),same=A.at&&A.at.a===k;arPara();if(!same)A.at={a:k,i:Date.now(),tema:clTemaAtual()};grava();refresh();};
 function mountAreas(){var host=document.getElementById('cf-registros-dia');if(!host||host.hidden)return;var w=document.getElementById('ci-areas');if(!w){w=document.createElement('section');w.id='ci-areas';w.innerHTML='<h4>Áreas · tempo dedicado</h4><div class="ci-area"></div><div class="ci-hist"></div>';host.prepend(w);}
 var c=w.querySelector('.ci-area'),h=areaHTML();if(c._h!==h){c.innerHTML=h;c._h=h;}var l=w.querySelector('.ci-hist');if(!l.contains(document.activeElement)){h=history(day||hoje());if(l._h!==h){l.innerHTML=h;l._h=h;}}}
+function updateHTML(node,html){
+ if(node._h!==html&&!node.contains(document.activeElement)){node.innerHTML=html;node._h=html;}
+}
+function renderPlan(panel){
+ var R=rtD(),enabled=R.toques.filter(function(t){return t.on;}).sort(function(x,y){return rtMin(x.h)-rtMin(y.h);});
+ var next=rtProx();
+ updateHTML(panel.querySelector('.ci-toques'),enabled.map(function(t){
+  var current=next&&next.h===t.h&&next.n===t.n;
+  return '<span'+(current?' class="ci-next" aria-current="time"':'')+'><time>'+esc(t.h)+'</time><b>'+esc(t.n)+'</b></span>';
+ }).join('')||'<span>Nenhum toque ligado</span>');
+ panel.querySelector('.ci-proximo').textContent=next?'Próximo · '+next.h+' · '+next.n:'Nenhum próximo toque';
+ updateHTML(panel.querySelector('#ci-hoje'),hojeHTML());
+ var editor=panel.querySelector('.ci-editor-toques');
+ if(!editor.hidden)updateHTML(editor,R.toques.map(function(t,i){
+  return '<label><input type="time" data-ci-hora="'+i+'" value="'+esc(t.h)+'" aria-label="Horário de '+esc(t.n)+'"><span>'+esc(t.n)+'</span></label>';
+ }).join(''));
+ var count=pzReg().filter(function(r){return r.d===hoje();}).length;
+ panel.querySelector('[data-ci-registros]').textContent=count?'Registros ('+count+')':'Registros';
+ var detail=panel.querySelector('.ci-linha-detalhe');
+ if(detail.open)updateHTML(detail.lastElementChild,clTimelineHTML());
+}
 function refresh(){try{
 var rod=document.getElementById('rod-apps');
 var wr=document.querySelector('.wrap');if(wr&&rod){
@@ -51,12 +72,39 @@ var wr=document.querySelector('.wrap');if(wr&&rod){
  var nav=tabs.map(function(t){return '<button type="button" role="tab" data-ci-tab="'+t[0]+'" aria-selected="'+(tab===t[0])+'">'+t[1]+'</button>';}).join('');
  if(root._h!==nav){root.querySelector('.ci-pane-tabs').innerHTML=nav;root._h=nav;}
 var planPanel=document.getElementById('lm-clep');
-if(!planPanel){planPanel=document.createElement('section');planPanel.id='lm-clep';wr.prepend(planPanel);}
-if(open&&tab==='plano'){var h=clTimelineHTML();if(planPanel._h!==h){planPanel.innerHTML=h;planPanel._h=h;}}
-if(!document.getElementById('ci-mission')){var f=document.createElement('form');f.id='ci-mission';wr.prepend(f);}renderMission();}mountAreas();}catch(e){console.warn('Clepsidra:',e);}}
+if(!planPanel){
+ planPanel=document.createElement('section');
+ planPanel.id='lm-clep';
+ planPanel.innerHTML='<form id="ci-mission"></form><section id="ci-rotina" aria-label="Programação de hoje">'+
+  '<div class="ci-toques"></div><div class="ci-toque-bar"><span class="ci-proximo"></span><button type="button" data-ci-toques aria-expanded="false">Ajustar toques</button></div>'+
+  '<div class="ci-editor-toques" hidden></div><div id="ci-hoje" class="hj-grade"></div></section>'+
+  '<div id="ci-periodos"><div class="ci-registro-bar"><button type="button" data-brg="sem">Semana</button><button type="button" data-brg="mes">Mês</button>'+
+  '<form data-ci-registro><input name="t" maxlength="400" required placeholder="O que aconteceu agora?" aria-label="Anotação rápida"><button type="submit">Registrar</button></form>'+
+  '<button type="button" data-ci-registros>Registros</button><span class="ci-status" role="status"></span></div></div>'+
+  '<details class="ci-linha-detalhe"><summary>Linha do dia em detalhe</summary><div></div></details>';
+ wr.prepend(planPanel);
+}
+if(open&&tab==='plano'){renderPlan(planPanel);renderMission();}
+}mountAreas();}catch(e){console.warn('Clepsidra:',e);}}
 window.lmPainelAtivo=function(){return open;};
 window.lmAlternaPainel=function(){if(open)close();else view(tab);argoMarPinta();};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ci-tab],[data-ci-area],[data-ci-day],[data-ci-arrive]');if(!b)return;e.preventDefault();if(b.dataset.ciTab)view(b.dataset.ciTab);else if(b.dataset.ciArea)arLiga(b.dataset.ciArea);else if(b.hasAttribute('data-ci-arrive')){var A=arD(),D=A.d[hoje()]||(A.d[hoje()]={});if(!D.ch){D.ch=arAgoraHM();try{cxDiario('Cheguei no gabinete às '+D.ch+'.');}catch(z){}}if(!A.at||A.at.a!=='gab'){arPara();A.at={a:'gab',i:Date.now(),tema:clTemaAtual()};}grava();refresh();}else{day=dateShift(day||hoje(),+b.dataset.ciDay);refresh();}},true);
+document.addEventListener('click',function(e){
+ var b=e.target.closest('[data-ci-toques],[data-ci-registros]');if(!b)return;
+ if(b.hasAttribute('data-ci-registros')){close();argoMarPinta();opPithos(true);paAba('reg',true);return;}
+ var editor=document.querySelector('.ci-editor-toques');
+ editor.hidden=!editor.hidden;b.setAttribute('aria-expanded',String(!editor.hidden));refresh();
+});
+document.addEventListener('change',function(e){
+ var i=e.target.dataset.ciHora;if(i==null||!e.target.value)return;
+ var toque=rtD().toques[+i];if(toque){toque.h=e.target.value;hojeRepinta();refresh();argoMarPinta();}
+});
+document.addEventListener('submit',function(e){
+ var f=e.target;if(!f.matches('[data-ci-registro]'))return;
+ e.preventDefault();if(!f.elements.t.value.trim())return;
+ pzAnota(f);f.closest('#ci-periodos').querySelector('.ci-status').textContent='Registro salvo no Painelzinho do Dia.';
+ refresh();
+});
 document.addEventListener('change',function(e){if(e.target.matches('[data-ci-date]')){day=e.target.value||hoje();e.target.blur();refresh();}});
 document.addEventListener('keydown',function(e){if(open&&e.key==='Escape'&&!document.querySelector('dialog[open]'))window.lmAlternaPainel();});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refresh,{once:true});setInterval(refresh,1000);

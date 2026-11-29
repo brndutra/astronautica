@@ -22,7 +22,7 @@ function lmDados(){var hj=hoje(),P=[],E=[],R=[],D=[];
   E.push({i:s,f:f,tip:agHora(x)+' · '+x.t+(x.loc?' · '+x.loc:'')});});}catch(e){}
  try{R=clReal(hj);}catch(e){}
  try{rtD().toques.forEach(function(x){if(x.on)D.push({m:rtMin(x.h),k:'toque',tip:x.h+' · toque · '+x.n});});}catch(e){}
- try{(S.log||[]).filter(function(x){return x&&x.dia===hj;}).slice(0,40).forEach(function(x){var m=String(x.t||'').match(/(\d{1,2}):(\d{2})/);
+ try{(S.log||[]).filter(function(x){return x&&x.dia===hj&&!x.pz;}).slice(0,40).forEach(function(x){var m=String(x.t||'').match(/(\d{1,2}):(\d{2})/);
   if(m){var tx=String(x.d||'registro').replace(/<[^>]*>/g,'');D.push({m:+m[1]*60+(+m[2]),k:'registro',tip:x.t+' · '+tx});}});}catch(e){}
  return {P:P,E:E,R:R,D:D};}
 function lmRail(){var a=opMin(),X=lmDados(),h='';
