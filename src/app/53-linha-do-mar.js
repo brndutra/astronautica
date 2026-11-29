@@ -6,7 +6,7 @@
    · embaixo, os períodos de fato registrados no Cheguei (46);
    · losangos nos minutos dos registros do dia e dos toques da concha;
    · o meridiano marca o agora.
-   O botão de expandir/recolher e o Diário de Bordo ficam no próprio mar (o #rod-bar morava no #mt-enc,
+   O botão de expandir/recolher fica no próprio mar (a Clepsidra é só navegação: sem vínculo com o Diário de Bordo) (o #rod-bar morava no #mt-enc,
    que está oculto no Posto, e o rodapé não abria mais). Expandido, o rodapé mostra a Clepsidra completa
    (clTimelineHTML, 49) logo acima das ondas, no mesmo azul: é o próprio mar que cresce para cima,
    com a mesma escala e os mesmos dados da linha. Mar e Clepsidra são uma coisa só. */
@@ -35,7 +35,7 @@ function lmRail(){var a=opMin(),X=lmDados(),h='';
  var lbl=X.P.length+' blocos · '+X.E.length+' compromissos · '+X.R.length+' períodos registrados · '+X.D.length+' pontos';
  return '<div class="lm-rail" role="img" aria-label="Linha do dia: '+esc(lbl)+'">'+h+'</div><i class="lm-agora" style="left:'+lmPct(a)+'%"></i>';}
 function lmCtl(){var r=document.getElementById('rod-apps'),on=!!(r&&r.classList.contains('aberto'));
- return '<div class="lm-ctl"><button type="button" data-lm-bordo title="Ficha do Personagem, Registros do Dia e Diário do Semideus">Diário de Bordo</button>'+
+ return '<div class="lm-ctl">'+
   '<button type="button" class="lm-ico" data-lm-exp aria-controls="rod-corpo" aria-expanded="'+on+'" aria-label="'+(on?'Recolher a Clepsidra':'Expandir a Clepsidra')+'" title="'+(on?'Recolher a Clepsidra':'Expandir a Clepsidra')+'">'+
   '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+(on?'M6 9l6 6 6-6':'M6 15l6-6 6 6')+'"/></svg></button></div>';}
 /* Mesmo conteúdo do 30, com oito fases e a linha por cima */
