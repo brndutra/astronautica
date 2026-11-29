@@ -83,6 +83,9 @@ html body.ci-open #ci-tabs { background: #0d394d }
   font-size: 11px;
 }
 #argo-mar.ci-strip .cl-actions button {
+  flex: 0 0 auto;
+  width: auto !important;
+  margin: 0 !important;
   background: #113a50;
   color: #fff2d3;
 }
