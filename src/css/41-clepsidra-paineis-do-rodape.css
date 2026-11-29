@@ -239,7 +239,7 @@ html body.ci-open #rod-apps #lm-clep #ci-mission {
 #ci-periodos #rod-pan label {display:flex;flex-direction:column;gap:3px}
 #ci-periodos #rod-pan label input {margin:0!important}
 #ci-periodos #rod-pan .rp-n {grid-column:1/-1;margin:0}
-.ci-linha-detalhe>summary {cursor:pointer;padding:8px 10px}
+#lm-clep .ci-linha-detalhe {margin-bottom:14px}
 @media(max-width:800px){
   #ci-hoje {grid-template-columns:1fr}
   #ci-hoje .hj-c+.hj-c {border-left:0;border-top:1px solid #b9c8c9}

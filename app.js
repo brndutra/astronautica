@@ -16990,8 +16990,7 @@ function renderPlan(panel){
  }).join(''));
  var count=pzReg().filter(function(r){return r.d===hoje();}).length;
  panel.querySelector('[data-ci-registros]').textContent=count?'Registros ('+count+')':'Registros';
- var detail=panel.querySelector('.ci-linha-detalhe');
- if(detail.open)updateHTML(detail.lastElementChild,clTimelineHTML());
+ updateHTML(panel.querySelector('.ci-linha-detalhe'),clTimelineHTML());
 }
 function refresh(){try{
 var rod=document.getElementById('rod-apps');
@@ -17017,13 +17016,12 @@ var planPanel=document.getElementById('lm-clep');
 if(!planPanel){
  planPanel=document.createElement('section');
  planPanel.id='lm-clep';
- planPanel.innerHTML='<form id="ci-mission"></form><section id="ci-rotina" aria-label="Programação de hoje">'+
+ planPanel.innerHTML='<div class="ci-linha-detalhe"></div><form id="ci-mission"></form><section id="ci-rotina" aria-label="Programação de hoje">'+
   '<div class="ci-toques"></div><div class="ci-toque-bar"><span class="ci-proximo"></span><button type="button" data-ci-toques aria-expanded="false">Ajustar toques</button></div>'+
   '<div class="ci-editor-toques" hidden></div><div id="ci-hoje" class="hj-grade"></div></section>'+
   '<div id="ci-periodos"><div class="ci-registro-bar"><button type="button" data-brg="sem">Semana</button><button type="button" data-brg="mes">Mês</button>'+
   '<form data-ci-registro><input name="t" maxlength="400" required placeholder="O que aconteceu agora?" aria-label="Anotação rápida"><button type="submit">Registrar</button></form>'+
-  '<button type="button" data-ci-registros>Registros</button><span class="ci-status" role="status"></span></div></div>'+
-  '<details class="ci-linha-detalhe"><summary>Linha do dia em detalhe</summary><div></div></details>';
+  '<button type="button" data-ci-registros>Registros</button><span class="ci-status" role="status"></span></div></div>';
  wr.prepend(planPanel);
 }
 if(open&&tab==='plano'){renderPlan(planPanel);renderMission();}
