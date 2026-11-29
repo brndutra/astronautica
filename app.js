@@ -16963,7 +16963,17 @@ arLiga=function(k){var A=arD(),same=A.at&&A.at.a===k;arPara();if(!same)A.at={a:k
 function mountAreas(){var host=document.getElementById('cf-registros-dia');if(!host||host.hidden)return;var w=document.getElementById('ci-areas');if(!w){w=document.createElement('section');w.id='ci-areas';w.innerHTML='<h4>Áreas · tempo dedicado</h4><div class="ci-area"></div><div class="ci-hist"></div>';host.prepend(w);}
 var c=w.querySelector('.ci-area'),h=areaHTML();if(c._h!==h){c.innerHTML=h;c._h=h;}var l=w.querySelector('.ci-hist');if(!l.contains(document.activeElement)){h=history(day||hoje());if(l._h!==h){l.innerHTML=h;l._h=h;}}}
 function updateHTML(node,html){
- if(node._h!==html&&!node.contains(document.activeElement)){node.innerHTML=html;node._h=html;}
+ if(node._h===html)return;
+ var focused=node.contains(document.activeElement)?document.activeElement:null;
+ if(focused&&focused.matches('input,textarea,select'))return;
+ var keys=focused&&focused.matches('button')?Object.keys(focused.dataset):[];
+ node.innerHTML=html;node._h=html;
+ if(keys.length){
+  var replacement=Array.from(node.querySelectorAll('button')).find(function(button){
+   return keys.every(function(key){return button.dataset[key]===focused.dataset[key];});
+  });
+  if(replacement)replacement.focus({preventScroll:true});
+ }
 }
 function renderPlan(panel){
  var R=rtD(),enabled=R.toques.filter(function(t){return t.on;}).sort(function(x,y){return rtMin(x.h)-rtMin(y.h);});
