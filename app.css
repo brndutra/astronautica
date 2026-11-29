@@ -7250,21 +7250,84 @@ html body #modo-op>.op-lat-d.pz .pa-nav button{display:inline-flex!important;ali
 @media (max-width:700px){#modo-op .op-top .pz-clima small{display:none}}
 #modo-op .op-top .op-k:has(.pz-ceu){display:flex!important;width:max-content;align-items:center;flex-wrap:wrap;gap:2px}
 #modo-op #pz-ini #hero-box .orb-mural{zoom:.84;overflow:hidden}
-/* O mar e a amurada permanecem na base; os painéis abrem acima do rodapé. */
+/* O casco encabeça a vista expandida; a Linha do Mar permanece na base. */
 body {
-  --ci-sea-height: var(--a-mar-h, 160px);
   --ci-tabs-height: 45px;
-  --ci-panel-height: clamp(64px, calc(100dvh - var(--ci-sea-height) - 100px - var(--ci-tabs-height) - 64px), 340px);
 }
-#ci-tabs button{cursor:pointer;width:auto!important;margin:0!important;border:1px solid #c6a265!important;color:#fff2cf!important;background:#17475f!important;padding:4px 12px!important;font:600 12px Georgia,serif!important;border-radius:3px!important}
 #ci-tabs,#ci-mission{display:none!important}
-html body.ci-open #rod-apps#rod-apps.rod{z-index:340!important}
+html body.ci-open {overflow:hidden!important}
+html body.ci-open #rod-apps#rod-apps.rod {
+  position:fixed!important;
+  inset:0!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  width:100%!important;
+  max-width:none!important;
+  height:auto!important;
+  max-height:none!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  background:#103e54!important;
+  z-index:340!important;
+}
+html body.ci-open #rod-apps#rod-apps > .rod-top {
+  flex:none;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  z-index:4;
+}
+html body.ci-open #rod-apps#rod-apps > .rod-top .cr-pop,
+html body.ci-open #rod-apps#rod-apps > .rod-top #fer-w .fer-menu {
+  top:calc(100% + 8px)!important;
+  bottom:auto!important;
+}
 html body.ci-open #rod-apps#rod-apps>:not(#argo-mar):not(.rod-top):not(#ci-tabs):not(.wrap){display:none!important}
-html body.ci-open #ci-tabs{display:flex!important;position:relative;flex:0 0 var(--ci-tabs-height);z-index:1;justify-content:space-between;align-items:center;gap:8px;height:var(--ci-tabs-height);padding:4px clamp(8px,3vw,42px);background:#0d394d;border-bottom:1px solid #c6a265;box-sizing:border-box}
-#ci-tabs :is(.ci-pane-tabs,.ci-plan-tools){display:flex;align-items:center;gap:4px}
-#ci-tabs .ci-pane-tabs button{min-width:min(14vw,150px);font-size:14px!important;padding:7px 10px!important}
-#ci-tabs button[aria-selected=true]{background:#e8d4a2!important;color:#244657!important}
-html body.ci-open .wrap.wrap{display:block!important;visibility:visible!important;position:relative!important;inset:auto!important;z-index:1!important;width:100%!important;max-width:none!important;height:var(--ci-panel-height)!important;flex:0 0 var(--ci-panel-height);max-height:none!important;zoom:1!important;transform:none!important;margin:0!important;padding:12px clamp(10px,3vw,42px) 24px!important;overflow-x:hidden!important;overflow-y:auto!important;box-sizing:border-box!important;background:linear-gradient(180deg,#286579,#16475f)!important;border:0!important}
+html body.ci-open #ci-tabs {
+  display:flex!important;
+  position:relative;
+  flex:0 0 var(--ci-tabs-height);
+  z-index:1;
+  justify-content:center;
+  align-items:end;
+  height:var(--ci-tabs-height);
+  padding:0 8px;
+  background:linear-gradient(#1e586c,#103446);
+  border-bottom:1px solid #c6a265;
+  box-sizing:border-box;
+}
+#ci-tabs .ci-pane-tabs {
+  display:flex;
+  align-items:end;
+  gap:clamp(3px,1vw,12px);
+}
+#ci-tabs .ci-pane-tabs button {
+  min-width:min(15vw,156px);
+  width:auto!important;
+  min-height:32px;
+  margin:0!important;
+  padding:6px 14px!important;
+  border:1px solid #81acb6;
+  border-bottom:0;
+  border-radius:10px 10px 0 0;
+  background:#123e51!important;
+  color:#ffefcb!important;
+  font:700 14px/1.15 Georgia,serif!important;
+  text-align:center;
+  cursor:pointer;
+}
+#ci-tabs button:hover {background:#245c71!important}
+#ci-tabs button[aria-selected=true] {
+  border-color:#e8d4a2;
+  background:linear-gradient(#f2dfaa,#d3b575)!important;
+  color:#193e50!important;
+}
+#ci-tabs button:focus-visible {outline:2px solid #f5d48a;outline-offset:2px}
+html body.op-on #rod-apps#rod-apps #rod-reg .cr-p .cr-lb {
+  flex-direction:column!important;
+}
+html body.ci-open .wrap.wrap{display:block!important;visibility:visible!important;position:relative!important;inset:auto!important;z-index:1!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;flex:1 1 0;max-height:none!important;zoom:1!important;transform:none!important;margin:0!important;padding:12px clamp(10px,3vw,42px) 24px!important;overflow-x:hidden!important;overflow-y:auto!important;box-sizing:border-box!important;background:linear-gradient(180deg,#286579,#16475f)!important;border:0!important}
 html body.ci-open .wrap::before,html body.ci-open .wrap::after{display:none!important}
 html body.ci-open .wrap>:not(#hero-box):not(.tb):not(.rt):not(#rt-base):not(#lm-clep){display:none!important}
 html body.ci-open .wrap>#hero-box{display:none!important}
