@@ -179,7 +179,7 @@ function clAbreRegistros(){
  try{fcAbreDlg();}catch(e){CL_IR=null;return;}
  setTimeout(function(){if(CF.chave){var p=document.getElementById('cf-registros-dia');if(p)p.scrollIntoView({behavior:'smooth',block:'start'});}},180);
 }
-function clTimelineHTML(logged){
+function clTimelineHTML(logged,marine){
  var hj=hoje(),a=opMin(),B=[],E=[],D=[],tot=0;
  try{B=tbkDoDia(hj).map(function(x){var b={i:x.i,f:x.f,t:x.t||'Bloco',tip:clHM(x.i)+'–'+clHM(x.f)+' · '+x.t};tot+=Math.max(0,x.f-x.i);return b;});}catch(e){}
  try{agDoDia(hj).forEach(function(x){
@@ -191,10 +191,10 @@ function clTimelineHTML(logged){
  });}catch(e){}
  B=clLane(B);E=clLane(E);
  var diary=clLane(logged||[]);
- var diaryHeight=diary.length?Math.max(56,30+(Math.max.apply(null,diary.map(function(x){return x.lane;}))+1)*22):48;
+ var diaryHeight=diary.length?Math.max(56,30+(Math.max.apply(null,diary.map(function(x){return x.lane;}))+1)*22):(marine?30:48);
  var diaryBars=diary.map(function(x){return clBarHTML(x,'diario');}).join('');
- var planHeight=Math.max(56,12+(B.length?Math.max.apply(null,B.map(function(x){return x.lane;}))+1:1)*22);
- var agHeight=Math.max(56,12+(E.length?Math.max.apply(null,E.map(function(x){return x.lane;}))+1:1)*22);
+ var planHeight=Math.max(marine?32:56,(marine?8:12)+(B.length?Math.max.apply(null,B.map(function(x){return x.lane;}))+1:1)*22);
+ var agHeight=Math.max(marine?32:56,(marine?8:12)+(E.length?Math.max.apply(null,E.map(function(x){return x.lane;}))+1:1)*22);
  var plan=B.map(function(x){return clBarHTML(x,'plano');}).join('');
  var agenda=E.map(function(x){return clBarHTML(x,'agenda');}).join('');
  try{rtD().toques.forEach(function(x){if(x.on)D.push({m:rtMin(x.h),h:x.h,t:x.n,k:'toque'});});}catch(e){}
@@ -210,12 +210,19 @@ function clTimelineHTML(logged){
  var nowLabel=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
  var prox='';try{var p=rtProx();if(p)prox='próximo toque · '+p.h+' · '+p.n;}catch(e){}
  var icon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 3h10M11 29h10M12 3c0 6 4 7 4 13s-4 7-4 13M20 3c0 6-4 7-4 13s4 7 4 13" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12.5 9h7M12.5 23h7" stroke="currentColor" stroke-width="1.3"/><path d="M13 10c.5 3 2 3.5 3 6 1-2.5 2.5-3 3-6M13 22c.5-3 2-3.5 3-6 1 2.5 2.5 3 3 6" fill="currentColor" opacity=".22"/></svg>';
- return '<section class="cl-card"><header class="cl-head"><span class="cl-emblem">'+icon+'</span><div class="cl-title"><small>INSTRUMENTO DE BORDO</small><b>Clepsidra</b><span>Plano de Navegação · '+esc(nowLabel)+'</span></div><div class="cl-actions"><button type="button" data-cl-agenda>Agenda</button><button type="button" data-cl-open>Registros do Dia</button><button type="button" class="cl-casco" data-cl-quick>Casco · anotar</button></div></header>'+
+ var waves=marine?'<div class="cl-water rg-ol">'+['00','03'].concat(TD_H).map(function(hour){
+  var start=Number(hour)*60,end=start+180;
+  var name=start<360?'Madrugada':tdFaixaNome(hour);
+  var status=a>=end?' passou':a>=start?' agora':'';
+  return '<div class="rg-li'+status+'"'+(status===' agora'?' aria-current="time"':'')+' title="'+clHM(start)+'–'+clHM(end)+' · '+esc(name)+'"><small>'+esc(name)+'</small></div>';
+ }).join('')+'</div>':'';
+ return '<section class="cl-card"><header class="cl-head"><span class="cl-emblem">'+icon+'</span><div class="cl-title"><small>Clepsidra · Rota da Travessia</small><b>'+(marine?'Plano de Navegação':'Clepsidra')+'</b><span>'+esc(marine?prox||nowLabel:'Plano de Navegação · '+nowLabel)+'</span></div><div class="cl-actions"><button type="button" data-cl-agenda>Agenda</button><button type="button" data-cl-open>Registros do Dia</button><button type="button" class="cl-casco" data-cl-quick>Casco · anotar</button>'+(marine?marine.toggle:'')+'</div></header>'+
   '<div class="cl-stats"><span><b>'+blockCount+'</b> blocos planejados</span><span><b>'+hours+' h</b> de duração</span><span><b>'+evCount+'</b> compromissos</span><span><b>'+D.length+'</b> pontos registrados</span></div>'+
+  '<div class="cl-chart"><div class="cl-surface">'+waves+
   '<div class="cl-axis"><span></span><div class="cl-ticks">'+ticks+'</div></div>'+
   '<div class="cl-tracks"><div class="cl-track"><span class="cl-track-label">NAVEGAÇÃO</span><div class="cl-trackbar cl-plan" style="height:'+planHeight+'px">'+(plan||'<em class="cl-track-empty">sem blocos planejados</em>')+'</div></div>'+
   '<div class="cl-track"><span class="cl-track-label">AGENDA</span><div class="cl-trackbar cl-events" style="height:'+agHeight+'px">'+(agenda||'<em class="cl-track-empty">sem compromissos com duração</em>')+'</div></div>'+
-  '<div class="cl-track"><span class="cl-track-label">DIÁRIO</span><div class="cl-trackbar cl-points" style="height:'+diaryHeight+'px">'+(diaryBars+dots||'<em class="cl-track-empty">sem registros</em>')+'</div></div>'+mer+'</div>'+
+  '<div class="cl-track"><span class="cl-track-label">DIÁRIO</span><div class="cl-trackbar cl-points" style="height:'+diaryHeight+'px">'+(diaryBars+dots||'<em class="cl-track-empty">sem registros</em>')+'</div></div></div>'+mer+'</div></div>'+
   '<footer class="cl-foot"><span class="cl-now-label"><i></i> MERIDIANO · '+clHM(a)+'</span><span>'+(prox?esc(prox):'o tempo do dia, em uma só rota')+'</span><span class="cl-legend"><i class="pl"></i> plano <i class="ag"></i> agenda <i class="pt"></i> ponto</span></footer></section>';
 }
 /* Substitui apenas a renderização da Clepsidra; os demais cartões e comandos do Posto permanecem iguais. */
