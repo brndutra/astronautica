@@ -73,3 +73,29 @@
 #fo table.classif td .st,#fo .prot .pauto{display:inline-block!important;width:auto!important;max-width:100%}
 #fo .prot .pauto{flex-basis:auto}
 #fo .prot .pcab>.k6{display:none!important}
+
+/* ===== A ficha é o próprio folheto: sem a moldura escura em volta =====
+   O papel flutua sobre o fundo escurecido do diálogo; o cabeçalho e os botões
+   ficam impressos no topo do papel, e o ✕ fica no canto do folheto. */
+html body #fo{--fo-papel:#f7efdc;--fo-tinta:#2a2418;--fo-ac:#9a4a30;--fo-linha:rgba(120,85,45,.38);
+ gap:0;padding:0;background:var(--fo-papel);border-radius:3px;
+ box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 28px 70px rgba(0,0,0,.55),0 6px 16px rgba(0,0,0,.25)}
+html body.tv #fo{--fo-papel:#f3efe6;--fo-ac:#b3262d;background:var(--fo-papel)}
+html body.eg #fo{--fo-papel:#fbf3dc;--fo-ac:#2a4c86;background:var(--fo-papel)}
+html body #fo .fo-cab{align-items:center;padding:14px 64px 12px 22px;border-bottom:1px dashed var(--fo-linha);color:var(--fo-tinta)}
+html body #fo .fo-k,html body:is(.tv,.eg) #fo .fo-k{color:var(--fo-ac)}
+html body #fo .fo-cab b{color:var(--fo-tinta);font-size:24px}
+html body #fo .fo-ac{gap:6px}
+html body #fo .fo-ac button{padding:6px 12px!important;border:1px solid var(--fo-linha)!important;border-radius:999px!important;background:transparent!important;color:var(--fo-tinta)!important;font:600 12px Georgia,serif!important}
+html body #fo .fo-ac button:hover{border-color:var(--fo-ac)!important;background:rgba(120,85,45,.08)!important;color:var(--fo-ac)!important}
+html body #fo .fo-ac button[data-fodiario]{border-color:var(--fo-ac)!important;background:var(--fo-ac)!important;color:#fbf3df!important}
+html body #fo .fo-ac button[data-fovira]{color:var(--fo-tinta)!important}
+html body #fo .fo-ac button[data-fovira][aria-pressed="true"]{border-color:var(--fo-ac)!important;background:rgba(120,85,45,.1)!important;color:var(--fo-ac)!important}
+/* as dobras são o mesmo papel: sem fundo nem sombra próprios */
+html body #fo .fo-dobras{background:transparent!important;box-shadow:none!important;border-radius:0}
+/* orelha dobrada no canto de baixo do papel (o fundo transparente deixa ver o escurecido) */
+html body #fo .fo-dobras::after{top:auto;bottom:0;right:0;width:30px;height:30px;background:linear-gradient(315deg,transparent 50%,rgba(120,85,45,.25) 50%,rgba(120,85,45,.12))!important;box-shadow:none}
+/* ✕ no canto do folheto, no traço da tinta */
+#fc-dlg.lv-aberta:has(#fo:not([hidden])) .fc-x{position:absolute;float:none;top:14px;right:16px;margin:0;width:32px;height:32px;border:1px solid var(--fo-linha,rgba(120,85,45,.38));background:transparent;color:#2a2418;font-size:14px;box-shadow:none}
+#fc-dlg.lv-aberta:has(#fo:not([hidden])) .fc-x:hover{background:rgba(120,85,45,.08)}
+@media (max-width:880px){html body #fo .fo-cab{padding:14px 56px 12px 16px}html body #fo .fo-ac{justify-content:flex-start}}
