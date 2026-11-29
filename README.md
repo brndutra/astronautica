@@ -15,7 +15,7 @@ Planner pessoal gamificado, inspirado na Argonáutica: convés do dia (rota, foc
 
 ## Publicação
 
-O projeto na Vercel está ligado a este repositório: cada push na `main` publica sozinho. Não há etapa de build.
+Os projetos `astronautica` e `astronautica-i67c` da Vercel estão ligados a este repositório e publicam a branch `unificado`. O comando de build é `python3 build.py`: ele reúne `src/css/*.css` em `app.css`, `src/app/*.js` em `app.js` e atualiza os identificadores de cache no `index.html`. Para conferir localmente, use `python3 build.py --check`; para regenerar, `python3 build.py`.
 
 ## Tesouro (finanças)
 
