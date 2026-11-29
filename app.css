@@ -6893,9 +6893,9 @@ body.eg #cf-dlg-c .cl-section-head>div>span,body.eg #cf-dlg-c #cf-diario .cf-dh 
 #fo table.classif td .st,#fo .prot .pauto{display:inline-block!important;width:auto!important;max-width:100%}
 #fo .prot .pauto{flex-basis:auto}
 #fo .prot .pcab>.k6{display:none!important}
-/* O mesmo Plano de Navegação acompanha a superfície marítima nas duas posições. */
-body { --ci-sea-height: min(248px, 42svh) }
-html body #rod-apps.rod{position:fixed!important;left:0!important;right:0!important;bottom:0!important;padding-bottom:var(--ci-sea-height)!important}
+/* O mar e a amurada permanecem na base; os painéis abrem acima do rodapé. */
+body { --ci-sea-height: min(248px, 42svh); --ci-tabs-height: 45px }
+html body #rod-apps#rod-apps.rod{position:fixed!important;left:0!important;right:0!important;bottom:0!important;padding-bottom:var(--ci-sea-height)!important}
 html body #rod-apps#rod-apps #argo-mar.ci-strip{display:block!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;height:var(--ci-sea-height)!important;padding:4px clamp(8px,2vw,28px)!important;box-sizing:border-box!important;background:linear-gradient(180deg,#092f43,#164c62 65%,#126278)!important;border-top:2px solid #d5b36e!important;color:#fff4d8!important;overflow:auto!important;z-index:4!important}
 html body.tv #rod-apps#rod-apps #argo-mar.ci-strip{background:linear-gradient(#476c75,#173b4b)!important}
 html body.eg #rod-apps#rod-apps #argo-mar.ci-strip{background:linear-gradient(#337f91,#153c5d)!important}
@@ -6904,14 +6904,13 @@ html body.eg #rod-apps#rod-apps #argo-mar.ci-strip{background:linear-gradient(#3
 html body #hero-box .bn-telas,html body #hero-box #tpl-a{display:none!important}
 html body.ci-open{overflow:hidden!important}
 html body.ci-open #modo-op{visibility:hidden!important;pointer-events:none!important}
-html body.ci-open #rod-apps#rod-apps.rod{position:fixed!important;top:0!important;bottom:auto!important;height:var(--ci-sea-height)!important;padding:0!important;z-index:340!important;background:#17475f!important;animation:ci-rise .38s cubic-bezier(.2,.7,.3,1) both}
-html body.ci-open #rod-apps#rod-apps .rod-top,html body.ci-open #rod-apps#rod-apps>:not(#argo-mar){display:none!important}
-html body.ci-open #rod-apps#rod-apps #argo-mar.ci-strip{top:0!important;bottom:auto!important}
-@keyframes ci-rise{from{transform:translateY(calc(100vh - var(--ci-sea-height)))}to{transform:translateY(0)}}
-html body.ci-open #ci-tabs{display:flex!important;position:fixed;top:var(--ci-sea-height);left:0;right:0;z-index:339;justify-content:center;align-items:center;gap:4px;height:45px;background:#17475f;border-bottom:1px solid #c6a265;box-sizing:border-box}
-#ci-tabs button{min-width:min(20vw,170px);font-size:15px!important;padding:8px 12px!important}
+html body.ci-open #rod-apps#rod-apps.rod{z-index:340!important}
+html body.ci-open #rod-apps#rod-apps>:not(#argo-mar):not(.rod-top){display:none!important}
+html body.ci-open #ci-tabs{display:flex!important;position:fixed;top:0;left:0;right:0;z-index:339;justify-content:space-between;align-items:center;gap:8px;height:var(--ci-tabs-height);padding:4px clamp(8px,3vw,42px);background:#0d394d;border-bottom:1px solid #c6a265;box-sizing:border-box}
+#ci-tabs :is(.ci-pane-tabs,.ci-plan-tools){display:flex;align-items:center;gap:4px}
+#ci-tabs .ci-pane-tabs button{min-width:min(14vw,150px);font-size:14px!important;padding:7px 10px!important}
 #ci-tabs button[aria-selected=true]{background:#e8d4a2!important;color:#244657!important}
-html body.ci-open .wrap.wrap{display:block!important;visibility:visible!important;position:fixed!important;inset:calc(var(--ci-sea-height) + 45px) 0 0!important;z-index:337!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;zoom:1!important;transform:none!important;margin:0!important;padding:12px clamp(10px,3vw,42px) 24px!important;overflow:auto!important;box-sizing:border-box!important;background:linear-gradient(180deg,#286579,#16475f)!important;animation:ci-content .38s cubic-bezier(.2,.7,.3,1) both;border:0!important}
+html body.ci-open .wrap.wrap{display:block!important;visibility:visible!important;position:fixed!important;inset:var(--ci-tabs-height) 0 var(--a-rodh,calc(var(--ci-sea-height) + 100px))!important;z-index:337!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;zoom:1!important;transform:none!important;margin:0!important;padding:12px clamp(10px,3vw,42px) 24px!important;overflow:auto!important;box-sizing:border-box!important;background:linear-gradient(180deg,#286579,#16475f)!important;animation:ci-content .38s cubic-bezier(.2,.7,.3,1) both;border:0!important}
 @keyframes ci-content{from{transform:translateY(80vh)}to{transform:none}}
 html body.ci-open .wrap::before,html body.ci-open .wrap::after{display:none!important}
 html body.ci-open .wrap>:not(#hero-box):not(.tb):not(.rt):not(#rt-base){display:none!important}
@@ -6943,7 +6942,7 @@ html body.ci-open[data-ci-tab=mural] #ci-mission{display:block!important;margin:
 #ci-areas .ci-totals span{padding:4px 6px;border-left:3px solid;background:#fff}
 #ci-areas .ci-history{display:grid;gap:4px;margin-top:8px;max-height:180px;overflow:auto;font-size:12px}
 @media(max-width:650px){#ci-mission .ci-priorities{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){html body.ci-open #rod-apps#rod-apps.rod,html body.ci-open .wrap.wrap{animation:none!important}}
+@media(prefers-reduced-motion:reduce){html body.ci-open .wrap.wrap{animation:none!important}}
 
 html body.ci-open:not([data-ci-tab=rast]) .wrap :is(.rt, #rt-base) {
   display: none !important;
@@ -6959,7 +6958,6 @@ html body.ci-open .wrap.wrap {
   background: url("img/acampamento/ra-nilo-ondas.svg?v=1") bottom / auto 120px repeat-x,
     linear-gradient(155deg,#114c63,#082c40 68%,#103e56) !important;
 }
-html body.ci-open #ci-tabs { background: #0d394d }
 #argo-mar.ci-strip .cl-card {
   --cl-paper: #123d54;
   --cl-line: #ac8b57;
@@ -6977,14 +6975,21 @@ html body.ci-open #ci-tabs { background: #0d394d }
   color: #f0d9ad;
   font-size: 11px;
 }
-#argo-mar.ci-strip .cl-actions button {
-  flex: 0 0 auto;
+#argo-mar.ci-strip [data-ci-toggle] {
+  position: absolute;
+  top: 9px;
+  right: clamp(8px,2vw,28px);
+  z-index: 6;
   width: auto !important;
   margin: 0 !important;
-  background: #113a50;
+  padding: 5px 12px;
   color: #fff2d3;
+  background: #113a50;
+  border: 1px solid #ac8b57;
+  border-radius: 4px;
+  cursor: pointer;
 }
-#argo-mar.ci-strip .cl-actions :is(button:hover,.cl-casco) {
+#argo-mar.ci-strip [data-ci-toggle]:is(:hover,:focus-visible) {
   background: #edcb85;
   color: #132f42;
 }
@@ -7000,7 +7005,7 @@ html body.ci-open #ci-tabs { background: #0d394d }
 #argo-mar.ci-strip .cl-meridiano b { background: #edcb85; color: #132f42 }
 
 /* Encosta o friso central nas pontas do casco usando a mesma escala vertical. */
-html body.op-on:not(.tv):not(.eg):not(.ci-open) #rod-apps#rod-apps.rod {
+html body.op-on:not(.tv):not(.eg) #rod-apps#rod-apps.rod {
   background: transparent !important;
 }
 @media (min-width: 901px) {
@@ -7021,7 +7026,7 @@ html body.op-on:not(.tv):not(.eg):not(.ci-open) #rod-apps#rod-apps.rod {
 }
 
 #argo-mar.ci-strip .cl-card { --ci-label: 84px }
-#argo-mar.ci-strip .cl-head { padding-bottom: 4px }
+#argo-mar.ci-strip .cl-head { grid-template-columns: 40px minmax(0,1fr); padding: 0 100px 4px 0 }
 #argo-mar.ci-strip .cl-stats { padding: 4px 0; gap: 5px 14px }
 #argo-mar.ci-strip .cl-foot { padding-top: 4px }
 #argo-mar.ci-strip .cl-axis,
@@ -7061,8 +7066,8 @@ html body #rod-apps#rod-apps #argo-mar.ci-strip .cl-water small {
 }
 #argo-mar.ci-strip :is(.cl-axis,.cl-tracks) { position: relative }
 @media (max-width: 650px) {
-  body { --ci-sea-height: min(264px, 38svh) }
+  body { --ci-sea-height: min(248px, 38svh); --ci-tabs-height: 76px }
+  html body.ci-open #ci-tabs { flex-direction: column; justify-content: center }
+  #ci-tabs .ci-pane-tabs button { min-width: 0; font-size: 12px !important }
   #argo-mar.ci-strip .cl-card { --ci-label: 64px }
-  #argo-mar.ci-strip .cl-actions { justify-content: flex-start }
-  #argo-mar.ci-strip .cl-actions button { min-height: 30px }
 }

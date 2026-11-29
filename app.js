@@ -16132,7 +16132,8 @@ function clTimelineHTML(logged,marine){
   var status=a>=end?' passou':a>=start?' agora':'';
   return '<div class="rg-li'+status+'"'+(status===' agora'?' aria-current="time"':'')+' title="'+clHM(start)+'–'+clHM(end)+' · '+esc(name)+'"><small>'+esc(name)+'</small></div>';
  }).join('')+'</div>':'';
- return '<section class="cl-card"><header class="cl-head"><span class="cl-emblem">'+icon+'</span><div class="cl-title"><small>Clepsidra · Rota da Travessia</small><b>'+(marine?'Plano de Navegação':'Clepsidra')+'</b><span>'+esc(marine?prox||nowLabel:'Plano de Navegação · '+nowLabel)+'</span></div><div class="cl-actions"><button type="button" data-cl-agenda>Agenda</button><button type="button" data-cl-open>Registros do Dia</button><button type="button" class="cl-casco" data-cl-quick>Casco · anotar</button>'+(marine?marine.toggle:'')+'</div></header>'+
+ var actions=marine?'':'<div class="cl-actions"><button type="button" data-cl-agenda>Agenda</button><button type="button" data-cl-open>Registros do Dia</button><button type="button" class="cl-casco" data-cl-quick>Casco · anotar</button></div>';
+ return '<section class="cl-card"><header class="cl-head"><span class="cl-emblem">'+icon+'</span><div class="cl-title"><small>Clepsidra · Rota da Travessia</small><b>'+(marine?'Plano de Navegação':'Clepsidra')+'</b><span>'+esc(marine?prox||nowLabel:'Plano de Navegação · '+nowLabel)+'</span></div>'+actions+'</header>'+
   '<div class="cl-stats"><span><b>'+blockCount+'</b> blocos planejados</span><span><b>'+hours+' h</b> de duração</span><span><b>'+evCount+'</b> compromissos</span><span><b>'+D.length+'</b> pontos registrados</span></div>'+
   '<div class="cl-chart"><div class="cl-surface">'+waves+
   '<div class="cl-axis"><span></span><div class="cl-ticks">'+ticks+'</div></div>'+
@@ -16283,8 +16284,7 @@ function navigationPlan(){
   var start=minute(block.i,b),end=minute(block.f,b),area=arArea(block.a);
   return {i:start,f:end,t:area[1],tip:clHM(start)+'–'+clHM(end)+' · '+area[1]};
  });
- var toggle='<button type="button" data-ci-toggle aria-controls="ci-tabs" aria-expanded="'+open+'">'+(open?'Recolher':'Expandir')+'</button>';
- return clTimelineHTML(logged,{toggle:toggle});
+ return clTimelineHTML(logged,true);
 }
 function daily(){var A=arD(),d=hoje();A.d[d]=A.d[d]||{};var D=A.d[d];D.prioridades=Array.isArray(D.prioridades)?D.prioridades:[];while(D.prioridades.length<3)D.prioridades.push({t:'',min:60});return D;}
 function missionForm(){var D=daily();return '<h2>Definição do dia</h2><label>Missão do Dia<input name="mission" value="'+esc(D.m||'')+'" maxlength="140"></label><div class="ci-priorities">'+D.prioridades.slice(0,3).map(function(p,i){return '<label>Prioridade '+(i+1)+'<input name="p'+i+'" value="'+esc(p.t||'')+'" maxlength="140"><span>Duração (min) <input name="m'+i+'" type="number" min="15" max="240" step="15" value="'+(+p.min||60)+'"></span></label>';}).join('')+'</div><div class="ci-buttons"><button type="submit">Guardar definições</button><button type="submit" value="plan">Gerar blocos disponíveis</button><output></output></div>';}
@@ -16310,17 +16310,31 @@ arPara=function(){var A=arD();if(!A.at)return;var f=Date.now();if(f>A.at.i)A.seg
 arLiga=function(k){var A=arD(),same=A.at&&A.at.a===k;arPara();if(!same)A.at={a:k,i:Date.now(),tema:clTemaAtual()};grava();refresh();};
 function mountAreas(){var host=document.getElementById('cf-registros-dia');if(!host||host.hidden)return;var w=document.getElementById('ci-areas');if(!w){w=document.createElement('section');w.id='ci-areas';w.innerHTML='<h4>Áreas · tempo dedicado</h4><div class="ci-area"></div><div class="ci-hist"></div>';host.prepend(w);}
 var c=w.querySelector('.ci-area'),h=areaHTML();if(c._h!==h){c.innerHTML=h;c._h=h;}var l=w.querySelector('.ci-hist');if(!l.contains(document.activeElement)){h=history(day||hoje());if(l._h!==h){l.innerHTML=h;l._h=h;}}}
-function refresh(){try{var old=document.querySelector('#modo-op .op-areas');if(old)old.remove();var rod=document.getElementById('rod-apps'),m=document.getElementById('argo-mar');if(rod){if(!m){m=document.createElement('div');m.id='argo-mar';rod.appendChild(m);}m.classList.add('ci-strip');m.setAttribute('role','region');m.setAttribute('aria-label','Clepsidra');var h=navigationPlan();if(m._h!==h){
- var focused=m.contains(document.activeElement)?document.activeElement:null;
- var control=focused&&['data-ci-toggle','data-cl-agenda','data-cl-open','data-cl-quick'].find(function(attr){return focused.hasAttribute(attr);});
- var chart=m.querySelector('.cl-chart'),scroll=chart?chart.scrollLeft:0,top=m.scrollTop;
- m.innerHTML=h;m._h=h;
- m.querySelector('.cl-chart').scrollLeft=scroll;
- m.scrollTop=top;
- if(control)m.querySelector('['+control+']').focus({preventScroll:true});
-}}
+function refresh(){try{var old=document.querySelector('#modo-op .op-areas');if(old)old.remove();var rod=document.getElementById('rod-apps'),m=document.getElementById('argo-mar');if(rod){if(!m){m=document.createElement('div');m.id='argo-mar';rod.appendChild(m);}m.classList.add('ci-strip');m.setAttribute('role','region');m.setAttribute('aria-label','Clepsidra');var surface=m.querySelector('.ci-plan-content');
+ if(!surface){
+  m.innerHTML='<button type="button" data-ci-toggle aria-controls="ci-tabs" aria-expanded="false">Expandir</button><div class="ci-plan-content"></div>';
+  surface=m.querySelector('.ci-plan-content');
+ }
+ var toggle=m.querySelector('[data-ci-toggle]');
+ toggle.setAttribute('aria-expanded',String(open));
+ if(toggle.textContent!==(open?'Recolher':'Expandir'))toggle.textContent=open?'Recolher':'Expandir';
+ var h=navigationPlan();
+ if(m._h!==h){
+  var chart=surface.querySelector('.cl-chart'),scroll=chart?chart.scrollLeft:0,top=m.scrollTop;
+  surface.innerHTML=h;m._h=h;
+  surface.querySelector('.cl-chart').scrollLeft=scroll;
+  m.scrollTop=top;
+ }
+}
 var wr=document.querySelector('.wrap');if(wr){
-if(!root){root=document.createElement('nav');root.id='ci-tabs';root.setAttribute('role','tablist');document.body.appendChild(root);}var nav=tabs.map(function(t){return '<button type="button" role="tab" data-ci-tab="'+t[0]+'" aria-selected="'+(tab===t[0])+'">'+t[1]+'</button>';}).join('');if(root._h!==nav){root.innerHTML=nav;root._h=nav;}var hb=document.getElementById('hero-box');if(hb&&!document.getElementById('ci-mission')){var f=document.createElement('form');f.id='ci-mission';hb.prepend(f);}renderMission();}mountAreas();}catch(e){console.warn('Clepsidra:',e);}}
+ if(!root){
+  root=document.createElement('nav');root.id='ci-tabs';root.setAttribute('aria-label','Painéis da Clepsidra');
+  root.innerHTML='<div class="ci-pane-tabs" role="tablist"></div><div class="ci-plan-tools" aria-label="Ferramentas do plano" role="group"><button type="button" data-cl-agenda>Agenda</button><button type="button" data-cl-open>Registros do Dia</button><button type="button" data-cl-quick>Anotar</button></div>';
+  document.body.appendChild(root);
+ }
+ var nav=tabs.map(function(t){return '<button type="button" role="tab" data-ci-tab="'+t[0]+'" aria-selected="'+(tab===t[0])+'">'+t[1]+'</button>';}).join('');
+ if(root._h!==nav){root.querySelector('.ci-pane-tabs').innerHTML=nav;root._h=nav;}
+var hb=document.getElementById('hero-box');if(hb&&!document.getElementById('ci-mission')){var f=document.createElement('form');f.id='ci-mission';hb.prepend(f);}renderMission();}mountAreas();}catch(e){console.warn('Clepsidra:',e);}}
 arPinta=refresh;argoMarPinta=refresh;
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ci-toggle],[data-ci-tab],[data-ci-area],[data-ci-day],[data-ci-arrive]');if(!b)return;e.preventDefault();if(b.hasAttribute('data-ci-toggle')){if(open)close();else view(tab);}else if(b.dataset.ciTab)view(b.dataset.ciTab);else if(b.dataset.ciArea)arLiga(b.dataset.ciArea);else if(b.hasAttribute('data-ci-arrive')){var A=arD(),D=A.d[hoje()]||(A.d[hoje()]={});if(!D.ch){D.ch=arAgoraHM();try{cxDiario('Cheguei no gabinete às '+D.ch+'.');}catch(z){}}if(!A.at||A.at.a!=='gab'){arPara();A.at={a:'gab',i:Date.now(),tema:clTemaAtual()};}grava();refresh();}else{day=dateShift(day||hoje(),+b.dataset.ciDay);refresh();}},true);
 document.addEventListener('change',function(e){if(e.target.matches('[data-ci-date]')){day=e.target.value||hoje();e.target.blur();refresh();}});
