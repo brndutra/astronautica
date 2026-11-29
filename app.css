@@ -6894,24 +6894,27 @@ body.eg #cf-dlg-c .cl-section-head>div>span,body.eg #cf-dlg-c #cf-diario .cf-dh 
 #fo .prot .pauto{flex-basis:auto}
 #fo .prot .pcab>.k6{display:none!important}
 /* O mar e a amurada permanecem na base; os painéis abrem acima do rodapé. */
-body { --ci-sea-height: min(248px, 42svh); --ci-tabs-height: 45px }
+body {
+  --ci-sea-height: min(248px, 42svh);
+  --ci-tabs-height: 45px;
+  --ci-dock-height: var(--a-rodh, calc(var(--ci-sea-height) + 100px));
+  --ci-panel-height: clamp(64px, calc(100dvh - var(--ci-dock-height) - var(--ci-tabs-height) - 64px), 340px);
+}
 html body #rod-apps#rod-apps.rod{position:fixed!important;left:0!important;right:0!important;bottom:0!important;padding-bottom:var(--ci-sea-height)!important}
-html body #rod-apps#rod-apps #argo-mar.ci-strip{display:block!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;height:var(--ci-sea-height)!important;padding:4px clamp(8px,2vw,28px)!important;box-sizing:border-box!important;background:linear-gradient(180deg,#092f43,#164c62 65%,#126278)!important;border-top:2px solid #d5b36e!important;color:#fff4d8!important;overflow:auto!important;z-index:4!important}
+html body #rod-apps#rod-apps #argo-mar.ci-strip{display:block!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;height:var(--ci-sea-height)!important;padding:4px clamp(8px,2vw,28px)!important;box-sizing:border-box!important;background:linear-gradient(180deg,#092f43,#164c62 65%,#126278)!important;border-top:2px solid #d5b36e!important;color:#fff4d8!important;overflow-x:hidden!important;overflow-y:auto!important;z-index:4!important}
 html body.tv #rod-apps#rod-apps #argo-mar.ci-strip{background:linear-gradient(#476c75,#173b4b)!important}
 html body.eg #rod-apps#rod-apps #argo-mar.ci-strip{background:linear-gradient(#337f91,#153c5d)!important}
 #ci-tabs button{cursor:pointer;width:auto!important;margin:0!important;border:1px solid #c6a265!important;color:#fff2cf!important;background:#17475f!important;padding:4px 12px!important;font:600 12px Georgia,serif!important;border-radius:3px!important}
 #ci-tabs,#ci-mission{display:none!important}
 html body #hero-box .bn-telas,html body #hero-box #tpl-a{display:none!important}
-html body.ci-open{overflow:hidden!important}
-html body.ci-open #modo-op{visibility:hidden!important;pointer-events:none!important}
 html body.ci-open #rod-apps#rod-apps.rod{z-index:340!important}
 html body.ci-open #rod-apps#rod-apps>:not(#argo-mar):not(.rod-top){display:none!important}
-html body.ci-open #ci-tabs{display:flex!important;position:fixed;top:0;left:0;right:0;z-index:339;justify-content:space-between;align-items:center;gap:8px;height:var(--ci-tabs-height);padding:4px clamp(8px,3vw,42px);background:#0d394d;border-bottom:1px solid #c6a265;box-sizing:border-box}
+html body.ci-open #ci-tabs{display:flex!important;position:fixed;bottom:calc(var(--ci-dock-height) + var(--ci-panel-height));left:0;right:0;z-index:339;justify-content:space-between;align-items:center;gap:8px;height:var(--ci-tabs-height);padding:4px clamp(8px,3vw,42px);background:#0d394d;border-bottom:1px solid #c6a265;box-sizing:border-box;animation:ci-content .24s ease-out both}
 #ci-tabs :is(.ci-pane-tabs,.ci-plan-tools){display:flex;align-items:center;gap:4px}
 #ci-tabs .ci-pane-tabs button{min-width:min(14vw,150px);font-size:14px!important;padding:7px 10px!important}
 #ci-tabs button[aria-selected=true]{background:#e8d4a2!important;color:#244657!important}
-html body.ci-open .wrap.wrap{display:block!important;visibility:visible!important;position:fixed!important;inset:var(--ci-tabs-height) 0 var(--a-rodh,calc(var(--ci-sea-height) + 100px))!important;z-index:337!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;zoom:1!important;transform:none!important;margin:0!important;padding:12px clamp(10px,3vw,42px) 24px!important;overflow:auto!important;box-sizing:border-box!important;background:linear-gradient(180deg,#286579,#16475f)!important;animation:ci-content .38s cubic-bezier(.2,.7,.3,1) both;border:0!important}
-@keyframes ci-content{from{transform:translateY(80vh)}to{transform:none}}
+html body.ci-open .wrap.wrap{display:block!important;visibility:visible!important;position:fixed!important;inset:auto 0 var(--ci-dock-height)!important;z-index:337!important;width:100%!important;max-width:none!important;height:var(--ci-panel-height)!important;max-height:none!important;zoom:1!important;transform:none!important;margin:0!important;padding:12px clamp(10px,3vw,42px) 24px!important;overflow-x:hidden!important;overflow-y:auto!important;box-sizing:border-box!important;background:linear-gradient(180deg,#286579,#16475f)!important;animation:ci-content .24s ease-out both;border:0!important}
+@keyframes ci-content{from{translate:0 var(--ci-panel-height)}to{translate:0 0}}
 html body.ci-open .wrap::before,html body.ci-open .wrap::after{display:none!important}
 html body.ci-open .wrap>:not(#hero-box):not(.tb):not(.rt):not(#rt-base){display:none!important}
 html body.ci-open .wrap>#hero-box{display:none!important}
@@ -6942,7 +6945,7 @@ html body.ci-open[data-ci-tab=mural] #ci-mission{display:block!important;margin:
 #ci-areas .ci-totals span{padding:4px 6px;border-left:3px solid;background:#fff}
 #ci-areas .ci-history{display:grid;gap:4px;margin-top:8px;max-height:180px;overflow:auto;font-size:12px}
 @media(max-width:650px){#ci-mission .ci-priorities{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){html body.ci-open .wrap.wrap{animation:none!important}}
+@media(prefers-reduced-motion:reduce){html body.ci-open :is(.wrap.wrap,#ci-tabs){animation:none!important}}
 
 html body.ci-open:not([data-ci-tab=rast]) .wrap :is(.rt, #rt-base) {
   display: none !important;
@@ -7004,6 +7007,13 @@ html body.ci-open .wrap.wrap {
 #argo-mar.ci-strip .cl-meridiano { border-color: #edcb85 }
 #argo-mar.ci-strip .cl-meridiano b { background: #edcb85; color: #132f42 }
 
+html body #rod-apps#rod-apps.rod > .rod-top {
+  box-sizing: border-box;
+  align-self: stretch !important;
+  width: 100% !important;
+  max-width: none !important;
+}
+
 /* Encosta o friso central nas pontas do casco usando a mesma escala vertical. */
 html body.op-on:not(.tv):not(.eg) #rod-apps#rod-apps.rod {
   background: transparent !important;
@@ -7037,8 +7047,8 @@ html body.op-on:not(.tv):not(.eg) #rod-apps#rod-apps.rod {
 #argo-mar.ci-strip .cl-axis { padding: 5px 0 31px }
 #argo-mar.ci-strip .cl-track { min-height: 0 }
 #argo-mar.ci-strip .cl-overlay { left: var(--ci-label); top: 21px }
-#argo-mar.ci-strip .cl-chart { overflow-x: auto }
-#argo-mar.ci-strip .cl-surface { min-width: 670px }
+#argo-mar.ci-strip .cl-chart { overflow-x: clip }
+#argo-mar.ci-strip .cl-surface { min-width: 0 }
 html body #rod-apps#rod-apps #argo-mar.ci-strip .cl-water {
   position: absolute;
   inset: 17px 0 0 var(--ci-label);
@@ -7069,5 +7079,14 @@ html body #rod-apps#rod-apps #argo-mar.ci-strip .cl-water small {
   body { --ci-sea-height: min(248px, 38svh); --ci-tabs-height: 76px }
   html body.ci-open #ci-tabs { flex-direction: column; justify-content: center }
   #ci-tabs .ci-pane-tabs button { min-width: 0; font-size: 12px !important }
-  #argo-mar.ci-strip .cl-card { --ci-label: 64px }
+  #argo-mar.ci-strip .cl-card { --ci-label: 57px }
+  #argo-mar.ci-strip .cl-track-label { font-size: 8px; letter-spacing: 0 }
+  html body #rod-apps#rod-apps #argo-mar.ci-strip .cl-water small {
+    font-size: 8px !important;
+    letter-spacing: 0 !important;
+    overflow-wrap: anywhere;
+  }
+  html body #rod-apps#rod-apps #argo-mar.ci-strip .cl-water .rg-li {
+    padding-inline: 1px !important;
+  }
 }

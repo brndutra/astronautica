@@ -16320,9 +16320,8 @@ function refresh(){try{var old=document.querySelector('#modo-op .op-areas');if(o
  if(toggle.textContent!==(open?'Recolher':'Expandir'))toggle.textContent=open?'Recolher':'Expandir';
  var h=navigationPlan();
  if(m._h!==h){
-  var chart=surface.querySelector('.cl-chart'),scroll=chart?chart.scrollLeft:0,top=m.scrollTop;
+  var top=m.scrollTop;
   surface.innerHTML=h;m._h=h;
-  surface.querySelector('.cl-chart').scrollLeft=scroll;
   m.scrollTop=top;
  }
 }
