@@ -7299,3 +7299,32 @@ html body #rod-apps#rod-apps #argo-mar.ci-strip .cl-water small {
   }
   #argo-mar.ci-strip .ci-indicators .cl-now-label { font-size: 9px }
 }
+/* ===== Ficha do Personagem e Diário de Bordo separados (src/app/54-ficha-e-diario-separados.js) ===== */
+/* um não aponta mais para o outro */
+#fo .fo-ac button[data-fodiario],#lv .lv-topo .lv-fo-bt{display:none!important}
+/* o livro só tem as fitas do diário */
+#lv .lv-fita:is([data-lvsec="Diário"],[data-lvsec="Dossiê"],[data-lvsec="Bestiário"],[data-lvsec="Profecia"],[data-lvsec="Reinos"]){display:none!important}
+
+/* nome do diário no topo do livro */
+#lv .lv-topo .lv-nome{display:flex;flex-direction:column;gap:1px;margin-right:auto;padding:0 4px;line-height:1.1;color:#f3e6c8}
+#lv .lv-topo .lv-nome small{font:700 9px var(--mono,monospace);letter-spacing:.18em;text-transform:uppercase;color:#c9a45a}
+#lv .lv-topo .lv-nome b{font:400 22px "IM Fell English",Georgia,serif;letter-spacing:.02em}
+
+/* aba Dossiê do folheto */
+#fo .fo-dossie[hidden]{display:none!important}
+#fo .fo-dossie{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+#fo .fo-dsub{display:flex;flex-wrap:wrap;gap:6px;padding:12px 22px 0}
+#fo .fo-dsub button{width:auto!important;margin:0!important;padding:5px 13px!important;border:1px solid var(--fo-linha)!important;border-radius:999px!important;background:transparent!important;color:var(--fo-tinta)!important;font:600 12.5px Georgia,serif!important;cursor:pointer;box-shadow:none!important}
+#fo .fo-dsub button[hidden]{display:none!important}
+#fo .fo-dsub button[aria-selected="true"]{border-color:var(--fo-ac)!important;background:var(--fo-ac)!important;color:#fbf3df!important}
+#fo .fo-dsub button:not([aria-selected="true"]):hover{background:rgba(120,85,45,.1)!important}
+#fo .fo-dsfolhas{flex:1;min-height:0;overflow-y:auto;padding:4px 22px 22px}
+html body #fo .fo-dsfolhas>.lv-folha{display:none!important}
+html body #fo .fo-dsfolhas>.lv-folha.fd-on{display:block!important;background:transparent!important;box-shadow:none!important;padding:8px 0 0!important;max-height:none!important;overflow:visible!important}
+#fo .fo-dsfolhas>.lv-folha>.lv-num,#fo .fo-dsfolhas>.lv-folha .lv-cap{display:none!important}
+
+@media (max-width:880px){
+ #fo .fo-dsub{flex-wrap:nowrap;overflow-x:auto;padding:10px 12px 0}
+ #fo .fo-dsub button{flex:none}
+ #fo .fo-dsfolhas{padding:4px 12px 16px}
+ #lv .lv-topo .lv-nome b{font-size:18px}}
