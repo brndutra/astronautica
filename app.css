@@ -7250,3 +7250,61 @@ html body #modo-op>.op-lat-d.pz .pa-nav button{display:inline-flex!important;ali
 @media (max-width:700px){#modo-op .op-top .pz-clima small{display:none}}
 #modo-op .op-top .op-k:has(.pz-ceu){display:flex!important;width:max-content;align-items:center;flex-wrap:wrap;gap:2px}
 #modo-op #pz-ini #hero-box .orb-mural{zoom:.84;overflow:hidden}
+/* O mar e a amurada permanecem na base; os painéis abrem acima do rodapé. */
+body {
+  --ci-sea-height: var(--a-mar-h, 160px);
+  --ci-tabs-height: 45px;
+  --ci-panel-height: clamp(64px, calc(100dvh - var(--ci-sea-height) - 100px - var(--ci-tabs-height) - 64px), 340px);
+}
+#ci-tabs button{cursor:pointer;width:auto!important;margin:0!important;border:1px solid #c6a265!important;color:#fff2cf!important;background:#17475f!important;padding:4px 12px!important;font:600 12px Georgia,serif!important;border-radius:3px!important}
+#ci-tabs,#ci-mission{display:none!important}
+html body.ci-open #rod-apps#rod-apps.rod{z-index:340!important}
+html body.ci-open #rod-apps#rod-apps>:not(#argo-mar):not(.rod-top):not(#ci-tabs):not(.wrap){display:none!important}
+html body.ci-open #ci-tabs{display:flex!important;position:relative;flex:0 0 var(--ci-tabs-height);z-index:1;justify-content:space-between;align-items:center;gap:8px;height:var(--ci-tabs-height);padding:4px clamp(8px,3vw,42px);background:#0d394d;border-bottom:1px solid #c6a265;box-sizing:border-box}
+#ci-tabs :is(.ci-pane-tabs,.ci-plan-tools){display:flex;align-items:center;gap:4px}
+#ci-tabs .ci-pane-tabs button{min-width:min(14vw,150px);font-size:14px!important;padding:7px 10px!important}
+#ci-tabs button[aria-selected=true]{background:#e8d4a2!important;color:#244657!important}
+html body.ci-open .wrap.wrap{display:block!important;visibility:visible!important;position:relative!important;inset:auto!important;z-index:1!important;width:100%!important;max-width:none!important;height:var(--ci-panel-height)!important;flex:0 0 var(--ci-panel-height);max-height:none!important;zoom:1!important;transform:none!important;margin:0!important;padding:12px clamp(10px,3vw,42px) 24px!important;overflow-x:hidden!important;overflow-y:auto!important;box-sizing:border-box!important;background:linear-gradient(180deg,#286579,#16475f)!important;border:0!important}
+html body.ci-open .wrap::before,html body.ci-open .wrap::after{display:none!important}
+html body.ci-open .wrap>:not(#hero-box):not(.tb):not(.rt):not(#rt-base):not(#lm-clep){display:none!important}
+html body.ci-open .wrap>#hero-box{display:none!important}
+html body.ci-open .wrap>.tb,html body.ci-open .wrap>.rt,html body.ci-open .wrap>#rt-base{display:none!important}
+html body.ci-open[data-ci-tab=mural] .wrap>#hero-box{display:block!important;position:relative!important;inset:auto!important;width:auto!important;height:auto!important;min-height:0!important;max-width:none!important;margin:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important}
+html body.ci-open[data-ci-tab=mural] #hero-box>.neo-frontao,html body.ci-open[data-ci-tab=mural] #hero-box .vx-hero,html body.ci-open[data-ci-tab=mural] #hero-box>.bn-rod{display:none!important}
+html body.ci-open[data-ci-tab=mural] #hero-box .bn-slot{display:block!important;position:relative!important;inset:auto!important;padding:0!important;margin:0!important;width:auto!important;height:auto!important;background:none!important}
+html body.ci-open[data-ci-tab=mural] #hero-box #tp-friso-bloco{display:block!important;position:relative!important;width:100%!important;margin:10px 0!important;background:#eaf1ef!important;border:1px solid #87acb4!important;color:#173c50!important}
+html body.ci-open[data-ci-tab=prog].tela-prog .wrap.wrap>div.tb.tb:not(#x1):not(#x2):not(#x3):not(#x4),html body.ci-open[data-ci-tab=rast] .wrap.wrap>div.rt.rt,html body.ci-open[data-ci-tab=rast] .wrap.wrap>#rt-base{display:block!important;visibility:visible!important;position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0 0 12px!important;padding:14px!important;box-sizing:border-box!important;background:#e7f0f0!important;color:#183d50!important;border:1px solid #98bec7!important;border-radius:4px!important;box-shadow:none!important;overflow:visible!important}
+html body.ci-open[data-ci-tab=rast] .wrap.wrap>#rt-base{display:flex!important}
+html body.ci-open .wrap>:is(.tb,.rt,#rt-base)::before,html body.ci-open .wrap>:is(.tb,.rt,#rt-base)::after{display:none!important}
+html body.ci-open[data-ci-tab=mural] #ci-mission{display:block!important;margin:0 0 12px;padding:16px;border:1px solid #8bafb9;background:#e7f0f0;color:#15394e;border-radius:4px}
+#ci-mission h2{margin:0 0 10px;font:700 21px Georgia,serif;color:#15394e}
+#ci-mission label{display:flex;flex-direction:column;gap:4px;font:600 12px Georgia,serif}
+#ci-mission input{box-sizing:border-box;width:100%;min-width:0;padding:7px;background:#f9fcfc;border:1px solid #8bafb9;border-radius:3px;color:#15394e}
+#ci-mission .ci-priorities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+#ci-mission .ci-priorities label>span{display:flex;align-items:center;gap:5px}
+#ci-mission .ci-priorities input[type=number]{width:72px}
+#ci-mission .ci-buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+#ci-mission button,#ci-areas button{width:auto!important;margin:0!important;cursor:pointer;padding:6px 10px!important;border:1px solid #7da2ae!important;background:#eef5f6!important;color:#173c50!important;border-radius:4px!important}
+#ci-mission button[value=plan]{background:#17475f!important;color:#fff3d8!important}
+#ci-areas{margin:8px 0 15px;padding:12px;border:1px solid #b9c8c9;border-radius:6px;background:#edf4f4;color:#183d50}
+#ci-areas h4{margin:0 0 8px;font:700 15px Georgia,serif}
+#ci-areas .ci-area-buttons,#ci-areas .ci-totals{display:flex;gap:6px;flex-wrap:wrap}
+#ci-areas button[data-ci-area]{border-left:5px solid var(--area)!important}
+#ci-areas button[aria-pressed=true]{background:var(--area)!important;color:white!important}
+#ci-areas .ci-date{display:flex;gap:8px;align-items:center;margin:12px 0}
+#ci-areas .ci-totals span{padding:4px 6px;border-left:3px solid;background:#fff}
+#ci-areas .ci-history{display:grid;gap:4px;margin-top:8px;max-height:180px;overflow:auto;font-size:12px}
+@media(max-width:650px){#ci-mission .ci-priorities{grid-template-columns:1fr}}
+
+html body.ci-open:not([data-ci-tab=rast]) .wrap :is(.rt, #rt-base) {
+  display: none !important;
+}
+@media (max-width: 650px) {
+  #ci-tabs button { font-size: 11px !important; padding: 5px 6px !important }
+}
+#lm-clep {display:none;margin:0}
+html body.ci-open[data-ci-tab=plano] #rod-apps .wrap>#lm-clep {display:block!important}
+@media(max-width:650px){
+  #ci-tabs .ci-pane-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+  #ci-tabs .ci-pane-tabs button {min-width:0;font-size:11px!important;padding:5px 3px!important}
+}

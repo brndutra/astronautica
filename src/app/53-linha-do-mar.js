@@ -34,9 +34,9 @@ function lmRail(){var a=opMin(),X=lmDados(),h='';
  h+=X.D.filter(function(x){return x.m>=0&&x.m<=1440;}).map(function(x){return '<b class="lm-pt lm-pt-'+x.k+'" style="left:'+lmPct(x.m)+'%" data-lm="'+esc(x.tip)+'" title="'+esc(x.tip)+'"></b>';}).join('');
  var lbl=X.P.length+' blocos · '+X.E.length+' compromissos · '+X.R.length+' períodos registrados · '+X.D.length+' pontos';
  return '<div class="lm-rail" role="img" aria-label="Linha do dia: '+esc(lbl)+'">'+h+'</div><i class="lm-agora" style="left:'+lmPct(a)+'%"></i>';}
-function lmCtl(){var r=document.getElementById('rod-apps'),on=!!(r&&r.classList.contains('aberto'));
+function lmCtl(){var r=document.getElementById('rod-apps'),on=window.lmPainelAtivo?window.lmPainelAtivo():!!(r&&r.classList.contains('aberto'));
  return '<div class="lm-ctl">'+
-  '<button type="button" class="lm-ico" data-lm-exp aria-controls="rod-corpo" aria-expanded="'+on+'" aria-label="'+(on?'Recolher a Clepsidra':'Expandir a Clepsidra')+'" title="'+(on?'Recolher a Clepsidra':'Expandir a Clepsidra')+'">'+
+  '<button type="button" class="lm-ico" data-lm-exp aria-controls="ci-tabs" aria-expanded="'+on+'" aria-label="'+(on?'Recolher a Clepsidra':'Expandir a Clepsidra')+'" title="'+(on?'Recolher a Clepsidra':'Expandir a Clepsidra')+'">'+
   '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+(on?'M6 9l6 6 6-6':'M6 15l6-6 6 6')+'"/></svg></button></div>';}
 /* Mesmo conteúdo do 30, com oito fases e a linha por cima */
 argoMarGR=function(){var hj=hoje(),tb=S.tb||{},a=opMin(),p=Math.max(0,Math.min(100,a/14.4));
@@ -56,27 +56,10 @@ argoMarPinta=(function(f0){return function(){var m=document.getElementById('argo
  m=document.getElementById('argo-mar');if(m&&m._h!==h0){var sc=m.querySelector('.lm-sc');if(sc&&sc.scrollWidth>sc.clientWidth+4){
   if(!LM_CENTROU||x0==null){sc.scrollLeft=Math.max(0,sc.scrollWidth*opMin()/1440-sc.clientWidth/2);LM_CENTROU=true;}else sc.scrollLeft=x0;}}
  return r;};})(argoMarPinta);
-/* Clepsidra completa na versão expandida */
-function lmClep(){var r=document.getElementById('rod-apps'),c=document.getElementById('rod-corpo');if(!r||!c)return;
- var s=document.getElementById('lm-clep'),on=document.body.classList.contains('op-on')&&r.classList.contains('aberto');
- if(!on){if(s)s.hidden=true;return;}
- if(!s){s=document.createElement('section');s.id='lm-clep';s.setAttribute('aria-label','Clepsidra · plano de navegação');}
- if(c.lastElementChild!==s)c.appendChild(s);
- s.hidden=false;var h='';try{h=clTimelineHTML();}catch(e){h='';}
- if(s._h!==h){s.innerHTML=h;s._h=h;}}
-function lmToggle(){var b=document.getElementById('rod-bar'),r=document.getElementById('rod-apps');if(!r)return;
- if(b)b.click();else r.classList.toggle('aberto');
- try{var m=document.getElementById('argo-mar');if(m)m._h=null;argoMarPinta();}catch(e){}
- lmClep();
- if(r.classList.contains('aberto')){var c=document.getElementById('rod-corpo');if(c)c.scrollTop=c.scrollHeight;}}
 function lmTip(el){var w=el.closest('.lm-in');if(!w)return;var t=w.querySelector('.lm-tip');if(!t){t=document.createElement('span');t.className='lm-tip';w.appendChild(t);}
  t.textContent=el.getAttribute('data-lm')||'';var W=w.getBoundingClientRect(),E=el.getBoundingClientRect();
  t.style.left=Math.max(4,Math.min(W.width-4,E.left-W.left+E.width/2))+'px';t.classList.add('on');clearTimeout(LM_T);LM_T=setTimeout(function(){t.classList.remove('on');},3200);}
 document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
- if(t.closest('[data-lm-exp]')){e.preventDefault();lmToggle();return;}
+ if(t.closest('[data-lm-exp]')){e.preventDefault();if(window.lmAlternaPainel)window.lmAlternaPainel();return;}
  if(t.closest('[data-lm-bordo]')){e.preventDefault();try{CL_IR=null;fcAbreDlg();clMountBordo();}catch(z){}return;}
  var m=t.closest('#argo-mar [data-lm]');if(m){lmTip(m);}});
-document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var r=document.getElementById('rod-apps');
- if(r&&r.classList.contains('aberto')&&document.body.classList.contains('op-on')&&!document.querySelector('dialog[open]')){lmToggle();}});
-(function(){var p0=opPinta;opPinta=function(){var r=p0.apply(this,arguments);try{lmClep();}catch(e){}return r;};
- setTimeout(function(){try{var m=document.getElementById('argo-mar');if(m)m._h=null;argoMarPinta();lmClep();}catch(e){}},0);})();

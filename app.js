@@ -16671,9 +16671,9 @@ function lmRail(){var a=opMin(),X=lmDados(),h='';
  h+=X.D.filter(function(x){return x.m>=0&&x.m<=1440;}).map(function(x){return '<b class="lm-pt lm-pt-'+x.k+'" style="left:'+lmPct(x.m)+'%" data-lm="'+esc(x.tip)+'" title="'+esc(x.tip)+'"></b>';}).join('');
  var lbl=X.P.length+' blocos · '+X.E.length+' compromissos · '+X.R.length+' períodos registrados · '+X.D.length+' pontos';
  return '<div class="lm-rail" role="img" aria-label="Linha do dia: '+esc(lbl)+'">'+h+'</div><i class="lm-agora" style="left:'+lmPct(a)+'%"></i>';}
-function lmCtl(){var r=document.getElementById('rod-apps'),on=!!(r&&r.classList.contains('aberto'));
+function lmCtl(){var r=document.getElementById('rod-apps'),on=window.lmPainelAtivo?window.lmPainelAtivo():!!(r&&r.classList.contains('aberto'));
  return '<div class="lm-ctl">'+
-  '<button type="button" class="lm-ico" data-lm-exp aria-controls="rod-corpo" aria-expanded="'+on+'" aria-label="'+(on?'Recolher a Clepsidra':'Expandir a Clepsidra')+'" title="'+(on?'Recolher a Clepsidra':'Expandir a Clepsidra')+'">'+
+  '<button type="button" class="lm-ico" data-lm-exp aria-controls="ci-tabs" aria-expanded="'+on+'" aria-label="'+(on?'Recolher a Clepsidra':'Expandir a Clepsidra')+'" title="'+(on?'Recolher a Clepsidra':'Expandir a Clepsidra')+'">'+
   '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+(on?'M6 9l6 6 6-6':'M6 15l6-6 6 6')+'"/></svg></button></div>';}
 /* Mesmo conteúdo do 30, com oito fases e a linha por cima */
 argoMarGR=function(){var hj=hoje(),tb=S.tb||{},a=opMin(),p=Math.max(0,Math.min(100,a/14.4));
@@ -16693,30 +16693,13 @@ argoMarPinta=(function(f0){return function(){var m=document.getElementById('argo
  m=document.getElementById('argo-mar');if(m&&m._h!==h0){var sc=m.querySelector('.lm-sc');if(sc&&sc.scrollWidth>sc.clientWidth+4){
   if(!LM_CENTROU||x0==null){sc.scrollLeft=Math.max(0,sc.scrollWidth*opMin()/1440-sc.clientWidth/2);LM_CENTROU=true;}else sc.scrollLeft=x0;}}
  return r;};})(argoMarPinta);
-/* Clepsidra completa na versão expandida */
-function lmClep(){var r=document.getElementById('rod-apps'),c=document.getElementById('rod-corpo');if(!r||!c)return;
- var s=document.getElementById('lm-clep'),on=document.body.classList.contains('op-on')&&r.classList.contains('aberto');
- if(!on){if(s)s.hidden=true;return;}
- if(!s){s=document.createElement('section');s.id='lm-clep';s.setAttribute('aria-label','Clepsidra · plano de navegação');}
- if(c.lastElementChild!==s)c.appendChild(s);
- s.hidden=false;var h='';try{h=clTimelineHTML();}catch(e){h='';}
- if(s._h!==h){s.innerHTML=h;s._h=h;}}
-function lmToggle(){var b=document.getElementById('rod-bar'),r=document.getElementById('rod-apps');if(!r)return;
- if(b)b.click();else r.classList.toggle('aberto');
- try{var m=document.getElementById('argo-mar');if(m)m._h=null;argoMarPinta();}catch(e){}
- lmClep();
- if(r.classList.contains('aberto')){var c=document.getElementById('rod-corpo');if(c)c.scrollTop=c.scrollHeight;}}
 function lmTip(el){var w=el.closest('.lm-in');if(!w)return;var t=w.querySelector('.lm-tip');if(!t){t=document.createElement('span');t.className='lm-tip';w.appendChild(t);}
  t.textContent=el.getAttribute('data-lm')||'';var W=w.getBoundingClientRect(),E=el.getBoundingClientRect();
  t.style.left=Math.max(4,Math.min(W.width-4,E.left-W.left+E.width/2))+'px';t.classList.add('on');clearTimeout(LM_T);LM_T=setTimeout(function(){t.classList.remove('on');},3200);}
 document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
- if(t.closest('[data-lm-exp]')){e.preventDefault();lmToggle();return;}
+ if(t.closest('[data-lm-exp]')){e.preventDefault();if(window.lmAlternaPainel)window.lmAlternaPainel();return;}
  if(t.closest('[data-lm-bordo]')){e.preventDefault();try{CL_IR=null;fcAbreDlg();clMountBordo();}catch(z){}return;}
  var m=t.closest('#argo-mar [data-lm]');if(m){lmTip(m);}});
-document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var r=document.getElementById('rod-apps');
- if(r&&r.classList.contains('aberto')&&document.body.classList.contains('op-on')&&!document.querySelector('dialog[open]')){lmToggle();}});
-(function(){var p0=opPinta;opPinta=function(){var r=p0.apply(this,arguments);try{lmClep();}catch(e){}return r;};
- setTimeout(function(){try{var m=document.getElementById('argo-mar');if(m)m._h=null;argoMarPinta();lmClep();}catch(e){}},0);})();
 /* ===== Ficha do Personagem e Diário de Bordo: dois diálogos, cada um com uma função =====
    Ficha do Personagem (#fo): quem você é. Abas Ficha, Espelho, Névoa, Visão e Dossiê.
      O Dossiê (identidade, fogo interno, ponto fraco, oráculo) e o Bestiário saem do livro
@@ -16884,7 +16867,7 @@ paAba=(function(f0){return function(k,sem){f0(k,sem);
 var PZ_MARCA=null;
 function pzHero(){var pg=document.getElementById('pz-ini'),hb=document.getElementById('hero-box');if(!pg||!hb)return;
  /* fora do Posto, ou com o Templo ou qualquer painel da central aberto (a moldura da central, 43, mede o #hero-box), a peça volta para o lugar de origem */
- var B=document.body.classList;if(!B.contains('op-on')||B.contains('ct-templo')||B.contains('ct-on')||B.contains('ct-painel')){pzDevolveHero();return;}
+ var B=document.body.classList;if(!B.contains('op-on')||B.contains('ct-templo')||B.contains('ct-on')||B.contains('ct-painel')||(B.contains('ci-open')&&document.body.dataset.ciTab==='mural')){pzDevolveHero();return;}
  if(hb.parentNode===pg)return;
  if(!PZ_MARCA)PZ_MARCA=document.createComment('hero-box');
  hb.parentNode.insertBefore(PZ_MARCA,hb);pg.appendChild(hb);}
@@ -16946,4 +16929,65 @@ function pzCeu(){var k=document.querySelector('#modo-op .op-top .op-k');if(!k)re
  var h=pzCeuHTML();if(p._h!==h){p.innerHTML=h;p._h=h;}}
 (function(){var p0=opPinta;opPinta=function(){var r=p0.apply(this,arguments);try{pzCeu();}catch(e){}return r;};})();
 document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('[data-pzlua]'))return;e.preventDefault();var t=document.getElementById('tema-ic');if(t)t.click();});
+/* Integração da Clepsidra: reaproveita as estruturas vivas da aplicação. */
+(function(){
+var tab='plano',day=null,open=false,root=null,origin=null;
+var tabs=[['plano','Plano de Navegação'],['mural','Mural'],['prog','Programação'],['rast','Rastreio']];
+var allowed=function(k){return tabs.some(function(t){return t[0]===k;});};
+var originalVai=ctVai, originalAbre=ctTemploAbre;
+function dateShift(d,n){var x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
+function bounds(d){var a=new Date(d+'T00:00:00'),b=new Date(a);b.setDate(b.getDate()+1);return [+a,+b];}
+function minute(t,b){if(t<=b[0])return 0;if(t>=b[1])return 1440;var x=new Date(t);return x.getHours()*60+x.getMinutes()+x.getSeconds()/60;}
+function blocks(d){var A=arD(),b=bounds(d),L=A.seg.slice();if(A.at)L.push(Object.assign({},A.at,{f:Date.now(),active:true}));return L.map(function(x){return Object.assign({},x,{i:Math.max(b[0],x.i),f:Math.min(b[1],x.f)});}).filter(function(x){return x.f>x.i;}).sort(function(a,b){return a.i-b.i;});}
+function daily(){var A=arD(),d=hoje();A.d[d]=A.d[d]||{};var D=A.d[d];D.prioridades=Array.isArray(D.prioridades)?D.prioridades:[];while(D.prioridades.length<3)D.prioridades.push({t:'',min:60});return D;}
+function missionForm(){var D=daily();return '<h2>Definição do dia</h2><label>Missão do Dia<input name="mission" value="'+esc(D.m||'')+'" maxlength="140"></label><div class="ci-priorities">'+D.prioridades.slice(0,3).map(function(p,i){return '<label>Prioridade '+(i+1)+'<input name="p'+i+'" value="'+esc(p.t||'')+'" maxlength="140"><span>Duração (min) <input name="m'+i+'" type="number" min="15" max="240" step="15" value="'+(+p.min||60)+'"></span></label>';}).join('')+'</div><div class="ci-buttons"><button type="submit">Guardar definições</button><button type="submit" value="plan">Gerar blocos disponíveis</button><output></output></div>';}
+function plan(D){var d=hoje();if(tbkTr(d))return 'Dia bloqueado; nenhuma alteração.';var B=tbkD(),L=B[d]||(B[d]=[]),occupied=L.map(function(x){return [x.i,x.f];}),b=bounds(d);
+try{agDoDia(d).forEach(function(x){if(!x.dia)occupied.push([minute(+x.ini,b),minute(+x.fim,b)]);});}catch(e){}
+var start=Math.max(360,Math.ceil(minute(Date.now(),b)/15)*15),count=0,missing=[];
+D.prioridades.forEach(function(p,i){if(!p.t)return;if(L.some(function(x){return x.ciPriority===i+1;})){missing.push('P'+(i+1)+' já tem bloco');return;}
+var dur=Math.max(15,Math.min(240,+p.min||60)),t=start;while(t+dur<=1440&&occupied.some(function(x){return t<x[1]&&t+dur>x[0];}))t+=15;
+if(t+dur>1440){missing.push('P'+(i+1)+' sem horário');return;}L.push({id:tbkId(),i:t,f:t+dur,t:p.t,ciPriority:i+1,tema:clTemaAtual()});occupied.push([t,t+dur]);count++;});
+if(count)tbkSalva([d]);return count+' bloco(s) criado(s). '+missing.join(' · ');}
+function renderMission(){var box=document.getElementById('ci-mission');if(!box)return;if(!box._init){box.innerHTML=missionForm();box._init=true;box.addEventListener('submit',function(e){e.preventDefault();var D=daily(),F=new FormData(box);D.m=String(F.get('mission')||'').trim();D.prioridades=[0,1,2].map(function(i){return {t:String(F.get('p'+i)||'').trim(),min:Math.max(15,Math.min(240,+F.get('m'+i)||60))};});grava();var out=box.querySelector('output');out.textContent=e.submitter&&e.submitter.value==='plan'?plan(D):'Definições guardadas.';refresh();});}}
+function view(k){if(!allowed(k))k='mural';tab=k;open=true;try{ctFecha();}catch(e){}document.body.classList.add('ci-open');document.body.dataset.ciTab=k;try{pzHero();}catch(e){}
+try{bnTelaSet(k==='prog'?'prog':'visao');}catch(e){}
+try{if(k==='prog')tbkPinta();if(k==='rast')pinta();}catch(e){}refresh();}
+function close(){open=false;document.body.classList.remove('ci-open');delete document.body.dataset.ciTab;try{pzHero();}catch(e){}try{bnTelaSet('visao');}catch(e){}refresh();}
+ctVai=function(k){if(allowed(k)){view(k);return;}if(open)close();return originalVai.apply(this,arguments);};
+ctTemploAbre=function(k){if(allowed(k))return view(k);return originalAbre.apply(this,arguments);};
+function areaHTML(){var A=arD(),d=hoje(),D=A.d[d]||{},a=A.at;return '<div class="ci-area-buttons"><button type="button" data-ci-arrive>'+esc(D.ch?'Chegada '+D.ch:'Cheguei ao Gabinete')+'</button>'+AREAS_V.map(function(x){return '<button type="button" data-ci-area="'+x[0]+'" aria-pressed="'+!!(a&&a.a===x[0])+'" style="--area:'+x[2]+'">'+esc(x[1])+(a&&a.a===x[0]?' · '+arRel(Date.now()-a.i):'')+'</button>';}).join('')+'</div>';}
+function history(d){var b=bounds(d),t=arSoma(b[0],b[1]);return '<div class="ci-date"><button type="button" data-ci-day="-1">‹</button><input type="date" data-ci-date max="'+hoje()+'" value="'+d+'"><button type="button" data-ci-day="1" '+(d>=hoje()?'disabled':'')+'>›</button></div><div class="ci-totals">'+AREAS_V.map(function(a){return '<span style="border-color:'+a[2]+'">'+esc(a[1])+' <b>'+arHM(t[a[0]]||0)+'</b></span>';}).join('')+'</div><div class="ci-history">'+blocks(d).map(function(x){return '<div>'+clHM(minute(x.i,b))+'–'+clHM(minute(x.f,b))+' · '+esc(arArea(x.a)[1])+' · '+arHM(x.f-x.i)+' '+clTemaBadge(x.tema||'legado')+'</div>';}).join('')+'</div>';}
+arPara=function(){var A=arD();if(!A.at)return;var f=Date.now();if(f>A.at.i)A.seg.push({a:A.at.a,i:A.at.i,f:f,tema:A.at.tema||'legado'});A.at=null;};
+arLiga=function(k){var A=arD(),same=A.at&&A.at.a===k;arPara();if(!same)A.at={a:k,i:Date.now(),tema:clTemaAtual()};grava();refresh();};
+function mountAreas(){var host=document.getElementById('cf-registros-dia');if(!host||host.hidden)return;var w=document.getElementById('ci-areas');if(!w){w=document.createElement('section');w.id='ci-areas';w.innerHTML='<h4>Áreas · tempo dedicado</h4><div class="ci-area"></div><div class="ci-hist"></div>';host.prepend(w);}
+var c=w.querySelector('.ci-area'),h=areaHTML();if(c._h!==h){c.innerHTML=h;c._h=h;}var l=w.querySelector('.ci-hist');if(!l.contains(document.activeElement)){h=history(day||hoje());if(l._h!==h){l.innerHTML=h;l._h=h;}}}
+function refresh(){try{
+var rod=document.getElementById('rod-apps');
+var wr=document.querySelector('.wrap');if(wr&&rod){
+ if(!root){
+  root=document.createElement('nav');root.id='ci-tabs';root.setAttribute('aria-label','Painéis da Clepsidra');
+  root.innerHTML='<div class="ci-pane-tabs" role="tablist"></div>';
+  rod.prepend(root);
+ }
+ if(open&&!origin){
+  origin=document.createComment('posição dos painéis da Clepsidra');
+  wr.before(origin);
+  root.after(wr);
+ }else if(!open&&origin){
+  origin.replaceWith(wr);
+  origin=null;
+ }
+ var nav=tabs.map(function(t){return '<button type="button" role="tab" data-ci-tab="'+t[0]+'" aria-selected="'+(tab===t[0])+'">'+t[1]+'</button>';}).join('');
+ if(root._h!==nav){root.querySelector('.ci-pane-tabs').innerHTML=nav;root._h=nav;}
+var planPanel=document.getElementById('lm-clep');
+if(!planPanel){planPanel=document.createElement('section');planPanel.id='lm-clep';wr.prepend(planPanel);}
+if(open&&tab==='plano'){var h=clTimelineHTML();if(planPanel._h!==h){planPanel.innerHTML=h;planPanel._h=h;}}
+var hb=document.getElementById('hero-box');if(hb&&!document.getElementById('ci-mission')){var f=document.createElement('form');f.id='ci-mission';hb.prepend(f);}renderMission();}mountAreas();}catch(e){console.warn('Clepsidra:',e);}}
+window.lmPainelAtivo=function(){return open;};
+window.lmAlternaPainel=function(){if(open)close();else view(tab);argoMarPinta();};
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ci-tab],[data-ci-area],[data-ci-day],[data-ci-arrive]');if(!b)return;e.preventDefault();if(b.dataset.ciTab)view(b.dataset.ciTab);else if(b.dataset.ciArea)arLiga(b.dataset.ciArea);else if(b.hasAttribute('data-ci-arrive')){var A=arD(),D=A.d[hoje()]||(A.d[hoje()]={});if(!D.ch){D.ch=arAgoraHM();try{cxDiario('Cheguei no gabinete às '+D.ch+'.');}catch(z){}}if(!A.at||A.at.a!=='gab'){arPara();A.at={a:'gab',i:Date.now(),tema:clTemaAtual()};}grava();refresh();}else{day=dateShift(day||hoje(),+b.dataset.ciDay);refresh();}},true);
+document.addEventListener('change',function(e){if(e.target.matches('[data-ci-date]')){day=e.target.value||hoje();e.target.blur();refresh();}});
+document.addEventListener('keydown',function(e){if(open&&e.key==='Escape'&&!document.querySelector('dialog[open]'))window.lmAlternaPainel();});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refresh,{once:true});setInterval(refresh,1000);
+})();
 })();
