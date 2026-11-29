@@ -42,7 +42,7 @@ function clTemaBadge(k){
   return x;
  };
 })();
-function clMinPct(m){return Math.max(0,Math.min(100,((m-360)/1080)*100));}
+function clMinPct(m){return Math.max(0,Math.min(100,m/14.4));}
 function clHM(m){m=Math.max(0,Math.min(1440,Math.round(m)));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
 function clLane(items){
  var ends=[];
@@ -51,13 +51,13 @@ function clLane(items){
  return items;
 }
 function clBarHTML(x,kind){
- var a=Math.max(360,x.i),b=Math.min(1440,x.f);
+ var a=Math.max(0,x.i),b=Math.min(1440,x.f);
  if(b<=a)return '';
  var w=clMinPct(b)-clMinPct(a),top=5+(x.lane||0)*22;
- return '<span class="cl-bar cl-bar-'+kind+'" style="left:'+clMinPct(a)+'%;width:'+Math.max(.7,w)+'%;top:'+top+'px" title="'+esc(x.tip||x.t||'')+'">'+(w>13?'<b>'+esc(x.t||'')+'</b>':'')+'</span>';
+ return '<span class="cl-bar cl-bar-'+kind+'" style="left:'+clMinPct(a)+'%;width:'+Math.max(.7,w)+'%;top:'+top+'px" title="'+esc(x.tip||x.t||'')+'">'+(w>5?'<b>'+esc(x.t||'')+'</b>':'')+'</span>';
 }
 function clDotHTML(x){
- if(x.m<360||x.m>1440)return '';
+ if(x.m<0||x.m>1440)return '';
  return '<i class="cl-dot cl-dot-'+x.k+'" style="left:'+clMinPct(x.m)+'%" title="'+esc(x.h+' · '+x.t)+'"></i>';
 }
 function clAgendaHoje(){
@@ -179,17 +179,34 @@ function clAbreRegistros(){
  try{fcAbreDlg();}catch(e){CL_IR=null;return;}
  setTimeout(function(){if(CF.chave){var p=document.getElementById('cf-registros-dia');if(p)p.scrollIntoView({behavior:'smooth',block:'start'});}},180);
 }
+/* Períodos de fato registrados (Cheguei e áreas, 46): o que aconteceu, ao lado do que foi planejado. */
+function clReal(d){
+ var L=[];
+ try{
+  var A=arD(),a=+new Date(d+'T00:00:00'),b=a+864e5,seg=A.seg.slice();
+  if(A.at)seg.push({a:A.at.a,i:A.at.i,f:Date.now()});
+  seg.forEach(function(x){
+   var i=Math.max(a,x.i),f=Math.min(b,x.f);if(f<=i)return;
+   var ar=arArea(x.a),mi=(i-a)/6e4,mf=(f-a)/6e4;
+   L.push({i:mi,f:mf,t:ar[1],tip:clHM(mi)+'–'+clHM(mf)+' · '+ar[1]});
+  });
+ }catch(e){}
+ return L;
+}
 function clTimelineHTML(){
  var hj=hoje(),a=opMin(),B=[],E=[],D=[],tot=0;
  try{B=tbkDoDia(hj).map(function(x){var b={i:x.i,f:x.f,t:x.t||'Bloco',tip:clHM(x.i)+'–'+clHM(x.f)+' · '+x.t};tot+=Math.max(0,x.f-x.i);return b;});}catch(e){}
  try{agDoDia(hj).forEach(function(x){
-  var today=new Date(hj+'T12:00:00'),s=x.dia?360:x.ini.getHours()*60+x.ini.getMinutes(),f=x.dia?1440:x.fim.getHours()*60+x.fim.getMinutes();
-  if(x.ini.toDateString()!==today.toDateString())s=360;
+  var today=new Date(hj+'T12:00:00'),s=x.dia?0:x.ini.getHours()*60+x.ini.getMinutes(),f=x.dia?1440:x.fim.getHours()*60+x.fim.getMinutes();
+  if(x.ini.toDateString()!==today.toDateString())s=0;
   if(x.fim.toDateString()!==today.toDateString())f=1440;
   if(f<=s)f=Math.min(1440,s+30);
   E.push({i:s,f:f,t:x.t||'Compromisso',tip:(x.dia?'dia todo':agHora(x))+' · '+x.t+(x.loc?' · '+x.loc:'')});
  });}catch(e){}
+ var R=clLane(clReal(hj)),rtot=R.reduce(function(n,x){return n+Math.max(0,x.f-x.i);},0);
  B=clLane(B);E=clLane(E);
+ var realHeight=Math.max(48,12+(R.length?Math.max.apply(null,R.map(function(x){return x.lane;}))+1:1)*22);
+ var real=R.map(function(x){return clBarHTML(x,'real');}).join('');
  var planHeight=Math.max(56,12+(B.length?Math.max.apply(null,B.map(function(x){return x.lane;}))+1:1)*22);
  var agHeight=Math.max(56,12+(E.length?Math.max.apply(null,E.map(function(x){return x.lane;}))+1:1)*22);
  var plan=B.map(function(x){return clBarHTML(x,'plano');}).join('');
@@ -201,19 +218,20 @@ function clTimelineHTML(){
  });}catch(e){}
  D.sort(function(x,y){return x.m-y.m;});
  var dots=D.map(clDotHTML).join('');
- var ticks=[360,540,720,900,1080,1260,1440].map(function(m){return '<span style="left:'+clMinPct(m)+'%">'+(m===1440?'24':clHM(m).slice(0,2))+'</span>';}).join('');
+ var ticks=[0,180,360,540,720,900,1080,1260,1440].map(function(m){return '<span style="left:'+clMinPct(m)+'%">'+(m===1440?'24':clHM(m).slice(0,2))+'</span>';}).join('');
  var mer='<div class="cl-overlay"><i class="cl-meridiano" style="left:'+clMinPct(a)+'%"><b>'+clHM(a)+'</b></i></div>';
  var evCount=E.length,blockCount=B.length,hours=(tot/60).toFixed(1).replace('.',',');
  var nowLabel=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
  var prox='';try{var p=rtProx();if(p)prox='próximo toque · '+p.h+' · '+p.n;}catch(e){}
  var icon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 3h10M11 29h10M12 3c0 6 4 7 4 13s-4 7-4 13M20 3c0 6-4 7-4 13s4 7 4 13" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12.5 9h7M12.5 23h7" stroke="currentColor" stroke-width="1.3"/><path d="M13 10c.5 3 2 3.5 3 6 1-2.5 2.5-3 3-6M13 22c.5-3 2-3.5 3-6 1 2.5 2.5 3 3 6" fill="currentColor" opacity=".22"/></svg>';
  return '<section class="cl-card"><header class="cl-head"><span class="cl-emblem">'+icon+'</span><div class="cl-title"><small>INSTRUMENTO DE BORDO</small><b>Clepsidra</b><span>Plano de Navegação · '+esc(nowLabel)+'</span></div><div class="cl-actions"><button type="button" data-cl-agenda>Agenda</button><button type="button" data-cl-open>Registros do Dia</button><button type="button" class="cl-casco" data-cl-quick>Casco · anotar</button></div></header>'+
-  '<div class="cl-stats"><span><b>'+blockCount+'</b> blocos planejados</span><span><b>'+hours+' h</b> de duração</span><span><b>'+evCount+'</b> compromissos</span><span><b>'+D.length+'</b> pontos registrados</span></div>'+
+  '<div class="cl-stats"><span><b>'+blockCount+'</b> blocos planejados</span><span><b>'+hours+' h</b> de duração</span><span><b>'+evCount+'</b> compromissos</span><span><b>'+(rtot/60).toFixed(1).replace('.',',')+' h</b> registradas</span><span><b>'+D.length+'</b> pontos registrados</span></div>'+
   '<div class="cl-axis"><span></span><div class="cl-ticks">'+ticks+'</div></div>'+
   '<div class="cl-tracks"><div class="cl-track"><span class="cl-track-label">NAVEGAÇÃO</span><div class="cl-trackbar cl-plan" style="height:'+planHeight+'px">'+(plan||'<em class="cl-track-empty">sem blocos planejados</em>')+'</div></div>'+
   '<div class="cl-track"><span class="cl-track-label">AGENDA</span><div class="cl-trackbar cl-events" style="height:'+agHeight+'px">'+(agenda||'<em class="cl-track-empty">sem compromissos com duração</em>')+'</div></div>'+
+  '<div class="cl-track"><span class="cl-track-label">DIÁRIO</span><div class="cl-trackbar cl-real" style="height:'+realHeight+'px">'+(real||'<em class="cl-track-empty">nenhum período registrado no Cheguei</em>')+'</div></div>'+
   '<div class="cl-track"><span class="cl-track-label">PONTOS</span><div class="cl-trackbar cl-points">'+(dots||'<em class="cl-track-empty">sem pontos registrados</em>')+'</div></div>'+mer+'</div>'+
-  '<footer class="cl-foot"><span class="cl-now-label"><i></i> MERIDIANO · '+clHM(a)+'</span><span>'+(prox?esc(prox):'o tempo do dia, em uma só rota')+'</span><span class="cl-legend"><i class="pl"></i> plano <i class="ag"></i> agenda <i class="pt"></i> ponto</span></footer></section>';
+  '<footer class="cl-foot"><span class="cl-now-label"><i></i> MERIDIANO · '+clHM(a)+'</span><span>'+(prox?esc(prox):'o tempo do dia, em uma só rota')+'</span><span class="cl-legend"><i class="pl"></i> plano <i class="ag"></i> agenda <i class="rl"></i> diário <i class="pt"></i> ponto</span></footer></section>';
 }
 /* Substitui apenas a renderização da Clepsidra; os demais cartões e comandos do Posto permanecem iguais. */
 opLinhaHTML=function(){return clTimelineHTML();};
