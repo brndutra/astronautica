@@ -7198,3 +7198,6 @@ body.eg #lm-clep .cl-card,body.tv #lm-clep .cl-card{--cl-accent:#e8bd70;--cl-lin
 #rod-apps #argo-mar .lm-ctl button{width:auto!important;flex:0 0 auto!important;min-width:0!important}
 /* o cartão das integrações (Caduceu de Hermes / pontes.js) sai do rodapé expandido */
 #rod-apps #pz-pontes{display:none!important}
+/* expandir/recolher como ícone (seta) */
+#rod-apps #argo-mar .lm-ctl .lm-ico{display:grid!important;place-items:center;width:30px!important;height:28px;padding:0!important}
+#rod-apps #argo-mar .lm-ctl .lm-ico svg{width:16px;height:16px}

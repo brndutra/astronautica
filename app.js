@@ -16697,7 +16697,8 @@ function lmRail(){var a=opMin(),X=lmDados(),h='';
  return '<div class="lm-rail" role="img" aria-label="Linha do dia: '+esc(lbl)+'">'+h+'</div><i class="lm-agora" style="left:'+lmPct(a)+'%"></i>';}
 function lmCtl(){var r=document.getElementById('rod-apps'),on=!!(r&&r.classList.contains('aberto'));
  return '<div class="lm-ctl"><button type="button" data-lm-bordo title="Ficha do Personagem, Registros do Dia e Diário do Semideus">Diário de Bordo</button>'+
-  '<button type="button" data-lm-exp aria-controls="rod-corpo" aria-expanded="'+on+'">'+(on?'Recolher ▾':'Expandir ▴')+'</button></div>';}
+  '<button type="button" class="lm-ico" data-lm-exp aria-controls="rod-corpo" aria-expanded="'+on+'" aria-label="'+(on?'Recolher a Clepsidra':'Expandir a Clepsidra')+'" title="'+(on?'Recolher a Clepsidra':'Expandir a Clepsidra')+'">'+
+  '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+(on?'M6 9l6 6 6-6':'M6 15l6-6 6 6')+'"/></svg></button></div>';}
 /* Mesmo conteúdo do 30, com oito fases e a linha por cima */
 argoMarGR=function(){var hj=hoje(),tb=S.tb||{},a=opMin(),p=Math.max(0,Math.min(100,a/14.4));
  var hm=clHM(a),barco=document.body.classList.contains('eg')?'a barca está aqui':document.body.classList.contains('tv')?'o drakkar está aqui':'a Argo está aqui';
