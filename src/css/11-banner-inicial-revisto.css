@@ -16,7 +16,6 @@
 #hero-box#hero-box .vx-hero.bn2 .bn-id>*{position:static!important;top:auto!important;left:auto!important;right:auto!important;margin:0!important;transform:none!important}
 #hero-box#hero-box .vx-hero.bn2 .bn-id .ac-cracha{flex:0 1 auto;min-width:0}
 #hero-box#hero-box .vx-hero.bn2 .bn-id #vx-diario{flex:none}
-#hero-box#hero-box .vx-hero.bn2 .bn-id .cp-guia{flex:none;padding:9px 16px!important}
 #hero-box#hero-box .vx-hero.bn2 .bn-base{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:auto;padding-top:14px;border-top:1px dashed #c9b28a}
 #hero-box#hero-box .vx-hero.bn2 .bn-base>*{position:static!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;margin:0!important;transform:none!important}
 #hero-box#hero-box .vx-hero.bn2 .bn-base .cp-pinbar{border:0!important;padding:0!important}
@@ -26,16 +25,6 @@
  #hero-box#hero-box .vx-hero.bn2>.cp-postal{top:30px!important;right:40px!important}}
 @media(max-width:900px){#hero-box#hero-box .vx-hero.bn2{padding:30px 22px 22px!important}}
 
-/* Guia do Campista como folheto do acampamento: papel dobrado em três, canto virado */
-#hero-box#hero-box .vx-hero.bn2 .bn-id .cp-guia{position:relative!important;display:flex!important;flex-direction:column;align-items:flex-start;gap:1px;width:auto!important;min-height:0!important;height:auto!important;
- padding:9px 30px 10px 16px!important;border:1px solid #b89c72!important;border-radius:2px!important;color:#3b2a1d!important;
- font:700 15px Georgia,'EB Garamond',serif!important;letter-spacing:.01em;text-align:left;cursor:pointer;transform:rotate(-1.6deg)!important;transition:transform .2s,box-shadow .2s;
- background:linear-gradient(90deg,transparent 33%,rgba(90,63,44,.13) 33.3%,transparent 34%,transparent 66%,rgba(90,63,44,.13) 66.3%,transparent 67%),
-  linear-gradient(180deg,#fbf3df,#efe1c0)!important;
- box-shadow:2px 3px 0 #d9c7a3,3px 6px 14px rgba(60,40,20,.22)!important}
-#hero-box#hero-box .vx-hero.bn2 .bn-id .cp-guia::before{content:'folheto do acampamento · chalé 7';font:700 8.5px var(--mono,monospace);letter-spacing:.2em;text-transform:uppercase;color:#9a6b3a}
-#hero-box#hero-box .vx-hero.bn2 .bn-id .cp-guia::after{content:'';position:absolute;top:-1px;right:-1px;width:16px;height:16px;background:linear-gradient(225deg,#efe6d2 50%,#d9c7a3 50%);border-left:1px solid #b89c72;border-bottom:1px solid #b89c72;border-radius:0 0 0 2px}
-#hero-box#hero-box .vx-hero.bn2 .bn-id .cp-guia:hover{transform:rotate(0deg) translateY(-2px)!important;box-shadow:2px 3px 0 #d9c7a3,4px 10px 20px rgba(60,40,20,.28)!important}
 #hero-box#hero-box .vx-hero.bn2 .bn-tit .vx-k{display:inline!important}
 
 /* três gavetas na Grade: o mês à esquerda; a semana e o dia à direita */
