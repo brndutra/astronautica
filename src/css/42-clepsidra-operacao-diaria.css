@@ -94,3 +94,7 @@ html body.ci-open[data-ci-tab=prog] .wrap>.tb{flex:1 1 0!important;min-height:0!
 html body.ci-open[data-ci-tab=plano] #lm-clep #ci-habitos-dia{overflow:hidden!important}
 html body.ci-open[data-ci-tab=rast] .wrap>.rt{overflow:hidden!important}
 html body.ci-open[data-ci-tab=rast] .wrap>.rt #rt-w{max-height:100%!important;overflow:hidden!important}
+
+/* A Grade cabe na área disponível: sem segunda rolagem vertical dentro da aba. */
+html body.ci-open[data-ci-tab=prog] .wrap>.tb #tb-g{overflow-x:auto!important;overflow-y:visible!important}
+html body.ci-open[data-ci-tab=prog] .wrap>.tb #tb-g .tbk-corpo{max-height:none!important;overflow:visible!important}
