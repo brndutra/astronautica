@@ -50,8 +50,8 @@ paAba=(function(f0){return function(k,sem){f0(k,sem);
    Um marcador guarda o lugar de origem; latGradeTopo (21) também o devolve à .wrap quando roda. */
 var PZ_MARCA=null;
 function pzHero(){var pg=document.getElementById('pz-ini'),hb=document.getElementById('hero-box');if(!pg||!hb)return;
- /* fora do Posto, ou com o Templo aberto por cima (aba Mural), a peça volta para o lugar de origem */
- if(!document.body.classList.contains('op-on')||document.body.classList.contains('ct-templo')){pzDevolveHero();return;}
+ /* fora do Posto, ou com o Templo ou qualquer painel da central aberto (a moldura da central, 43, mede o #hero-box), a peça volta para o lugar de origem */
+ var B=document.body.classList;if(!B.contains('op-on')||B.contains('ct-templo')||B.contains('ct-on')||B.contains('ct-painel')){pzDevolveHero();return;}
  if(hb.parentNode===pg)return;
  if(!PZ_MARCA)PZ_MARCA=document.createComment('hero-box');
  hb.parentNode.insertBefore(PZ_MARCA,hb);pg.appendChild(hb);}
@@ -60,7 +60,7 @@ function pzDevolveHero(){var pg=document.getElementById('pz-ini'),hb=document.ge
  if(PZ_MARCA&&PZ_MARCA.parentNode)PZ_MARCA.parentNode.insertBefore(hb,PZ_MARCA);
  else{var w=document.querySelector('.wrap');if(w)w.insertBefore(hb,w.firstChild);}}
 (function(){var l0=latGradeTopo;latGradeTopo=function(){var r=l0.apply(this,arguments);try{pzHero();}catch(e){}return r;};})();
-(function(){var ct=null;try{new MutationObserver(function(){var B=document.body.classList,on=B.contains('ct-templo')+'|'+B.contains('op-on');if(on!==ct){ct=on;try{pzHero();}catch(e){}}}).observe(document.body,{attributes:true,attributeFilter:['class']});}catch(e){}})();
+(function(){var ct=null;try{new MutationObserver(function(){var B=document.body.classList,on=[B.contains('ct-templo'),B.contains('ct-on'),B.contains('ct-painel'),B.contains('op-on')].join('|');if(on!==ct){ct=on;try{pzHero();}catch(e){}}}).observe(document.body,{attributes:true,attributeFilter:['class']});}catch(e){}})();
 opModo=(function(f0){return function(on){var r=f0.apply(this,arguments);try{if(document.body.classList.contains('op-on'))pzHero();else pzDevolveHero();}catch(e){}return r;};})(opModo);
 
 /* ---------- Agenda do Dia ---------- */

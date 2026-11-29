@@ -1,5 +1,6 @@
 /* ================= Painelzinho do Dia (54): cabeçalho fixo com Anotar, abas Inicial, Agenda do Dia e Registros ================= */
-#modo-op>.op-lat-d.pz{display:flex;flex-direction:column;overflow:hidden}
+/* só aberto (body.op-pithos): fechado, vale o display:none das colunas do Posto (32) */
+body.op-pithos #modo-op>.op-lat-d.pz{display:flex;flex-direction:column;overflow:hidden}
 #modo-op>.op-lat-d.pz .ol-c{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 #modo-op>.op-lat-d .pz-cab{display:flex;flex-direction:column;gap:7px;padding:0 28px 0 2px;flex:none}
 #modo-op>.op-lat-d .pz-cab b{font:600 17px/1.2 Georgia,serif;font-variant:small-caps;letter-spacing:.02em;color:#2e2418}
