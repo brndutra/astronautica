@@ -7276,12 +7276,16 @@ html body.ci-open #rod-apps#rod-apps > .rod-top {
   width:100%!important;
   max-width:none!important;
   margin:0!important;
-  z-index:4;
+  z-index:6;
 }
 html body.ci-open #rod-apps#rod-apps > .rod-top .cr-pop,
-html body.ci-open #rod-apps#rod-apps > .rod-top #fer-w .fer-menu {
+html body.ci-open #rod-apps#rod-apps > .rod-top #fer-w#fer-w .fer-menu {
   top:calc(100% + 8px)!important;
   bottom:auto!important;
+}
+html body.ci-open #rod-apps#rod-apps > .rod-top #fer-w#fer-w .fer-menu {
+  max-height:min(60dvh,480px)!important;
+  overflow-y:auto;
 }
 html body.ci-open #rod-apps#rod-apps>:not(#argo-mar):not(.rod-top):not(#ci-tabs):not(.wrap){display:none!important}
 html body.ci-open #ci-tabs {
@@ -7370,4 +7374,23 @@ html body.ci-open[data-ci-tab=plano] #rod-apps .wrap>#lm-clep {display:block!imp
 @media(max-width:650px){
   #ci-tabs .ci-pane-tabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
   #ci-tabs .ci-pane-tabs button {min-width:0;font-size:11px!important;padding:5px 3px!important}
+}
+
+/* A navegação marítima conserva a mesma barra de rolagem nos três temas. */
+html body.ci-open #rod-apps#rod-apps :is(.wrap,.wrap .rtw,#lm-clep .cl-card,#argo-mar#argo-mar .lm-sc,#fer-w .fer-menu) {
+  scrollbar-width:thin!important;
+  scrollbar-color:#c5a971 #103749!important;
+}
+html body.ci-open #rod-apps#rod-apps :is(.wrap,.wrap .rtw,#lm-clep .cl-card,#argo-mar#argo-mar .lm-sc,#fer-w .fer-menu)::-webkit-scrollbar {
+  display:block;
+  width:8px;
+  height:8px;
+}
+html body.ci-open #rod-apps#rod-apps :is(.wrap,.wrap .rtw,#lm-clep .cl-card,#argo-mar#argo-mar .lm-sc,#fer-w .fer-menu)::-webkit-scrollbar-track {
+  background:#103749;
+}
+html body.ci-open #rod-apps#rod-apps :is(.wrap,.wrap .rtw,#lm-clep .cl-card,#argo-mar#argo-mar .lm-sc,#fer-w .fer-menu)::-webkit-scrollbar-thumb {
+  background:#c5a971;
+  border:2px solid #103749;
+  border-radius:8px;
 }
