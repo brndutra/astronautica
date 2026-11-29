@@ -1,0 +1,60 @@
+/* Clepsidra integrada: uma superfície marítima que sobe da base e substitui o convés. */
+html body #rod-apps.rod{position:fixed!important;left:0!important;right:0!important;bottom:0!important;padding-bottom:118px!important}
+html body #rod-apps#rod-apps #argo-mar.ci-strip{display:block!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;height:118px!important;padding:6px 18px!important;box-sizing:border-box!important;background:linear-gradient(180deg,#347788,#17475f)!important;border-top:2px solid #d5b36e!important;color:#fff4d8!important;overflow:hidden!important;z-index:4!important}
+html body.tv #rod-apps#rod-apps #argo-mar.ci-strip{background:linear-gradient(#476c75,#173b4b)!important}
+html body.eg #rod-apps#rod-apps #argo-mar.ci-strip{background:linear-gradient(#337f91,#153c5d)!important}
+.ci-strip .ci-head{position:relative;display:flex;align-items:center;gap:12px;height:25px;font:11px var(--mono,monospace);white-space:nowrap}
+.ci-strip .ci-head b{font:small-caps 700 15px Georgia,serif;color:#fff2cf}.ci-strip .ci-next{margin-left:auto;overflow:hidden;text-overflow:ellipsis}
+.ci-strip button,#ci-tabs button{cursor:pointer;width:auto!important;margin:0!important;border:1px solid #c6a265!important;color:#fff2cf!important;background:#17475f!important;padding:4px 12px!important;font:600 12px Georgia,serif!important;border-radius:3px!important}
+.ci-grid{position:relative;display:grid;grid-template-columns:65px minmax(0,1fr);gap:3px 7px;margin-top:5px;font:10px var(--mono,monospace)}
+.ci-grid label{align-self:center;color:#ffe1a0;text-transform:uppercase;font-size:8px}
+.ci-hours{display:flex;justify-content:space-between;position:relative;color:#ffedc5;line-height:11px}
+.ci-track{height:15px;position:relative;background:rgba(255,255,255,.09);border:1px solid rgba(238,222,182,.28);box-sizing:border-box;overflow:hidden;border-radius:2px}
+.ci-bar{position:absolute;top:0;bottom:0;color:#17313c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px;box-sizing:border-box;font:9px/13px Georgia,serif;opacity:.95}
+.ci-dot{position:absolute;top:3px;width:7px;height:7px;border-radius:50%;background:#fff1b5;border:1px solid #604c25;z-index:2}
+.ci-mer{position:absolute;left:72px;right:0;top:0;bottom:0;pointer-events:none}
+.ci-mer i{position:absolute;top:0;bottom:0;border-left:2px solid #fff1a7;filter:drop-shadow(0 0 2px #74501d)}
+#ci-tabs,#ci-mission{display:none!important}
+html body #hero-box .bn-telas,html body #hero-box #tpl-a{display:none!important}
+html body.ci-open{overflow:hidden!important}
+html body.ci-open #modo-op{visibility:hidden!important;pointer-events:none!important}
+html body.ci-open #rod-apps#rod-apps.rod{position:fixed!important;top:0!important;bottom:auto!important;height:118px!important;padding:0!important;z-index:340!important;background:#17475f!important;animation:ci-rise .38s cubic-bezier(.2,.7,.3,1) both}
+html body.ci-open #rod-apps#rod-apps .rod-top,html body.ci-open #rod-apps#rod-apps>:not(#argo-mar){display:none!important}
+html body.ci-open #rod-apps#rod-apps #argo-mar.ci-strip{top:0!important;bottom:auto!important}
+@keyframes ci-rise{from{transform:translateY(calc(100vh - 118px))}to{transform:translateY(0)}}
+html body.ci-open #ci-tabs{display:flex!important;position:fixed;top:118px;left:0;right:0;z-index:339;justify-content:center;align-items:center;gap:4px;height:45px;background:#17475f;border-bottom:1px solid #c6a265;box-sizing:border-box}
+#ci-tabs button{min-width:min(24vw,170px);font-size:15px!important;padding:8px 12px!important}
+#ci-tabs button[aria-selected=true]{background:#e8d4a2!important;color:#244657!important}
+html body.ci-open .wrap.wrap{display:block!important;visibility:visible!important;position:fixed!important;inset:163px 0 0!important;z-index:337!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;zoom:1!important;transform:none!important;margin:0!important;padding:12px clamp(10px,3vw,42px) 24px!important;overflow:auto!important;box-sizing:border-box!important;background:linear-gradient(180deg,#286579,#16475f)!important;animation:ci-content .38s cubic-bezier(.2,.7,.3,1) both;border:0!important}
+@keyframes ci-content{from{transform:translateY(80vh)}to{transform:none}}
+html body.ci-open .wrap::before,html body.ci-open .wrap::after{display:none!important}
+html body.ci-open .wrap>:not(#hero-box):not(.tb):not(.rt):not(#rt-base){display:none!important}
+html body.ci-open .wrap>#hero-box{display:none!important}
+html body.ci-open .wrap>.tb,html body.ci-open .wrap>.rt,html body.ci-open .wrap>#rt-base{display:none!important}
+html body.ci-open[data-ci-tab=mural] .wrap>#hero-box{display:block!important;position:relative!important;inset:auto!important;width:auto!important;height:auto!important;min-height:0!important;max-width:none!important;margin:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;border:0!important}
+html body.ci-open[data-ci-tab=mural] #hero-box>.neo-frontao,html body.ci-open[data-ci-tab=mural] #hero-box .vx-hero,html body.ci-open[data-ci-tab=mural] #hero-box>.bn-rod{display:none!important}
+html body.ci-open[data-ci-tab=mural] #hero-box .bn-slot{display:block!important;position:relative!important;inset:auto!important;padding:0!important;margin:0!important;width:auto!important;height:auto!important;background:none!important}
+html body.ci-open[data-ci-tab=mural] #hero-box #tp-friso-bloco{display:block!important;position:relative!important;width:100%!important;margin:10px 0!important;background:#eaf1ef!important;border:1px solid #87acb4!important;color:#173c50!important}
+html body.ci-open[data-ci-tab=prog].tela-prog .wrap.wrap>div.tb.tb:not(#x1):not(#x2):not(#x3):not(#x4),html body.ci-open[data-ci-tab=rast] .wrap.wrap>div.rt.rt,html body.ci-open[data-ci-tab=rast] .wrap.wrap>#rt-base{display:block!important;visibility:visible!important;position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0 0 12px!important;padding:14px!important;box-sizing:border-box!important;background:#e7f0f0!important;color:#183d50!important;border:1px solid #98bec7!important;border-radius:4px!important;box-shadow:none!important;overflow:visible!important}
+html body.ci-open[data-ci-tab=rast] .wrap.wrap>#rt-base{display:flex!important}
+html body.ci-open .wrap>:is(.tb,.rt,#rt-base)::before,html body.ci-open .wrap>:is(.tb,.rt,#rt-base)::after{display:none!important}
+html body.ci-open[data-ci-tab=mural] #ci-mission{display:block!important;margin:0 0 12px;padding:16px;border:1px solid #8bafb9;background:#e7f0f0;color:#15394e;border-radius:4px}
+#ci-mission h2{margin:0 0 10px;font:700 21px Georgia,serif;color:#15394e}
+#ci-mission label{display:flex;flex-direction:column;gap:4px;font:600 12px Georgia,serif}
+#ci-mission input{box-sizing:border-box;width:100%;min-width:0;padding:7px;background:#f9fcfc;border:1px solid #8bafb9;border-radius:3px;color:#15394e}
+#ci-mission .ci-priorities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+#ci-mission .ci-priorities label>span{display:flex;align-items:center;gap:5px}
+#ci-mission .ci-priorities input[type=number]{width:72px}
+#ci-mission .ci-buttons{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+#ci-mission button,#ci-areas button{width:auto!important;margin:0!important;cursor:pointer;padding:6px 10px!important;border:1px solid #7da2ae!important;background:#eef5f6!important;color:#173c50!important;border-radius:4px!important}
+#ci-mission button[value=plan]{background:#17475f!important;color:#fff3d8!important}
+#ci-areas{margin:8px 0 15px;padding:12px;border:1px solid #b9c8c9;border-radius:6px;background:#edf4f4;color:#183d50}
+#ci-areas h4{margin:0 0 8px;font:700 15px Georgia,serif}
+#ci-areas .ci-area-buttons,#ci-areas .ci-totals{display:flex;gap:6px;flex-wrap:wrap}
+#ci-areas button[data-ci-area]{border-left:5px solid var(--area)!important}
+#ci-areas button[aria-pressed=true]{background:var(--area)!important;color:white!important}
+#ci-areas .ci-date{display:flex;gap:8px;align-items:center;margin:12px 0}
+#ci-areas .ci-totals span{padding:4px 6px;border-left:3px solid;background:#fff}
+#ci-areas .ci-history{display:grid;gap:4px;margin-top:8px;max-height:180px;overflow:auto;font-size:12px}
+@media(max-width:650px){.ci-strip .ci-next{display:none}.ci-strip .ci-head{gap:6px}.ci-strip .ci-head b{font-size:11px}.ci-strip .ci-head span{font-size:9px}#ci-mission .ci-priorities{grid-template-columns:1fr}html body #rod-apps#rod-apps #argo-mar.ci-strip{padding:6px!important}.ci-grid{grid-template-columns:42px minmax(0,1fr)}.ci-mer{left:49px}}
+@media(prefers-reduced-motion:reduce){html body.ci-open #rod-apps#rod-apps.rod,html body.ci-open .wrap.wrap{animation:none!important}}
