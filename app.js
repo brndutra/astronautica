@@ -16867,7 +16867,7 @@ paAba=(function(f0){return function(k,sem){f0(k,sem);
 var PZ_MARCA=null;
 function pzHero(){var pg=document.getElementById('pz-ini'),hb=document.getElementById('hero-box');if(!pg||!hb)return;
  /* fora do Posto, ou com o Templo ou qualquer painel da central aberto (a moldura da central, 43, mede o #hero-box), a peça volta para o lugar de origem */
- var B=document.body.classList;if(!B.contains('op-on')||B.contains('ct-templo')||B.contains('ct-on')||B.contains('ct-painel')||(B.contains('ci-open')&&document.body.dataset.ciTab==='mural')){pzDevolveHero();return;}
+ var B=document.body.classList;if(!B.contains('op-on')||B.contains('ct-templo')||B.contains('ct-on')||B.contains('ct-painel')){pzDevolveHero();return;}
  if(hb.parentNode===pg)return;
  if(!PZ_MARCA)PZ_MARCA=document.createComment('hero-box');
  hb.parentNode.insertBefore(PZ_MARCA,hb);pg.appendChild(hb);}
@@ -16984,7 +16984,7 @@ var wr=document.querySelector('.wrap');if(wr&&rod){
 var planPanel=document.getElementById('lm-clep');
 if(!planPanel){planPanel=document.createElement('section');planPanel.id='lm-clep';wr.prepend(planPanel);}
 if(open&&tab==='plano'){var h=clTimelineHTML();if(planPanel._h!==h){planPanel.innerHTML=h;planPanel._h=h;}}
-var hb=document.getElementById('hero-box');if(hb&&!document.getElementById('ci-mission')){var f=document.createElement('form');f.id='ci-mission';hb.prepend(f);}renderMission();}mountAreas();}catch(e){console.warn('Clepsidra:',e);}}
+if(!document.getElementById('ci-mission')){var f=document.createElement('form');f.id='ci-mission';wr.prepend(f);}renderMission();}mountAreas();}catch(e){console.warn('Clepsidra:',e);}}
 window.lmPainelAtivo=function(){return open;};
 window.lmAlternaPainel=function(){if(open)close();else view(tab);argoMarPinta();};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ci-tab],[data-ci-area],[data-ci-day],[data-ci-arrive]');if(!b)return;e.preventDefault();if(b.dataset.ciTab)view(b.dataset.ciTab);else if(b.dataset.ciArea)arLiga(b.dataset.ciArea);else if(b.hasAttribute('data-ci-arrive')){var A=arD(),D=A.d[hoje()]||(A.d[hoje()]={});if(!D.ch){D.ch=arAgoraHM();try{cxDiario('Cheguei no gabinete às '+D.ch+'.');}catch(z){}}if(!A.at||A.at.a!=='gab'){arPara();A.at={a:'gab',i:Date.now(),tema:clTemaAtual()};}grava();refresh();}else{day=dateShift(day||hoje(),+b.dataset.ciDay);refresh();}},true);

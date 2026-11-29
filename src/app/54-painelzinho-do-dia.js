@@ -51,7 +51,7 @@ paAba=(function(f0){return function(k,sem){f0(k,sem);
 var PZ_MARCA=null;
 function pzHero(){var pg=document.getElementById('pz-ini'),hb=document.getElementById('hero-box');if(!pg||!hb)return;
  /* fora do Posto, ou com o Templo ou qualquer painel da central aberto (a moldura da central, 43, mede o #hero-box), a peça volta para o lugar de origem */
- var B=document.body.classList;if(!B.contains('op-on')||B.contains('ct-templo')||B.contains('ct-on')||B.contains('ct-painel')||(B.contains('ci-open')&&document.body.dataset.ciTab==='mural')){pzDevolveHero();return;}
+ var B=document.body.classList;if(!B.contains('op-on')||B.contains('ct-templo')||B.contains('ct-on')||B.contains('ct-painel')){pzDevolveHero();return;}
  if(hb.parentNode===pg)return;
  if(!PZ_MARCA)PZ_MARCA=document.createComment('hero-box');
  hb.parentNode.insertBefore(PZ_MARCA,hb);pg.appendChild(hb);}
