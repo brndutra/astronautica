@@ -8,13 +8,13 @@ var EV_IC={
  pena:'<svg viewBox="0 0 40 40"><path d="M28 4C16 8 12 20 12 34"/><path d="M28 4c-2 10-8 16-16 20M22 8l-7 3M25 14l-9 4"/></svg>'};
 var EV_CFG=TV_ON?{cod:'VLH 1912',tag:['correspondência particular','corvos de Odin'],selos:[['ansuz','runa'],['valknut','']],carimbo:'CORVOS DE ODIN · BOSTON',
   dest:[['DEST.','Chase Maverick Duke'],['END.','Andar 19 · Hotel Valhala'],['REM.','Helgi · gerência do hotel']],
-  capa:['saga do einherji','Diário de Bordo'],emb:'valknut'}
+  capa:['diário de bordo','Diário do Einherji'],emb:'valknut'}
  :EG_ON?{cod:'BRK 2112',tag:['correspondência particular','correio de Thoth'],selos:[['ankh','selo'],['pena','']],carimbo:'CORREIO DE THOTH · BROOKLYN',
   dest:[['DEST.','Chase Maverick Duke'],['END.','Nomo 21 · Casa do Brooklyn'],['REM.','Amós Kane · Casa do Brooklyn']],
-  capa:['papiro do iniciado','Diário de Papiro'],emb:'ankh'}
+  capa:['diário de bordo','Diário do Iniciado'],emb:'ankh'}
  :{cod:'CMS 0712',tag:['correspondência particular','correio de Íris'],selos:[['sol','selo'],['arco','']],carimbo:'CORREIO DE ÍRIS · LONG ISLAND',
   dest:[['DEST.','Chase Maverick Duke'],['END.','Chalé 7 · Acampamento Meio-Sangue'],['REM.','Quíron · Casa Grande']],
-  capa:['diário do semideus','Caderno de Campo'],emb:'sol'};
+  capa:['diário de bordo','Diário do Semideus'],emb:'sol'};
 function evCarimbo(t){return '<svg viewBox="0 0 132 74" aria-hidden="true"><defs><path id="evArc" d="M14 37a23 23 0 1 1 46 0a23 23 0 1 1 -46 0"/></defs>'+
  '<circle cx="37" cy="37" r="31" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><circle cx="37" cy="37" r="19" fill="none" stroke="currentColor" stroke-width="1.4"/>'+
  '<text font-family="Courier New,monospace" font-size="6.6" font-weight="700" letter-spacing="1" fill="currentColor"><textPath href="#evArc">'+t+'</textPath></text>'+

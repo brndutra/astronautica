@@ -107,3 +107,8 @@ lvPinta=(function(f0){return function(){var r=f0.apply(this,arguments);try{lvFol
 window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#vx-diario');if(!b)return;
  e.preventDefault();e.stopImmediatePropagation();fdAbre('diario');},true);
 setTimeout(function(){var b=document.getElementById('vx-diario');if(b){b.title=FD_ROT+' · '+DIARIO_NOME;b.setAttribute('aria-label','Abrir o '+DIARIO_NOME);}},1500);
+/* "fechar o diário" fecha o diálogo (antes voltava para a ficha) */
+window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#lv .lv-fecha');if(!b)return;
+ e.preventDefault();e.stopImmediatePropagation();var d=document.getElementById('fc-dlg');if(d&&d.open){try{d.close();}catch(z){d.removeAttribute('open');}}},true);
+/* ao abrir o diário (já destrancado ou logo depois da senha), a mesma animação da capa que o antigo botão do folheto mostrava */
+lvEstado=(function(e0){return function(){var era=FD_QUER==='diario'&&!!CF.chave;var r=e0.apply(this,arguments);if(era)setTimeout(function(){try{evLivro();evCapaAbre();}catch(e){}},30);return r;};})(lvEstado);
