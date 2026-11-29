@@ -2,111 +2,231 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Acampamento Meio-Sangue</title>
+<title>Astronáutica</title>
 <link rel="stylesheet" href="popup.css">
 </head>
-<body>
-<header class="cab">
-  <small>Greetings from</small>
-  <h1>Camp<br>Half-Blood</h1>
-  <div class="sub">Chalé 7 · Long Island Sound</div>
-  <div class="lado">
-    <span class="dia" id="data">—</span>
-    <div class="dracma" id="dracmas" title="Dracmas de hoje: uma por bloco de foco, uma por meta de contador batida">0</div>
-  </div>
-</header>
+<body data-tema="greek">
+<nav class="barra-modo" aria-label="Data e tamanho">
+  <span class="bm-k"><span class="dia" id="data">—</span><span class="dracma" id="dracmas" title="">0</span><span class="bm-v" id="bm-v"></span></span>
+  <button type="button" id="z-menos" title="Diminuir o tamanho" aria-label="Diminuir o tamanho">A−</button>
+  <button type="button" id="z-mais" title="Aumentar o tamanho" aria-label="Aumentar o tamanho">A+</button>
+  <button type="button" id="b-soltar" class="lay" title="Abrir em janela solta, que você move e redimensiona"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h9v9H5zM9 5h10v10M13 11l6-6"/></svg><span>soltar</span></button>
+  <button type="button" id="b-lateral" class="lay" title="Fixar no painel lateral do Chrome"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4zM15 6v12"/></svg><span>lateral</span></button>
+  <button type="button" id="lay" class="lay" title="Alternar entre o painel numa tela só e o templo completo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="7"/><rect x="14" y="4" width="7" height="7"/><rect x="3" y="14" width="7" height="6"/><rect x="14" y="14" width="7" height="6"/></svg><span id="lay-t">painel</span></button>
+</nav>
 
-<section id="login" class="card" hidden>
-  <h2>Portão do acampamento</h2>
-  <p class="lead">Entre com a mesma conta do app. O que você marcar aqui aparece lá na próxima sincronização.</p>
-  <label>E-mail<input id="email" type="email" autocomplete="email"></label>
-  <label>Senha<input id="senha" type="password" autocomplete="current-password"></label>
-  <button id="entrar" class="pri">Entrar</button>
+<section id="ajustes" class="card ajustes" hidden>
+  <h2>Preferências <i>extensão</i></h2>
+  <label>Refúgio
+    <select id="tema">
+      <option value="greek">Acampamento Meio-Sangue</option>
+      <option value="norse">Hotel Valhala</option>
+      <option value="egypt">Casa do Brooklyn</option>
+    </select>
+  </label>
+  <label>Arranjo
+    <select id="layout">
+      <option value="compacto">painel numa tela só, sem rolagem</option>
+      <option value="templo">templo completo, com rolagem</option>
+    </select>
+  </label>
+  <fieldset class="aj-foco">
+    <legend>Foco e pausas</legend>
+    <label>Foco <input id="c-foco" type="number" min="5" max="120" step="5"> min</label>
+    <label>Pausa curta <input id="c-curta" type="number" min="1" max="30"> min</label>
+    <label>Pausa longa <input id="c-longa" type="number" min="5" max="60" step="5"> min</label>
+    <label>Pausa longa a cada <input id="c-ciclo" type="number" min="2" max="8"> blocos</label>
+    <label class="aj-chk"><input id="c-auto" type="checkbox"> a pausa começa sozinha no fim do bloco</label>
+    <label>Som durante o foco
+      <select id="c-som"><option value="nenhum">nenhum</option><option value="marrom">ruído marrom</option><option value="chuva">chuva</option><option value="tique">tique-taque</option></select>
+    </label>
+    <label>Toque suave durante o foco
+      <select id="c-toque"><option value="0">desligado</option><option value="10">a cada 10 min</option><option value="15">a cada 15 min</option><option value="20">a cada 20 min</option></select>
+    </label>
+    <label>Avisos com botão insistem
+      <select id="c-insiste"><option value="0">não</option><option value="5">a cada 5 min</option><option value="10">a cada 10 min</option><option value="15">a cada 15 min</option></select>
+    </label>
+    <label class="aj-chk"><input id="c-aviso5" type="checkbox"> avisar 5 min antes de cada faixa</label>
+    <div class="linha"><button type="button" id="c-testar">ouvir o som</button><button type="button" id="c-sino">ouvir o toque</button></div>
+  </fieldset>
+  <label>Ao clicar no ícone da extensão
+    <select id="clique">
+      <option value="popup">abrir o popup</option>
+      <option value="lateral">abrir no painel lateral</option>
+      <option value="janela">abrir a janela solta</option>
+    </select>
+  </label>
+  <p class="lead">No painel lateral, arraste a borda para mudar a largura. A janela solta pode ser movida e redimensionada e volta no mesmo lugar e tamanho. Com espaço, as três faces do templo ficam lado a lado.</p>
 </section>
 
-<main id="painel" hidden>
-  <div class="colar"><span class="k">contas do dia</span><div class="fio" id="fio"></div></div>
+<section id="msgs" class="card msgs" hidden>
+  <h2><span>Mensagens de bordo</span> <i id="msgs-de">Polly McCaw</i></h2>
+  <ul id="msgs-l" class="msgs-l"></ul>
+  <div class="msgs-pe"><span id="msgs-ct"></span><button type="button" class="sem" id="msgs-lidas">marcar lidas</button></div>
+</section>
 
-  <nav class="abas" role="tablist">
-    <button role="tab" aria-selected="true" data-aba="arena">Arena</button>
-    <button role="tab" aria-selected="false" data-aba="chale">Chalé</button>
-    <button role="tab" aria-selected="false" data-aba="reg">Registro</button>
+<!-- frontão: telhado do tema, placa com as faces do templo, data e moeda -->
+<header class="frontao">
+  <div class="fr-teto" aria-hidden="true"></div>
+  <div class="fr-timpano" aria-hidden="true"></div>
+  <button type="button" class="fr-bt fr-apice" id="m-ajustes" title="Refúgio e preferências" aria-label="Refúgio e preferências" aria-expanded="false"><span class="fr-orn"></span></button>
+  <button type="button" class="fr-bt fr-esq" id="m-lateral" title="Fixar no painel lateral do Chrome" aria-label="Fixar no painel lateral"><span class="fr-orn"></span></button>
+  <button type="button" class="fr-bt fr-dir" id="m-janela" title="Abrir em janela solta (mover e redimensionar)" aria-label="Abrir em janela solta"><span class="fr-orn"></span></button>
+  <button type="button" class="fr-bt fr-med" id="m-msgs" title="Mensagens de bordo" aria-label="Mensagens de bordo" aria-expanded="false"><img id="fr-g" src="img/sully.jpg" alt=""><i class="bm-n" id="m-n" hidden>0</i></button>
+  <div class="fr-friso" aria-hidden="true"></div>
+  <nav class="placa" id="faces" role="tablist" aria-label="Faces do templo">
+    <button type="button" role="tab" data-face="hoje" aria-selected="true">Hoje</button><i aria-hidden="true">·</i><button type="button" role="tab" data-face="arena" aria-selected="false" data-tx="arena">Arena</button><i aria-hidden="true">·</i><button type="button" role="tab" data-face="reg" aria-selected="false">Registro</button>
   </nav>
+</header>
 
-  <section class="aba on" id="arena">
-    <div class="card agora" id="agora"></div>
+<div class="templo">
+  <section id="login" class="card" hidden>
+    <h2 data-tx="portao">Portão do acampamento</h2>
+    <p class="lead">Entre com a mesma conta do app. O que você marcar aqui aparece lá na próxima sincronização.</p>
+    <label>E-mail<input id="email" type="email" autocomplete="email"></label>
+    <label>Senha<input id="senha" type="password" autocomplete="current-password"></label>
+    <button id="entrar" class="pri">Entrar</button>
+  </section>
 
-    <div class="card">
-      <h2>Treino na Arena <i id="modo">foco</i></h2>
-      <p class="lead">Um bloco de cada vez. Quíron não cobra a lista inteira.</p>
-      <div class="foco">
-        <div class="anel" id="anel">
-          <svg viewBox="0 0 112 112" aria-hidden="true"><circle class="trilho" cx="56" cy="56" r="47"/><circle class="arco" id="arco" cx="56" cy="56" r="47"/></svg>
-          <div class="t"><b id="tempo">25:00</b><span id="tlabel">pronto</span></div>
+  <main id="painel" hidden>
+    <!-- face 1 · Hoje -->
+    <section class="aba on" id="hoje" data-face="hoje">
+      <div class="postal" data-c="postal" id="postal" role="button" tabindex="0" title="virar o cartão">
+        <div class="po-frente">
+          <small data-tx="saud">Greetings from</small>
+          <h1 data-tx-html="postal">Camp<br>Half-Blood</h1>
+          <div class="sub" data-tx="sub">Chalé 7 · Long Island Sound</div>
+          <span class="po-selo" aria-hidden="true"></span>
         </div>
-        <div class="fcol">
-          <input id="tarefa" placeholder="no que vai treinar?" maxlength="80">
-          <div class="fbt" id="parado">
-            <button class="pri" data-min="25">25 min</button><button data-min="50">50 min</button><button id="pausa5">pausa 5</button>
-          </div>
-          <div class="fbt" id="rodando" hidden>
-            <button class="pri" id="pp">pausar</button><button id="enc">encerrar</button>
-          </div>
-          <div class="fstat" id="fstat"></div>
+        <div class="po-verso">
+          <span class="pv-k">verso · contas do dia</span>
+          <div class="colar"><div class="fio" id="fio"></div></div>
+          <p class="pv-t" id="pv-t"></p>
         </div>
       </div>
-    </div>
 
-    <div class="card">
-      <h2>Ciclo de Estudos <i id="volta">—</i></h2>
-      <p class="lead">A roda gira na ordem. Fechou o bloco, passa para o próximo.</p>
-      <div id="ciclo"></div>
-      <div class="cbt" id="cbt">
-        <button class="ouro" id="treinar">treinar a da vez · 50 min</button>
-        <button id="pular">pular</button>
+      <div class="guardiao" data-c="guard" id="guardiao">
+        <img id="g-img" src="img/sully.jpg" alt="">
+        <div class="g-balao"><b id="g-nome">Sully</b><span id="g-papel">sátiro protetor</span><p id="g-fala">Um bloco de cada vez.</p></div>
       </div>
-    </div>
-  </section>
 
-  <section class="aba" id="chale">
-    <div class="card">
-      <h2>Como você chega à fogueira? <i>humor</i></h2>
-      <p class="lead">Um toque já registra. Vale mudar ao longo do dia.</p>
-      <div class="humor" id="humor"></div>
-      <div class="linha mt"><input id="hnota" placeholder="o que pesou ou ajudou (opcional)" maxlength="120"><button class="pri" id="hok">anotar</button></div>
-      <div class="semana" id="semana"></div>
-    </div>
+      <div class="friso-toque" data-c="toque">
+        <div class="tq-met" id="tq-met"></div>
+        <div class="tq-fx" id="tq-fx"><i id="tq-bar"></i><span id="tq-falta"></span></div>
+        <button type="button" class="tq-leg" id="tq-leg" aria-expanded="false"><span id="tq-txt"></span><b>hoje ▾</b></button>
+        <ol class="tq-dia" id="tq-dia" hidden></ol>
+      </div>
 
-    <div class="card">
-      <h2>Contadores do Chalé <i>hoje</i></h2>
-      <p class="lead">Toque no + a cada vez. A barra fecha na meta.</p>
-      <div class="cont" id="cont"></div>
-      <div class="linha mt"><input id="novo" placeholder="novo contador · ex.: páginas" maxlength="30"><input id="novoMeta" class="val" inputmode="numeric" placeholder="meta"><button id="add">criar</button></div>
-    </div>
-  </section>
+      <div class="card agora" data-c="agora" id="agora"></div>
 
-  <section class="aba" id="reg">
-    <div class="card">
-      <h2>Captura <i>Quadro de Avisos</i></h2>
-      <div class="linha mt"><input id="cap" placeholder="despeje antes de perder" maxlength="300"><button class="pri" id="cap-ok">guardar</button></div>
-    </div>
-    <div class="card chk">
-      <h2>Missões do dia <i>três</i></h2>
-      <ol id="top" class="mt"></ol>
-    </div>
-    <div class="card chk">
-      <h2>Hábitos <i>treinos</i></h2>
-      <ul id="habitos" class="mt"></ul>
-    </div>
-    <div class="card">
-      <h2>Gasto <i>Loja do Acampamento</i></h2>
-      <div class="linha mt"><input id="g-desc" placeholder="almoço, uber, farmácia…" maxlength="80"><input id="g-val" class="val" inputmode="decimal" placeholder="R$ 0,00"><button class="pri" id="g-ok">ok</button></div>
-    </div>
-  </section>
-</main>
+      <div class="card" data-c="dia">
+        <h2>Blocos do dia <i id="dia-k">grade</i></h2>
+        <ol class="dia" id="dia"></ol>
+      </div>
 
-<footer class="rod"><span id="msg" role="status"></span><span class="dir"><a id="abrir" target="_blank" rel="noopener" hidden>abrir o app ↗</a><button id="sair" class="sem" hidden>sair</button></span></footer>
+      <div class="card chk" data-c="top">
+        <h2><span data-tx="missoes">Missões do dia</span> <i>três</i></h2>
+        <ol id="top" class="mt"></ol>
+      </div>
+      <div class="card chk" data-c="hab">
+        <h2>Rastreio <i>hábitos · 7 dias</i></h2>
+        <ul id="habitos" class="mt"></ul>
+      </div>
+      <div class="card" data-c="atu">
+        <h2>Em andamento <i>no app</i></h2>
+        <div class="atu" id="atu"></div>
+      </div>
+      <h3 class="sep"><span>Do operacional</span></h3>
+      <div class="posto" id="posto-hoje"></div>
+    </section>
+
+    <!-- face 2 · Arena -->
+    <section class="aba" id="arena" data-face="arena">
+      <h3 class="sep"><span data-tx="treino">Treino na Arena</span></h3>
+      <div class="card" data-c="foco">
+        <h2><span>Foco <button type="button" class="sorteio" id="sorteio" title="Não sei por onde começar: sortear uma missão, hábito ou a disciplina da vez" aria-label="Sortear por onde começar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="15" cy="9" r="1.2"/><circle cx="9" cy="15" r="1.2"/><circle cx="12" cy="12" r="1.2"/></svg></button></span> <i id="modo">foco</i></h2>
+        <p class="lead">Um bloco de cada vez. <span data-tx="diretor">Quíron</span> não cobra a lista inteira.</p>
+        <div class="foco">
+          <div class="anel" id="anel">
+            <svg viewBox="0 0 112 112" aria-hidden="true"><circle class="trilho" cx="56" cy="56" r="47"/><circle class="arco" id="arco" cx="56" cy="56" r="47"/></svg>
+            <div class="t"><b id="tempo">25:00</b><span id="tlabel">pronto</span></div>
+          </div>
+          <div class="fcol">
+            <input id="tarefa" placeholder="no que vai treinar?" maxlength="80">
+            <input id="passo" class="passo" placeholder="primeiro passo, que cabe em 2 min" maxlength="80">
+            <div class="fbt" id="parado">
+              <button class="pri" data-min="25">25 min</button><button data-min="50">50 min</button><button id="pausa5">pausa 5</button>
+            </div>
+            <div class="fbt" id="rodando" hidden>
+              <button class="pri" id="pp">pausar</button><button id="enc">encerrar</button>
+            </div>
+            <div class="fstat" id="fstat"></div>
+            <div class="pomo" id="pomo" title="blocos no ciclo até a pausa longa"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-c="passos">
+        <h2>Passos <i id="passos-de">da tarefa</i></h2>
+        <p class="lead">Quebre a tarefa em pedaços pequenos. O guardião puxa um de cada vez.</p>
+        <ol class="passos" id="passos"></ol>
+        <div class="linha mt"><input id="p-novo" placeholder="próximo pedaço · ex.: abrir o arquivo" maxlength="80"><input id="p-min" class="val" inputmode="numeric" placeholder="min"><button id="p-add">incluir</button></div>
+      </div>
+
+      <div class="card" data-c="ciclo">
+        <h2>Ciclo de Estudos <i id="volta">—</i></h2>
+        <p class="lead">A roda gira na ordem. Fechou o bloco, passa para o próximo.</p>
+        <div id="ciclo"></div>
+        <div class="cbt" id="cbt">
+          <button class="ouro" id="treinar">treinar a da vez · 50 min</button>
+          <button id="pular">pular</button>
+        </div>
+      </div>
+
+      <h3 class="sep"><span data-tx="lugar">Chalé</span></h3>
+      <div class="card" data-c="humor">
+        <h2><span data-tx="chegada">Como você chega à fogueira?</span> <i>humor</i></h2>
+        <p class="lead">Um toque já registra. Vale mudar ao longo do dia.</p>
+        <div class="humor" id="humor"></div>
+        <div class="linha mt"><input id="hnota" placeholder="o que pesou ou ajudou (opcional)" maxlength="120"><button class="pri" id="hok">anotar</button></div>
+        <div class="semana" id="semana"></div>
+      </div>
+      <div class="card" data-c="cont">
+        <h2><span>Contadores</span> <i>hoje</i></h2>
+        <p class="lead">Toque no + a cada vez. A barra fecha na meta.</p>
+        <div class="cont" id="cont"></div>
+        <div class="linha mt"><input id="novo" placeholder="novo contador · ex.: páginas" maxlength="30"><input id="novoMeta" class="val" inputmode="numeric" placeholder="meta"><button id="add">criar</button></div>
+      </div>
+      <h3 class="sep"><span>Do operacional</span></h3>
+      <div class="posto" id="posto-arena"></div>
+    </section>
+
+    <!-- face 3 · Registro -->
+    <section class="aba" id="reg" data-face="reg">
+      <h3 class="sep"><span data-tx="quadro">Quadro de Avisos</span></h3>
+      <div class="card" data-c="cap">
+        <h2>Captura <i>despeje</i></h2>
+        <div class="linha mt"><input id="cap" placeholder="despeje antes de perder" maxlength="300"><button class="pri" id="cap-ok">guardar</button></div>
+        <ul class="caps" id="caps"></ul>
+      </div>
+      <h3 class="sep"><span data-tx="loja">Bolsa de Dracmas</span></h3>
+      <div class="card" data-c="gasto">
+        <h2>Gasto <i>hoje</i></h2>
+        <div class="linha mt"><input id="g-desc" placeholder="almoço, uber, farmácia…" maxlength="80"><input id="g-val" class="val" inputmode="decimal" placeholder="R$ 0,00"><button class="pri" id="g-ok">ok</button></div>
+      </div>
+      <h3 class="sep"><span>Do operacional</span></h3>
+      <div class="posto" id="posto-reg"></div>
+    </section>
+  </main>
+</div>
+
+<!-- base do templo: degraus com o rodapé -->
+<footer class="base">
+  <div class="rod"><span id="msg" role="status"></span><span class="dir"><a id="abrir" target="_blank" rel="noopener" hidden>abrir o app ↗</a><button id="sair" class="sem" hidden>sair</button></span></div>
+</footer>
 <script src="api.js"></script>
+<script src="temas.js"></script>
+<script src="frontao.js"></script>
 <script src="popup.js"></script>
 </body>
 </html>

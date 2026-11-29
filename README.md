@@ -15,7 +15,7 @@ Planner pessoal gamificado, inspirado na Argonáutica: convés do dia (rota, foc
 
 ## Publicação
 
-O projeto na Vercel está ligado a este repositório: cada push na `main` publica sozinho. Não há etapa de build.
+Os projetos `astronautica` e `astronautica-i67c` da Vercel estão ligados a este repositório e publicam a branch `unificado`. O comando de build é `python3 build.py`: ele reúne `src/css/*.css` em `app.css`, `src/app/*.js` em `app.js` e atualiza os identificadores de cache no `index.html`. Para conferir localmente, use `python3 build.py --check`; para regenerar, `python3 build.py`.
 
 ## Tesouro (finanças)
 
@@ -26,6 +26,12 @@ O projeto na Vercel está ligado a este repositório: cada push na `main` public
 - Nunca coloque backups de finanças neste repositório.
 
 ## Extensão do Chrome (`extensao/`)
+
+- Baixar pronta: ícone no verso do cartão-postal do banner (`downloads/astronautica-extensao-<versão>.zip`, com o `manifest.json` na raiz).
+- Templo no visual do app: frontão com placa (faces Hoje · Arena · Registro), pilares, frisos e base; faixa do Toque com a linha do dia, cartão-postal que vira, guardião com fala do dia, Em andamento, últimas capturas e Mensagens de bordo.
+- Foco: ciclo com pausa curta e longa automáticas (durações nas preferências), primeiro passo de 2 min, passos da tarefa com tempo, sorteio de por onde começar, som ambiente (ruído marrom, chuva, tique-taque) e toque suave em intervalos; avisos com botões (Começar, Adiar 10 min, Pular a pausa) que insistem até a resposta; aviso 5 min antes de cada faixa e tempo restante da faixa no Toque.
+- Três refúgios, escolhidos na engrenagem: Acampamento Meio-Sangue, Hotel Valhala e Casa do Brooklyn (textos, cores, moeda, guardião e avisos).
+- Modos: popup, painel lateral do Chrome (largura ajustável na borda) ou janela solta (move e redimensiona; volta no mesmo lugar). A− e A+ mudam o tamanho. Na engrenagem dá para escolher o que o clique no ícone abre.
 
 - Instalar: `chrome://extensions` → ativar **Modo do desenvolvedor** → **Carregar sem compactação** → escolher a pasta `extensao`.
 - Atalho: **Alt+Shift+A** abre o registro rápido.
@@ -40,3 +46,31 @@ O projeto na Vercel está ligado a este repositório: cada push na `main` public
 - A migração `0004_vertice_inbox_tipos.sql` libera os eventos `humor`, `contador` e `ciclo` na fila. Sem ela, esses eventos ficam guardados na extensão até a migração ser aplicada.
 - Sem rede, os eventos ficam guardados e saem sozinhos a cada 5 minutos.
 - Em `extensao/api.js`, `CFG.app` recebe o endereço do site publicado para mostrar o botão "abrir o app".
+
+## Caderno de papel (`planner/`)
+
+- `planner/imprimir.html`: as folhas do caderno de discos G (200 × 275 mm, 11 furos), sem datas, sem horários e sem bolinhas. Manual e despejo, mês com hábitos e finanças no verso, e semanas (segunda a quarta na frente; quinta a domingo, hábitos e revisão no verso). Imprime em A4 com marcas de corte ou direto no tamanho G. A frente tem os furos à esquerda e o verso, à direita. Os parâmetros `?fmt=a4|g&man=1&mes=1&sem=5` montam a impressão.
+- `planner/papel.js`: a consulta **Caderno de papel** no Manual de campo, com a rotina e o botão que abre as folhas para imprimir.
+- `planner/caneta.js`: modo caneta na **Folha livre** do Diário. Traço com pressão, quatro tintas (uma é marca-texto), borracha (também a ponta-borracha da caneta), desfazer (Ctrl+Z) e apagar tudo. Com caneta de tablet, só a ponta escreve e o dedo rola a folha. A tinta fica em `S.cofre.tinta`, cifrada com a senha do diário, e some da tela quando o livro tranca.
+- `planner/drive-mapa.js`: página **Mapa do Drive** no Manual de campo. Mostra a árvore de pastas do Drive com busca, abrir e fechar tudo e atalho para cada pasta. O mapa vem do arquivo `mapa-do-drive.json` (gerado pelo Claude a partir do Drive; fica em `_Organizacao`), importado pelo botão da página, e fica em `S.drive.mapa`, nunca no repositório, porque o repositório é público. Pastas de código exportado aparecem recolhidas, só com a contagem.
+- Os scripts usam `window.ASTRO.MF_T`, `MF_C`, `cxPinta`, `esc` e `cofre` (`aberto`, `cifra`, `decifra`), expostos no `index.html`. Páginas novas do Manual de campo entram por `window.ASTRO_MF[id]`, que devolve o HTML da página.
+- Temas: `?tema=grego|nordico|egipcio` troca fontes, cores e ornamentos (meandro grego; runas e valknut nórdicos, com uma runa sob cada dia; friso de hieróglifos e dias em cartucho egípcios). Sem o parâmetro, segue o tema do app (`astro_tema`).
+- **Ficha do Personagem** é o nome canônico do folheto da ficha (no código: `#fo`, `src/app/50-ficha-do-personagem.js`). Cada tema mostra o seu rótulo: Ficha do Campista, Registro do Einherji, Papiro do Iniciado (linha no Panteão). A frente tem registro, atributos, dons e destino; o verso (botão **ver o verso**) é agrupado por assunto: o alter ego, com abas para ler a versão de cada tema (Hékatos, Sanngetall, Neb-Medu); a profecia do dia e a do ciclo; e as designações com a escolha de títulos.
+- `planner/pdf/caderno-g-{grego,nordico,egipcio}.pdf`: o caderno pronto (manual, um mês e cinco semanas, A4 com marcas de corte) em cada tema. A ficha de cada tema (Ficha do Campista, Registro do Einherji, Papiro do Iniciado) tem **baixar o caderno**, que baixa o PDF do tema, e **montar folhas**, que abre `imprimir.html` no tema. Para regenerar, imprima `imprimir.html?tema=…&fmt=a4&man=1&mes=1&sem=5` em PDF.
+- Folhas da semana: cada dia tem "encerro às" e, no pé, "parei em → próximo passo"; o topo tem foco do mês, meta e foco da semana. Os hábitos ficam só na semana; o verso do mês é só de finanças.
+
+## Caduceu de Hermes (`pontes.js`, `pontes.css`)
+
+Integrações externas, num arquivo à parte. O script principal só expõe `window.ASTRO` e guarda `S.pz`.
+
+- **Hefesto TV (RSS):** faixa discreta acima do rodapé, via rss2json, com cache de 30 min, várias fontes e filtro de assuntos. ✕ esconde até o dia seguinte.
+- **Hermes Express (Raindrop.io):** fila de leitura no Laptop. "ler 15 min" abre o link e conta o tempo; "lido" vira bloco na Linha de Tiro e põe a etiqueta #lido no Raindrop.
+- **Águas do Lete (Readwise):** cada livro ou artigo com destaques vira uma Tabuinha de Cadmo (nota com a etiqueta `readwise`); cinco destaques por dia formam a quest diária `pz-rw`, Fuga do Lete (revisão espaçada).
+- **Relógio-escudo de Tyson (Toggl Track):** entradas encerradas viram sessões (`tg<id>`) e contam nas dracmas e na Copa dos Chalés. Opcional: mandar ao Toggl os blocos feitos no app, com a etiqueta `astronautica`, que o app ignora na volta.
+- **Tênis alados · Maia! (Strava):** minutos por dia somam em `S.ativ` (medidor de Movimento); a parte do Strava fica em `S.pz.sv.ativ` para não somar em dobro.
+- **Acampamento Júpiter (Habitica):** dailies com o mesmo nome dos hábitos se ligam sozinhas; marcou de um lado, marca do outro. Chamadas automáticas com 30 s entre elas e cabeçalho `x-client`.
+- As chaves ficam só no aparelho (`localStorage`, chave `astro-pontes-v1`). Readwise, Raindrop, Toggl e Strava passam pela função `supabase/functions/pontes` (CORS), que só aceita esses destinos e não guarda nada.
+
+## Código separado
+
+O `index.html` guarda só a marcação. Os estilos ficam em `src/css/` e o código em `src/app/`, em partes numeradas; `python3 build.py` junta tudo em `app.css` e `app.js`. Detalhes em `CLAUDE.md`.
