@@ -5455,42 +5455,42 @@ body.eg #mt-enc .mt-bt{border-color:#c9a23a!important;background:rgba(30,58,110,
 @media (prefers-reduced-motion:reduce){#mt-enc .mt-art img{transition:none}}
 
 /* ===== Mar e fases padronizados nos três temas (estética das ondas da barca de Rá) ===== */
-html body.op-on #rod-apps#rod-apps #argo-mar{display:block!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;height:66px!important;z-index:4!important;overflow:hidden!important;pointer-events:auto!important}
-html body.op-on #rod-apps#rod-apps #argo-mar{display:grid!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;height:var(--a-mar-h)!important;box-sizing:border-box!important;padding:12px 4.5% 16px!important;grid-template-columns:minmax(135px,.9fr) minmax(0,5fr) minmax(135px,.9fr)!important;align-items:center!important;gap:13px!important;color:#f8f1de!important;background:linear-gradient(180deg,#347788,#205a71 55%,#17475f)!important;border-top:2px solid #8fc1c4!important;isolation:isolate!important;overflow:hidden!important;z-index:4!important}
-html body.op-on #rod-apps#rod-apps #argo-mar::before,html body.op-on #rod-apps#rod-apps #argo-mar::after{content:""!important;position:absolute!important;left:0!important;right:-240px!important;bottom:0!important;height:48px!important;background:url("img/acampamento/argo-mar-ondas.svg?v=1") 0 100%/240px 54px repeat-x!important;z-index:-1!important;opacity:.68!important;animation:argoCor 18s linear infinite!important;pointer-events:none!important;top:auto!important}
-html body.op-on #rod-apps#rod-apps #argo-mar::after{bottom:13px!important;opacity:.24!important;animation-duration:28s!important;animation-direction:reverse!important;top:auto!important}
-@media (prefers-reduced-motion:reduce){html body.op-on #rod-apps#rod-apps #argo-mar::before,html body.op-on #rod-apps#rod-apps #argo-mar::after{animation:none!important;top:auto!important}}
-html body.op-on #rod-apps#rod-apps #argo-mar .rg-box{display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;padding:8px 10px!important;border:1px solid #a4c3b6!important;border-radius:4px!important;background:#174d62!important;color:#fff3d4!important}
-html body.op-on:not(.eg) #rod-apps#rod-apps #argo-mar .rg-med{flex:none!important;width:30px!important;height:30px!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:#f3e1b4!important;color:#255c70!important;border:1.5px solid #c69c51!important}
-html body.op-on:not(.eg) #rod-apps#rod-apps #argo-mar .rg-med svg{width:16px!important;height:16px!important}
-html body.op-on #rod-apps#rod-apps #argo-mar .rg-box b{display:block!important;font:400 15px/1.1 Georgia,serif!important;font-variant:small-caps!important;letter-spacing:.05em!important;color:#fff3d4!important}
-html body.op-on #rod-apps#rod-apps #argo-mar .rg-box small{display:block!important;margin-top:2px!important;font:600 8.5px/1.3 var(--mono,monospace)!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:#fff3d4!important;opacity:.9!important}
-html body.op-on #rod-apps#rod-apps #argo-mar .rg-box em{font-style:italic!important;color:#ffe0a1!important}
-html body.op-on #rod-apps#rod-apps #argo-mar .rg-box .rg-hora{font:700 13px var(--mono,monospace)!important;color:#ffe0a1!important;margin-right:5px!important}
-html body.op-on #rod-apps#rod-apps #argo-mar .rg-ol{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important;align-items:stretch!important;height:100%!important;min-height:0!important}
-html body.op-on #rod-apps#rod-apps #argo-mar .rg-li{position:relative!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:3px!important;min-width:0!important;padding:8px 8px 7px!important;border:1px solid #91b4b4!important;border-radius:30% 14% 12px 12px / 18% 15% 12px 12px!important;background:linear-gradient(165deg,#e9f3e8,#b8d8d2)!important;color:#193f50!important;font:13px/1.2 Georgia,serif!important;overflow:hidden!important}
-html body.op-on #rod-apps#rod-apps #argo-mar .rg-li small{font:600 8.5px/1.25 var(--mono,monospace)!important;letter-spacing:.07em!important;text-transform:uppercase!important;color:#315f6a!important}
-html body.op-on #rod-apps#rod-apps #argo-mar .rg-li span{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-html body.op-on #rod-apps#rod-apps #argo-mar .rg-li.passou{opacity:.62!important}
-html body.op-on #rod-apps#rod-apps #argo-mar .rg-li.agora{outline:2px solid #e8bd70!important;outline-offset:1px!important;background:linear-gradient(165deg,#fff2cd,#e1c88e)!important}
-html body.op-on #rod-apps#rod-apps #argo-mar .rg-li.agora i{font:700 8.5px var(--mono,monospace)!important;font-style:normal!important;letter-spacing:.1em!important;text-transform:uppercase!important;color:#b4463a!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
-@media (max-width:1000px){html body.op-on #rod-apps#rod-apps #argo-mar{grid-template-columns:1fr!important}}
-@media (max-width:1000px){html body.op-on #rod-apps#rod-apps #argo-mar .rg-box{display:none!important}}
-html body.op-on #rod-apps#rod-apps #argo-mar{background:linear-gradient(180deg,#337f91 0%,#215f79 60%,#153c5d 100%)!important;border-top:3px double #a6d6cf!important;box-shadow:inset 0 6px 18px rgba(21,62,91,.4)!important;padding:12px 2.2% 14px!important;gap:10px!important;grid-template-columns:minmax(124px,.82fr) minmax(0,6fr) minmax(124px,.82fr)!important}
-html body.op-on #rod-apps#rod-apps #argo-mar::before{right:-360px!important;height:80%!important;bottom:6px!important;background:url("img/acampamento/ra-nilo-corrente-distante.svg?v=1") 0 100%/360px 100% repeat-x!important;animation:raNilo 32s linear infinite reverse!important;opacity:.72!important;top:auto!important}
-html body.op-on #rod-apps#rod-apps #argo-mar::after{right:-360px!important;height:44%!important;bottom:0!important;background:url("img/acampamento/ra-nilo-ondas.svg?v=1") 0 100%/360px 100% repeat-x!important;animation:raNilo 22s linear infinite!important;opacity:1!important;top:auto!important}
-@media (prefers-reduced-motion:reduce){html body.op-on #rod-apps#rod-apps #argo-mar::before,html body.op-on #rod-apps#rod-apps #argo-mar::after{animation:none!important;top:auto!important}}
-html body.op-on #rod-apps#rod-apps #argo-mar .rg-ol{gap:2px!important}
-html body.op-on #rod-apps#rod-apps #argo-mar .rg-li{border:0!important;outline:0!important;border-radius:0!important;background:url("img/acampamento/ra-onda-turno-futura.svg?v=1") center/100% 100% no-repeat!important;color:#fff9e8!important;padding:26px 10px 10px!important;justify-content:center!important;filter:drop-shadow(0 3px 2px rgba(12,59,83,.4))!important}
-html body.op-on #rod-apps#rod-apps #argo-mar .rg-li small{color:#cde6d9!important}
-html body.op-on #rod-apps#rod-apps #argo-mar .rg-li.passou{background-image:url("img/acampamento/ra-onda-turno-passada.svg?v=1")!important;opacity:.8!important}
-html body.op-on #rod-apps#rod-apps #argo-mar .rg-li.agora{background-image:url("img/acampamento/ra-onda-turno-atual.svg?v=1")!important;outline:0!important}
-html body.op-on #rod-apps#rod-apps #argo-mar .rg-li.agora small{color:#f4d486!important}
-html body.op-on #rod-apps#rod-apps #argo-mar .rg-li.agora i{color:#f4d486!important}
-html body.op-on #rod-apps#rod-apps #argo-mar .rg-box{background:#174d62!important;border:1px solid #a4c3b6!important;border-radius:10px!important}
-html body.op-on #rod-apps#rod-apps #argo-mar{height:var(--a-mar-h)!important;padding-bottom:calc(var(--mt-h) + 6px)!important}
+html body #rod-apps#rod-apps #argo-mar{display:block!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;height:66px!important;z-index:4!important;overflow:hidden!important;pointer-events:auto!important}
+html body #rod-apps#rod-apps #argo-mar{display:grid!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;height:var(--a-mar-h)!important;box-sizing:border-box!important;padding:12px 4.5% 16px!important;grid-template-columns:minmax(135px,.9fr) minmax(0,5fr) minmax(135px,.9fr)!important;align-items:center!important;gap:13px!important;color:#f8f1de!important;background:linear-gradient(180deg,#347788,#205a71 55%,#17475f)!important;border-top:2px solid #8fc1c4!important;isolation:isolate!important;overflow:hidden!important;z-index:4!important}
+html body #rod-apps#rod-apps #argo-mar::before,html body #rod-apps#rod-apps #argo-mar::after{content:""!important;position:absolute!important;left:0!important;right:-240px!important;bottom:0!important;height:48px!important;background:url("img/acampamento/argo-mar-ondas.svg?v=1") 0 100%/240px 54px repeat-x!important;z-index:-1!important;opacity:.68!important;animation:argoCor 18s linear infinite!important;pointer-events:none!important;top:auto!important}
+html body #rod-apps#rod-apps #argo-mar::after{bottom:13px!important;opacity:.24!important;animation-duration:28s!important;animation-direction:reverse!important;top:auto!important}
+@media (prefers-reduced-motion:reduce){html body #rod-apps#rod-apps #argo-mar::before,html body #rod-apps#rod-apps #argo-mar::after{animation:none!important;top:auto!important}}
+html body #rod-apps#rod-apps #argo-mar .rg-box{display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important;padding:8px 10px!important;border:1px solid #a4c3b6!important;border-radius:4px!important;background:#174d62!important;color:#fff3d4!important}
+html body:not(.eg) #rod-apps#rod-apps #argo-mar .rg-med{flex:none!important;width:30px!important;height:30px!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:#f3e1b4!important;color:#255c70!important;border:1.5px solid #c69c51!important}
+html body:not(.eg) #rod-apps#rod-apps #argo-mar .rg-med svg{width:16px!important;height:16px!important}
+html body #rod-apps#rod-apps #argo-mar .rg-box b{display:block!important;font:400 15px/1.1 Georgia,serif!important;font-variant:small-caps!important;letter-spacing:.05em!important;color:#fff3d4!important}
+html body #rod-apps#rod-apps #argo-mar .rg-box small{display:block!important;margin-top:2px!important;font:600 8.5px/1.3 var(--mono,monospace)!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:#fff3d4!important;opacity:.9!important}
+html body #rod-apps#rod-apps #argo-mar .rg-box em{font-style:italic!important;color:#ffe0a1!important}
+html body #rod-apps#rod-apps #argo-mar .rg-box .rg-hora{font:700 13px var(--mono,monospace)!important;color:#ffe0a1!important;margin-right:5px!important}
+html body #rod-apps#rod-apps #argo-mar .rg-ol{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important;align-items:stretch!important;height:100%!important;min-height:0!important}
+html body #rod-apps#rod-apps #argo-mar .rg-li{position:relative!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:3px!important;min-width:0!important;padding:8px 8px 7px!important;border:1px solid #91b4b4!important;border-radius:30% 14% 12px 12px / 18% 15% 12px 12px!important;background:linear-gradient(165deg,#e9f3e8,#b8d8d2)!important;color:#193f50!important;font:13px/1.2 Georgia,serif!important;overflow:hidden!important}
+html body #rod-apps#rod-apps #argo-mar .rg-li small{font:600 8.5px/1.25 var(--mono,monospace)!important;letter-spacing:.07em!important;text-transform:uppercase!important;color:#315f6a!important}
+html body #rod-apps#rod-apps #argo-mar .rg-li span{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #rod-apps#rod-apps #argo-mar .rg-li.passou{opacity:.62!important}
+html body #rod-apps#rod-apps #argo-mar .rg-li.agora{outline:2px solid #e8bd70!important;outline-offset:1px!important;background:linear-gradient(165deg,#fff2cd,#e1c88e)!important}
+html body #rod-apps#rod-apps #argo-mar .rg-li.agora i{font:700 8.5px var(--mono,monospace)!important;font-style:normal!important;letter-spacing:.1em!important;text-transform:uppercase!important;color:#b4463a!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+@media (max-width:1000px){html body #rod-apps#rod-apps #argo-mar{grid-template-columns:1fr!important}}
+@media (max-width:1000px){html body #rod-apps#rod-apps #argo-mar .rg-box{display:none!important}}
+html body #rod-apps#rod-apps #argo-mar{background:linear-gradient(180deg,#337f91 0%,#215f79 60%,#153c5d 100%)!important;border-top:3px double #a6d6cf!important;box-shadow:inset 0 6px 18px rgba(21,62,91,.4)!important;padding:12px 2.2% 14px!important;gap:10px!important;grid-template-columns:minmax(124px,.82fr) minmax(0,6fr) minmax(124px,.82fr)!important}
+html body #rod-apps#rod-apps #argo-mar::before{right:-360px!important;height:80%!important;bottom:6px!important;background:url("img/acampamento/ra-nilo-corrente-distante.svg?v=1") 0 100%/360px 100% repeat-x!important;animation:raNilo 32s linear infinite reverse!important;opacity:.72!important;top:auto!important}
+html body #rod-apps#rod-apps #argo-mar::after{right:-360px!important;height:44%!important;bottom:0!important;background:url("img/acampamento/ra-nilo-ondas.svg?v=1") 0 100%/360px 100% repeat-x!important;animation:raNilo 22s linear infinite!important;opacity:1!important;top:auto!important}
+@media (prefers-reduced-motion:reduce){html body #rod-apps#rod-apps #argo-mar::before,html body #rod-apps#rod-apps #argo-mar::after{animation:none!important;top:auto!important}}
+html body #rod-apps#rod-apps #argo-mar .rg-ol{gap:2px!important}
+html body #rod-apps#rod-apps #argo-mar .rg-li{border:0!important;outline:0!important;border-radius:0!important;background:url("img/acampamento/ra-onda-turno-futura.svg?v=1") center/100% 100% no-repeat!important;color:#fff9e8!important;padding:26px 10px 10px!important;justify-content:center!important;filter:drop-shadow(0 3px 2px rgba(12,59,83,.4))!important}
+html body #rod-apps#rod-apps #argo-mar .rg-li small{color:#cde6d9!important}
+html body #rod-apps#rod-apps #argo-mar .rg-li.passou{background-image:url("img/acampamento/ra-onda-turno-passada.svg?v=1")!important;opacity:.8!important}
+html body #rod-apps#rod-apps #argo-mar .rg-li.agora{background-image:url("img/acampamento/ra-onda-turno-atual.svg?v=1")!important;outline:0!important}
+html body #rod-apps#rod-apps #argo-mar .rg-li.agora small{color:#f4d486!important}
+html body #rod-apps#rod-apps #argo-mar .rg-li.agora i{color:#f4d486!important}
+html body #rod-apps#rod-apps #argo-mar .rg-box{background:#174d62!important;border:1px solid #a4c3b6!important;border-radius:10px!important}
+html body #rod-apps#rod-apps #argo-mar{height:var(--a-mar-h)!important;padding-bottom:calc(var(--mt-h) + 6px)!important}
 html body.op-on,html body.op-on #rod-apps.rod{--a-mar-h:clamp(146px,19.5vh,208px);--v-mar:clamp(146px,19.5vh,208px)}
-html body.op-on #rod-apps#rod-apps #argo-mar .rg-li.agora{filter:drop-shadow(0 0 6px rgba(244,212,134,.45))!important}
+html body #rod-apps#rod-apps #argo-mar .rg-li.agora{filter:drop-shadow(0 0 6px rgba(244,212,134,.45))!important}
 
 /* ===== Apps no mar (modo operacional) ===== */
 #mt-enc .mt-c{display:contents}
@@ -6679,57 +6679,57 @@ body.eg #modo-op .ar-ch:not(.ok),body.eg #modo-op .ar-pb .ar-ok{background:#1b2a
 @media(max-width:1379px){#modo-op .op-top{flex-wrap:wrap}#modo-op .op-areas{order:3;flex:1 1 100%;justify-content:center;padding:6px 0 0}}
 /* ================= CLEPSIDRA · plano de navegação ================= */
 #modo-op .op-l{display:block!important;min-width:0!important;margin:0 0 12px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
-#modo-op .cl-card{--cl-accent:#9a4a30;--cl-line:#d7c6a2;--cl-paper:#fbf5e6;--cl-ink:#30271d;position:relative;box-sizing:border-box;width:100%;padding:14px 16px 11px;border:1px solid var(--cl-line);border-top:3px solid var(--cl-accent);border-radius:13px;background:var(--cl-paper);color:var(--cl-ink);box-shadow:0 5px 16px rgba(52,38,22,.08);font-family:Georgia,serif}
+:is(#modo-op,#ci-detail) .cl-card{--cl-accent:#9a4a30;--cl-line:#d7c6a2;--cl-paper:#fbf5e6;--cl-ink:#30271d;position:relative;box-sizing:border-box;width:100%;padding:14px 16px 11px;border:1px solid var(--cl-line);border-top:3px solid var(--cl-accent);border-radius:13px;background:var(--cl-paper);color:var(--cl-ink);box-shadow:0 5px 16px rgba(52,38,22,.08);font-family:Georgia,serif}
 body.tv #modo-op .cl-card{--cl-accent:#526d78;--cl-line:#aab6ba;--cl-paper:#f1f0e9;--cl-ink:#242c30}
 body.eg #modo-op .cl-card{--cl-accent:#2f827d;--cl-line:#b6c5b1;--cl-paper:#fbf3dc;--cl-ink:#24352e}
-#modo-op .cl-head{display:grid;grid-template-columns:40px minmax(160px,1fr) auto;align-items:center;gap:11px;padding:0 0 10px;border-bottom:1px solid var(--cl-line)}
-#modo-op .cl-emblem{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--cl-line);border-radius:50%;background:rgba(255,255,255,.48);color:var(--cl-accent)}
-#modo-op .cl-emblem svg{width:25px;height:25px}
-#modo-op .cl-title{min-width:0;display:flex;flex-direction:column;gap:1px}
-#modo-op .cl-title small{font:700 8px/1.2 var(--mono,monospace);letter-spacing:.2em;color:var(--cl-accent)}
-#modo-op .cl-title b{font:700 20px/1.1 Georgia,serif;letter-spacing:.01em;color:var(--cl-ink)}
-#modo-op .cl-title span{font:italic 11px/1.3 Georgia,serif;color:#806d56}
-#modo-op .cl-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap}
-#modo-op .cl-actions button{min-height:29px;padding:5px 10px;border:1px solid var(--cl-line);border-radius:8px;background:rgba(255,255,255,.55);color:var(--cl-ink);font:700 9px/1.1 var(--mono,monospace);letter-spacing:.06em;cursor:pointer}
-#modo-op .cl-actions button:hover{border-color:var(--cl-accent);background:#fffaf0}
-#modo-op .cl-actions .cl-casco{border-color:var(--cl-accent);background:var(--cl-accent);color:#fff9e9}
-#modo-op .cl-actions .cl-casco:hover{filter:brightness(1.08)}
-#modo-op .cl-stats{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:9px 0 8px;border-bottom:1px solid rgba(155,127,86,.22)}
-#modo-op .cl-stats span{font:9px/1.2 var(--mono,monospace);color:#806d56}
-#modo-op .cl-stats b{font:700 13px/1 Georgia,serif;color:var(--cl-ink);margin-right:3px}
-#modo-op .cl-axis,#modo-op .cl-track{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;align-items:stretch}
-#modo-op .cl-axis{padding:9px 0 4px}
-#modo-op .cl-ticks{position:relative;height:14px}
-#modo-op .cl-ticks span{position:absolute;top:0;transform:translateX(-50%);font:700 8px/1 var(--mono,monospace);color:#927d62}
-#modo-op .cl-ticks span:first-child{transform:none}
-#modo-op .cl-ticks span:last-child{transform:translateX(-100%)}
-#modo-op .cl-tracks{position:relative;display:flex;flex-direction:column;gap:4px}
-#modo-op .cl-track{position:relative;min-height:56px}
-#modo-op .cl-track-label{display:flex;align-items:center;padding-left:2px;font:700 8px/1.2 var(--mono,monospace);letter-spacing:.14em;color:var(--cl-accent)}
-#modo-op .cl-trackbar{position:relative;min-width:0;overflow:hidden;border:1px solid rgba(155,127,86,.22);border-radius:7px;background:rgba(255,255,255,.42)}
-#modo-op .cl-plan{background:repeating-linear-gradient(90deg,rgba(154,74,48,.035) 0,rgba(154,74,48,.035) 1px,transparent 1px,transparent 5.5556%),rgba(255,255,255,.42)}
-#modo-op .cl-events{background:repeating-linear-gradient(90deg,rgba(63,90,107,.045) 0,rgba(63,90,107,.045) 1px,transparent 1px,transparent 5.5556%),rgba(255,255,255,.42)}
-#modo-op .cl-points{height:48px;background:repeating-linear-gradient(90deg,rgba(154,74,48,.04) 0,rgba(154,74,48,.04) 1px,transparent 1px,transparent 5.5556%),rgba(255,255,255,.42)}
-#modo-op .cl-bar{position:absolute;display:flex;align-items:center;min-width:2px;box-sizing:border-box;height:18px;padding:0 5px;border-radius:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#modo-op .cl-bar b{display:block;overflow:hidden;text-overflow:ellipsis;font:600 8px/1.1 var(--sans,system-ui);letter-spacing:0}
-#modo-op .cl-bar-plano{border:1px solid #a77b3f;background:linear-gradient(180deg,#f7dfaa,#e7c17b);color:#4b351a}
-#modo-op .cl-bar-agenda{border:1px solid #66818b;background:linear-gradient(180deg,#dce8e7,#b8cdca);color:#263e43}
-#modo-op .cl-track-empty{position:absolute;inset:0;display:flex;align-items:center;padding-left:10px;font:italic 10px Georgia,serif;color:#a18e72}
-#modo-op .cl-dot{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border:2px solid #fffaf0;border-radius:50%;box-shadow:0 0 0 1px rgba(56,42,24,.24);z-index:2}
-#modo-op .cl-dot-toque{background:#b77b32}
-#modo-op .cl-dot-grade{background:#527a91}
-#modo-op .cl-dot-registro{background:#9a4a30}
-#modo-op .cl-overlay{position:absolute;z-index:5;left:100px;right:0;top:0;bottom:0;pointer-events:none}
-#modo-op .cl-meridiano{position:absolute;top:0;bottom:0;border-left:1px solid #b4463a;opacity:.92}
-#modo-op .cl-meridiano b{position:absolute;top:-3px;left:0;transform:translateX(-50%);padding:3px 5px;border-radius:4px;background:#9b3d32;color:#fff8e9;font:700 8px/1 var(--mono,monospace);white-space:nowrap;letter-spacing:.04em}
-#modo-op .cl-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:9px;font:9px/1.2 var(--mono,monospace);color:#89765b}
-#modo-op .cl-now-label{display:flex;align-items:center;gap:5px;color:var(--cl-accent);font-weight:700;letter-spacing:.08em}
-#modo-op .cl-now-label i{width:7px;height:7px;border-radius:50%;background:#b4463a;box-shadow:0 0 0 3px rgba(180,70,58,.12)}
-#modo-op .cl-legend{display:flex;align-items:center;gap:5px}
-#modo-op .cl-legend i{display:inline-block;width:8px;height:8px;margin-left:5px;border-radius:2px}
-#modo-op .cl-legend .pl{background:#e7c17b;border:1px solid #a77b3f}
-#modo-op .cl-legend .ag{background:#b8cdca;border:1px solid #66818b}
-#modo-op .cl-legend .pt{width:7px;height:7px;border-radius:50%;background:#9a4a30}
+:is(#modo-op,#ci-detail) .cl-head{display:grid;grid-template-columns:40px minmax(160px,1fr) auto;align-items:center;gap:11px;padding:0 0 10px;border-bottom:1px solid var(--cl-line)}
+:is(#modo-op,#ci-detail) .cl-emblem{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--cl-line);border-radius:50%;background:rgba(255,255,255,.48);color:var(--cl-accent)}
+:is(#modo-op,#ci-detail) .cl-emblem svg{width:25px;height:25px}
+:is(#modo-op,#ci-detail) .cl-title{min-width:0;display:flex;flex-direction:column;gap:1px}
+:is(#modo-op,#ci-detail) .cl-title small{font:700 8px/1.2 var(--mono,monospace);letter-spacing:.2em;color:var(--cl-accent)}
+:is(#modo-op,#ci-detail) .cl-title b{font:700 20px/1.1 Georgia,serif;letter-spacing:.01em;color:var(--cl-ink)}
+:is(#modo-op,#ci-detail) .cl-title span{font:italic 11px/1.3 Georgia,serif;color:#806d56}
+:is(#modo-op,#ci-detail) .cl-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap}
+:is(#modo-op,#ci-detail) .cl-actions button{min-height:29px;padding:5px 10px;border:1px solid var(--cl-line);border-radius:8px;background:rgba(255,255,255,.55);color:var(--cl-ink);font:700 9px/1.1 var(--mono,monospace);letter-spacing:.06em;cursor:pointer}
+:is(#modo-op,#ci-detail) .cl-actions button:hover{border-color:var(--cl-accent);background:#fffaf0}
+:is(#modo-op,#ci-detail) .cl-actions .cl-casco{border-color:var(--cl-accent);background:var(--cl-accent);color:#fff9e9}
+:is(#modo-op,#ci-detail) .cl-actions .cl-casco:hover{filter:brightness(1.08)}
+:is(#modo-op,#ci-detail) .cl-stats{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:9px 0 8px;border-bottom:1px solid rgba(155,127,86,.22)}
+:is(#modo-op,#ci-detail) .cl-stats span{font:9px/1.2 var(--mono,monospace);color:#806d56}
+:is(#modo-op,#ci-detail) .cl-stats b{font:700 13px/1 Georgia,serif;color:var(--cl-ink);margin-right:3px}
+:is(#modo-op,#ci-detail) .cl-axis,:is(#modo-op,#ci-detail) .cl-track{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;align-items:stretch}
+:is(#modo-op,#ci-detail) .cl-axis{padding:9px 0 4px}
+:is(#modo-op,#ci-detail) .cl-ticks{position:relative;height:14px}
+:is(#modo-op,#ci-detail) .cl-ticks span{position:absolute;top:0;transform:translateX(-50%);font:700 8px/1 var(--mono,monospace);color:#927d62}
+:is(#modo-op,#ci-detail) .cl-ticks span:first-child{transform:none}
+:is(#modo-op,#ci-detail) .cl-ticks span:last-child{transform:translateX(-100%)}
+:is(#modo-op,#ci-detail) .cl-tracks{position:relative;display:flex;flex-direction:column;gap:4px}
+:is(#modo-op,#ci-detail) .cl-track{position:relative;min-height:56px}
+:is(#modo-op,#ci-detail) .cl-track-label{display:flex;align-items:center;padding-left:2px;font:700 8px/1.2 var(--mono,monospace);letter-spacing:.14em;color:var(--cl-accent)}
+:is(#modo-op,#ci-detail) .cl-trackbar{position:relative;min-width:0;overflow:hidden;border:1px solid rgba(155,127,86,.22);border-radius:7px;background:rgba(255,255,255,.42)}
+:is(#modo-op,#ci-detail) .cl-plan{background:repeating-linear-gradient(90deg,rgba(154,74,48,.035) 0,rgba(154,74,48,.035) 1px,transparent 1px,transparent 5.5556%),rgba(255,255,255,.42)}
+:is(#modo-op,#ci-detail) .cl-events{background:repeating-linear-gradient(90deg,rgba(63,90,107,.045) 0,rgba(63,90,107,.045) 1px,transparent 1px,transparent 5.5556%),rgba(255,255,255,.42)}
+:is(#modo-op,#ci-detail) .cl-points{height:48px;background:repeating-linear-gradient(90deg,rgba(154,74,48,.04) 0,rgba(154,74,48,.04) 1px,transparent 1px,transparent 5.5556%),rgba(255,255,255,.42)}
+:is(#modo-op,#ci-detail) .cl-bar{position:absolute;display:flex;align-items:center;min-width:2px;box-sizing:border-box;height:18px;padding:0 5px;border-radius:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+:is(#modo-op,#ci-detail) .cl-bar b{display:block;overflow:hidden;text-overflow:ellipsis;font:600 8px/1.1 var(--sans,system-ui);letter-spacing:0}
+:is(#modo-op,#ci-detail) .cl-bar-plano{border:1px solid #a77b3f;background:linear-gradient(180deg,#f7dfaa,#e7c17b);color:#4b351a}
+:is(#modo-op,#ci-detail) .cl-bar-agenda{border:1px solid #66818b;background:linear-gradient(180deg,#dce8e7,#b8cdca);color:#263e43}
+:is(#modo-op,#ci-detail) .cl-track-empty{position:absolute;inset:0;display:flex;align-items:center;padding-left:10px;font:italic 10px Georgia,serif;color:#a18e72}
+:is(#modo-op,#ci-detail) .cl-dot{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border:2px solid #fffaf0;border-radius:50%;box-shadow:0 0 0 1px rgba(56,42,24,.24);z-index:2}
+:is(#modo-op,#ci-detail) .cl-dot-toque{background:#b77b32}
+:is(#modo-op,#ci-detail) .cl-dot-grade{background:#527a91}
+:is(#modo-op,#ci-detail) .cl-dot-registro{background:#9a4a30}
+:is(#modo-op,#ci-detail) .cl-overlay{position:absolute;z-index:5;left:100px;right:0;top:0;bottom:0;pointer-events:none}
+:is(#modo-op,#ci-detail) .cl-meridiano{position:absolute;top:0;bottom:0;border-left:1px solid #b4463a;opacity:.92}
+:is(#modo-op,#ci-detail) .cl-meridiano b{position:absolute;top:-3px;left:0;transform:translateX(-50%);padding:3px 5px;border-radius:4px;background:#9b3d32;color:#fff8e9;font:700 8px/1 var(--mono,monospace);white-space:nowrap;letter-spacing:.04em}
+:is(#modo-op,#ci-detail) .cl-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:9px;font:9px/1.2 var(--mono,monospace);color:#89765b}
+:is(#modo-op,#ci-detail) .cl-now-label{display:flex;align-items:center;gap:5px;color:var(--cl-accent);font-weight:700;letter-spacing:.08em}
+:is(#modo-op,#ci-detail) .cl-now-label i{width:7px;height:7px;border-radius:50%;background:#b4463a;box-shadow:0 0 0 3px rgba(180,70,58,.12)}
+:is(#modo-op,#ci-detail) .cl-legend{display:flex;align-items:center;gap:5px}
+:is(#modo-op,#ci-detail) .cl-legend i{display:inline-block;width:8px;height:8px;margin-left:5px;border-radius:2px}
+:is(#modo-op,#ci-detail) .cl-legend .pl{background:#e7c17b;border:1px solid #a77b3f}
+:is(#modo-op,#ci-detail) .cl-legend .ag{background:#b8cdca;border:1px solid #66818b}
+:is(#modo-op,#ci-detail) .cl-legend .pt{width:7px;height:7px;border-radius:50%;background:#9a4a30}
 #cf-dlg-c #cl-ficha-heading{margin:14px 0 8px;padding:0 0 7px;border-bottom:1px solid rgba(155,127,86,.35);font:700 9px/1.2 var(--mono,monospace);letter-spacing:.18em;text-transform:uppercase;color:#9a4a30}
 #cf-dlg-c #cf-registros-dia[hidden],#cf-dlg-c #cl-ficha-heading[hidden]{display:none!important}
 #cf-dlg-c #cf-registros-dia{box-sizing:border-box;margin:18px 0;padding:17px;border:1px solid #d8c8a6;border-top:3px solid #9a4a30;border-radius:12px;background:#fbf5e6;color:#30271d}
@@ -6790,26 +6790,26 @@ body.tv #cf-dlg-c .cl-section-head>div>span,body.tv #cf-dlg-c #cf-diario .cf-dh 
 body.eg #cf-dlg-c #cf-registros-dia,body.eg #cl-quick,body.eg #cl-agenda{border-top-color:#2f827d}
 body.eg #cf-dlg-c .cl-section-head>div>span,body.eg #cf-dlg-c #cf-diario .cf-dh .fc-k,body.eg #cl-quick .cl-modal-head span,body.eg #cl-agenda .cl-modal-head span{color:#2f827d}
 @media(max-width:760px){
- #modo-op .cl-head{grid-template-columns:36px minmax(0,1fr);gap:8px}
- #modo-op .cl-emblem{width:34px;height:34px}
- #modo-op .cl-actions{grid-column:1/-1;justify-content:flex-start}
- #modo-op .cl-actions button{flex:1 1 auto}
- #modo-op .cl-axis,#modo-op .cl-track{grid-template-columns:64px minmax(0,1fr);gap:5px}
- #modo-op .cl-track-label{font-size:7px;letter-spacing:.08em}
- #modo-op .cl-overlay{left:69px}
- #modo-op .cl-stats{gap:8px 14px}
- #modo-op .cl-foot{align-items:flex-start}
+ :is(#modo-op,#ci-detail) .cl-head{grid-template-columns:36px minmax(0,1fr);gap:8px}
+ :is(#modo-op,#ci-detail) .cl-emblem{width:34px;height:34px}
+ :is(#modo-op,#ci-detail) .cl-actions{grid-column:1/-1;justify-content:flex-start}
+ :is(#modo-op,#ci-detail) .cl-actions button{flex:1 1 auto}
+ :is(#modo-op,#ci-detail) .cl-axis,:is(#modo-op,#ci-detail) .cl-track{grid-template-columns:64px minmax(0,1fr);gap:5px}
+ :is(#modo-op,#ci-detail) .cl-track-label{font-size:7px;letter-spacing:.08em}
+ :is(#modo-op,#ci-detail) .cl-overlay{left:69px}
+ :is(#modo-op,#ci-detail) .cl-stats{gap:8px 14px}
+ :is(#modo-op,#ci-detail) .cl-foot{align-items:flex-start}
  #cf-dlg-c .cl-daily-form{grid-template-columns:1fr}
  #cf-dlg-c .cl-daily-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end}
 }
 @media(max-width:430px){
- #modo-op .cl-card{padding:11px 10px 9px}
- #modo-op .cl-title b{font-size:18px}
- #modo-op .cl-actions button{font-size:8px;padding:5px 7px}
- #modo-op .cl-axis,#modo-op .cl-track{grid-template-columns:54px minmax(0,1fr)}
- #modo-op .cl-overlay{left:59px}
- #modo-op .cl-track-label{font-size:6.5px}
- #modo-op .cl-bar b{font-size:7px}
+ :is(#modo-op,#ci-detail) .cl-card{padding:11px 10px 9px}
+ :is(#modo-op,#ci-detail) .cl-title b{font-size:18px}
+ :is(#modo-op,#ci-detail) .cl-actions button{font-size:8px;padding:5px 7px}
+ :is(#modo-op,#ci-detail) .cl-axis,:is(#modo-op,#ci-detail) .cl-track{grid-template-columns:54px minmax(0,1fr)}
+ :is(#modo-op,#ci-detail) .cl-overlay{left:59px}
+ :is(#modo-op,#ci-detail) .cl-track-label{font-size:6.5px}
+ :is(#modo-op,#ci-detail) .cl-bar b{font-size:7px}
  #cf-dlg-c #cf-registros-dia{padding:12px}
  #cf-dlg-c .cl-section-head{display:block}
  #cf-dlg-c #cl-daily-count{display:inline-flex;margin-top:7px}
@@ -6894,20 +6894,12 @@ body.eg #cf-dlg-c .cl-section-head>div>span,body.eg #cf-dlg-c #cf-diario .cf-dh 
 #fo .prot .pcab>.k6{display:none!important}
 /* Clepsidra integrada: uma superfície marítima que sobe da base e substitui o convés. */
 html body #rod-apps.rod{position:fixed!important;left:0!important;right:0!important;bottom:0!important;padding-bottom:144px!important}
-html body #rod-apps#rod-apps #argo-mar.ci-strip{display:block!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;height:144px!important;padding:6px 18px!important;box-sizing:border-box!important;background:linear-gradient(180deg,#347788,#17475f)!important;border-top:2px solid #d5b36e!important;color:#fff4d8!important;overflow:hidden!important;z-index:4!important}
+html body #rod-apps#rod-apps #argo-mar.ci-strip{display:block!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;height:144px!important;padding:6px 18px!important;box-sizing:border-box!important;background:linear-gradient(180deg,#092f43,#164c62 65%,#126278)!important;border-top:2px solid #d5b36e!important;color:#fff4d8!important;overflow:hidden!important;z-index:4!important}
 html body.tv #rod-apps#rod-apps #argo-mar.ci-strip{background:linear-gradient(#476c75,#173b4b)!important}
 html body.eg #rod-apps#rod-apps #argo-mar.ci-strip{background:linear-gradient(#337f91,#153c5d)!important}
 .ci-strip .ci-head{position:relative;display:flex;align-items:center;gap:12px;height:28px;font:12px var(--mono,monospace);white-space:nowrap}
-.ci-strip .ci-head b{font:small-caps 700 15px Georgia,serif;color:#fff2cf}.ci-strip .ci-next{margin-left:auto;overflow:hidden;text-overflow:ellipsis}
+.ci-strip .ci-head b{font:small-caps 700 15px Georgia,serif;color:#fff2cf}
 .ci-strip button,#ci-tabs button{cursor:pointer;width:auto!important;margin:0!important;border:1px solid #c6a265!important;color:#fff2cf!important;background:#17475f!important;padding:4px 12px!important;font:600 12px Georgia,serif!important;border-radius:3px!important}
-.ci-grid{position:relative;display:grid;grid-template-columns:65px minmax(0,1fr);gap:3px 7px;margin-top:5px;font:10px var(--mono,monospace)}
-.ci-grid label{align-self:center;color:#ffe1a0;text-transform:uppercase;font-size:10px}
-.ci-hours{display:flex;justify-content:space-between;position:relative;color:#ffedc5;line-height:11px}
-.ci-track{height:23px;position:relative;background:#204b61;border:1px solid rgba(238,222,182,.28);box-sizing:border-box;overflow:hidden;border-radius:2px}
-.ci-bar{position:absolute;top:0;bottom:0;color:#17313c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px;box-sizing:border-box;font:12px/21px Georgia,serif;opacity:.95}
-.ci-dot{position:absolute;top:3px;width:7px;height:7px;border-radius:50%;background:#fff1b5;border:1px solid #604c25;z-index:2}
-.ci-mer{position:absolute;left:72px;right:0;top:0;bottom:0;pointer-events:none}
-.ci-mer i{position:absolute;top:0;bottom:0;border-left:2px solid #fff1a7;filter:drop-shadow(0 0 2px #74501d)}
 #ci-tabs,#ci-mission{display:none!important}
 html body #hero-box .bn-telas,html body #hero-box #tpl-a{display:none!important}
 html body.ci-open{overflow:hidden!important}
@@ -6950,17 +6942,9 @@ html body.ci-open[data-ci-tab=mural] #ci-mission{display:block!important;margin:
 #ci-areas .ci-date{display:flex;gap:8px;align-items:center;margin:12px 0}
 #ci-areas .ci-totals span{padding:4px 6px;border-left:3px solid;background:#fff}
 #ci-areas .ci-history{display:grid;gap:4px;margin-top:8px;max-height:180px;overflow:auto;font-size:12px}
-@media(max-width:650px){.ci-strip .ci-next{display:none}.ci-strip .ci-head{gap:6px}.ci-strip .ci-head b{font-size:11px}.ci-strip .ci-head span{font-size:9px}#ci-mission .ci-priorities{grid-template-columns:1fr}html body #rod-apps#rod-apps #argo-mar.ci-strip{padding:6px!important}.ci-grid{grid-template-columns:42px minmax(0,1fr)}.ci-mer{left:49px}}
+@media(max-width:650px){.ci-strip .ci-head{gap:6px}.ci-strip .ci-head b{font-size:11px}.ci-strip .ci-head span{font-size:9px}#ci-mission .ci-priorities{grid-template-columns:1fr}html body #rod-apps#rod-apps #argo-mar.ci-strip{padding:6px!important}}
 @media(prefers-reduced-motion:reduce){html body.ci-open #rod-apps#rod-apps.rod,html body.ci-open .wrap.wrap{animation:none!important}}
 
-html body #rod-apps#rod-apps #argo-mar.ci-strip::before,
-html body #rod-apps#rod-apps #argo-mar.ci-strip::after {
-  height: 8px !important;
-  bottom: 0 !important;
-  opacity: .2 !important;
-  animation: none !important;
-  pointer-events: none;
-}
 #ci-detail { display: none !important }
 html body.ci-open[data-ci-tab=rota] .wrap > #ci-detail {
   display: block !important;
@@ -6972,5 +6956,93 @@ html body.ci-open:not([data-ci-tab=rast]) .wrap :is(.rt, #rt-base) {
 }
 @media (max-width: 650px) {
   #ci-tabs button { font-size: 11px !important; padding: 5px 6px !important }
-  .ci-bar { font-size: 10px }
+}
+
+.ci-strip .ci-head {
+  border-bottom: 1px solid #c6a26580;
+  padding-bottom: 4px;
+}
+.ci-strip .ci-head button { margin-left: auto !important }
+.ci-strip .ci-waves {
+  display: grid;
+  grid-template-columns: minmax(128px, .9fr) minmax(0, 6fr) minmax(150px, 1.2fr);
+  align-items: center;
+  height: 94px;
+  gap: 10px;
+}
+html body #rod-apps#rod-apps #argo-mar.ci-strip .rg-ol {
+  height: 100% !important;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #b9975c transparent;
+}
+html body #rod-apps#rod-apps #argo-mar.ci-strip .rg-li small {
+  font-size: 10px !important;
+}
+@media (max-width: 1000px) {
+  .ci-strip .ci-waves { grid-template-columns: 1fr }
+}
+@media (max-width: 700px) {
+  html body #rod-apps#rod-apps #argo-mar.ci-strip .rg-ol {
+    grid-template-columns: repeat(6,minmax(112px,1fr)) !important;
+  }
+}
+
+html body.ci-open .wrap.wrap {
+  background: url("img/acampamento/ra-nilo-ondas.svg?v=1") bottom / auto 120px repeat-x,
+    linear-gradient(155deg,#114c63,#082c40 68%,#103e56) !important;
+}
+html body.ci-open #ci-tabs { background: #0d394d }
+#ci-detail .cl-card {
+  --cl-paper: #123d54;
+  --cl-line: #ac8b57;
+  --cl-ink: #fff2d3;
+  --cl-accent: #edcb85;
+  background: linear-gradient(160deg,#164b62,#102f44);
+  box-shadow: 0 10px 30px #04192388, inset 0 0 0 3px #c6a26522;
+  padding: 18px clamp(12px,3vw,30px);
+}
+#ci-detail .cl-emblem { background: #0b3045 }
+#ci-detail .cl-title b { font-size: 24px }
+#ci-detail :is(.cl-title span,.cl-track-empty,.cl-stats span,.cl-ticks span,.cl-foot) {
+  color: #f0d9ad;
+  font-size: 11px;
+}
+#ci-detail .cl-actions button {
+  background: #113a50;
+  color: #fff2d3;
+}
+#ci-detail .cl-actions :is(button:hover,.cl-casco) {
+  background: #edcb85;
+  color: #132f42;
+}
+#ci-detail .cl-trackbar {
+  background: repeating-linear-gradient(90deg,#f2e5c520 0 1px,transparent 1px 12.5%), #0a3046;
+}
+#ci-detail .cl-track-label { font-size: 10px }
+#ci-detail .cl-bar b { font-size: 11px }
+#ci-detail .cl-bar-diario { background: #83bdb3; color: #102f36 }
+#ci-detail .cl-points .cl-dot { top: auto; bottom: 6px }
+#ci-detail .cl-meridiano { border-color: #edcb85 }
+#ci-detail .cl-meridiano b { background: #edcb85; color: #132f42 }
+
+/* Encosta o friso central nas pontas do casco usando a mesma escala vertical. */
+html body.op-on:not(.tv):not(.eg):not(.ci-open) #rod-apps#rod-apps.rod {
+  background: transparent !important;
+}
+@media (min-width: 901px) {
+  html body.op-on:not(.tv):not(.eg) #rod-apps:not(.aberto) .rod-top {
+    background: url("img/acampamento/argo-casco.svg?v=1") 0 0 / 150px 100px repeat-x content-box !important;
+    padding-inline: var(--a-pw) var(--a-rw) !important;
+  }
+  html body.op-on:not(.tv):not(.eg) #rod-apps:not(.aberto) .rod-top::before {
+    top: -121.43px;
+    height: 221.43px;
+    background-image: url("img/acampamento/argo-popa.svg?v=2");
+  }
+  html body.op-on:not(.tv):not(.eg) #rod-apps:not(.aberto) .rod-top::after {
+    top: -189.29px;
+    height: 289.29px;
+    background-image: url("img/acampamento/argo-proa.svg?v=2");
+  }
 }
