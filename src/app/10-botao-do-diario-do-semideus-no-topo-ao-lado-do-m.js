@@ -109,31 +109,6 @@ function acPos(){var v=vxData();if(v.view!=='op'||v.edit)return;var body=documen
 (function(){var r0=vxRender;vxRender=function(){r0();try{acPos();}catch(e){console.error('acampamento:',e);}};})();
 
 
-/* Guia do Campista */
-var AC_GUIA=[
- ['Bem-vindo, meio-sangue','Se você abriu isto, o pior já passou: alguém te reconheceu, você chegou inteiro e ganhou um chalé. Este app é o acampamento inteiro no bolso. Ele não exige que você seja um herói o dia todo. Exige só o próximo passo.'],
- ['As regras da casa','<ol><li><b>Um bloco de cada vez.</b> Quíron nunca cobrou a lista inteira de ninguém.</li><li><b>Três missões por dia, no máximo.</b> Profecias longas demais terminam mal.</li><li><b>Dia ruim também conta.</b> Sobreviver é uma atividade oficial do acampamento.</li><li><b>Anote antes de esquecer.</b> A Névoa apaga tudo o que fica só na cabeça.</li><li><b>Fechou o dia, apaga a fogueira.</b> O checklist de fim de dia existe por um motivo.</li></ol>'],
- ['O dia no acampamento','<ul class="ac-horas"><li><b>06h</b> alvorada e treino leve</li><li><b>09h</b> treino na arena: o bloco mais pesado do dia</li><li><b>12h</b> almoço no pavilhão</li><li><b>15h</b> atividades do acampamento</li><li><b>18h</b> jantar e oferenda à fogueira</li><li><b>21h</b> fogueira e toque de recolher</li></ul>A faixa de agora aparece na Casa Grande e na extensão. O que você escreve na Semana vira a escala de cada faixa.'],
- ['As abas e os painéis','<ul><li><b>Casa Grande</b>: o banner com o mural e o registro do dia, a Grade semanal, o spread do mês e o rastreador de hábitos.</li><li><b>Missões</b>: o Mural de Missões (tarefas do Chalé, Diárias e do Conselho, as missões do Oráculo e o desafio da Profecia) e o Bunker 9, com projetos e retomadas.</li><li><b>Laptop de Dédalo</b>, à direita: Táticas de Guerra (concurso e roda do ciclo) e Grego Antigo e Outras (línguas).</li><li><b>Arsenal</b>: o kit do Hékatos e a forja abrem pelo menu de ferramentas ou pelo cartão do Arsenal, à esquerda.</li><li><b>Bolsa de Dracmas</b>: o seu dinheiro de verdade, com Diário de Bordo, Carga, Enfermaria e Bunker 9.</li><li><b>À esquerda</b>: nível, arsenal, Dracmas de Ouro, Copa dos Chalés, colar, bandeira, vitórias e a Enfermaria do Acampamento.</li></ul>'],
- ['Dracmas, XP e nível','Foco, estudo, hábitos, missões e etapas rendem XP. A cada 100 XP você sobe de nível. As <b>Dracmas de Ouro</b> são a moeda do acampamento: 10 por hora de foco ou de estudo. Com elas você compra temas de chalé, insígnias do crachá e sons ambientes na Loja do acampamento (ícone de ferramentas, no alto). A <b>Bolsa de Dracmas</b> é outra coisa: é o seu dinheiro de verdade, na aba 05.'],
- ['Colar de contas','No fim de cada verão os campistas ganham uma conta com o símbolo do que viveram. Aqui é uma por mês: toque na conta do mês, escreva o marco e escolha o símbolo. Em dezembro você tem o ano inteiro pendurado no pescoço.'],
- ['Captura da Bandeira','Toda semana tem uma bandeira: a meta que, se cair até sexta, vale a semana. Escreva qual é na segunda, capture até sexta (com tolerância até domingo) e ganhe +20 XP. As bandeiras das últimas semanas ficam marcadas embaixo.'],
- ['A extensão','Pelo atalho Alt+Shift+A você abre o acampamento de qualquer aba do navegador: treino com timer, ciclo de estudos, humor, contadores, captura, hábitos e gastos. Tudo chega aqui na próxima sincronização.']];
-function acGuia(){var w=document.getElementById('ac-guia');if(w)w.remove();w=document.createElement('div');w.id='ac-guia';w.setAttribute('role','dialog');w.setAttribute('aria-label','Guia do Campista');
- w.innerHTML='<div class="acg-bk"></div><div class="acg-bx"><button type="button" class="acg-x" aria-label="Fechar">✕</button>'+
-  '<span class="acg-k">guia de sobrevivência</span><h2>Guia do Campista</h2>'+
-  '<nav class="acg-ix">'+AC_GUIA.map(function(g,i){return '<button type="button" data-acg="'+i+'">'+g[0]+'</button>';}).join('')+'</nav>'+
-  '<div class="acg-corpo">'+AC_GUIA.map(function(g,i){return '<section id="acg-'+i+'"><h3>'+g[0]+'</h3><div>'+g[1]+'</div></section>';}).join('')+'</div></div>';
- document.body.appendChild(w);
- function fecha(){w.remove();if(!S.guiaVisto){S.guiaVisto=true;grava();}}
- w.querySelector('.acg-x').onclick=fecha;w.querySelector('.acg-bk').onclick=fecha;
- w.addEventListener('keydown',function(e){if(e.key==='Escape')fecha();});
- w.querySelector('.acg-ix').onclick=function(e){var b=e.target.closest('[data-acg]');if(!b)return;var t=w.querySelector('#acg-'+b.dataset.acg);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});};
- try{w.querySelector('.acg-x').focus();}catch(e){}}
-function acGuiaBotao(){var h=document.querySelector('.vx-hero');if(!h||h.querySelector('.cp-guia'))return;
- h.insertAdjacentHTML('beforeend','<button type="button" class="cp-guia">Guia do Campista</button>');h.querySelector('.cp-guia').onclick=acGuia;}
-(function(){var r0=vxRender;vxRender=function(){r0();try{acGuiaBotao();}catch(e){console.error('guia:',e);}};})();
-setTimeout(function(){try{if(!S.guiaVisto)acGuia();}catch(e){}},1200);
 /* ---------- Referências do acampamento: medalhão do Chalé 7, louros, carta do dia e mosaico ---------- */
 (function(){var n0=normaliza;normaliza=function(p){var b=n0(p);
  b.campista=(p&&p.campista&&typeof p.campista==='object')?p.campista:{nome:'Duke',chale:'7'};
