@@ -1,0 +1,57 @@
+/* ======================= Paiol (52): o painel lateral do Posto, ao lado do convés =======================
+   Com tela larga, body.op-pithos abre a coluna da direita (--op-lat-d, a mesma do NPC no 32): o convés e o casco
+   recuam e o Paiol ocupa o vão, sem cobrir o barco. O mar (#argo-mar) não muda: continua na largura toda.
+   O Paiol vai do topo do convés (--ol-t) até a linha do mar (--a-mar-h). Em tela estreita ele continua flutuando. */
+@media(min-width:1100px){
+ body.op-on.op-pithos{--op-lat-d:clamp(310px,24vw,370px)}
+ body.op-on.op-pithos #modo-op .op-g,body.op-on.op-pithos #rod-apps .rod-top{margin-right:var(--op-lat-d)!important}
+ html body.op-on.op-pithos #rod-apps.rod{background:transparent!important;box-shadow:none!important}
+ body.op-on.op-pithos #modo-op>.op-lat-d{width:calc(var(--op-lat-d) - 24px);right:12px;bottom:calc(var(--a-mar-h,118px) + 10px);max-height:none;box-shadow:0 10px 26px -18px rgba(40,25,10,.55)}
+ /* NPC em cena junto com o Paiol: a fala desce para o pé da coluna e o Paiol encurta */
+ body.op-on.op-pithos.op-npc-fala #modo-op>.op-npc{top:auto;bottom:calc(var(--a-mar-h,118px) + 10px);right:12px;width:calc(var(--op-lat-d) - 24px);z-index:8}
+ body.op-on.op-pithos.op-npc-fala #modo-op>.op-lat-d{bottom:calc(var(--a-mar-h,118px) + 250px)}
+ body.op-on.op-pithos.op-npc #cx-ronda{top:auto!important;bottom:calc(var(--a-mar-h,118px) + 10px)!important;right:12px!important;width:calc(var(--op-lat-d) - 24px)!important;z-index:8}
+ body.op-on.op-pithos.op-npc:not(.op-npc-fala) #modo-op>.op-lat-d{bottom:calc(var(--a-mar-h,118px) + 190px)}
+}
+#modo-op>.op-lat-d.pa{gap:8px}
+#modo-op>.op-lat-d .pa-cab{display:flex;flex-direction:column;gap:1px;padding:0 28px 0 2px}
+#modo-op>.op-lat-d .pa-k{font:700 9.5px var(--mono,monospace);letter-spacing:.18em;text-transform:uppercase;color:#8a6f55}
+#modo-op>.op-lat-d .pa-cab b{font:600 17px/1.2 Georgia,serif;font-variant:small-caps;letter-spacing:.02em;color:#2e2418}
+#modo-op>.op-lat-d .pa-nav{display:flex;gap:4px;padding:2px;border:1px solid rgba(120,85,40,.22);border-radius:999px;background:rgba(255,253,246,.7)}
+#modo-op>.op-lat-d .pa-nav button{flex:1;min-width:0;height:26px;border:0;border-radius:999px;background:transparent;cursor:pointer;font:700 10.5px var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:#6b5140}
+#modo-op>.op-lat-d .pa-nav button:hover{background:rgba(138,90,20,.1)}
+#modo-op>.op-lat-d .pa-nav button[aria-selected="true"]{background:#2e2620;color:#fffdf6}
+#modo-op>.op-lat-d .ol-c{flex:1 1 auto}
+#modo-op>.op-lat-d .pa-pg{display:flex;flex-direction:column;gap:8px}
+#modo-op>.op-lat-d .pa-pg[hidden]{display:none}
+#modo-op>.op-lat-d .pa-f{display:flex;flex-direction:column;gap:6px}
+#modo-op>.op-lat-d .pa-dup{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#modo-op>.op-lat-d .pa-l{display:flex;flex-direction:column;gap:2px;min-width:0}
+#modo-op>.op-lat-d .pa-l small{font:600 9px var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:#8a6f55}
+#modo-op>.op-lat-d .pa-f input,#modo-op>.op-lat-d .pa-f select{width:100%;min-width:0;height:30px;box-sizing:border-box;padding:0 8px;border:1px solid #c9b28a;border-radius:7px;background:#fffaf0;font:13px var(--sans,system-ui);color:#2a2418}
+#modo-op>.op-lat-d .pa-f button[type=submit]{align-self:flex-end;height:30px;padding:0 16px;border:1px solid #2e2620;border-radius:999px;background:#2e2620;color:#fffdf6;font:700 10.5px var(--mono,monospace);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+#modo-op>.op-lat-d .pa-f button[type=submit]:hover{background:#5a3f2c}
+#modo-op>.op-lat-d .pa-ok{margin:0;font:italic 12.5px Georgia,serif;color:#3f5a2e}
+#modo-op>.op-lat-d .pa-vz{margin:0;font:italic 12.5px/1.4 Georgia,serif;color:#8a6f55}
+#modo-op>.op-lat-d .pa-lk{align-self:flex-start;border:0;background:transparent;padding:2px 0;cursor:pointer;font:600 11px var(--sans,system-ui);color:#8a5a14;text-decoration:underline;text-underline-offset:2px}
+#modo-op>.op-lat-d .pa-ls{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+#modo-op>.op-lat-d .pa-ls li{display:flex;gap:8px;align-items:baseline;padding:5px 8px;border:1px solid #e2d4b0;border-radius:7px;background:#fffaf0;font:12.5px/1.35 var(--sans,system-ui);color:#2a2418}
+#modo-op>.op-lat-d .pa-ls li b{flex:none;font:700 11px var(--mono,monospace);color:#6b5140}
+#modo-op>.op-lat-d .pa-ls li span{min-width:0}
+#modo-op>.op-lat-d .pa-ls li em{display:block;font:italic 12px Georgia,serif;color:#6b5140}
+#modo-op>.op-lat-d .pa-ls li.op-vz{border-style:dashed;background:transparent;font:italic 12px Georgia,serif;color:#8a6f55}
+body.op-pithos #modo-op .op-pith{background:rgba(138,90,20,.14)!important;color:#2e2418!important}
+
+/* aba Leitura do templo: registros e Glossário geral */
+.eum .pa-hist,.eum .gl-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:340px;overflow-y:auto}
+.eum .pa-hist li,.eum .gl-l li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;padding:6px 10px;border:1px solid #e2d4b0;border-radius:8px;background:#fffaf0;font:13px/1.4 var(--sans,system-ui);color:#2a2418}
+.eum .pa-hist li{grid-template-columns:auto 1fr}
+.eum .pa-hist li b{font:700 11px var(--mono,monospace);color:#6b5140}
+.eum .gl-l li b{font:600 14px Georgia,serif}
+.eum .pa-hist em,.eum .gl-l em{display:block;font:italic 12px Georgia,serif;color:#6b5140}
+.eum .gl-l li small{font:600 10px var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;color:#8a6f55;text-align:right}
+.eum .gl-l li.gl-vz{display:block;border-style:dashed;background:transparent;font:italic 12.5px Georgia,serif;color:#8a6f55}
+.eum .gl-box h3 small,.eum .pa-reg h3 small{font:600 10px var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;color:#8a6f55;margin-left:6px}
+.eum .gl-fl{display:flex;gap:6px;margin:0 0 8px}
+.eum .gl-fl select,.eum .gl-fl input{height:30px;box-sizing:border-box;padding:0 8px;border:1px solid #c9b28a;border-radius:7px;background:#fffaf0;font:13px var(--sans,system-ui)}
+.eum .gl-fl input{flex:1;min-width:0}
