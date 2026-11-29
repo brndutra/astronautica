@@ -77,6 +77,8 @@ var FC_EG='<div class="fc-top"><div><span class="fc-k">Casa do Brooklyn &middot;
  '<div class="fc-sec"><b>Matriz do destino</b><p><em>20 Julgamento, a balança</em> &middot; 12 Enforcado &middot; 2 Sacerdotisa &middot; 7 Carro &middot; <em>centro 5, Hierofante</em></p></div></div>'+
  '<div class="fc-sec fc-prof"><b>Feitiço atual &middot; a prova do tribunal</b><p>O íbis do último grau desce o Nilo<br>com a lei na paleta.<br>Escreve devagar e acerta a palavra;<br>queima se corre, vence se pesa.</p></div>'+
  '<p class="fc-obs"><span>Registro do Toby:</span> escrita e leitura excelentes. Pendências: dormir, beber água e comer antes do expediente.</p>';
+/* a versão grega fica guardada para o seletor de versão da Ficha do Personagem (50/51) */
+var FC_GR=FC_HTML;
 FC_HTML=(function(){var t='';try{t=localStorage.getItem('astro_tema')||'';}catch(e){}return t==='valhala'?FC_TV:t==='egito'?FC_EG:FC_HTML;})();
 function fcFicha(){var vb=document.getElementById('vx-body');if(!vb)return;
  var f=document.getElementById('fc-ficha');

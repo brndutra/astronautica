@@ -1,4 +1,4 @@
-/* ======================= Paiol (51): o painel lateral do Posto, ao lado do convés =======================
+/* ======================= Paiol (52): o painel lateral do Posto, ao lado do convés =======================
    Com tela larga, body.op-pithos abre a coluna da direita (--op-lat-d, a mesma do NPC no 32): o convés e o casco
    recuam e o Paiol ocupa o vão, sem cobrir o barco. O mar (#argo-mar) não muda: continua na largura toda.
    O Paiol vai do topo do convés (--ol-t) até a linha do mar (--a-mar-h). Em tela estreita ele continua flutuando. */
