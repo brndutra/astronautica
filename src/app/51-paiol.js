@@ -73,8 +73,12 @@ function paLerPinta(msg){var pg=document.querySelector('#modo-op [data-papg="ler
   (R.length?'<button type="button" class="pa-lk" data-pavai="ler">ver tudo na Leitura do templo ↗</button>':'')+'</div>';
  pg.innerHTML=h;}
 document.addEventListener('change',function(e){var s=e.target;if(!s.closest||!s.closest('#modo-op [data-paler]')||s.name!=='liv')return;
- var x=paLivro(s.value),f=s.form;if(!x||!f)return;f.pg.value=x.at|0||'';f.pg.placeholder=x.at|0;var d=f.querySelector('[data-papgd]');if(d)d.textContent='parei na página'+(x.pag?' (de '+x.pag+')':'');});
+ var x=paLivro(s.value),f=s.form;if(!x||!f)return;f.pg.value=x.at|0||'';f.pg.defaultValue=f.pg.value;f.pg.placeholder=x.at|0;var d=f.querySelector('[data-papgd]');if(d)d.textContent='parei na página'+(x.pag?' (de '+x.pag+')':'');});
 
+/* a Leitura do templo mudou um livro: o Paiol relê os livros, a não ser que você esteja digitando nele */
+function paRefresca(){var o=document.querySelector('#modo-op>.op-lat-d'),a=document.activeElement;if(!o)return;
+ ['ler','pal'].forEach(function(k){var pg=o.querySelector('[data-papg="'+k+'"]');if(!pg||pg.hidden||(a&&pg.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))return;
+  try{if(k==='ler')paLerPinta();else paPalPinta();}catch(e){}});}
 /* ---------- aba Palavras ---------- */
 function paPalPinta(msg){var pg=document.querySelector('#modo-op [data-papg="pal"]');if(!pg)return;var V=S.voc||[],Lv=(S.ler||[]).filter(function(x){return x.st==='lendo';});
  var h='<div class="op-grp"><span class="op-k">palavra nova · glossário e idiomas</span><form class="pa-f" data-papal>'+
@@ -93,7 +97,7 @@ var PA_IDI='';try{PA_IDI=localStorage.getItem('astro_paiol_idi')||'';}catch(e){}
 /* ---------- gravação ---------- */
 document.addEventListener('submit',function(e){var f=e.target;if(!f.matches)return;
  if(f.matches('#modo-op [data-paler]')){e.preventDefault();var x=paLivro(f.liv.value);if(!x)return;
-  var pg=f.pg.value===''?(x.at|0):Math.max(0,+f.pg.value||0),mi=Math.max(0,+f.min.value||0),nota=f.nota.value.trim(),de=x.at|0,fim=false;
+  var pg=(f.pg.value===''||f.pg.value===f.pg.defaultValue)?(x.at|0):Math.max(0,+f.pg.value||0),mi=Math.max(0,+f.min.value||0),nota=f.nota.value.trim(),de=x.at|0,fim=false;
   if(x.pag&&pg>x.pag)pg=x.pag;
   x.at=pg;if(x.st!=='lendo'&&x.st!=='lido'){x.st='lendo';if(!x.ini)x.ini=hoje();}
   if(x.pag&&pg>=x.pag&&x.st!=='lido'){x.st='lido';x.fim=hoje();fim=true;try{nvMove(0,2,'Leitura concluída: “'+euEsc(x.tit)+'”.',false,0,0,0);}catch(z){}}
@@ -133,7 +137,7 @@ function glLista(){var V=(S.voc||[]).map(function(v,i){return {v:v,i:i};}),q=GL_
  return V.map(function(o){var v=o.v,lv=v.fonte?paLivro(v.fonte):null;
   return '<li><b>'+euEsc(v.t)+'</b><span>'+euEsc(v.d)+(v.ex?'<em>'+euEsc(v.ex)+'</em>':'')+'</span><small>'+euEsc(langNome(v.lang||'geral'))+(lv?' · '+euEsc(lv.tit):'')+'</small></li>';}).join('')||'<li class="gl-vz">nenhuma palavra'+(q||GL_IDI!=='todos'?' com esse filtro':' ainda: guarde a primeira pelo Paiol')+'</li>';}
 function glPinta(){var b=document.getElementById('gl-box');if(!b)return;var l=b.querySelector('.gl-l');if(l)l.innerHTML=glLista();var n=b.querySelector('.gl-n');if(n)n.textContent=(S.voc||[]).length;}
-lerPinta=(function(f0){return function(){f0.apply(this,arguments);var pg=document.querySelector('[data-eupg="ler"]');if(!pg)return;var R=paReg();
+lerPinta=(function(f0){return function(){f0.apply(this,arguments);paRefresca();var pg=document.querySelector('[data-eupg="ler"]');if(!pg)return;var R=paReg();
  var idi=[['todos','todos os idiomas']].concat((S.langs||[]).map(function(l){return [l.id,l.nome];})).concat([['geral','geral']]);
  pg.insertAdjacentHTML('beforeend','<div class="eu-box pa-reg"><h3>Registros de leitura <small>pelo '+PAIOL_NOME+'</small></h3>'+(R.length?'<ul class="pa-hist">'+R.slice(0,20).map(function(r){
    return '<li><b>'+euEsc(paDia(r.d))+'</b><span>'+euEsc(r.tit)+' · pág. '+(r.de|0)+' → '+(r.pg|0)+(r.min?' · '+r.min+' min':'')+(r.nota?'<em>'+euEsc(r.nota)+'</em>':'')+'</span></li>';}).join('')+'</ul>':'<p class="eu-mut">os registros rápidos feitos no '+PAIOL_NOME+' aparecem aqui</p>')+'</div>'+
