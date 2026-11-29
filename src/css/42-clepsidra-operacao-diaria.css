@@ -87,3 +87,10 @@ html body.ci-open[data-ci-tab=rast] .wrap>#rt-base{flex:0 0 auto!important}
  #ci-programacao-dia .ci-pd-head h2{font-size:18px}
  #ci-programacao-dia .ci-pd-priorities>label{padding:5px}
 }
+
+/* Ajustes de encaixe: a programação ocupa o topo; a Grade recebe o restante. */
+html body.ci-open[data-ci-tab=prog] #lm-clep{flex:0 0 auto!important;grid-template-rows:auto!important}
+html body.ci-open[data-ci-tab=prog] .wrap>.tb{flex:1 1 0!important;min-height:0!important}
+html body.ci-open[data-ci-tab=plano] #lm-clep #ci-habitos-dia{overflow:hidden!important}
+html body.ci-open[data-ci-tab=rast] .wrap>.rt{overflow:hidden!important}
+html body.ci-open[data-ci-tab=rast] .wrap>.rt #rt-w{max-height:100%!important;overflow:hidden!important}
