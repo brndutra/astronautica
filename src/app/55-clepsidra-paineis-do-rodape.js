@@ -41,6 +41,8 @@ var wr=document.querySelector('.wrap');if(wr&&rod){
  if(open&&!origin){
   origin=document.createComment('posição dos painéis da Clepsidra');
   wr.before(origin);
+  var casco=rod.querySelector(':scope > .rod-top');
+  if(casco)casco.after(root);
   root.after(wr);
  }else if(!open&&origin){
   origin.replaceWith(wr);
