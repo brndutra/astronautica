@@ -1,7 +1,7 @@
 /* ===== Ficha do Personagem e Diário de Bordo: dois diálogos, cada um com uma função =====
-   Ficha do Personagem (#fo): quem você é. Abas Ficha, Espelho, Névoa, Visão e Dossiê.
-     O Dossiê (identidade, fogo interno, ponto fraco, oráculo) e o Bestiário saem do livro
-     e viram a aba Dossiê do folheto. Abre pelo retrato, pelo nome e pelo botão da ficha no caderno.
+   Ficha do Personagem (#fo): registro, atributos, dons, destino e identidade ampliada.
+     O antigo Dossiê deixa de existir como aba: seus conteúdos são distribuídos por assunto
+     nas páginas da Ficha. O Bestiário integra a página de missão e campo.
    Diário de Bordo (#lv-livro): o que aconteceu. Só registros cifrados: hoje, semana, mês,
      andamentos e folha livre. Abre pelo botão do diário no topo.
    Os dois continuam no mesmo cofre (#fc-dlg, a mesma senha), mas um não aponta mais para o outro.
@@ -17,45 +17,45 @@ var FD_ROT=TV_ON?DIARIO_ROTULO.nordico:EG_ON?DIARIO_ROTULO.egipcio:DIARIO_ROTULO
 var FD_LIVRO={diario:['Hoje','Capítulo I'],'reg-sem':['Semana','Capítulo II'],'reg-mes':['Mês','Capítulo III'],andam:['Andamentos','Capítulo IV'],folha:['Folha livre','Capítulo V']};
 var FD_SECS=Object.keys(FD_LIVRO).map(function(k){return FD_LIVRO[k][0];});
 LV_FOLHAS.forEach(function(f){var x=FD_LIVRO[f.id];if(x){f.sec=x[0];f.cap=x[1];}});
-/* as folhas do dossiê e o bestiário vão para a ficha */
-var FD_DOSSIE=[{id:'dos-id',t:'Identidade'},{id:'dos-painel',t:'Fogo interno'},{id:'dos-lim',t:'Ponto fraco'},{id:'dos-diag',t:'Oráculo'},{id:'bestiario',t:'Bestiário'}];
-function fdEhDossie(id){id=String(id||'');return id==='bestiario'||(id.indexOf('dos-')===0&&id.indexOf('dos-fi-')!==0&&FI_VERSO_IDS.indexOf(id)<0);}
-lvFolhas=(function(f0){return function(){return f0.apply(this,arguments).filter(function(f){return !fdEhDossie(f.id);});};})(lvFolhas);
-
-/* ---------- aba Dossiê no folheto ---------- */
-FI_ABAS.push({k:'dossie',t:'Dossiê',n:{acampamento:'Arquivo do chalé 7',valhala:'Arquivo do andar 19',egito:'Arquivo do nomo 21'},d:'identidade, fogo interno, ponto fraco, oráculo e bestiário'});
-(function(){if(typeof PANTEAO==='undefined'||!PANTEAO[0])return;var g=PANTEAO[0][1],a=FI_ABAS[FI_ABAS.length-1];
- if(!g.some(function(r){return r[0]===a.t;}))g.push([a.t,a.n.acampamento,a.n.valhala,a.n.egito,'aba do folheto da ficha · '+a.d]);})();
-var FD_DS='dos-id';
-try{if(localStorage.getItem('astro_fi_aba')==='dossie')FI_ABA='dossie';var _ds=localStorage.getItem('astro_fi_dossie');if(_ds&&FD_DOSSIE.some(function(x){return x.id===_ds;}))FD_DS=_ds;}catch(e){}
-
-function fdMonta(){var fo=document.getElementById('fo'),lv=document.getElementById('lv');if(!fo||!lv)return null;
- var ds=fo.querySelector('.fo-dossie');
- if(!ds){ds=document.createElement('div');ds.className='fo-dossie';ds.hidden=true;
-  ds.innerHTML='<nav class="fo-dsub" role="tablist" aria-label="Partes do dossiê">'+FD_DOSSIE.map(function(x){return '<button type="button" role="tab" data-fdds="'+x.id+'">'+x.t+'</button>';}).join('')+'</nav><div class="fo-dsfolhas"></div>';
-  fo.appendChild(ds);
-  ds.addEventListener('click',function(e){var b=e.target.closest('[data-fdds]');if(!b)return;FD_DS=b.getAttribute('data-fdds');try{localStorage.setItem('astro_fi_dossie',FD_DS);}catch(z){}fdPinta(true);});}
- var box=ds.querySelector('.fo-dsfolhas');
- FD_DOSSIE.forEach(function(x){var s=lv.querySelector('.lv-folha[data-folha="'+x.id+'"]');if(s&&s.parentNode!==box)box.appendChild(s);});
- return ds;}
-function fdTem(id){if(id==='bestiario')return typeof ANTAG!=='undefined';var c=lvCorpo(id);return !!(c&&c.children.length);}
-function fdPinta(topo){var ds=fdMonta();if(!ds)return;
- var ok=FD_DOSSIE.filter(function(x){return fdTem(x.id);});if(!ok.length)return;
- if(!ok.some(function(x){return x.id===FD_DS;}))FD_DS=ok[0].id;
- Array.prototype.forEach.call(ds.querySelectorAll('[data-fdds]'),function(b){var id=b.getAttribute('data-fdds'),on=id===FD_DS,tem=ok.some(function(x){return x.id===id;});
-  if(b.hidden!==!tem)b.hidden=!tem;if(b.getAttribute('aria-selected')!==String(on))b.setAttribute('aria-selected',String(on));});
- Array.prototype.forEach.call(ds.querySelectorAll('.fo-dsfolhas>.lv-folha'),function(s){var on=s.getAttribute('data-folha')===FD_DS;if(s.classList.contains('fd-on')!==on)s.classList.toggle('fd-on',on);});
- if(FD_DS==='bestiario'){try{lvBestPinta();}catch(e){}}
- if(topo){var on=ds.querySelector('.fo-dsfolhas>.fd-on');if(on)on.scrollTop=0;ds.scrollTop=0;}}
-/* abre a ficha na aba Dossiê, na parte pedida */
-function fdDossie(id){if(id)FD_DS=id;try{localStorage.setItem('astro_fi_dossie',FD_DS);}catch(e){}
- LV_MODO='ficha';if(!CF.chave)FD_QUER='ficha';fiAba('dossie');try{lvEstado();}catch(e){}try{fdPinta(true);}catch(e){}return true;}
-
-fiReinoPinta=(function(f0){return function(){if(FI_ABA==='dossie')return;return f0.apply(this,arguments);};})(fiReinoPinta);
-fiAbasPinta=(function(f0){return function(){var r=f0.apply(this,arguments);var fo=document.getElementById('fo');if(!fo)return r;
- var ds=fdMonta(),rp=fo.querySelector('.fo-reino'),on=FI_ABA==='dossie';
- if(on&&rp&&!rp.hidden)rp.hidden=true;if(ds&&ds.hidden!==!on){ds.hidden=!on;if(on)fdPinta(true);}
- return r;};})(fiAbasPinta);
+/* O Dossiê foi absorvido pela Ficha. Estes destinos preservam atalhos antigos do sumário. */
+var FD_LEGADO={
+ 'dos-id':{page:'registro',face:'frente',target:'fi-dossie-identidade'},
+ 'dos-ficha':{page:'dons',face:'frente',target:'h-sec'},
+ 'dos-painel':{page:'atrib',face:'frente',target:'h-painel'},
+ 'dos-lim':{page:'destino',face:'frente',target:'h-lim'},
+ 'dos-diag':{page:'dons',face:'frente',target:'h-diag'},
+ 'bestiario':{page:'destino',face:'frente',target:'fi-bestiario'}
+};
+var FD_DESTINO_PENDENTE=null;
+function fdEhDossie(id){return !!FD_LEGADO[String(id||'')];}
+function fdDossieRola(req){
+ if(!req)return;
+ var cfg=FD_LEGADO[req.id]||FD_LEGADO['dos-id'];
+ var el=req.elId?document.getElementById(req.elId):null;
+ if(!el&&cfg.target)el=document.getElementById(cfg.target);
+ if(!el)el=document.querySelector('#fo .lv-folha[data-folha="'+cfg.page+'"]');
+ if(!el)return;
+ var folha=el.closest('.lv-folha');
+ var detalhe=el.closest('details');if(detalhe)detalhe.open=true;
+ if(folha&&folha.closest('#fo')){
+  try{fiAba('ficha');fiFace(req.face||cfg.face||'frente');}catch(e){}
+  var panel=folha.closest('.fo-p');
+  if(panel){
+   var delta=el.getBoundingClientRect().top-panel.getBoundingClientRect().top;
+   panel.scrollTo({top:Math.max(0,panel.scrollTop+delta-12),behavior:'smooth'});
+  }else if(el.scrollIntoView)el.scrollIntoView({block:'start',behavior:'smooth'});
+ }else if(el.scrollIntoView)el.scrollIntoView({block:'start',behavior:'smooth'});
+}
+/* Links antigos do Dossiê continuam funcionando, mas agora levam à seção correspondente da Ficha. */
+function fdDossie(id,elId){
+ id=String(id||'dos-id');if(!FD_LEGADO[id])id='dos-id';
+ FD_DESTINO_PENDENTE={id:id,elId:elId||null};
+ FD_QUER='ficha';LV_MODO='ficha';
+ if(!CF.chave){fdAbre('ficha');return true;}
+ try{fiAba('ficha');fiFace(FD_LEGADO[id].face||'frente');}catch(e){}
+ try{lvEstado();}catch(e){}
+ return true;
+}
 
 /* ---------- qual dos dois o cofre mostra ---------- */
 var FD_QUER=null,FD_PROX=null;
@@ -68,7 +68,10 @@ fcAbreDlg=(function(f0){return function(){var m=FD_PROX;
  return r;};})(fcAbreDlg);
 lvEstado=(function(e0){return function(){
  if(CF.chave&&FD_QUER){LV_MODO=FD_QUER;if(FD_QUER==='diario')LV.pg=0;FD_QUER=null;}
- var r=e0.apply(this,arguments);try{fdMonta();fdCapa();fdTopo();}catch(e){}return r;};})(lvEstado);
+ var r=e0.apply(this,arguments);
+ try{fdCapa();fdTopo();}catch(e){}
+ if(CF.chave&&FD_DESTINO_PENDENTE){var req=FD_DESTINO_PENDENTE;FD_DESTINO_PENDENTE=null;setTimeout(function(){fdDossieRola(req);},90);}
+ return r;};})(lvEstado);
 /* quem pedia o diário pela fita antiga cai em "Hoje"; quem pedia o Dossiê ou o Bestiário vai para a ficha */
 lvIrSec=(function(f0){return function(sec){
  if(sec==='Dossiê')return fdDossie('dos-id');if(sec==='Bestiário')return fdDossie('bestiario');
@@ -78,9 +81,18 @@ lvIrSec=(function(f0){return function(sec){
 lvIrNo=(function(f0){return function(id){if(fdEhDossie(id))return fdDossie(id);
  if(FD_LIVRO[id]&&CF.chave&&LV_MODO!=='diario'){LV_MODO='diario';try{lvEstado();}catch(e){}}
  return f0.apply(this,arguments);};})(lvIrNo);
-lvIrEl=(function(f0){return function(elId){var el=document.getElementById(elId),s=el&&el.closest('.lv-folha');
- if(s&&fdEhDossie(s.getAttribute('data-folha'))){fdDossie(s.getAttribute('data-folha'));setTimeout(function(){try{el.scrollIntoView({block:'start',behavior:'smooth'});}catch(e){}},160);return true;}
- return f0.apply(this,arguments);};})(lvIrEl);
+lvIrEl=(function(f0){return function(elId){
+ var el=document.getElementById(elId),s=el&&el.closest('.lv-folha');
+ if(el&&el.closest('#fo')){
+  var verso=!!(s&&s.closest('.fo-verso'));
+  FD_DESTINO_PENDENTE={id:'dos-id',elId:elId,face:verso?'verso':'frente'};FD_QUER='ficha';LV_MODO='ficha';
+  if(!CF.chave){fdAbre('ficha');return true;}
+  try{fiAba('ficha');fiFace(verso?'verso':'frente');lvEstado();}catch(e){}
+  return true;
+ }
+ if(s&&fdEhDossie(s.getAttribute('data-folha'))){fdDossie(s.getAttribute('data-folha'),elId);return true;}
+ return f0.apply(this,arguments);
+};})(lvIrEl);
 
 /* ---------- capa (cofre trancado): diz qual dos dois vai abrir ---------- */
 function fdCapa(){var capa=document.getElementById('lv-capa');if(!capa||capa.hidden)return;

@@ -357,14 +357,14 @@ window.ASTRO={get S(){return S;},grava:function(){grava();},pinta:function(){pin
  cofre:{aberto:function(){return !!CF.chave;},cifra:function(t){return cfCifra(t);},decifra:function(o){return cfDecifra(o);}}};
 /* ---------- Ficha do Campista como livro: cada seção é uma página, duas por vez ----------
    Capa de couro trancada (a senha do cofre abre). Aberto, mostra as páginas lado a lado,
-   com fitas marcadoras por seção e setas para virar. As páginas largas (Reinos e Dossiê)
+   com fitas marcadoras por seção e setas para virar. As páginas largas (Reinos e Profecia)
    ocupam as duas folhas. Em tela estreita, uma página por vez. */
 var LV={pg:0,alvo:null,folhaT:0};
 var LV_FOLHAS=[
  {id:'registro',sec:'Registro',cap:'Capítulo I',t:'Registro do campista'},
  {id:'atrib',sec:'Atributos',cap:'Capítulo II',t:'Atributos'},
  {id:'dons',sec:'Dons',cap:'Capítulo III',t:'Dons e atividades'},
- {id:'destino',sec:'Destino',cap:'Capítulo IV',t:'Falha, matriz e missão'},
+ {id:'destino',sec:'Destino',cap:'Capítulo IV',t:'Falha, matriz e campo'},
  {id:'diario',sec:'Diário',cap:'Capítulo V',t:'Diário do Semideus'},
  {id:'folha',sec:'Diário',cap:'Capítulo V',t:'Folha livre'},
  {id:'reinos',sec:'Reinos',cap:'Capítulo VI',t:'Reinos da árvore',dupla:true}];
@@ -389,23 +389,13 @@ function lvBestHTML(){if(typeof ANTAG==='undefined')return '';var A=(typeof antD
  return '<div class="bt"><div class="bt-col"><div class="bt-top"><span class="bt-k">'+ven+' de '+ANTAG.length+' vencidos</span></div><div class="bt-g">'+cards+'</div>'+det+'</div>'+
   '<div class="bt-col"><span class="bt-k">registro das caçadas</span>'+(lst?'<ul class="bt-reg">'+lst+'</ul>':'<p class="bt-vz">Nenhuma criatura vencida ainda. A primeira vitória entra aqui, com o dia e o bloco.</p>')+
   '<p class="bt-nota">O veredito de cada dia e a carta de amanhã ficam na Fogueira.</p></div></div>';}
-function lvBestHost(){
- var c=lvCorpo('destino');if(!c)return null;
- var s=document.getElementById('fi-bestiario');
- if(!s){s=document.createElement('section');s.id='fi-bestiario';s.className='fi-bestiario';
-  s.innerHTML='<h2 class="sec">Bestiário <span>// criaturas, desafios e registro das caçadas</span></h2><div id="fi-bestiario-body"></div>';
-  c.appendChild(s);
- }else if(s.parentNode!==c)c.appendChild(s);
- return s.querySelector('#fi-bestiario-body');
-}
 function lvBestPinta(){
- var c=document.getElementById('fi-bestiario-body')||lvCorpo('bestiario');if(!c)return;
+ var c=document.getElementById('fi-bestiario-body');if(!c)return;
  if(!c._lig){c._lig=1;c.addEventListener('click',function(e){var b=e.target.closest('[data-btsel]');if(!b)return;LV_BEST_SEL=LV_BEST_SEL===b.dataset.btsel?null:b.dataset.btsel;lvBestPinta();});}
  var h=lvBestHTML();if(c._h!==h){c._h=h;c.innerHTML=h;}
 }
 lvPinta=(function(f0){return function(){var r=f0.apply(this,arguments);try{if(document.getElementById('fi-bestiario-body'))lvBestPinta();}catch(e){}return r;};})(lvPinta);
 (function(){var st=document.createElement('style');st.id='lv-best-css';st.textContent=[
- '#lv .lv-fita[data-lvsec="Bestiário"]{--c:#8a6a1e}',
  '#lv .bt{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px}',
  '@media(max-width:880px){#lv .bt{grid-template-columns:1fr}}',
  '#lv .bt-col{display:flex;flex-direction:column;gap:10px;min-width:0}',
@@ -475,28 +465,75 @@ function lvCofre(){var h=document.getElementById('lv-cofre');if(!h)return;var c=
   h.appendChild(c);cfTela();}
  if(c.parentNode!==h)h.appendChild(c);}
 
-/* Distribui o antigo Dossiê dentro da Ficha, sem criar páginas ou navegação paralelas. */
+/* Cria subseções internas na própria página da Ficha, sem folhas ou navegação paralelas. */
+function lvDossieGrupo(key,page,title,sub,heading,open){
+ var c=lvCorpo(page);if(!c)return null;
+ var id='fi-dossie-'+key,d=document.getElementById(id);
+ if(!d){
+  d=document.createElement('details');d.id=id;d.className='fi-dossie-grupo fi-dossie-integrado';d.open=!!open;
+  var sum=document.createElement('summary');sum.className='fi-dossie-resumo';
+  if(heading){
+   var raw=heading.firstChild&&heading.firstChild.nodeType===3?heading.firstChild.nodeValue:heading.textContent;
+   var titleText=String(raw||'').replace(/\s+/g,' ').trim();
+   var subNode=heading.querySelector('span'),subText=subNode?String(subNode.textContent||'').replace(/^\s*\/\/\s*/,'').trim():'';
+   sum.id=heading.id||'';sum.classList.add('fi-dossie-integrado');
+   var t=document.createElement('span');t.textContent=titleText;sum.appendChild(t);
+   if(subText){var sm=document.createElement('small');sm.textContent=subText;sum.appendChild(sm);}
+   heading.remove();
+  }else{
+   var t=document.createElement('span');t.textContent=title||'';sum.appendChild(t);
+   if(sub){var sm=document.createElement('small');sm.textContent=sub;sum.appendChild(sm);}
+  }
+  var body=document.createElement('div');body.className='fi-dossie-body';
+  d.appendChild(sum);d.appendChild(body);c.appendChild(d);
+ }else if(heading){
+  var sum0=d.querySelector('summary');
+  if(sum0&&heading.parentNode!==sum0){
+   var raw0=heading.firstChild&&heading.firstChild.nodeType===3?heading.firstChild.nodeValue:heading.textContent;
+   var title0=String(raw0||'').replace(/\s+/g,' ').trim();
+   var sub0=heading.querySelector('span'),subText0=sub0?String(sub0.textContent||'').replace(/^\s*\/\/\s*/,'').trim():'';
+   sum0.id=heading.id||sum0.id;sum0.classList.add('fi-dossie-integrado');
+   var a=document.createElement('span');a.textContent=title0;sum0.appendChild(a);
+   if(subText0){var b=document.createElement('small');b.textContent=subText0;sum0.appendChild(b);}
+   heading.remove();
+  }
+ }
+ return d.querySelector('.fi-dossie-body');
+}
 function lvDossieEncaixa(){
  var arq=document.getElementById('arq-antigo');
  if(arq){
   var g=document.getElementById('lv-guarda');if(g&&arq.parentNode!==g)g.appendChild(arq);
   var filhos=Array.prototype.filter.call(arq.children,function(n){return n.tagName!=='SUMMARY';});
-  var alvo='registro';
+  var box=filhos.length&&!LV_DOS_CORTE[filhos[0].id]?lvDossieGrupo('identidade','registro','Origem e linhagem','Arquivo Σ · ascendência, símbolos e identidade ampliada',null,false):null;
   filhos.forEach(function(n){
-   if(LV_DOS_CORTE[n.id])alvo=LV_DOS_CORTE[n.id];
-   var c=lvCorpo(alvo);if(!c)return;
-   n.dataset.vxHidden='false';if(n.parentNode!==c)c.appendChild(n);
+   if(n.id==='h-sec'){
+    box=lvCorpo('dons');n.classList.add('fi-dossie-integrado');if(box)box.appendChild(n);return;
+   }
+   if(n.id==='h-painel'){
+    box=lvDossieGrupo('fogo','atrib',null,null,n,false);return;
+   }
+   if(n.id==='h-lim'){
+    box=lvDossieGrupo('ponto','destino',null,null,n,false);return;
+   }
+   if(n.id==='h-diag'){
+    box=lvDossieGrupo('oraculo','dons',null,null,n,false);return;
+   }
+   if(n.id==='h-cript'){
+    box=lvDossieGrupo('vulnerabilidade','destino','Vulnerabilidade','A Energia Errada · anulador ambiental e modo de falha',null,false);
+   }
+   if(box){n.classList.add('fi-dossie-integrado');box.appendChild(n);}
   });
   arq.hidden=true;
  }
  /* Compatibilidade com versões em que os blocos antigos não vieram agrupados no arquivo. */
  Object.keys(LV_DOS_CORTE).forEach(function(id){
   var n=document.getElementById(id),c=lvCorpo(LV_DOS_CORTE[id]);
-  if(n&&c&&!c.contains(n)){n.dataset.vxHidden='false';c.appendChild(n);}
+  if(n&&c&&!c.contains(n)){n.dataset.vxHidden='false';n.classList.add('fi-dossie-integrado');c.appendChild(n);}
  });
  var hs=document.getElementById('h-sec');
  if(hs){
-  hs.classList.add('on');hs.dataset.vxHidden='false';
+  hs.classList.add('on','fi-dossie-integrado');hs.dataset.vxHidden='false';
   var x=hs.querySelector('.fpx');if(x)x.hidden=true;
   var k=hs.querySelector('.fpcab .k9'),sub=hs.querySelector('.fpcab .fpsub');
   if(k)k.textContent='Dons e técnicas';
@@ -504,6 +541,13 @@ function lvDossieEncaixa(){
  }
  function titulo(id,t,sub){
   var h=document.getElementById(id);if(!h)return;
+  if(h.tagName==='SUMMARY'){
+   var sp=h.querySelector('span'),sm=h.querySelector('small');
+   if(sp)sp.textContent=t;
+   if(sm)sm.textContent=sub;
+   return;
+  }
+  if(h.tagName!=='H2')return;
   var sp=h.querySelector('span'),first=h.firstChild;
   if(first&&first.nodeType===3)first.nodeValue=t+' ';
   else h.insertBefore(document.createTextNode(t+' '),h.firstChild);
@@ -511,18 +555,19 @@ function lvDossieEncaixa(){
  }
  titulo('h-painel','Fogo interno','energia, domínio e ações do ciclo');
  titulo('h-lim','Ponto fraco','limiar de sentido e drenos');
- titulo('h-diag','Oráculo','registro secundário · caminhos não escolhidos');
+ titulo('h-diag','Oráculo','ECO · registro secundário · caminhos não escolhidos');
 }
 function lvBestHost(){
  var c=lvCorpo('destino');if(!c)return null;
  var s=document.getElementById('fi-bestiario');
- if(!s){s=document.createElement('section');s.id='fi-bestiario';s.className='fi-bestiario';
-  s.innerHTML='<h2 class="sec">Bestiário <span>// criaturas, desafios e registro das caçadas</span></h2><div id="fi-bestiario-body"></div>';
+ if(!s){
+  s=document.createElement('details');s.id='fi-bestiario';s.className='fi-dossie-grupo fi-dossie-integrado fi-bestiario';
+  s.innerHTML='<summary class="fi-dossie-resumo"><span>Bestiário</span><small>18 criaturas · registro das caçadas</small></summary><div id="fi-bestiario-body" class="fi-dossie-body"></div>';
   c.appendChild(s);
  }else if(s.parentNode!==c)c.appendChild(s);
  return s.querySelector('#fi-bestiario-body');
 }
-/* leva cada parte da ficha para sua página; o Dossiê é absorvido nesta mesma montagem */
+/* leva cada parte da ficha para sua página; o arquivo antigo já foi absorvido acima */
 function lvMonta(){var lv=lvEstrutura();if(!lv)return;lvCofre();
  var f=document.getElementById('fc-ficha');
  if(!f){f=document.createElement('div');f.id='fc-ficha';f.className='fc';f.innerHTML=FC_HTML;}
@@ -538,7 +583,10 @@ function lvMonta(){var lv=lvEstrutura();if(!lv)return;lvCofre();
  var rs=axReinosSec();if(rs&&lvCorpo('reinos')&&rs.parentNode!==lvCorpo('reinos'))lvCorpo('reinos').appendChild(rs);
  lvDossieEncaixa();
  lvBestHost();
- lvEstado();}
+ lvEstado();
+ try{if(typeof dossieCamp==='function')dossieCamp();}catch(e){}
+ try{lvBestPinta();}catch(e){}
+}
 function lvFolhas(){return LV_FOLHAS.filter(function(f){if(f.id==='reinos'){var c=lvCorpo(f.id);return c&&c.children.length>0;}return true;});}
 function lvSpreads(){var L=lvFolhas(),r=[],i=0;
  if(LV_ESTREITO.matches)return L.map(function(f){return [f.id];});
@@ -568,7 +616,7 @@ function lvPinta(anim){var S2=lvSpreads();if(!S2.length)return;LV.pg=Math.max(0,
 function lvVira(d){var n=lvSpreads().length;var p=Math.max(0,Math.min(n-1,LV.pg+d));if(p===LV.pg)return;LV.pg=p;lvPinta(d);}
 function lvIrNo(id){var S2=lvSpreads();for(var i=0;i<S2.length;i++){if(S2[i].indexOf(id)>=0){var d=i>LV.pg?1:-1;LV.pg=i;lvPinta(d);return true;}}return false;}
 function lvIrSec(sec){var f=lvFolhas().filter(function(x){return x.sec===sec;})[0];if(f)lvIrNo(f.id);}
-/* vai até a página que contém um elemento (atalhos do sumário para o Dossiê) */
+/* vai até a página que contém um elemento, inclusive âncoras do arquivo antigo */
 function lvIrEl(elId){var el=document.getElementById(elId);var s=el&&el.closest('.lv-folha');if(!s)return false;lvIrNo(s.getAttribute('data-folha'));setTimeout(function(){try{el.scrollIntoView({block:'start',behavior:'smooth'});}catch(e){}},120);return true;}
 try{var p0=+localStorage.getItem('astro_lv_pg');if(p0>0)LV.pg=p0;}catch(e){}
 if(LV_ESTREITO.addEventListener)LV_ESTREITO.addEventListener('change',function(){LV.pg=0;lvPinta();});
@@ -607,8 +655,8 @@ axReinosSec=function(){var s=document.getElementById('fc-reinos');
   s.addEventListener('click',function(e){var b=e.target.closest('[data-reino]');if(!b)return;if(b.getAttribute('aria-pressed')==='true'){axReinoSai();return;}axReino(b.getAttribute('data-reino'));});}
  var c=lvCorpo('reinos');if(c&&s.parentNode!==c)c.appendChild(s);s.hidden=false;return s;};
 (function(){var t0=cfTela;cfTela=function(){t0.apply(this,arguments);if(!CF.chave)lvFolhaLimpa();try{lvEstado();}catch(e){}};})();
-/* o Dossiê saiu do <details>: a tradução para o acampamento percorre as páginas dele */
-dossieCamp=function(){Array.prototype.forEach.call(document.querySelectorAll('#lv .lv-folha[data-folha^="dos-"] .lv-corpo'),function(root){
+/* A tradução de tema também percorre as subseções incorporadas à Ficha. */
+dossieCamp=function(){Array.prototype.forEach.call(document.querySelectorAll('#fo .fi-dossie-integrado, #lv .lv-folha[data-folha^="dos-"] .lv-corpo'),function(root){
  var tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;
  while((n=tw.nextNode())){var v=n.nodeValue;if(!v||!v.trim())continue;var nv=dsTraduz(v);if(nv!==v)n.nodeValue=nv;}
  Array.prototype.forEach.call(root.querySelectorAll('[placeholder]'),function(i){var v=i.getAttribute('placeholder'),nv=dsTraduz(v);if(nv!==v)i.setAttribute('placeholder',nv);});});};

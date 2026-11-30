@@ -7034,14 +7034,14 @@ window.ASTRO={get S(){return S;},grava:function(){grava();},pinta:function(){pin
  cofre:{aberto:function(){return !!CF.chave;},cifra:function(t){return cfCifra(t);},decifra:function(o){return cfDecifra(o);}}};
 /* ---------- Ficha do Campista como livro: cada seção é uma página, duas por vez ----------
    Capa de couro trancada (a senha do cofre abre). Aberto, mostra as páginas lado a lado,
-   com fitas marcadoras por seção e setas para virar. As páginas largas (Reinos e Dossiê)
+   com fitas marcadoras por seção e setas para virar. As páginas largas (Reinos e Profecia)
    ocupam as duas folhas. Em tela estreita, uma página por vez. */
 var LV={pg:0,alvo:null,folhaT:0};
 var LV_FOLHAS=[
  {id:'registro',sec:'Registro',cap:'Capítulo I',t:'Registro do campista'},
  {id:'atrib',sec:'Atributos',cap:'Capítulo II',t:'Atributos'},
  {id:'dons',sec:'Dons',cap:'Capítulo III',t:'Dons e atividades'},
- {id:'destino',sec:'Destino',cap:'Capítulo IV',t:'Falha, matriz e missão'},
+ {id:'destino',sec:'Destino',cap:'Capítulo IV',t:'Falha, matriz e campo'},
  {id:'diario',sec:'Diário',cap:'Capítulo V',t:'Diário do Semideus'},
  {id:'folha',sec:'Diário',cap:'Capítulo V',t:'Folha livre'},
  {id:'reinos',sec:'Reinos',cap:'Capítulo VI',t:'Reinos da árvore',dupla:true}];
@@ -7066,23 +7066,13 @@ function lvBestHTML(){if(typeof ANTAG==='undefined')return '';var A=(typeof antD
  return '<div class="bt"><div class="bt-col"><div class="bt-top"><span class="bt-k">'+ven+' de '+ANTAG.length+' vencidos</span></div><div class="bt-g">'+cards+'</div>'+det+'</div>'+
   '<div class="bt-col"><span class="bt-k">registro das caçadas</span>'+(lst?'<ul class="bt-reg">'+lst+'</ul>':'<p class="bt-vz">Nenhuma criatura vencida ainda. A primeira vitória entra aqui, com o dia e o bloco.</p>')+
   '<p class="bt-nota">O veredito de cada dia e a carta de amanhã ficam na Fogueira.</p></div></div>';}
-function lvBestHost(){
- var c=lvCorpo('destino');if(!c)return null;
- var s=document.getElementById('fi-bestiario');
- if(!s){s=document.createElement('section');s.id='fi-bestiario';s.className='fi-bestiario';
-  s.innerHTML='<h2 class="sec">Bestiário <span>// criaturas, desafios e registro das caçadas</span></h2><div id="fi-bestiario-body"></div>';
-  c.appendChild(s);
- }else if(s.parentNode!==c)c.appendChild(s);
- return s.querySelector('#fi-bestiario-body');
-}
 function lvBestPinta(){
- var c=document.getElementById('fi-bestiario-body')||lvCorpo('bestiario');if(!c)return;
+ var c=document.getElementById('fi-bestiario-body');if(!c)return;
  if(!c._lig){c._lig=1;c.addEventListener('click',function(e){var b=e.target.closest('[data-btsel]');if(!b)return;LV_BEST_SEL=LV_BEST_SEL===b.dataset.btsel?null:b.dataset.btsel;lvBestPinta();});}
  var h=lvBestHTML();if(c._h!==h){c._h=h;c.innerHTML=h;}
 }
 lvPinta=(function(f0){return function(){var r=f0.apply(this,arguments);try{if(document.getElementById('fi-bestiario-body'))lvBestPinta();}catch(e){}return r;};})(lvPinta);
 (function(){var st=document.createElement('style');st.id='lv-best-css';st.textContent=[
- '#lv .lv-fita[data-lvsec="Bestiário"]{--c:#8a6a1e}',
  '#lv .bt{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px}',
  '@media(max-width:880px){#lv .bt{grid-template-columns:1fr}}',
  '#lv .bt-col{display:flex;flex-direction:column;gap:10px;min-width:0}',
@@ -7152,28 +7142,75 @@ function lvCofre(){var h=document.getElementById('lv-cofre');if(!h)return;var c=
   h.appendChild(c);cfTela();}
  if(c.parentNode!==h)h.appendChild(c);}
 
-/* Distribui o antigo Dossiê dentro da Ficha, sem criar páginas ou navegação paralelas. */
+/* Cria subseções internas na própria página da Ficha, sem folhas ou navegação paralelas. */
+function lvDossieGrupo(key,page,title,sub,heading,open){
+ var c=lvCorpo(page);if(!c)return null;
+ var id='fi-dossie-'+key,d=document.getElementById(id);
+ if(!d){
+  d=document.createElement('details');d.id=id;d.className='fi-dossie-grupo fi-dossie-integrado';d.open=!!open;
+  var sum=document.createElement('summary');sum.className='fi-dossie-resumo';
+  if(heading){
+   var raw=heading.firstChild&&heading.firstChild.nodeType===3?heading.firstChild.nodeValue:heading.textContent;
+   var titleText=String(raw||'').replace(/\s+/g,' ').trim();
+   var subNode=heading.querySelector('span'),subText=subNode?String(subNode.textContent||'').replace(/^\s*\/\/\s*/,'').trim():'';
+   sum.id=heading.id||'';sum.classList.add('fi-dossie-integrado');
+   var t=document.createElement('span');t.textContent=titleText;sum.appendChild(t);
+   if(subText){var sm=document.createElement('small');sm.textContent=subText;sum.appendChild(sm);}
+   heading.remove();
+  }else{
+   var t=document.createElement('span');t.textContent=title||'';sum.appendChild(t);
+   if(sub){var sm=document.createElement('small');sm.textContent=sub;sum.appendChild(sm);}
+  }
+  var body=document.createElement('div');body.className='fi-dossie-body';
+  d.appendChild(sum);d.appendChild(body);c.appendChild(d);
+ }else if(heading){
+  var sum0=d.querySelector('summary');
+  if(sum0&&heading.parentNode!==sum0){
+   var raw0=heading.firstChild&&heading.firstChild.nodeType===3?heading.firstChild.nodeValue:heading.textContent;
+   var title0=String(raw0||'').replace(/\s+/g,' ').trim();
+   var sub0=heading.querySelector('span'),subText0=sub0?String(sub0.textContent||'').replace(/^\s*\/\/\s*/,'').trim():'';
+   sum0.id=heading.id||sum0.id;sum0.classList.add('fi-dossie-integrado');
+   var a=document.createElement('span');a.textContent=title0;sum0.appendChild(a);
+   if(subText0){var b=document.createElement('small');b.textContent=subText0;sum0.appendChild(b);}
+   heading.remove();
+  }
+ }
+ return d.querySelector('.fi-dossie-body');
+}
 function lvDossieEncaixa(){
  var arq=document.getElementById('arq-antigo');
  if(arq){
   var g=document.getElementById('lv-guarda');if(g&&arq.parentNode!==g)g.appendChild(arq);
   var filhos=Array.prototype.filter.call(arq.children,function(n){return n.tagName!=='SUMMARY';});
-  var alvo='registro';
+  var box=filhos.length&&!LV_DOS_CORTE[filhos[0].id]?lvDossieGrupo('identidade','registro','Origem e linhagem','Arquivo Σ · ascendência, símbolos e identidade ampliada',null,false):null;
   filhos.forEach(function(n){
-   if(LV_DOS_CORTE[n.id])alvo=LV_DOS_CORTE[n.id];
-   var c=lvCorpo(alvo);if(!c)return;
-   n.dataset.vxHidden='false';if(n.parentNode!==c)c.appendChild(n);
+   if(n.id==='h-sec'){
+    box=lvCorpo('dons');n.classList.add('fi-dossie-integrado');if(box)box.appendChild(n);return;
+   }
+   if(n.id==='h-painel'){
+    box=lvDossieGrupo('fogo','atrib',null,null,n,false);return;
+   }
+   if(n.id==='h-lim'){
+    box=lvDossieGrupo('ponto','destino',null,null,n,false);return;
+   }
+   if(n.id==='h-diag'){
+    box=lvDossieGrupo('oraculo','dons',null,null,n,false);return;
+   }
+   if(n.id==='h-cript'){
+    box=lvDossieGrupo('vulnerabilidade','destino','Vulnerabilidade','A Energia Errada · anulador ambiental e modo de falha',null,false);
+   }
+   if(box){n.classList.add('fi-dossie-integrado');box.appendChild(n);}
   });
   arq.hidden=true;
  }
  /* Compatibilidade com versões em que os blocos antigos não vieram agrupados no arquivo. */
  Object.keys(LV_DOS_CORTE).forEach(function(id){
   var n=document.getElementById(id),c=lvCorpo(LV_DOS_CORTE[id]);
-  if(n&&c&&!c.contains(n)){n.dataset.vxHidden='false';c.appendChild(n);}
+  if(n&&c&&!c.contains(n)){n.dataset.vxHidden='false';n.classList.add('fi-dossie-integrado');c.appendChild(n);}
  });
  var hs=document.getElementById('h-sec');
  if(hs){
-  hs.classList.add('on');hs.dataset.vxHidden='false';
+  hs.classList.add('on','fi-dossie-integrado');hs.dataset.vxHidden='false';
   var x=hs.querySelector('.fpx');if(x)x.hidden=true;
   var k=hs.querySelector('.fpcab .k9'),sub=hs.querySelector('.fpcab .fpsub');
   if(k)k.textContent='Dons e técnicas';
@@ -7181,6 +7218,13 @@ function lvDossieEncaixa(){
  }
  function titulo(id,t,sub){
   var h=document.getElementById(id);if(!h)return;
+  if(h.tagName==='SUMMARY'){
+   var sp=h.querySelector('span'),sm=h.querySelector('small');
+   if(sp)sp.textContent=t;
+   if(sm)sm.textContent=sub;
+   return;
+  }
+  if(h.tagName!=='H2')return;
   var sp=h.querySelector('span'),first=h.firstChild;
   if(first&&first.nodeType===3)first.nodeValue=t+' ';
   else h.insertBefore(document.createTextNode(t+' '),h.firstChild);
@@ -7188,18 +7232,19 @@ function lvDossieEncaixa(){
  }
  titulo('h-painel','Fogo interno','energia, domínio e ações do ciclo');
  titulo('h-lim','Ponto fraco','limiar de sentido e drenos');
- titulo('h-diag','Oráculo','registro secundário · caminhos não escolhidos');
+ titulo('h-diag','Oráculo','ECO · registro secundário · caminhos não escolhidos');
 }
 function lvBestHost(){
  var c=lvCorpo('destino');if(!c)return null;
  var s=document.getElementById('fi-bestiario');
- if(!s){s=document.createElement('section');s.id='fi-bestiario';s.className='fi-bestiario';
-  s.innerHTML='<h2 class="sec">Bestiário <span>// criaturas, desafios e registro das caçadas</span></h2><div id="fi-bestiario-body"></div>';
+ if(!s){
+  s=document.createElement('details');s.id='fi-bestiario';s.className='fi-dossie-grupo fi-dossie-integrado fi-bestiario';
+  s.innerHTML='<summary class="fi-dossie-resumo"><span>Bestiário</span><small>18 criaturas · registro das caçadas</small></summary><div id="fi-bestiario-body" class="fi-dossie-body"></div>';
   c.appendChild(s);
  }else if(s.parentNode!==c)c.appendChild(s);
  return s.querySelector('#fi-bestiario-body');
 }
-/* leva cada parte da ficha para sua página; o Dossiê é absorvido nesta mesma montagem */
+/* leva cada parte da ficha para sua página; o arquivo antigo já foi absorvido acima */
 function lvMonta(){var lv=lvEstrutura();if(!lv)return;lvCofre();
  var f=document.getElementById('fc-ficha');
  if(!f){f=document.createElement('div');f.id='fc-ficha';f.className='fc';f.innerHTML=FC_HTML;}
@@ -7215,7 +7260,10 @@ function lvMonta(){var lv=lvEstrutura();if(!lv)return;lvCofre();
  var rs=axReinosSec();if(rs&&lvCorpo('reinos')&&rs.parentNode!==lvCorpo('reinos'))lvCorpo('reinos').appendChild(rs);
  lvDossieEncaixa();
  lvBestHost();
- lvEstado();}
+ lvEstado();
+ try{if(typeof dossieCamp==='function')dossieCamp();}catch(e){}
+ try{lvBestPinta();}catch(e){}
+}
 function lvFolhas(){return LV_FOLHAS.filter(function(f){if(f.id==='reinos'){var c=lvCorpo(f.id);return c&&c.children.length>0;}return true;});}
 function lvSpreads(){var L=lvFolhas(),r=[],i=0;
  if(LV_ESTREITO.matches)return L.map(function(f){return [f.id];});
@@ -7245,7 +7293,7 @@ function lvPinta(anim){var S2=lvSpreads();if(!S2.length)return;LV.pg=Math.max(0,
 function lvVira(d){var n=lvSpreads().length;var p=Math.max(0,Math.min(n-1,LV.pg+d));if(p===LV.pg)return;LV.pg=p;lvPinta(d);}
 function lvIrNo(id){var S2=lvSpreads();for(var i=0;i<S2.length;i++){if(S2[i].indexOf(id)>=0){var d=i>LV.pg?1:-1;LV.pg=i;lvPinta(d);return true;}}return false;}
 function lvIrSec(sec){var f=lvFolhas().filter(function(x){return x.sec===sec;})[0];if(f)lvIrNo(f.id);}
-/* vai até a página que contém um elemento (atalhos do sumário para o Dossiê) */
+/* vai até a página que contém um elemento, inclusive âncoras do arquivo antigo */
 function lvIrEl(elId){var el=document.getElementById(elId);var s=el&&el.closest('.lv-folha');if(!s)return false;lvIrNo(s.getAttribute('data-folha'));setTimeout(function(){try{el.scrollIntoView({block:'start',behavior:'smooth'});}catch(e){}},120);return true;}
 try{var p0=+localStorage.getItem('astro_lv_pg');if(p0>0)LV.pg=p0;}catch(e){}
 if(LV_ESTREITO.addEventListener)LV_ESTREITO.addEventListener('change',function(){LV.pg=0;lvPinta();});
@@ -7284,8 +7332,8 @@ axReinosSec=function(){var s=document.getElementById('fc-reinos');
   s.addEventListener('click',function(e){var b=e.target.closest('[data-reino]');if(!b)return;if(b.getAttribute('aria-pressed')==='true'){axReinoSai();return;}axReino(b.getAttribute('data-reino'));});}
  var c=lvCorpo('reinos');if(c&&s.parentNode!==c)c.appendChild(s);s.hidden=false;return s;};
 (function(){var t0=cfTela;cfTela=function(){t0.apply(this,arguments);if(!CF.chave)lvFolhaLimpa();try{lvEstado();}catch(e){}};})();
-/* o Dossiê saiu do <details>: a tradução para o acampamento percorre as páginas dele */
-dossieCamp=function(){Array.prototype.forEach.call(document.querySelectorAll('#lv .lv-folha[data-folha^="dos-"] .lv-corpo'),function(root){
+/* A tradução de tema também percorre as subseções incorporadas à Ficha. */
+dossieCamp=function(){Array.prototype.forEach.call(document.querySelectorAll('#fo .fi-dossie-integrado, #lv .lv-folha[data-folha^="dos-"] .lv-corpo'),function(root){
  var tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;
  while((n=tw.nextNode())){var v=n.nodeValue;if(!v||!v.trim())continue;var nv=dsTraduz(v);if(nv!==v)n.nodeValue=nv;}
  Array.prototype.forEach.call(root.querySelectorAll('[placeholder]'),function(i){var v=i.getAttribute('placeholder'),nv=dsTraduz(v);if(nv!==v)i.setAttribute('placeholder',nv);});});};
@@ -12001,7 +12049,7 @@ fioFixo=(function(f0){return function(){f0.apply(this,arguments);try{var nav=doc
    pilastras, entrelaçado no lugar da grega, medalhão do valknut no frontão e vetores nórdicos no lugar das fotos. */
 var TV_ON=(function(){try{return localStorage.getItem('astro_tema')==='valhala';}catch(e){return false;}})();
 var EG_ON=(function(){try{return localStorage.getItem('astro_tema')==='egito';}catch(e){return false;}})();
-var TV_TERMOS=[["Acampamento Meio-Sangue", "Hotel Valhala"], ["Uma flecha de cada vez.", "Uma batalha de cada vez."], ["acampamento Meio-Sangue", "hotel Valhala"], ["uma flecha de cada vez.", "uma batalha de cada vez."], ["Folheto do acampamento", "Folheto do hotel"], ["corvos gêmeos de Apolo", "corvos gêmeos de Odin"], ["folheto do acampamento", "folheto do hotel"], ["Inspeção dos chalés", "Inspeção dos quartos"], ["o jarro guarda tudo", "o poço guarda tudo"], ["Captura da bandeira", "Combate do dia"], ["Captura da Bandeira", "Combate do Dia"], ["inspeção dos chalés", "inspeção dos quartos"], ["captura da bandeira", "combate do dia"], ["captura da Bandeira", "combate do Dia"], ["bandeira capturada", "combate vencido"], ["Campo de arquearia", "Campo de tiro de Ullr"], ["Missões do Oráculo", "Missões das Nornas"], ["acender a fogueira", "servir o banquete"], ["Acender a fogueira", "Servir o banquete"], ["campo de arquearia", "campo de tiro de Ullr"], ["missões do Oráculo", "missões das Nornas"], ["Long Island, N.Y.", "Boston, Mass."], ["Ficha do campista", "Ficha do einherji"], ["Ronda das Harpias", "Ronda das Valquírias"], ["Conselheiro-Chefe", "Thane-Chefe"], ["conselheiro-chefe", "thane-chefe"], ["Píthos de Pandora", "Poço de Mímir"], ["Ariadne · retomar", "Heimdall · retomar"], ["Escudo de Aquiles", "Escudo de Odin"], ["Bússola de Dédalo", "Bússola de Heimdall"], ["long Island, N.Y.", "boston, Mass."], ["ficha do campista", "ficha do einherji"], ["ronda das Harpias", "ronda das Valquírias"], ["conselheiro-Chefe", "thane-Chefe"], ["píthos de Pandora", "poço de Mímir"], ["ariadne · retomar", "heimdall · retomar"], ["escudo de Aquiles", "escudo de Odin"], ["bússola de Dédalo", "bússola de Heimdall"], ["Bússola de Dédalo", "Bússola de Heimdall"], ["BÚSSOLA DE DÉDALO", "BÚSSOLA DE HEIMDALL"], ["Guia do Campista", "Manual do Einherji"], ["Tarefas do Chalé", "Tarefas do Quarto"], ["Bolsa de Dracmas", "Tesouro de Andvari"], ["Tear de Penélope", "Tear de Frigg"], ["Posto de comando", "Mesa do Thane"], ["Mural de Missões", "Mural das Sagas"], ["guia do Campista", "manual do Einherji"], ["tarefas do Chalé", "tarefas do Quarto"], ["bolsa de Dracmas", "tesouro de Andvari"], ["tear de Penélope", "tear de Frigg"], ["posto de comando", "mesa do Thane"], ["mural de Missões", "mural das Sagas"], ["Camp Half-Blood", "Hotel Valhalla"], ["Toque da Concha", "Toque do Gjallarhorn"], ["Diário de bordo", "Saga do dia"], ["Copa dos Chalés", "Placar dos Andares"], ["dracmas de ouro", "marcos de ouro"], ["Sátiro Protetor", "Einherji Guardião"], ["camp Half-Blood", "hotel Valhalla"], ["toque da Concha", "toque do Gjallarhorn"], ["diário de bordo", "saga do dia"], ["copa dos Chalés", "placar dos Andares"], ["sátiro Protetor", "einherji Guardião"], ["Fio de Ariadne", "Novelo de Frigg"], ["corvo de Apolo", "corvo de Odin"], ["fio de Ariadne", "novelo de Frigg"], ["na Casa Grande", "no Saguão"], ["da Casa Grande", "do Saguão"], ["Linha de tiro", "Campo de tiro"], ["arco de Apolo", "lança de Odin"], ["abrir cérebro", "abrir o poço"], ["linha de tiro", "campo de tiro"], ["a Casa Grande", "o Saguão"], ["Astronáutica", "Hotel Valhala"], ["ASTRONÁUTICA", "HOTEL VALHALA"], ["Tênis alados", "Botas de Víðarr"], ["astronáutica", "hotel Valhala"], ["tênis alados", "botas de Víðarr"], ["Long Island", "Boston"], ["acampamento", "hotel"], ["Acampamento", "Hotel"], ["da Fogueira", "do Banquete"], ["da fogueira", "do banquete"], ["na Fogueira", "no Banquete"], ["na fogueira", "no banquete"], ["Casa Grande", "Saguão"], ["long Island", "boston"], ["casa Grande", "saguão"], ["HALF-BLOOD", "VALHALLA"], ["Half-Blood", "Valhalla"], ["Hefesto TV", "Rádio Bifröst"], ["Refeitório", "Salão do Banquete"], ["a Fogueira", "o Banquete"], ["a fogueira", "o banquete"], ["half-Blood", "valhalla"], ["hefesto TV", "rádio Bifröst"], ["refeitório", "salão do Banquete"], ["Chalé VII", "Andar XIX"], ["CHALÉ VII", "ANDAR XIX"], ["campistas", "einherjar"], ["Recreação", "Lazer do Salão"], ["Clepsidra", "Ampulheta de Sól"], ["chalé VII", "andar XIX"], ["recreação", "lazer do Salão"], ["clepsidra", "ampulheta de Sól"], ["campista", "einherji"], ["Campista", "Einherji"], ["Fogueira", "Banquete"], ["fogueira", "banquete"], ["Profecia", "Saga"], ["profecia", "saga"], ["Conselho", "Thing"], ["conselho", "thing"], ["Bunker 9", "Forja de Nidavellir"], ["Alvorada", "Despertar"], ["Pavilhão", "Salão"], ["bunker 9", "forja de Nidavellir"], ["alvorada", "despertar"], ["pavilhão", "salão"], ["Chalé 7", "Andar 19"], ["chalé 7", "andar 19"], ["Harpias", "Valquírias"], ["harpias", "valquírias"], ["Oráculo", "Nornas"], ["oráculo", "nornas"], ["dracmas", "marcos"], ["Dracmas", "Marcos"], ["Esfinge", "Fenrir"], ["Cérebro", "Poço"], ["esfinge", "fenrir"], ["cérebro", "poço"], ["Concha", "Gjallarhorn"], ["concha", "gjallarhorn"], ["Chalés", "Andares"], ["chalés", "andares"], ["sátiro", "einherji"], ["Sátiro", "Einherji"], ["Quíron", "Helgi"], ["Píthos", "Mímir"], ["quíron", "helgi"], ["píthos", "mímir"], ["Chalé", "Quarto"], ["chalé", "quarto"], ["Apolo", "Odin"], ["apolo", "odin"], ["Camp", "Hotel"], ["CAMP", "HOTEL"], ["camp", "hotel"]];
+var TV_TERMOS=[["Acampamento Meio-Sangue", "Hotel Valhala"], ["Uma flecha de cada vez.", "Uma batalha de cada vez."], ["acampamento Meio-Sangue", "hotel Valhala"], ["uma flecha de cada vez.", "uma batalha de cada vez."], ["Folheto do acampamento", "Folheto do hotel"], ["corvos gêmeos de Apolo", "corvos gêmeos de Odin"], ["folheto do acampamento", "folheto do hotel"], ["Inspeção dos chalés", "Inspeção dos quartos"], ["o jarro guarda tudo", "o poço guarda tudo"], ["Captura da bandeira", "Combate do dia"], ["Captura da Bandeira", "Combate do Dia"], ["inspeção dos chalés", "inspeção dos quartos"], ["captura da bandeira", "combate do dia"], ["captura da Bandeira", "combate do Dia"], ["bandeira capturada", "combate vencido"], ["Campo de arquearia", "Campo de tiro de Ullr"], ["Missões do Oráculo", "Missões das Nornas"], ["campo de arquearia", "campo de tiro de Ullr"], ["missões do Oráculo", "missões das Nornas"], ["Long Island, N.Y.", "Boston, Mass."], ["Ficha do campista", "Ficha do einherji"], ["Ronda das Harpias", "Ronda das Valquírias"], ["Conselheiro-Chefe", "Thane-Chefe"], ["conselheiro-chefe", "thane-chefe"], ["Píthos de Pandora", "Poço de Mímir"], ["Ariadne · retomar", "Heimdall · retomar"], ["Escudo de Aquiles", "Escudo de Odin"], ["Bússola de Dédalo", "Bússola de Heimdall"], ["long Island, N.Y.", "boston, Mass."], ["ficha do campista", "ficha do einherji"], ["ronda das Harpias", "ronda das Valquírias"], ["conselheiro-Chefe", "thane-Chefe"], ["píthos de Pandora", "poço de Mímir"], ["ariadne · retomar", "heimdall · retomar"], ["escudo de Aquiles", "escudo de Odin"], ["bússola de Dédalo", "bússola de Heimdall"], ["Bússola de Dédalo", "Bússola de Heimdall"], ["BÚSSOLA DE DÉDALO", "BÚSSOLA DE HEIMDALL"], ["Guia do Campista", "Manual do Einherji"], ["Tarefas do Chalé", "Tarefas do Quarto"], ["Bolsa de Dracmas", "Tesouro de Andvari"], ["Tear de Penélope", "Tear de Frigg"], ["Posto de comando", "Mesa do Thane"], ["Mural de Missões", "Mural das Sagas"], ["guia do Campista", "manual do Einherji"], ["tarefas do Chalé", "tarefas do Quarto"], ["bolsa de Dracmas", "tesouro de Andvari"], ["tear de Penélope", "tear de Frigg"], ["posto de comando", "mesa do Thane"], ["mural de Missões", "mural das Sagas"], ["Camp Half-Blood", "Hotel Valhalla"], ["Toque da Concha", "Toque do Gjallarhorn"], ["Diário de bordo", "Saga do dia"], ["Copa dos Chalés", "Placar dos Andares"], ["dracmas de ouro", "marcos de ouro"], ["Sátiro Protetor", "Einherji Guardião"], ["camp Half-Blood", "hotel Valhalla"], ["toque da Concha", "toque do Gjallarhorn"], ["diário de bordo", "saga do dia"], ["copa dos Chalés", "placar dos Andares"], ["sátiro Protetor", "einherji Guardião"], ["Fio de Ariadne", "Novelo de Frigg"], ["corvo de Apolo", "corvo de Odin"], ["fio de Ariadne", "novelo de Frigg"], ["na Casa Grande", "no Saguão"], ["da Casa Grande", "do Saguão"], ["Linha de tiro", "Campo de tiro"], ["arco de Apolo", "lança de Odin"], ["abrir cérebro", "abrir o poço"], ["linha de tiro", "campo de tiro"], ["a Casa Grande", "o Saguão"], ["Astronáutica", "Hotel Valhala"], ["ASTRONÁUTICA", "HOTEL VALHALA"], ["Tênis alados", "Botas de Víðarr"], ["astronáutica", "hotel Valhala"], ["tênis alados", "botas de Víðarr"], ["Long Island", "Boston"], ["acampamento", "hotel"], ["Acampamento", "Hotel"], ["Casa Grande", "Saguão"], ["long Island", "boston"], ["casa Grande", "saguão"], ["HALF-BLOOD", "VALHALLA"], ["Half-Blood", "Valhalla"], ["Hefesto TV", "Rádio Bifröst"], ["Refeitório", "Salão do Banquete"], ["half-Blood", "valhalla"], ["hefesto TV", "rádio Bifröst"], ["refeitório", "salão do Banquete"], ["Chalé VII", "Andar XIX"], ["CHALÉ VII", "ANDAR XIX"], ["campistas", "einherjar"], ["Recreação", "Lazer do Salão"], ["Clepsidra", "Ampulheta de Sól"], ["chalé VII", "andar XIX"], ["recreação", "lazer do Salão"], ["clepsidra", "ampulheta de Sól"], ["campista", "einherji"], ["Campista", "Einherji"], ["Profecia", "Saga"], ["profecia", "saga"], ["Conselho", "Thing"], ["conselho", "thing"], ["Bunker 9", "Forja de Nidavellir"], ["Alvorada", "Despertar"], ["Pavilhão", "Salão"], ["bunker 9", "forja de Nidavellir"], ["alvorada", "despertar"], ["pavilhão", "salão"], ["Chalé 7", "Andar 19"], ["chalé 7", "andar 19"], ["Harpias", "Valquírias"], ["harpias", "valquírias"], ["Oráculo", "Nornas"], ["oráculo", "nornas"], ["dracmas", "marcos"], ["Dracmas", "Marcos"], ["Esfinge", "Fenrir"], ["Cérebro", "Poço"], ["esfinge", "fenrir"], ["cérebro", "poço"], ["Concha", "Gjallarhorn"], ["concha", "gjallarhorn"], ["Chalés", "Andares"], ["chalés", "andares"], ["sátiro", "einherji"], ["Sátiro", "Einherji"], ["Quíron", "Helgi"], ["Píthos", "Mímir"], ["quíron", "helgi"], ["píthos", "mímir"], ["Chalé", "Quarto"], ["chalé", "quarto"], ["Apolo", "Odin"], ["apolo", "odin"], ["Camp", "Hotel"], ["CAMP", "HOTEL"], ["camp", "hotel"]];
 /* termos genéricos (por último) e versões em CAIXA ALTA de todos os termos */
 TV_TERMOS=TV_TERMOS.concat([["Hékatos · “o que acerta de longe”", "Sanngetall · “o que acerta a verdade”"], ["Arsenal do Hékatos", "Arsenal do Sanngetall"], ["“Hékatos mira.”", "“Sanngetall mira.”"], ["o Hékatos", "filho de Odin"], ["HÉKATOS", "SANNGETALL"], ["Hékatos", "Sanngetall"], ["Odin · sol, arco, música e cura", "Odin · sabedoria, runas, poesia e batalha"], ["Diário do Semideus", "Diário do Einherji"], ["Semideus", "Einherji"], ["semideus", "einherji"], ["Caduceu de Hermes", "Cajado rúnico de Odin"], ["Céu de Zeus", "Céu de Thor"], ["Hermes Express", "Correio dos Corvos"], ["George e Martha atendem", "Hugin e Munin atendem"], ["Laptop de Dédalo", "Laptop de Blitzen"], ["bússola de dédalo", "bússola de Blitzen"], ["Bússola de Dédalo", "Bússola de Blitzen"], ["Dédalo", "Blitzen"], ["Rumo da Argo", "Rumo do Banana Grande"], ["Trabalhos de Hércules", "Façanhas de Thor"], ["trabalhos de Hércules", "façanhas de Thor"], ["A Hidra de Lerna", "Jörmungandr, a Serpente do Mundo"], ["A corça de Cerineia", "O cervo Eikthyrnir"], ["As aves do Estínfalo", "As águias de Hræsvelgr"], ["O javali de Erimanto", "O javali Sæhrímnir"], ["O leão de Nemeia", "O lobo Fenrir"], ["Os estábulos de Áugias", "Os salões de Útgarda"], ["Lira de casco de tartaruga", "Harpa de Bragi"], ["Flauta de pã", "Flauta de osso"], ["Aspís de madeira e bronze", "Escudo redondo de tília"], ["Xíphos de bronze", "Espada de ferro"], ["Elmo calcídico", "Elmo de ferro"], ["Linotórax", "Cota de malha"], ["Grevas de bronze", "Perneiras de couro"], ["Quíton de campo", "Túnica de lã"], ["Pelte de vime e couro", "Escudo leve de vime"], ["Pílos de feltro", "Gorro de lã"], ["Sandálias de couro cru", "Botas de couro cru"], ["Flechas de ponta de bronze", "Flechas de ponta de ferro"], ["Tabuinhas de Cadmo", "Tábuas rúnicas de Hearthstone"], ["Relógio-escudo de Tyson", "Relógio-escudo de Blitzen"], ["Hotel Júpiter", "Hotel Valhala"]]).concat([['Long Island Sound','Boston'],['Acampamento','Hotel'],['acampamento','hotel'],['Meio-Sangue','Einherji'],['meio-sangue','einherji'],['meio-sangues','einherjar'],['Chalé de Apolo','Andar 19'],['chalé de Apolo','andar 19'],['Chalé','Quarto'],['chalé','quarto'],['Chalés','Quartos'],['chalés','quartos'],['Quíron','Helgi']]);
 if(EG_ON&&window.EG_TERMOS)TV_TERMOS=window.EG_TERMOS.slice();
@@ -12537,7 +12585,7 @@ function mtEnc(){var rd=document.getElementById('rod-apps');if(!rd)return;var e=
 (function(){var p0=antPinta;antPinta=function(){var r=p0.apply(this,arguments);try{mtEnc();}catch(e){}return r;};})();
 setTimeout(function(){try{mtEnc();}catch(e){}},1200);
 /* ======================= Panteão · equivalências entre os três temas ======================= */
-var PANTEAO=[["Personagens próprios do app", [["Você (banner)", "Chase Maverick Duke · o Hékatos", "Chase Maverick Duke · Sanngetall, filho de Odin", "Chase Maverick Duke · mago do caminho de Thoth", "nível, XP e ficha"], ["Guardião", "Sully Brookhaven · sátiro protetor, Aquário", "Brynn Halvorsen · valquíria recrutadora, Sagitário", "Toby Nefer · babuíno escriba, Libra", "ritos e designações"], ["Mensageiro", "Polly McCaw · corvo de Apolo (Cass fica no ninho)", "Hugin · corvo de Odin (Munin fica com Odin)", "Benh · Bennu de Aten (chega em brasa nas más notícias)", "avisos, entregas e más notícias"]]], ["Patronos e guias", [["Patrono", "Apolo", "Odin", "Thoth", "pai divino · arsenal e campo de tiro"], ["Diretor", "Quíron", "Helgi", "Amós", "Casa Grande"], ["Conselho", "Conselheiro-Chefe", "Thane-Chefe", "Sacerdote-Leitor Chefe", "designações do gabinete"], ["Oráculo", "Oráculo", "Nornas", "Livro de Thoth", "missões"], ["Ronda da noite", "Harpias", "Valquírias", "Shabtis", "recolher"]]], ["Painéis e objetos", [["Laptop / Bússola", "Dédalo", "Blitzen", "Ptah", "painel de estudos"], ["Retomar", "Fio de Ariadne", "Novelo de Frigg", "Nó de Ísis", "de onde você parou"], ["Captura", "Píthos de Pandora", "Poço de Mímir", "Vaso canópico", "caixa de entrada"], ["Anotações", "Tabuinhas de Cadmo", "Tábuas rúnicas de Hearthstone", "Papiros de Thoth", "notas"], ["Hábitos", "Tear de Penélope", "Tear de Frigg", "Tear de Neith", "rastreados"], ["Disco de foco", "Escudo de Aquiles", "Escudo de Odin", "Olho de Hórus", "foco"], ["Integrações", "Hermes Express · George e Martha", "Correio dos Corvos · Hugin e Munin", "Correio de Thoth · najas de Uadjet", "apps ligados"], ["Notícias", "Hefesto TV", "Rádio Bifröst", "Rádio de Ptah", "leituras"], ["Clima", "Céu de Zeus", "Céu de Thor", "Céu de Nut", "tempo"], ["Relógio-escudo", "Tyson", "Blitzen", "Bes (amuleto)", "arsenal"], ["Moeda", "Dracmas", "Marcos de ouro", "Debens de ouro", "loja e prêmios"], ["Bolsa", "Bolsa de Dracmas", "Tesouro de Andvari", "Tesouro do Faraó", "finanças"], ["Calçado", "Tênis alados", "Botas de Víðarr", "Sandálias de Hórus", "trajeto"]]], ["Lugares e rotina", [["Casa", "Acampamento Meio-Sangue", "Hotel Valhala", "Casa do Brooklyn", "o app"], ["Seu lugar", "Chalé 7", "Andar 19", "Nomo 21", "quarto / aposento"], ["Sede", "Casa Grande", "Saguão", "Grande Salão", ""], ["Refeições", "Pavilhão / Refeitório", "Salão do Banquete", "Terraço", ""], ["Fim do dia", "Fogueira", "Banquete", "Braseiro", "fechar o dia"], ["Toque", "Concha", "Gjallarhorn", "Sistro", "avisos de hora"], ["Amanhecer", "Alvorada", "Despertar", "Nascer de Rá", "06h"], ["Ampulheta", "Clepsidra", "Ampulheta de Sól", "Relógio de água de Karnak", "o dia escoando"], ["Oficina", "Bunker 9", "Forja de Nidavellir", "Oficina de Ptah", "projetos"], ["Desafio do dia", "Captura da bandeira", "Combate do dia", "Duelo do dia", "vitórias"], ["Navio (operacional)", "Argo", "Drakkar", "Barca de Rá", "modo operacional"]]], ["Monstros e provas", [["Fim de expediente", "Procusto", "Procusto", "Procusto", "diálogo das 19h"], ["Enigmas", "Esfinge", "Fenrir", "Esfinge", "estudos"], ["Metas longas", "Trabalhos de Hércules", "Façanhas de Thor", "Provas de Hórus", ""], ["1ª prova", "Hidra de Lerna", "Jörmungandr", "Apófis", ""], ["2ª prova", "Leão de Nemeia", "Lobo Fenrir", "Leoa Sekhmet", ""], ["3ª prova", "Javali de Erimanto", "Javali Sæhrímnir", "Crocodilo de Sobek", ""], ["4ª prova", "Corça de Cerineia", "Cervo Eikthyrnir", "Íbis de Thoth", ""], ["5ª prova", "Aves do Estínfalo", "Águias de Hræsvelgr", "Demônios-pássaro do Duat", ""], ["6ª prova", "Estábulos de Áugias", "Salões de Útgarda", "Salões do Duat", ""]]], ["Arsenal", [["Arma", "Xíphos de bronze", "Espada de ferro", "Khopesh de bronze", ""], ["Escudo", "Aspís de madeira e bronze", "Escudo redondo de tília", "Escudo de couro de hipopótamo", ""], ["Elmo", "Elmo calcídico", "Elmo de ferro", "Coroa azul (khepresh)", ""], ["Couraça", "Linotórax", "Cota de malha", "Couraça de linho", ""], ["Instrumento", "Lira de casco de tartaruga", "Harpa de Bragi", "Harpa do templo", ""]]]];
+var PANTEAO=[["Personagens próprios do app", [["Você (banner)", "Chase Maverick Duke · o Hékatos", "Chase Maverick Duke · Sanngetall, filho de Odin", "Chase Maverick Duke · mago do caminho de Thoth", "nível, XP e ficha"], ["Guardião", "Sully Brookhaven · sátiro protetor, Aquário", "Brynn Halvorsen · valquíria recrutadora, Sagitário", "Toby Nefer · babuíno escriba, Libra", "ritos e designações"], ["Mensageiro", "Polly McCaw · corvo de Apolo (Cass fica no ninho)", "Hugin · corvo de Odin (Munin fica com Odin)", "Benh · Bennu de Aten (chega em brasa nas más notícias)", "avisos, entregas e más notícias"]]], ["Patronos e guias", [["Patrono", "Apolo", "Odin", "Thoth", "pai divino · arsenal e campo de tiro"], ["Diretor", "Quíron", "Helgi", "Amós", "Casa Grande"], ["Conselho", "Conselheiro-Chefe", "Thane-Chefe", "Sacerdote-Leitor Chefe", "designações do gabinete"], ["Oráculo", "Oráculo", "Nornas", "Livro de Thoth", "missões"], ["Ronda da noite", "Harpias", "Valquírias", "Shabtis", "recolher"]]], ["Painéis e objetos", [["Laptop / Bússola", "Dédalo", "Blitzen", "Ptah", "painel de estudos"], ["Retomar", "Fio de Ariadne", "Novelo de Frigg", "Nó de Ísis", "de onde você parou"], ["Captura", "Píthos de Pandora", "Poço de Mímir", "Vaso canópico", "caixa de entrada"], ["Anotações", "Tabuinhas de Cadmo", "Tábuas rúnicas de Hearthstone", "Papiros de Thoth", "notas"], ["Hábitos", "Tear de Penélope", "Tear de Frigg", "Tear de Neith", "rastreados"], ["Disco de foco", "Escudo de Aquiles", "Escudo de Odin", "Olho de Hórus", "foco"], ["Integrações", "Hermes Express · George e Martha", "Correio dos Corvos · Hugin e Munin", "Correio de Thoth · najas de Uadjet", "apps ligados"], ["Notícias", "Hefesto TV", "Rádio Bifröst", "Rádio de Ptah", "leituras"], ["Clima", "Céu de Zeus", "Céu de Thor", "Céu de Nut", "tempo"], ["Relógio-escudo", "Tyson", "Blitzen", "Bes (amuleto)", "arsenal"], ["Moeda", "Dracmas", "Marcos de ouro", "Debens de ouro", "loja e prêmios"], ["Bolsa", "Bolsa de Dracmas", "Tesouro de Andvari", "Tesouro do Faraó", "finanças"], ["Calçado", "Tênis alados", "Botas de Víðarr", "Sandálias de Hórus", "trajeto"]]], ["Lugares e rotina", [["Casa", "Acampamento Meio-Sangue", "Hotel Valhala", "Casa do Brooklyn", "o app"], ["Seu lugar", "Chalé 7", "Andar 19", "Nomo 21", "quarto / aposento"], ["Sede", "Casa Grande", "Saguão", "Grande Salão", ""], ["Refeições", "Pavilhão / Refeitório", "Salão do Banquete", "Terraço", ""], ["Fim do dia", "Fogueira", "Fogueira", "Braseiro", "fechar o dia"], ["Toque", "Concha", "Gjallarhorn", "Sistro", "avisos de hora"], ["Amanhecer", "Alvorada", "Despertar", "Nascer de Rá", "06h"], ["Ampulheta", "Clepsidra", "Ampulheta de Sól", "Relógio de água de Karnak", "o dia escoando"], ["Oficina", "Bunker 9", "Forja de Nidavellir", "Oficina de Ptah", "projetos"], ["Desafio do dia", "Captura da bandeira", "Combate do dia", "Duelo do dia", "vitórias"], ["Navio (operacional)", "Argo", "Drakkar", "Barca de Rá", "modo operacional"]]], ["Monstros e provas", [["Fim de expediente", "Procusto", "Procusto", "Procusto", "diálogo das 19h"], ["Enigmas", "Esfinge", "Fenrir", "Esfinge", "estudos"], ["Metas longas", "Trabalhos de Hércules", "Façanhas de Thor", "Provas de Hórus", ""], ["1ª prova", "Hidra de Lerna", "Jörmungandr", "Apófis", ""], ["2ª prova", "Leão de Nemeia", "Lobo Fenrir", "Leoa Sekhmet", ""], ["3ª prova", "Javali de Erimanto", "Javali Sæhrímnir", "Crocodilo de Sobek", ""], ["4ª prova", "Corça de Cerineia", "Cervo Eikthyrnir", "Íbis de Thoth", ""], ["5ª prova", "Aves do Estínfalo", "Águias de Hræsvelgr", "Demônios-pássaro do Duat", ""], ["6ª prova", "Estábulos de Áugias", "Salões de Útgarda", "Salões do Duat", ""]]], ["Arsenal", [["Arma", "Xíphos de bronze", "Espada de ferro", "Khopesh de bronze", ""], ["Escudo", "Aspís de madeira e bronze", "Escudo redondo de tília", "Escudo de couro de hipopótamo", ""], ["Elmo", "Elmo calcídico", "Elmo de ferro", "Coroa azul (khepresh)", ""], ["Couraça", "Linotórax", "Cota de malha", "Couraça de linho", ""], ["Instrumento", "Lira de casco de tartaruga", "Harpa de Bragi", "Harpa do templo", ""]]]];
 function panteaoAbre(){var at=TV_ON?2:(typeof EG_ON!=='undefined'&&EG_ON)?3:1,ex=function(x){return String(x).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});};
  var h='<div class="pt-box" role="dialog" aria-label="Panteão · equivalências entre temas"><button type="button" class="pt-x" aria-label="fechar">×</button>'+
   '<span class="pt-k">panteão · o mesmo app em três mitologias</span><h2>Equivalências entre temas</h2>'+
@@ -16090,7 +16138,7 @@ function clAgendaHoje(){
 function clAgendaHTML(){
  var L=clAgendaHoje(),h='';
  if(!L.length)h='<p class="cl-empty">Nenhum compromisso, toque ou horário registrado para hoje.</p>';
- else h='<ol class="cl-ag-list">'+L.map(function(x){return '<li class="cl-ag-'+x.k+'"><time>'+esc(x.h)+'</time><span>'+esc(x.t)+'</span><small>'+esc(x.k==='agenda'?'agenda':x.k==='concha'?'toque':'grade')+'</small></li>';}).join('')+'</ol>';
+ else h='<ol class="cl-ag-list">'+L.map(function(x){return '<li class="cl-ag-'+x.k+'"><time>'+esc(x.h)+'</time><span>'+esc(x.t)+'</span><small>'+esc(x.k==='agenda'?'compromisso':x.k==='concha'?'toque':'bloco')+'</small></li>';}).join('')+'</ol>';
  var prox='';
  try{prox=typeof agListaHTML==='function'?agListaHTML(7):'';}catch(e){}
  return '<section class="cl-ag-section"><h4>Hoje · '+esc(new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'}))+'</h4>'+h+'</section>'+
@@ -16210,25 +16258,18 @@ function clReal(d){
  return L;
 }
 function clTimelineHTML(){
- var hj=hoje(),a=opMin(),B=[],E=[],D=[],tot=0;
- try{B=tbkDoDia(hj).map(function(x){var b={i:x.i,f:x.f,t:x.t||'Bloco',tip:clHM(x.i)+'–'+clHM(x.f)+' · '+x.t};tot+=Math.max(0,x.f-x.i);return b;});}catch(e){}
- try{agDoDia(hj).forEach(function(x){
-  var today=new Date(hj+'T12:00:00'),s=x.dia?0:x.ini.getHours()*60+x.ini.getMinutes(),f=x.dia?1440:x.fim.getHours()*60+x.fim.getMinutes();
-  if(x.ini.toDateString()!==today.toDateString())s=0;
-  if(x.fim.toDateString()!==today.toDateString())f=1440;
-  if(f<=s)f=Math.min(1440,s+30);
-  E.push({i:s,f:f,t:x.t||'Compromisso',tip:(x.dia?'dia todo':agHora(x))+' · '+x.t+(x.loc?' · '+x.loc:'')});
- });}catch(e){}
+ var hj=hoje(),a=opMin(),A=[],D=[],tot=0;
+ /* agenda única (67): blocos da Grade e compromissos do calendário numa faixa só */
+ try{A=agendaDoDia(hj);}catch(e){}
+ var B=A.filter(function(x){return x.origem==='bloco';}),E=A.filter(function(x){return x.origem==='compromisso';});
+ B.forEach(function(x){tot+=Math.max(0,x.f-x.i);});
  var R=clLane(clReal(hj)),rtot=R.reduce(function(n,x){return n+Math.max(0,x.f-x.i);},0);
- B=clLane(B);E=clLane(E);
+ A=clLane(A);
  var realHeight=Math.max(34,12+(R.length?Math.max.apply(null,R.map(function(x){return x.lane;}))+1:1)*22);
  var real=R.map(function(x){return clBarHTML(x,'real');}).join('');
- var planHeight=Math.max(34,12+(B.length?Math.max.apply(null,B.map(function(x){return x.lane;}))+1:1)*22);
- var agHeight=Math.max(34,12+(E.length?Math.max.apply(null,E.map(function(x){return x.lane;}))+1:1)*22);
- var plan=B.map(function(x){return clBarHTML(x,'plano');}).join('');
- var agenda=E.map(function(x){return clBarHTML(x,'agenda');}).join('');
+ var agHeight=Math.max(34,12+(A.length?Math.max.apply(null,A.map(function(x){return x.lane;}))+1:1)*22);
+ var agenda=A.map(function(x){return clBarHTML(x,x.origem==='bloco'?'plano':'agenda');}).join('');
  try{rtD().toques.forEach(function(x){if(x.on)D.push({m:rtMin(x.h),h:x.h,t:x.n,k:'toque'});});}catch(e){}
- try{rtGradeHoje().forEach(function(x){D.push({m:x.m,h:x.h,t:x.t,k:'grade'});});}catch(e){}
  try{(S.log||[]).filter(function(x){return x&&x.dia===hj&&!x.pz;}).slice(0,20).forEach(function(x){
   var m=String(x.t||'').match(/(\d{1,2}):(\d{2})/);if(m)D.push({m:+m[1]*60+(+m[2]),h:x.t,t:x.d||'Registro',k:'registro'});
  });}catch(e){}
@@ -16241,13 +16282,12 @@ function clTimelineHTML(){
  var prox='';try{var p=rtProx();if(p)prox='próximo toque · '+p.h+' · '+p.n;}catch(e){}
  var icon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 3h10M11 29h10M12 3c0 6 4 7 4 13s-4 7-4 13M20 3c0 6-4 7-4 13s4 7 4 13" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12.5 9h7M12.5 23h7" stroke="currentColor" stroke-width="1.3"/><path d="M13 10c.5 3 2 3.5 3 6 1-2.5 2.5-3 3-6M13 22c.5-3 2-3.5 3-6 1 2.5 2.5 3 3 6" fill="currentColor" opacity=".22"/></svg>';
  return '<section class="cl-card"><header class="cl-head"><span class="cl-emblem">'+icon+'</span><div class="cl-title"><small>INSTRUMENTO DE BORDO</small><b>Clepsidra</b><span>Plano de Navegação · '+esc(nowLabel)+'</span></div></header>'+
-  '<div class="cl-stats"><span><b>'+blockCount+'</b> blocos planejados</span><span><b>'+hours+' h</b> de duração</span><span><b>'+evCount+'</b> compromissos</span><span><b>'+(rtot/60).toFixed(1).replace('.',',')+' h</b> registradas</span><span><b>'+D.length+'</b> pontos registrados</span></div>'+
+  '<div class="cl-stats"><span><b>'+(blockCount+evCount)+'</b> na agenda</span><span><b>'+blockCount+'</b> blocos · '+hours+' h</span><span><b>'+evCount+'</b> compromissos</span><span><b>'+(rtot/60).toFixed(1).replace('.',',')+' h</b> registradas</span><span><b>'+D.length+'</b> pontos registrados</span></div>'+
   '<div class="cl-axis"><span></span><div class="cl-ticks">'+ticks+'</div></div>'+
-  '<div class="cl-tracks"><div class="cl-track"><span class="cl-track-label">NAVEGAÇÃO</span><div class="cl-trackbar cl-plan" style="height:'+planHeight+'px">'+(plan||'<em class="cl-track-empty">sem blocos planejados</em>')+'</div></div>'+
-  '<div class="cl-track"><span class="cl-track-label">AGENDA</span><div class="cl-trackbar cl-events" style="height:'+agHeight+'px">'+(agenda||'<em class="cl-track-empty">sem compromissos com duração</em>')+'</div></div>'+
+  '<div class="cl-tracks"><div class="cl-track cl-track-agenda"><span class="cl-track-label">AGENDA</span><div class="cl-trackbar cl-events cl-agenda-una" style="height:'+agHeight+'px">'+(agenda||'<em class="cl-track-empty">agenda livre: sem blocos nem compromissos</em>')+'</div></div>'+
   '<div class="cl-track"><span class="cl-track-label">DIÁRIO</span><div class="cl-trackbar cl-real" style="height:'+realHeight+'px">'+(real||'<em class="cl-track-empty">nenhum período registrado no Cheguei</em>')+'</div></div>'+
   '<div class="cl-track"><span class="cl-track-label">PONTOS</span><div class="cl-trackbar cl-points">'+(dots||'<em class="cl-track-empty">sem pontos registrados</em>')+'</div></div>'+mer+'</div>'+
-  '<footer class="cl-foot"><span class="cl-now-label"><i></i> MERIDIANO · '+clHM(a)+'</span><span>'+(prox?esc(prox):'o tempo do dia, em uma só rota')+'</span><span class="cl-legend"><i class="pl"></i> plano <i class="ag"></i> agenda <i class="rl"></i> diário <i class="pt"></i> ponto</span></footer></section>';
+  '<footer class="cl-foot"><span class="cl-now-label"><i></i> MERIDIANO · '+clHM(a)+'</span><span>'+(prox?esc(prox):'o tempo do dia, em uma só rota')+'</span><span class="cl-legend"><i class="pl"></i> bloco <i class="ag"></i> compromisso <i class="rl"></i> diário <i class="pt"></i> ponto</span></footer></section>';
 }
 /* Substitui apenas a renderização da Clepsidra; os demais cartões e comandos do Posto permanecem iguais. */
 opLinhaHTML=function(){return clTimelineHTML();};
@@ -16409,7 +16449,9 @@ var FI_VERSOES=[
  {k:'egito',tab:'Iniciado',fc:function(){return FC_EG;},kk:'folheto da casa · nomo 21',t:'Papiro do Iniciado',reg:'Registro do iniciado'}];
 var FI_ABAS=[
  {k:'ficha',t:'Ficha',n:{acampamento:'Ficha do Campista',valhala:'Registro do Einherji',egito:'Papiro do Iniciado'}},
- {k:'espelho',t:'Espelho',n:{acampamento:'Fonte Castália',valhala:'Poço de Urðr',egito:'Espelho de Hathor'},d:'quem você é: céu natal, números e vocação'},
+ {k:'espelho',t:'Espelho',n:{acampamento:'Fonte Castália',valhala:'Poço de Urðr',egito:'Espelho de Hathor'},d:'mapa natal: posições, casas, eixos e aspectos'},
+ {k:'numerologia',t:'Numerologia',n:{acampamento:'Números de Hermes',valhala:'Runas do Destino',egito:'Números de Thoth'},d:'mapa numerológico Personare: números iniciais, lições e desafios'},
+ {k:'vocaçao',t:'Vocação',n:{acampamento:'Caminho de Apolo',valhala:'Caminho de Odin',egito:'Ofício de Thoth'},d:'mapa profissional Personare: carreira, aptidões e finanças'},
  {k:'nevoa',t:'Névoa',n:{acampamento:'A Névoa',valhala:'Niflheim',egito:'Duat'},d:'desembaraçar o que sente e achar o seu ikigai'},
  {k:'visao',t:'Visão',n:{acampamento:'Olimpo',valhala:'Asgard',egito:'Campo de Juncos'},d:'para onde vai: visão, áreas, metas e decisões'}];
 var FI_TEMA=TV_ON?'valhala':EG_ON?'egito':'acampamento';
@@ -16445,25 +16487,93 @@ function fiLista(rot,pl,key,n,max){var D=fiPl(pl)||{},arr=Array.isArray(D[key])?
 function fiPlTx(rot,pl,key,ph,lin){var D=fiPl(pl)||{};return fiTexto(rot,'data-frpl="'+pl+'|'+key+'"',D[key],ph,lin);}
 function fiPlCampo(rot,pl,key,ph){var D=fiPl(pl)||{};return fiCampo(rot,'data-frpl="'+pl+'|'+key+'"',D[key],ph);}
 
-/* ---------- Espelho: céu natal, números e vocação ---------- */
+/* ---------- Espelho: exclusivamente o mapa natal ---------- */
+function fiFontePar(t){return '<p class="fr-copy">'+fiE(t)+'</p>';}
+var FI_MAPA_NATAL_DATA='data:image/webp;base64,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';
+function fiFonteNota(t){return '<p class="fr-source-note">'+fiE(t)+'</p>';}
+function fiFonteCard(t,sub,txt){return '<article class="fr-fonte-card"><span>'+fiE(sub||'')+'</span><h5>'+fiE(t)+'</h5>'+fiFontePar(txt)+'</article>';}
 function fiEspelhoHTML(){var st=fiSt();if(!st)return null;var E=(st.espelho=st.espelho||{});
  var v=function(k,d){return E[k]!=null&&E[k]!==''?E[k]:d;};
  var c=function(rot,k,d){return fiCampo(rot,'data-fresp="'+k+'"',v(k,d));};
  var t=function(rot,k,d,lin){return fiTexto(rot,'data-fresp="'+k+'"',v(k,d),'…',lin);};
- var d1=fiSec('Os sete pontos do mapa','<div class="fr-linhas">'+
-   c('☉ Sol','sun','Sagitário · Casa 9')+c('↑ Ascendente','asc','Áries')+c('☾ Lua','moon','Escorpião · Casa 7')+
-   c('☿ Mercúrio','merc','Sagitário · Casa 9')+c('♀ Vênus','venus','Aquário · Casa 10')+c('♂ Marte','mars','Libra · Casa 7')+c('MC Meio do Céu','mc','Capricórnio')+'</div>')+
-  fiSec('Leitura do céu',t('','astralRead','Fogo dominante: impulso, coragem e fé no sentido. A Casa 9 forma a identidade pelo estudo, pela lei e pela transmissão de valores.',5));
- var num=function(rot,k,kd,dn,dd){return '<div class="fr-num"><span>'+rot+'</span><input type="text" data-fresp="'+k+'" value="'+fiE(v(k,dn))+'" maxlength="3"><input type="text" class="fr-num-d" data-fresp="'+kd+'" value="'+fiE(v(kd,dd))+'"></div>';};
- var d2=fiSec('Os três números',num('Motivação','mot','motd','2','Paz, parceria, diplomacia.')+num('Expressão','exp','expd','6','Cuidado, estética, serviço.')+num('Destino','des','desd','7','Estudo, análise e fé no sentido.'))+
-  fiSec('Síntese dos números',t('','numRead','A motivação 2 suaviza conflitos; a expressão 6 constrói harmonia concreta; o destino 7 pede estudo fundo. Juntos pedem equilíbrio entre acolher e se posicionar.',5));
- var dirs=['Triagem e guia','Orientação','Ensino','Curadoria','Estratégia'];
- var d3=fiSec('Eixo da vocação','<div class="fr-linhas">'+c('Casa 2','c2','Valor, triagem, recursos')+c('Casa 7','c7','Orientação relacional')+c('Casa 9','c9','Ensino, sentido, direção')+'</div>'+
-   '<div class="fr-l"><span>Direções possíveis</span>'+dirs.map(function(p,i){return '<input type="text" data-fresp="dir'+i+'" value="'+fiE(v('dir'+i,p))+'">';}).join('')+'</div>'+t('Plano de vocação','profRead','Explorar sem se dispersar; orientar sem virar dono da verdade; cuidar sem se apagar.',3))+
-  fiSec('Frase-guia',t('','quote','Explorar sem se dispersar; orientar sem virar dono da verdade; cuidar sem se apagar.',2))+
-  fiSec('Princípios do dia','<div class="fr-l">'+['Decidir o próximo passo, não a vida toda.','Buffer antes de blocos pesados.','Descanso é bloco positivo, não vazio.'].map(function(p,i){return '<input type="text" data-fresp="prin'+i+'" value="'+fiE(v('prin'+i,p))+'">';}).join('')+'</div>')+
-  fiSec('Tensão a vigiar','<div class="fr-tensao"><input type="text" data-fresp="tA" value="'+fiE(v('tA','velocidade'))+'"><b>×</b><input type="text" data-fresp="tB" value="'+fiE(v('tB','cautela'))+'"></div>'+t('','tNote','Quando acelerar demais, voltar ao corpo e ao próximo passo concreto.',2));
- return fiDobra('Céu natal',d1)+fiDobra('Números',d2)+fiDobra('Vocação e síntese',d3);}
+ var d1=fiSec('Identificação natal','<figure class="fr-mapa-natal"><img src="'+FI_MAPA_NATAL_DATA+'" alt="Mapa natal circular de Bruno"><figcaption>Mapa natal · carta circular original</figcaption></figure><div class="fr-linhas">'+
+  c('Nascimento','birth','20/12/2000')+c('Horário','birthTime','14h10')+c('Local','birthPlace','Colíder · Brasil')+
+  c('Sistema de referência','chartSource','Mapa natal circular enviado')+'</div>'+
+  fiFonteNota('Dados biográficos conforme o Mapa Profissional Personare; o desenho circular do mapa natal permanece como referência visual desta aba.'))+
+  fiSec('Eixos e luminares','<div class="fr-linhas">'+
+  c('☉ Sol','sun','Sagitário · Casa 9')+c('↑ Ascendente','asc','Áries')+c('☾ Lua','moon','Escorpião · Casa 7')+
+  c('☿ Mercúrio','merc','Sagitário · Casa 9')+c('♀ Vênus','venus','Aquário · Casa 10')+
+  c('♂ Marte','mars','Libra · Casa 7')+c('MC Meio do Céu','mc','Capricórnio')+'</div>')+
+  fiSec('Distribuição do mapa','<div class="fr-linhas">'+
+  c('Casas com concentração','houses','2 · 7 · 9 · 11')+
+  c('Signos com concentração','signClusters','Sagitário · Aquário')+
+  c('Posição do regente da Casa 2','house2Ruler','Casa 11 · Aquário')+
+  c('Ativam a Casa 2','house2Activators','Júpiter · Saturno')+
+  c('Ativa a Casa 10','house10Activator','Netuno')+'</div>')+
+  fiSec('Leitura do céu',t('Síntese astrológica','astralRead','O mapa reúne uma distribuição planetária ampla, com ênfase nas casas 2, 7, 9 e 11 e nos signos de Sagitário e Aquário. Os eixos de Áries e Capricórnio combinam iniciativa com construção gradual de responsabilidade. A leitura deve considerar os posicionamentos e aspectos do desenho natal em conjunto, sem reduzir o mapa a um único signo.',5))+
+  fiSec('Aspectos e observações',t('Notas do mapa','chartNotes','Registrar aqui os aspectos, conjunções, trígonos, quadraturas e demais relações identificadas no mapa circular.',4));
+ return fiDobra('Dados natais',d1)+fiDobra('Posicionamentos',d2)+fiDobra('Leitura do mapa',d3);
+}
+
+/* ---------- Numerologia: conteúdo do Mapa Numerológico Personare ---------- */
+function fiNumerologiaHTML(){if(!fiSt())return null;
+ var d1=fiSec('Números iniciais','<div class="fr-fonte-grid">'+
+  fiFonteCard('Motivação · 2','Número-mestre de origem 11','A Motivação 2 descreve o desejo de paz, tranquilidade, harmonia, união e companheirismo. O relatório associa esse número à diplomacia, à cordialidade, à escuta e à capacidade de aproximar pessoas e conciliar pontos de vista. A origem no número-mestre 11 acrescenta uma aspiração de justiça e união nas parcerias, com criatividade e dinamismo.')+
+  fiFonteCard('Impressão · 4','Como os outros percebem você','A Impressão 4 indica uma imagem de confiabilidade, dedicação, prudência, senso de justiça e compromisso com estabilidade familiar, material e profissional. O relatório também alerta para o risco de padrões excessivamente rígidos, perfeccionismo, autocobrança e controle; no polo oposto, a reação a essas exigências pode aparecer como desordem ou inércia.')+
+  '</div>')+
+  fiSec('Combinação 4 + 2',fiFontePar('O relatório descreve a necessidade de conciliar o lado diplomático e sensível da Motivação 2 com a imagem séria, discreta e detalhista da Impressão 4. O ponto de integração é exercer uma harmonia firme: acolher e conciliar sem abrir mão de limites, critérios e posicionamento.')+
+  fiFonteNota('A Motivação representa o que impulsiona e satisfaz; a Impressão, a imagem percebida e as expectativas que os outros projetam.'));
+ var d2=fiSec('Lições existenciais','<div class="fr-fonte-grid">'+
+  fiFonteCard('Expressão · 6','Habilidades e aptidões','A Expressão 6 aponta para habilidades de cuidado, responsabilidade, harmonia, senso estético e serviço. O relatório associa esse número à capacidade de construir ambientes acolhedores, assumir compromissos e contribuir para o bem-estar coletivo.')+
+  fiFonteCard('Potencial · 7','O que pode realizar','O Potencial 7 representa um percurso de aprofundamento interior, investigação, estudo e desenvolvimento de sabedoria. A lição central é confiar na própria capacidade de olhar para dentro e construir compreensão, evitando que a busca por respostas se converta em isolamento ou excesso de análise.')+
+  fiFonteCard('Aprendizado · 2','O que precisa aprender','O Aprendizado 2 enfatiza sensibilidade, percepção, escuta, cooperação e capacidade de lidar com relações. O desafio é desenvolver essas qualidades sem depender da aprovação alheia, sem se apagar e sem evitar conversas necessárias.')+
+  fiFonteCard('Compromisso · 4','O compromisso consigo','O Compromisso 4 propõe desenvolver estrutura interna e bases externas: organização, planejamento, constância e capacidade de transformar objetivos em realizações concretas. O relatório recomenda construir estabilidade sem converter prudência em rigidez.')+
+  '</div>')+
+  fiSec('Síntese das lições',fiFontePar('O conjunto combina cuidado e responsabilidade (6), profundidade e investigação (7), cooperação com limites (2) e estrutura prática (4). A aplicação equilibrada consiste em transformar sensibilidade e conhecimento em entregas consistentes.'));
+ var d3=fiSec('Desafios','<div class="fr-fonte-grid">'+
+  fiFonteCard('Autoafirmação · 1','Independência e iniciativa','Trabalhar a capacidade de assumir a própria individualidade, afirmar desejos, iniciar caminhos e sustentar decisões. O relatório apresenta esse campo como um talento que pode coexistir com medo de se expor e de assumir a própria força.')+
+  fiFonteCard('Abertura emocional · 2','Vulnerabilidade e vínculo','Desenvolver abertura afetiva, confiança e expressão dos sentimentos. O aprendizado não é apenas perceber o outro, mas permitir que o outro também conheça suas necessidades e limites.')+
+  fiFonteCard('Poder pessoal · 8','Autoridade e realização','Reconhecer e ocupar a própria capacidade de realização, liderança e gestão do poder material. O trabalho é exercer autoridade com consciência, sem receio de assumir responsabilidade nem necessidade de controlar tudo.')+
+  fiFonteCard('Sabedoria doadora · 9','Generosidade com discernimento','Transformar conhecimento e experiência em contribuição para outras pessoas, preservando o próprio centro. A generosidade deve ser consciente: apoiar sem assumir a vida alheia ou converter serviço em autossacrifício.')+
+  '</div>')+
+  fiSec('Aplicação prática',fiFontePar('A ferramenta de apoio do relatório propõe três movimentos: refletir sobre o Número de Motivação; definir um objetivo que possa trazer mais satisfação; e listar cinco atitudes concretas que aproximem desse objetivo.')+
+  fiFonteNota('Fonte: Personare · Mapa Numerológico · Bruno Dutra Maciel Silva · 20/12/2000. As interpretações foram organizadas em síntese, preservando os eixos e os números do documento.'));
+ return fiDobra('Números iniciais',d1)+fiDobra('Lições existenciais',d2)+fiDobra('Desafios e prática',d3);
+}
+
+/* ---------- Vocação: conteúdo do Mapa Profissional Personare ---------- */
+/* O relatório especifica o regente da Casa 2 na Casa 11 e em Aquário; não atribui aqui um planeta regente nominal. */
+function fiVocacaoHTML(){var st=fiSt();if(!st)return null;var V=(st.vocacao=st.vocacao||{});var vc=function(rot,k,d){return fiCampo(rot,'data-frvoc="'+k+'"',V[k]||d);};
+ var d1=fiSec('Dados do mapa profissional','<div class="fr-linhas">'+
+  vc('Nascimento','birth','20/12/2000')+
+  vc('Horário','time','14h10')+
+  vc('Local','place','Colíder · Brasil')+
+  vc('Sol / Ascendente','sunAsc','Sagitário / Áries')+
+  vc('Meio do Céu','mc','Capricórnio')+
+  vc('Posição do regente da Casa 2','r2','Casa 11 · Aquário')+
+  vc('Casas concentradas','houses','2 · 7 · 9 · 11')+
+  vc('Signos concentrados','signs','Sagitário · Aquário')+
+  vc('Ativadores da Casa 2','act2','Júpiter · Saturno')+
+  vc('Ativador da Casa 10','act10','Netuno')+'</div>')+
+  fiSec('Vocação e carreira',fiFonteCard('Diversidade de talentos','Configuração locomotiva','O relatório identifica uma configuração astrológica chamada “locomotiva”: os planetas se distribuem pelo mapa em vez de se concentrarem em um único setor. A leitura associa isso a diversidade de talentos, liberdade para explorar áreas diferentes e potencial pioneiro. O contraponto é a indecisão diante de muitas possibilidades; com o tempo, a experiência pode organizar essa variedade em uma direção própria.')+
+  fiFonteCard('Casa 7','Relações e orientação','A ênfase da Casa 7 é associada a inteligência social, capacidade de compreender o outro e aptidão para atividades relacionais, aconselhamento e mediação. O cuidado indicado é não resolver a vida alheia enquanto as próprias necessidades ficam sem atenção.')+
+  fiFonteCard('Casa 9','Conhecimento e transmissão','A concentração na Casa 9 é relacionada a ensino, orientação, filosofia, pesquisa acadêmica, idiomas, viagens e aplicação social do conhecimento. O relatório também menciona a aptidão para julgar com discernimento e atuar como guia, professor, consultor ou pesquisador.')+
+  fiFonteCard('Casa 11','Grupos e transformação','A Casa 11 é vinculada a causas coletivas, atividades em grupo, inovação e visão de futuro. O documento destaca potencial criativo e capacidade de antecipar tendências, inventar e participar de projetos que conectem pessoas em torno de objetivos comuns.'));
+ var d2=fiSec('Signos e direção profissional',fiFonteCard('Sagitário','Um aventureiro filosófico','O acúmulo em Sagitário favorece, segundo o relatório, atividades ligadas a linguística, idiomas, culturas estrangeiras, ensino, filosofia, religião, exploração e pesquisa. A busca por verdade e conhecimento pode se expressar em liderança intelectual, orientação e transmissão de saber.')+
+  fiFonteCard('Aquário','O gosto pelo que é inovador','Aquário é associado a tecnologia, informática, pesquisa científica, comunicação, mídia, telecomunicações, relações humanas e atividades voltadas ao futuro. O relatório ressalta originalidade e renovação de métodos, com atenção ao risco de rejeitar tarefas práticas ou rotineiras indispensáveis à execução.')+
+  fiFonteCard('Meio do Céu em Capricórnio','O chamado à responsabilidade','A carreira é associada à responsabilidade, respeitabilidade, consistência e aplicação prática do conhecimento. O relatório aponta que a maturidade tende a favorecer o reconhecimento e alerta para não assumir também as responsabilidades que cabem aos outros.')+
+  fiFonteCard('Netuno na Casa 10','Serviço e causas maiores','A posição é interpretada como inclinação a servir, trabalhar por causas humanas, ecológicas ou espirituais e usar intuição e sensibilidade psicológica ou artística na profissão. O cuidado é não se tornar bode expiatório nem assumir conflitos e erros alheios: dedicação não deve significar autodestruição.'));
+ var d3=fiSec('Finanças e realização material',fiFonteCard('Regente da Casa 2 na Casa 11','Investimentos em grupo','O relatório sugere que a prosperidade tende a ser favorecida por associações, redes, amizades e trabalho em equipe, em torno de objetivos comuns.')+
+  fiFonteCard('Regente da Casa 9 na Casa 2','Moeda estrangeira','Estudos superiores, atividades internacionais, idiomas e experiências no exterior são apontados como possíveis fontes de ganhos materiais.')+
+  fiFonteCard('Regente da Casa 10 na Casa 2','Sucesso profissional','O trabalho e o esforço profissional aparecem como caminho direto para a geração de renda, com resultados construídos de modo gradual e consistente.')+
+  fiFonteCard('Regente da Casa 11 na Casa 2','Bons parceiros','Amigos, redes e atividades coletivas podem abrir oportunidades de recursos e ganhos.')+
+  fiFonteCard('Regente da Casa 2 em Aquário','Criar, inovar e lucrar','A originalidade, a invenção e a criação de soluções novas são indicadas como caminhos para a realização material.')+
+  fiFonteCard('Júpiter na Casa 2','Expansão com prudência','O relatório associa Júpiter a oportunidades de ganho e expansão financeira, mas alerta para o risco de gastar com a mesma rapidez com que o dinheiro chega.')+
+  fiFonteCard('Saturno na Casa 2','Desenvolver senso de valor','Saturno pede construção gradual de autoestima profissional e maturidade material. A orientação é planejar, perseverar e agir com paciência, evitando tanto o medo do dinheiro quanto a avareza e a autossabotagem.')+
+  fiSec('Aptidões especiais',fiFonteCard('Aptidão publicitária','Comunicação e persuasão','O documento destaca uma aptidão publicitária: imaginação, rapidez, dinamismo e comunicação eficiente, com capacidade de envolver, fascinar e convencer pessoas por meio de ideias e narrativas.')+
+  fiFonteNota('Fonte: Personare · Mapa Profissional · texto elaborado por Alexey Dodsworth · dados natais de 20/12/2000, 14h10, Colíder · Brasil.')));
+ return fiDobra('Vocação e carreira',d1)+fiDobra('Signos e direção',d2)+fiDobra('Finanças e aptidões',d3);
+}
 
 /* ---------- Névoa: o que sente, de onde vem e o ikigai ---------- */
 function fiNevoaHTML(){if(!fiSt())return null;
@@ -16525,6 +16635,7 @@ function fiAbasPinta(){var fo=document.getElementById('fo');if(!fo)return;var V=
   b.title=(b.getAttribute('data-fover')===FI_TEMA?'a versão do seu tema · ':'')+fiVerNome(b.getAttribute('data-fover')).t;});
  Array.prototype.forEach.call(fo.querySelectorAll('[data-foaba]'),function(b){var k=b.getAttribute('data-foaba'),a=FI_ABAS.filter(function(x){return x.k===k;})[0],on=k===FI_ABA;
   if(b.getAttribute('aria-selected')!==String(on))b.setAttribute('aria-selected',String(on));fiTx(b.querySelector('small'),a.n[FI_VER]);if(a.d)b.title=a.d;});
+ var seletor=fo.querySelector('.fo-ver');if(seletor)seletor.hidden=FI_ABA!=='ficha';
  var k=fo.querySelector('.fo-k'),t=fo.querySelector('.fo-cab b');fiTx(k,V.kk);fiTx(t,V.t);fiTx(fo.querySelector('.lv-folha[data-folha="registro"] .lv-t'),V.reg);
  fo.setAttribute('data-ver',FI_VER);fo.setAttribute('data-aba',FI_ABA);
  /* na aba Ficha valem frente e verso; nas outras, as dobras do reino */
@@ -16537,7 +16648,7 @@ function fiAba(k){FI_ABA=k;try{localStorage.setItem('astro_fi_aba',k);}catch(e){
  if(k==='ficha'){fiAbasPinta();try{fiFace();}catch(e){}return;}
  fiReinoPinta(true);fiAbasPinta();}
 function fiReinoPinta(topo){var rp=document.querySelector('#fo .fo-reino');if(!rp||FI_ABA==='ficha')return;
- var h=FI_ABA==='espelho'?fiEspelhoHTML():FI_ABA==='nevoa'?fiNevoaHTML():fiVisaoHTML();
+ var h=FI_ABA==='espelho'?fiEspelhoHTML():FI_ABA==='numerologia'?fiNumerologiaHTML():FI_ABA==='vocaçao'?fiVocacaoHTML():FI_ABA==='nevoa'?fiNevoaHTML():fiVisaoHTML();
  if(h==null)h=fiDobra('Carregando','<p class="fr-vz">Os dados ainda estão chegando. Abra a aba de novo em alguns segundos.</p>')+'<div class="fo-p"></div><div class="fo-p"></div>';
  rp.setAttribute('data-reino',FI_ABA);rp.innerHTML=h;if(topo)Array.prototype.forEach.call(rp.querySelectorAll('.fo-p'),function(p){p.scrollTop=0;});}
 
@@ -16545,6 +16656,7 @@ function fiReinoPinta(topo){var rp=document.querySelector('#fo .fo-reino');if(!r
 function fiReinoEventos(rp){
  rp.addEventListener('input',function(e){var el=e.target,st=fiSt();if(!st)return;var a;
   if((a=el.getAttribute('data-fresp'))!=null){(st.espelho=st.espelho||{})[a]=el.value;fiSalva();return;}
+  if((a=el.getAttribute('data-frvoc'))!=null){(st.vocacao=st.vocacao||{})[a]=el.value;fiSalva();return;}
   if((a=el.getAttribute('data-frpl'))!=null){var p=a.split('|');fiPl(p[0])[p[1]]=el.value;fiSalva();return;}
   if((a=el.getAttribute('data-frcol'))!=null){var q=a.split('|'),D=fiPl(q[0]);if(!Array.isArray(D[q[1]]))D[q[1]]=[];D[q[1]][+q[2]]=el.value;fiSalva();return;}
   if(el.hasAttribute('data-frvisao')){st.asgard.vision=el.value;fiSalva();return;}
@@ -16752,9 +16864,8 @@ function lmPct(m){return Math.max(0,Math.min(100,m/14.4)).toFixed(3);}
 function lmSeg(x,cls){var a=Math.max(0,x.i),b=Math.min(1440,x.f);if(b<=a)return '';
  return '<b class="lm-s '+cls+'" style="left:'+lmPct(a)+'%;width:'+Math.max(.35,(b-a)/14.4).toFixed(3)+'%" data-lm="'+esc(x.tip||x.t||'')+'" title="'+esc(x.tip||x.t||'')+'"></b>';}
 function lmDados(){var hj=hoje(),P=[],E=[],R=[],D=[];
- try{tbkDoDia(hj).forEach(function(x){P.push({i:x.i,f:x.f,tip:clHM(x.i)+'–'+clHM(x.f)+' · '+(x.t||'bloco')});});}catch(e){}
- try{agDoDia(hj).forEach(function(x){if(x.dia)return;var d0=new Date(hj+'T00:00:00'),s=(x.ini-d0)/6e4,f=(x.fim-d0)/6e4;if(f<=s)f=s+30;
-  E.push({i:s,f:f,tip:agHora(x)+' · '+x.t+(x.loc?' · '+x.loc:'')});});}catch(e){}
+ /* agenda única (67): blocos e compromissos na mesma faixa, cor pela origem */
+ try{agendaDoDia(hj).forEach(function(x){if(x.dia)return;(x.origem==='bloco'?P:E).push({i:x.i,f:x.f,tip:x.tip});});}catch(e){}
  try{R=clReal(hj);}catch(e){}
  try{rtD().toques.forEach(function(x){if(x.on)D.push({m:rtMin(x.h),k:'toque',tip:x.h+' · toque · '+x.n});});}catch(e){}
  try{(S.log||[]).filter(function(x){return x&&x.dia===hj&&!x.pz;}).slice(0,40).forEach(function(x){var m=String(x.t||'').match(/(\d{1,2}):(\d{2})/);
@@ -16763,11 +16874,11 @@ function lmDados(){var hj=hoje(),P=[],E=[],R=[],D=[];
 function lmRail(){var a=opMin(),X=lmDados(),h='';
  h+='<i class="lm-base"></i><i class="lm-feito" style="width:'+lmPct(a)+'%"></i>';
  for(var m=180;m<1440;m+=180)h+='<i class="lm-tk" style="left:'+lmPct(m)+'%"></i>';
- h+=X.P.map(function(x){return lmSeg(x,'lm-plano');}).join('');
- h+=X.E.map(function(x){return lmSeg(x,'lm-agenda');}).join('');
+ h+=X.P.map(function(x){return lmSeg(x,'lm-ag lm-plano');}).join('');
+ h+=X.E.map(function(x){return lmSeg(x,'lm-ag lm-agenda');}).join('');
  h+=X.R.map(function(x){return lmSeg(x,'lm-real');}).join('');
  h+=X.D.filter(function(x){return x.m>=0&&x.m<=1440;}).map(function(x){return '<b class="lm-pt lm-pt-'+x.k+'" style="left:'+lmPct(x.m)+'%" data-lm="'+esc(x.tip)+'" title="'+esc(x.tip)+'"></b>';}).join('');
- var lbl=X.P.length+' blocos · '+X.E.length+' compromissos · '+X.R.length+' períodos registrados · '+X.D.length+' pontos';
+ var lbl=(X.P.length+X.E.length)+' na agenda ('+X.P.length+' blocos, '+X.E.length+' compromissos) · '+X.R.length+' períodos registrados · '+X.D.length+' pontos';
  return '<div class="lm-rail" role="img" aria-label="Linha do dia: '+esc(lbl)+'">'+h+'</div><i class="lm-agora" style="left:'+lmPct(a)+'%"></i>';}
 function lmCtl(onde){var r=document.getElementById('rod-apps'),on=window.lmPainelAtivo?window.lmPainelAtivo():!!(r&&r.classList.contains('aberto'));
  return '<div class="lm-ctl'+(onde?' lm-ctl-'+onde:'')+'">'+
@@ -16799,9 +16910,9 @@ document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)r
  if(t.closest('[data-lm-bordo]')){e.preventDefault();try{CL_IR=null;fcAbreDlg();clMountBordo();}catch(z){}return;}
  var m=t.closest('#argo-mar [data-lm]');if(m){lmTip(m);}});
 /* ===== Ficha do Personagem e Diário de Bordo: dois diálogos, cada um com uma função =====
-   Ficha do Personagem (#fo): quem você é. Abas Ficha, Espelho, Névoa, Visão e Dossiê.
-     O Dossiê (identidade, fogo interno, ponto fraco, oráculo) e o Bestiário saem do livro
-     e viram a aba Dossiê do folheto. Abre pelo retrato, pelo nome e pelo botão da ficha no caderno.
+   Ficha do Personagem (#fo): registro, atributos, dons, destino e identidade ampliada.
+     O antigo Dossiê deixa de existir como aba: seus conteúdos são distribuídos por assunto
+     nas páginas da Ficha. O Bestiário integra a página de missão e campo.
    Diário de Bordo (#lv-livro): o que aconteceu. Só registros cifrados: hoje, semana, mês,
      andamentos e folha livre. Abre pelo botão do diário no topo.
    Os dois continuam no mesmo cofre (#fc-dlg, a mesma senha), mas um não aponta mais para o outro.
@@ -16817,45 +16928,45 @@ var FD_ROT=TV_ON?DIARIO_ROTULO.nordico:EG_ON?DIARIO_ROTULO.egipcio:DIARIO_ROTULO
 var FD_LIVRO={diario:['Hoje','Capítulo I'],'reg-sem':['Semana','Capítulo II'],'reg-mes':['Mês','Capítulo III'],andam:['Andamentos','Capítulo IV'],folha:['Folha livre','Capítulo V']};
 var FD_SECS=Object.keys(FD_LIVRO).map(function(k){return FD_LIVRO[k][0];});
 LV_FOLHAS.forEach(function(f){var x=FD_LIVRO[f.id];if(x){f.sec=x[0];f.cap=x[1];}});
-/* as folhas do dossiê e o bestiário vão para a ficha */
-var FD_DOSSIE=[{id:'dos-id',t:'Identidade'},{id:'dos-painel',t:'Fogo interno'},{id:'dos-lim',t:'Ponto fraco'},{id:'dos-diag',t:'Oráculo'},{id:'bestiario',t:'Bestiário'}];
-function fdEhDossie(id){id=String(id||'');return id==='bestiario'||(id.indexOf('dos-')===0&&id.indexOf('dos-fi-')!==0&&FI_VERSO_IDS.indexOf(id)<0);}
-lvFolhas=(function(f0){return function(){return f0.apply(this,arguments).filter(function(f){return !fdEhDossie(f.id);});};})(lvFolhas);
-
-/* ---------- aba Dossiê no folheto ---------- */
-FI_ABAS.push({k:'dossie',t:'Dossiê',n:{acampamento:'Arquivo do chalé 7',valhala:'Arquivo do andar 19',egito:'Arquivo do nomo 21'},d:'identidade, fogo interno, ponto fraco, oráculo e bestiário'});
-(function(){if(typeof PANTEAO==='undefined'||!PANTEAO[0])return;var g=PANTEAO[0][1],a=FI_ABAS[FI_ABAS.length-1];
- if(!g.some(function(r){return r[0]===a.t;}))g.push([a.t,a.n.acampamento,a.n.valhala,a.n.egito,'aba do folheto da ficha · '+a.d]);})();
-var FD_DS='dos-id';
-try{if(localStorage.getItem('astro_fi_aba')==='dossie')FI_ABA='dossie';var _ds=localStorage.getItem('astro_fi_dossie');if(_ds&&FD_DOSSIE.some(function(x){return x.id===_ds;}))FD_DS=_ds;}catch(e){}
-
-function fdMonta(){var fo=document.getElementById('fo'),lv=document.getElementById('lv');if(!fo||!lv)return null;
- var ds=fo.querySelector('.fo-dossie');
- if(!ds){ds=document.createElement('div');ds.className='fo-dossie';ds.hidden=true;
-  ds.innerHTML='<nav class="fo-dsub" role="tablist" aria-label="Partes do dossiê">'+FD_DOSSIE.map(function(x){return '<button type="button" role="tab" data-fdds="'+x.id+'">'+x.t+'</button>';}).join('')+'</nav><div class="fo-dsfolhas"></div>';
-  fo.appendChild(ds);
-  ds.addEventListener('click',function(e){var b=e.target.closest('[data-fdds]');if(!b)return;FD_DS=b.getAttribute('data-fdds');try{localStorage.setItem('astro_fi_dossie',FD_DS);}catch(z){}fdPinta(true);});}
- var box=ds.querySelector('.fo-dsfolhas');
- FD_DOSSIE.forEach(function(x){var s=lv.querySelector('.lv-folha[data-folha="'+x.id+'"]');if(s&&s.parentNode!==box)box.appendChild(s);});
- return ds;}
-function fdTem(id){if(id==='bestiario')return typeof ANTAG!=='undefined';var c=lvCorpo(id);return !!(c&&c.children.length);}
-function fdPinta(topo){var ds=fdMonta();if(!ds)return;
- var ok=FD_DOSSIE.filter(function(x){return fdTem(x.id);});if(!ok.length)return;
- if(!ok.some(function(x){return x.id===FD_DS;}))FD_DS=ok[0].id;
- Array.prototype.forEach.call(ds.querySelectorAll('[data-fdds]'),function(b){var id=b.getAttribute('data-fdds'),on=id===FD_DS,tem=ok.some(function(x){return x.id===id;});
-  if(b.hidden!==!tem)b.hidden=!tem;if(b.getAttribute('aria-selected')!==String(on))b.setAttribute('aria-selected',String(on));});
- Array.prototype.forEach.call(ds.querySelectorAll('.fo-dsfolhas>.lv-folha'),function(s){var on=s.getAttribute('data-folha')===FD_DS;if(s.classList.contains('fd-on')!==on)s.classList.toggle('fd-on',on);});
- if(FD_DS==='bestiario'){try{lvBestPinta();}catch(e){}}
- if(topo){var on=ds.querySelector('.fo-dsfolhas>.fd-on');if(on)on.scrollTop=0;ds.scrollTop=0;}}
-/* abre a ficha na aba Dossiê, na parte pedida */
-function fdDossie(id){if(id)FD_DS=id;try{localStorage.setItem('astro_fi_dossie',FD_DS);}catch(e){}
- LV_MODO='ficha';if(!CF.chave)FD_QUER='ficha';fiAba('dossie');try{lvEstado();}catch(e){}try{fdPinta(true);}catch(e){}return true;}
-
-fiReinoPinta=(function(f0){return function(){if(FI_ABA==='dossie')return;return f0.apply(this,arguments);};})(fiReinoPinta);
-fiAbasPinta=(function(f0){return function(){var r=f0.apply(this,arguments);var fo=document.getElementById('fo');if(!fo)return r;
- var ds=fdMonta(),rp=fo.querySelector('.fo-reino'),on=FI_ABA==='dossie';
- if(on&&rp&&!rp.hidden)rp.hidden=true;if(ds&&ds.hidden!==!on){ds.hidden=!on;if(on)fdPinta(true);}
- return r;};})(fiAbasPinta);
+/* O Dossiê foi absorvido pela Ficha. Estes destinos preservam atalhos antigos do sumário. */
+var FD_LEGADO={
+ 'dos-id':{page:'registro',face:'frente',target:'fi-dossie-identidade'},
+ 'dos-ficha':{page:'dons',face:'frente',target:'h-sec'},
+ 'dos-painel':{page:'atrib',face:'frente',target:'h-painel'},
+ 'dos-lim':{page:'destino',face:'frente',target:'h-lim'},
+ 'dos-diag':{page:'dons',face:'frente',target:'h-diag'},
+ 'bestiario':{page:'destino',face:'frente',target:'fi-bestiario'}
+};
+var FD_DESTINO_PENDENTE=null;
+function fdEhDossie(id){return !!FD_LEGADO[String(id||'')];}
+function fdDossieRola(req){
+ if(!req)return;
+ var cfg=FD_LEGADO[req.id]||FD_LEGADO['dos-id'];
+ var el=req.elId?document.getElementById(req.elId):null;
+ if(!el&&cfg.target)el=document.getElementById(cfg.target);
+ if(!el)el=document.querySelector('#fo .lv-folha[data-folha="'+cfg.page+'"]');
+ if(!el)return;
+ var folha=el.closest('.lv-folha');
+ var detalhe=el.closest('details');if(detalhe)detalhe.open=true;
+ if(folha&&folha.closest('#fo')){
+  try{fiAba('ficha');fiFace(req.face||cfg.face||'frente');}catch(e){}
+  var panel=folha.closest('.fo-p');
+  if(panel){
+   var delta=el.getBoundingClientRect().top-panel.getBoundingClientRect().top;
+   panel.scrollTo({top:Math.max(0,panel.scrollTop+delta-12),behavior:'smooth'});
+  }else if(el.scrollIntoView)el.scrollIntoView({block:'start',behavior:'smooth'});
+ }else if(el.scrollIntoView)el.scrollIntoView({block:'start',behavior:'smooth'});
+}
+/* Links antigos do Dossiê continuam funcionando, mas agora levam à seção correspondente da Ficha. */
+function fdDossie(id,elId){
+ id=String(id||'dos-id');if(!FD_LEGADO[id])id='dos-id';
+ FD_DESTINO_PENDENTE={id:id,elId:elId||null};
+ FD_QUER='ficha';LV_MODO='ficha';
+ if(!CF.chave){fdAbre('ficha');return true;}
+ try{fiAba('ficha');fiFace(FD_LEGADO[id].face||'frente');}catch(e){}
+ try{lvEstado();}catch(e){}
+ return true;
+}
 
 /* ---------- qual dos dois o cofre mostra ---------- */
 var FD_QUER=null,FD_PROX=null;
@@ -16868,7 +16979,10 @@ fcAbreDlg=(function(f0){return function(){var m=FD_PROX;
  return r;};})(fcAbreDlg);
 lvEstado=(function(e0){return function(){
  if(CF.chave&&FD_QUER){LV_MODO=FD_QUER;if(FD_QUER==='diario')LV.pg=0;FD_QUER=null;}
- var r=e0.apply(this,arguments);try{fdMonta();fdCapa();fdTopo();}catch(e){}return r;};})(lvEstado);
+ var r=e0.apply(this,arguments);
+ try{fdCapa();fdTopo();}catch(e){}
+ if(CF.chave&&FD_DESTINO_PENDENTE){var req=FD_DESTINO_PENDENTE;FD_DESTINO_PENDENTE=null;setTimeout(function(){fdDossieRola(req);},90);}
+ return r;};})(lvEstado);
 /* quem pedia o diário pela fita antiga cai em "Hoje"; quem pedia o Dossiê ou o Bestiário vai para a ficha */
 lvIrSec=(function(f0){return function(sec){
  if(sec==='Dossiê')return fdDossie('dos-id');if(sec==='Bestiário')return fdDossie('bestiario');
@@ -16878,9 +16992,18 @@ lvIrSec=(function(f0){return function(sec){
 lvIrNo=(function(f0){return function(id){if(fdEhDossie(id))return fdDossie(id);
  if(FD_LIVRO[id]&&CF.chave&&LV_MODO!=='diario'){LV_MODO='diario';try{lvEstado();}catch(e){}}
  return f0.apply(this,arguments);};})(lvIrNo);
-lvIrEl=(function(f0){return function(elId){var el=document.getElementById(elId),s=el&&el.closest('.lv-folha');
- if(s&&fdEhDossie(s.getAttribute('data-folha'))){fdDossie(s.getAttribute('data-folha'));setTimeout(function(){try{el.scrollIntoView({block:'start',behavior:'smooth'});}catch(e){}},160);return true;}
- return f0.apply(this,arguments);};})(lvIrEl);
+lvIrEl=(function(f0){return function(elId){
+ var el=document.getElementById(elId),s=el&&el.closest('.lv-folha');
+ if(el&&el.closest('#fo')){
+  var verso=!!(s&&s.closest('.fo-verso'));
+  FD_DESTINO_PENDENTE={id:'dos-id',elId:elId,face:verso?'verso':'frente'};FD_QUER='ficha';LV_MODO='ficha';
+  if(!CF.chave){fdAbre('ficha');return true;}
+  try{fiAba('ficha');fiFace(verso?'verso':'frente');lvEstado();}catch(e){}
+  return true;
+ }
+ if(s&&fdEhDossie(s.getAttribute('data-folha'))){fdDossie(s.getAttribute('data-folha'),elId);return true;}
+ return f0.apply(this,arguments);
+};})(lvIrEl);
 
 /* ---------- capa (cofre trancado): diz qual dos dois vai abrir ---------- */
 function fdCapa(){var capa=document.getElementById('lv-capa');if(!capa||capa.hidden)return;
@@ -16986,7 +17109,7 @@ opModo=(function(f0){return function(on){var r=f0.apply(this,arguments);try{if(d
 /* ---------- Agenda do Dia ---------- */
 function pzEm(q){return q>=60?Math.floor(q/60)+'h'+String(q%60).padStart(2,'0'):q+' min';}
 function pzAgHTML(){var L=[],a=opMin(),nx=-1,h='';try{L=clAgendaHoje();}catch(e){}
- var K={agenda:'agenda',concha:'toque',grade:'grade'};
+ var K={agenda:'compromisso',concha:'toque',grade:'bloco'};
  L.forEach(function(x,i){if(nx<0&&x.m>=a&&!(x.k==='agenda'&&x.m===0&&/dia/.test(x.h)))nx=i;});
  if(nx>=0){var p=L[nx];h+='<div class="pz-prox"><small>próximo · em '+pzEm(p.m-a)+'</small><b><time>'+esc(p.h)+'</time> '+esc(p.t)+'</b><span>'+K[p.k]+'</span></div>';}
  else if(L.length)h+='<div class="pz-prox pz-fim"><small>agenda de hoje</small><b>nada mais por hoje</b></div>';
@@ -17303,15 +17426,17 @@ function update(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',update,{once:true});
 CI_TICK.push(update);
 })();
-/* Clepsidra · integra o spread semanal ao mesmo painel dos hábitos diários.
-   Mantém o nó #ws-box e seus listeners originais; apenas muda sua posição visual. */
+/* Clepsidra · os hábitos semanais moram no Rastreio, logo abaixo da grade mensal do Rastreador de hábitos.
+   Antes ficavam no Plano de Navegação, junto do checklist diário; o Plano passa a ser o lugar do dia
+   e o Rastreio o lugar do acompanhamento de semanas e meses.
+   Mantém o nó #ws-box e seus listeners originais (20); apenas muda o lugar e os rótulos. */
 (function(){
  'use strict';
+ function rtHost(){return document.querySelector('.wrap > div.rt');}
  function integrar(){
-  var host=document.getElementById('ci-habitos-dia');if(!host)return;
-  try{if(typeof wsPinta==='function')wsPinta();}catch(e){}
-  var box=document.getElementById('ws-box');if(!box)return;
+  var host=rtHost(),box=document.getElementById('ws-box');if(!host||!box)return;
   if(box.parentNode!==host)host.appendChild(box);
+  box.classList.add('ws-no-rast');
   box.setAttribute('aria-label','Hábitos semanais');
   var card=box.querySelector('.ws-hab');
   if(card){
@@ -17324,185 +17449,16 @@ CI_TICK.push(update);
    if(empty)empty.textContent='Nenhum hábito semanal cadastrado. Adicione um hábito para acompanhar sua realização.';
   }
  }
+ /* o wsPinta (20) põe a caixa no #ci-habitos-dia quando ele existe: depois dele, ela volta para o Rastreio */
+ if(typeof wsPinta==='function')wsPinta=(function(f0){return function(){var r=f0.apply(this,arguments);try{integrar();}catch(e){}return r;};})(wsPinta);
  function observar(){
+  try{wsPinta();}catch(e){}
   integrar();
-  var host=document.getElementById('ci-habitos-dia');
-  if(host&&!host.dataset.wsObserve){
-   host.dataset.wsObserve='1';
-   new MutationObserver(function(){integrar();}).observe(host,{childList:true});
-  }
+  var h=document.getElementById('ci-habitos-dia');if(h)h.setAttribute('aria-label','Checklist de hábitos diários');
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',observar,{once:true});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',observar,{once:true});else observar();
  CI_TICK.push(observar);
 })();
-/* ===== Dossiê incorporado à Ficha: uma única ficha, sem aba nem subabas ===== */
-(function(){
-  try{
-    if(typeof FI_ABAS!=='undefined'&&Array.isArray(FI_ABAS))
-      FI_ABAS=FI_ABAS.filter(function(a){return a.k!=='dossie';});
-    if(typeof FI_ABA!=='undefined'&&FI_ABA==='dossie')FI_ABA='ficha';
-    if(typeof PANTEAO!=='undefined'&&PANTEAO[0]&&Array.isArray(PANTEAO[0][1])){
-      var g=PANTEAO[0][1];
-      for(var i=g.length-1;i>=0;i--)
-        if(String(g[i][0]||'').toLowerCase()==='dossiê'||String(g[i][0]||'').toLowerCase()==='dossie')g.splice(i,1);
-    }
-    if(localStorage.getItem('astro_fi_aba')==='dossie')localStorage.setItem('astro_fi_aba','ficha');
-  }catch(e){}
-})();
-
-var FI_DOSSIE_PENDENTE=null;
-var FI_DOSSIE_MAP={
-  'dos-id':{slot:1,face:'frente',title:'Identidade e origem'},
-  'dos-painel':{slot:2,face:'frente',title:'Fogo interno'},
-  'dos-lim':{slot:3,face:'frente',title:'Ponto fraco'},
-  'dos-diag':{slot:5,face:'verso',title:'Oráculo'},
-  'bestiario':{slot:6,face:'verso',title:'Bestiário'},
-  'dos-ficha':{slot:3,face:'frente',title:'Dons e técnicas'}
-};
-
-function fdEhDossie(id){
-  id=String(id||'');
-  return id==='bestiario'||id==='dos-ficha'||(id.indexOf('dos-')===0&&id.indexOf('dos-fi-')!==0);
-}
-
-/* O antigo conteúdo do Dossiê é distribuído pelas páginas correspondentes da Ficha.
-   O movimento preserva os nós, os IDs e os listeners dos controles existentes. */
-function fdMonta(){
-  var fo=document.getElementById('fo');
-  if(!fo)return null;
-
-  var dons=typeof lvCorpo==='function'?lvCorpo('dons'):null;
-  var arsenal=document.getElementById('h-sec');
-  if(arsenal&&dons){
-    if(arsenal.parentNode!==dons)dons.appendChild(arsenal);
-    arsenal.classList.add('fi-detalhe-dons');
-  }
-
-  Object.keys(FI_DOSSIE_MAP).forEach(function(id){
-    if(id==='dos-ficha')return;
-    var cfg=FI_DOSSIE_MAP[id];
-    var page=document.querySelector('#lv .lv-folha[data-folha="'+id+'"]');
-    var slot=fo.querySelector('[data-fop="'+cfg.slot+'"]');
-    if(!page||!slot)return;
-    if(page.parentNode!==slot)slot.appendChild(page);
-    page.classList.add('fi-integrado','fi-integrado-'+id);
-    page.setAttribute('data-fi-integrado',id);
-    page.hidden=false;
-    var title=page.querySelector('.lv-cab .lv-t');
-    if(title&&title.textContent!==cfg.title)title.textContent=cfg.title;
-  });
-
-  /* A parte detalhada dos poderes já é movida pelo montador antigo para a dobra 6.
-     Ela passa a compor a página Dons; a folha residual só é mantida se ainda tiver conteúdo. */
-  var extra=document.querySelector('#lv .lv-folha[data-folha="dos-ficha"]');
-  if(extra){
-    var body=extra.querySelector('.lv-corpo');
-    var slot3=fo.querySelector('[data-fop="3"]');
-    if(body&&body.children.length&&slot3){
-      if(extra.parentNode!==slot3)slot3.appendChild(extra);
-      extra.classList.add('fi-integrado','fi-integrado-dos-ficha');
-      extra.setAttribute('data-fi-integrado','dos-ficha');
-      extra.hidden=false;
-      var t=extra.querySelector('.lv-cab .lv-t');
-      if(t)t.textContent=FI_DOSSIE_MAP['dos-ficha'].title;
-    }else if(fo.querySelector('.fo-dossie')&&fo.querySelector('.fo-dossie').contains(extra)){
-      var spread=document.getElementById('lv-spread');
-      if(spread)spread.appendChild(extra);
-      else extra.remove();
-    }
-  }
-
-  /* Elimina a antiga moldura e qualquer navegação residual do Dossiê. */
-  var old=fo.querySelector('.fo-dossie');
-  if(old)old.remove();
-  var nav=fo.querySelector('.fo-abas');
-  if(nav){
-    var tab=nav.querySelector('[data-foaba="dossie"]');
-    if(tab)tab.remove();
-  }
-
-  /* O Bestiário é preenchido pelo mesmo renderizador de antes, agora na dobra 6. */
-  try{if(typeof lvBestPinta==='function')lvBestPinta();}catch(e){}
-  return null;
-}
-
-/* Links antigos para qualquer seção do Dossiê passam a abrir a Ficha na página correta. */
-function fdDossie(id,elId){
-  id=String(id||'dos-id');
-  if(!FI_DOSSIE_MAP[id])id='dos-id';
-  FI_DOSSIE_PENDENTE={id:id,elId:elId||null};
-  FI_ABA='ficha';
-  LV_MODO='ficha';
-  try{localStorage.setItem('astro_fi_aba','ficha');}catch(e){}
-  try{if(typeof fdAbre==='function')fdAbre('ficha');else if(typeof lvEstado==='function')lvEstado();}catch(e){}
-  return true;
-}
-
-function fiDossieVai(req){
-  if(!req)return;
-  var cfg=FI_DOSSIE_MAP[req.id]||FI_DOSSIE_MAP['dos-id'];
-  FI_ABA='ficha';
-  LV_MODO='ficha';
-  try{if(typeof fiAba==='function')fiAba('ficha');}catch(e){}
-  try{if(typeof fiFace==='function')fiFace(cfg.face);}catch(e){}
-  try{fdMonta();}catch(e){}
-
-  var page=document.querySelector('#fo .fi-integrado[data-fi-integrado="'+req.id+'"]');
-  var target=req.elId?document.getElementById(req.elId):null;
-  if(!target&&req.id==='dos-ficha')target=document.getElementById('h-sec');
-  if(!target)target=page;
-  if(target){
-    var panel=target.closest('.fo-p');
-    if(panel){
-      var delta=target.getBoundingClientRect().top-panel.getBoundingClientRect().top;
-      panel.scrollTo({top:Math.max(0,panel.scrollTop+delta-12),behavior:'smooth'});
-    }else if(target.scrollIntoView)target.scrollIntoView({block:'start',behavior:'smooth'});
-  }
-  if(req.id==='bestiario')try{if(typeof lvBestPinta==='function')lvBestPinta();}catch(e){}
-}
-
-/* O renderizador do livro oculta folhas que não pertencem ao Diário.
-   No modo Ficha, as folhas integradas voltam a ficar visíveis dentro do folheto. */
-if(typeof lvPinta==='function'){
-  lvPinta=(function(p0){return function(){
-    var r=p0.apply(this,arguments);
-    if(typeof LV_MODO!=='undefined'&&LV_MODO==='ficha'){
-      Array.prototype.forEach.call(document.querySelectorAll('#fo .fi-integrado'),function(p){p.hidden=false;});
-      try{if(typeof lvBestPinta==='function')lvBestPinta();}catch(e){}
-    }
-    return r;
-  };})(lvPinta);
-}
-
-/* Se o acesso veio de um link do Diário enquanto a ficha estava trancada,
-   o destino pendente é retomado automaticamente depois da autenticação. */
-if(typeof lvEstado==='function'){
-  lvEstado=(function(e0){return function(){
-    var r=e0.apply(this,arguments);
-    if(typeof CF!=='undefined'&&CF.chave&&FI_DOSSIE_PENDENTE){
-      var req=FI_DOSSIE_PENDENTE;
-      FI_DOSSIE_PENDENTE=null;
-      setTimeout(function(){fiDossieVai(req);},100);
-    }
-    return r;
-  };})(lvEstado);
-}
-
-/* Também aceita links antigos que apontem diretamente para um elemento interno. */
-if(typeof lvIrEl==='function'){
-  lvIrEl=(function(f0){return function(id){
-    var el=document.getElementById(id);
-    var page=el&&el.closest('.lv-folha');
-    var folha=page&&page.getAttribute('data-folha');
-    if(folha&&fdEhDossie(folha))return fdDossie(folha,id);
-    return f0.apply(this,arguments);
-  };})(lvIrEl);
-}
-
-/* Migração local: a antiga aba Dossiê não é mais uma opção persistida. */
-try{
-  if(localStorage.getItem('astro_fi_aba')==='dossie')localStorage.setItem('astro_fi_aba','ficha');
-}catch(e){}
 /* ======================= Frontão e base encaixados nos cartões do Convés (temas grego e egípcio) =======================
    Antes, o frontão e a base de cada cartão eram imagens de fundo de 280 de largura e proporção fixa: num cartão de
    ~400px o desenho ficava com ~223px, solto no meio, e por dentro da moldura (borda, anel creme e cantos redondos).
@@ -17667,15 +17623,31 @@ document.addEventListener('keydown',function(e){if(!(e.target.matches&&e.target.
  if(e.key==='Enter'){e.preventDefault();var ok=document.querySelector('#modo-op [data-dsvok]');if(ok)ok.click();}
  else if(e.key==='Escape'){DSV.aberto=false;DSV.v='';e.target.blur();try{opPinta();}catch(z){}}});
 /* ======================= Instrumento de Bordo na vertical (Plano de Navegação, 55) =======================
-   O dia corre de cima (00h) para baixo (24h). Três faixas lado a lado (Navegação = blocos da Grade,
-   Agenda = compromissos, Diário = períodos do Cheguei) e, atravessando tudo, os marcos do dia
+   O dia corre de cima (00h) para baixo (24h). Duas faixas lado a lado (Agenda = blocos da Grade e
+   compromissos, numa só, pela agenda única do 67; Diário = períodos do Cheguei) e, atravessando tudo, os marcos do dia
    (toques da concha) com o nome ao lado: a "faixinha de marcos" vira parte do instrumento.
    O meridiano vermelho marca o agora. Mesmos dados da Clepsidra horizontal (49) e da linha do mar (53). */
 function ciVertPct(m){return Math.max(0,Math.min(100,m/14.4)).toFixed(3);}
+/* blocos e compromissos na mesma faixa; quando se sobrepõem, dividem a largura (raias) */
+function civAgenda(B,E){var L=B.map(function(x){return {x:x,c:'p'};}).concat(E.map(function(x){return {x:x,c:'e'};})).sort(function(a,b){return a.x.i-b.x.i||a.x.f-b.x.f;});
+ if(!L.length)return '<em class="civ-vazio">agenda livre</em>';
+ var fim=[],grp=[],g=null,gf=-1;L.forEach(function(o){var r=0;while(fim[r]!=null&&fim[r]>o.x.i)r++;fim[r]=o.x.f;o.r=r;
+  if(!g||o.x.i>=gf){g={n:0};grp.push(g);gf=o.x.f;}else gf=Math.max(gf,o.x.f);o.g=g;g.n=Math.max(g.n,r+1);});
+ return L.map(function(o){var x=o.x,h=Math.max(.6,(x.f-x.i)/14.4),n=o.g.n,w=100/n,tip=clHM(x.i)+'–'+clHM(x.f)+' · '+x.t+(x.loc?' · '+x.loc:'')+(o.c==='p'?' · bloco':' · compromisso');
+  return '<b class="civ-s '+o.c+(h<2.2?' civ-curto':'')+'" style="top:'+ciVertPct(x.i)+'%;height:'+h.toFixed(3)+'%;left:calc('+(o.r*w).toFixed(2)+'% + 2px);width:calc('+w.toFixed(2)+'% - 4px)" title="'+esc(tip)+'"><span>'+esc(x.t)+'</span></b>';}).join('');}
+/* pontos do diário: anotações do Painelzinho (S.pzReg, com hora) e flagras do toque de recolher.
+   R.flagrasH[dia da ronda]=[minutos do relógio]; a ronda que passa da meia-noite fica no dia anterior,
+   então os minutos antes das 05h vêm do dia de ontem. */
+function civPontos(hj){var P=[],mm=function(h){var m=/(\d{1,2}):(\d{2})/.exec(String(h||''));return m?+m[1]*60+(+m[2]):-1;};
+ try{(S.pzReg||[]).forEach(function(r){if(r&&r.d===hj){var m=mm(r.h);if(m>=0)P.push({m:m,k:'reg',tip:r.h+' · '+r.t});}});}catch(e){}
+ try{var F=rtD().flagrasH||{},on=new Date(hj+'T12:00:00');on.setDate(on.getDate()-1);
+  var ontem=on.getFullYear()+'-'+String(on.getMonth()+1).padStart(2,'0')+'-'+String(on.getDate()).padStart(2,'0');
+  (F[hj]||[]).forEach(function(m){if(m>=300)P.push({m:m,k:'flagra',tip:clHM(m)+' · flagra depois do recolher'});});
+  (F[ontem]||[]).forEach(function(m){if(m<300)P.push({m:m,k:'flagra',tip:clHM(m)+' · flagra depois do recolher'});});}catch(e){}
+ return P.filter(function(x){return x.m>=0&&x.m<=1440;}).map(function(x){return '<i class="civ-pt civ-pt-'+x.k+'" style="top:'+ciVertPct(x.m)+'%" title="'+esc(x.tip)+'"></i>';}).join('');}
 function ciVertHTML(){
  var hj=hoje(),a=opMin(),B=[],E=[],R=[],T=[],tot=0,nx=null;
- try{B=tbkDoDia(hj).map(function(x){tot+=Math.max(0,x.f-x.i);return {i:x.i,f:x.f,t:x.t||'Bloco'};});}catch(e){}
- try{agDoDia(hj).forEach(function(x){if(x.dia)return;var s=x.ini.getHours()*60+x.ini.getMinutes(),f=x.fim.getHours()*60+x.fim.getMinutes();if(f<=s)f=Math.min(1440,s+30);E.push({i:s,f:f,t:x.t+(x.loc?' · '+x.loc:'')});});}catch(e){}
+ try{agendaDoDia(hj).forEach(function(x){if(x.dia)return;if(x.origem==='bloco'){B.push(x);tot+=Math.max(0,x.f-x.i);}else E.push(x);});}catch(e){}
  try{R=clReal(hj);}catch(e){}
  try{T=rtD().toques.filter(function(x){return x.on;}).map(function(x){return {m:rtMin(x.h),h:x.h,n:x.n};}).sort(function(x,y){return x.m-y.m;});}catch(e){}
  try{nx=rtProx();}catch(e){}
@@ -17688,12 +17660,11 @@ function ciVertHTML(){
  var vazio=function(L,t){return L.length?'':'<em class="civ-vazio">'+t+'</em>';};
  return '<section class="civ" aria-label="Instrumento de bordo: o dia de 00h a 24h">'+
   '<header class="civ-cab"><span class="cl-emblem" aria-hidden="true">⌛</span><div><small>INSTRUMENTO DE BORDO</small><b>Clepsidra</b></div>'+
-   '<p><span><b>'+B.length+'</b> blocos · '+(tot/60).toFixed(1).replace('.',',')+' h</span><span><b>'+E.length+'</b> compromissos</span><span><b>'+(real/60).toFixed(1).replace('.',',')+' h</b> registradas</span></p></header>'+
-  '<div class="civ-cols" aria-hidden="true"><span></span><span>navegação</span><span>agenda</span><span>diário</span><span>marcos</span></div>'+
+   '<p><span><b>'+(B.length+E.length)+'</b> na agenda · '+(tot/60).toFixed(1).replace('.',',')+' h planejadas</span><span><b>'+(real/60).toFixed(1).replace('.',',')+' h</b> registradas</span></p></header>'+
+  '<div class="civ-cols" aria-hidden="true"><span></span><span>agenda</span><span>diário</span><span>marcos</span></div>'+
   '<div class="civ-corpo">'+horas+
-   '<div class="civ-f civ-plano">'+B.map(function(x){return seg(x,'p');}).join('')+vazio(B,'sem blocos')+'</div>'+
-   '<div class="civ-f civ-agenda">'+E.map(function(x){return seg(x,'e');}).join('')+vazio(E,'livre')+'</div>'+
-   '<div class="civ-f civ-real">'+R.map(function(x){return seg(x,'r');}).join('')+vazio(R,'nada no Cheguei')+'</div>'+
+   '<div class="civ-f civ-agenda">'+civAgenda(B,E)+'</div>'+
+   '<div class="civ-f civ-real">'+R.map(function(x){return seg(x,'r');}).join('')+civPontos(hj)+vazio(R,'nada no Cheguei')+'</div>'+
    '<div class="civ-marcos">'+marcos+'</div>'+
    '<i class="civ-agora" style="top:'+ciVertPct(a)+'%"><span>'+clHM(a)+'</span></i>'+
   '</div></section>';}
@@ -17739,6 +17710,46 @@ document.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')
 tdSo5=(function(f0){return function(){if(!document.body.classList.contains('op-on'))return f0.apply(this,arguments);
  var i=-1,alvo='';try{var x=plDia(hoje());i=x.top.findIndex(function(t){return (t.t||'').trim()&&!t.ok;});alvo=i>=0?x.top[i].t:'';}catch(e){}
  tdFocoIni(5,alvo?'5 min · '+alvo:'só 5 minutos',i);try{opPinta();}catch(e){}};})(tdSo5);
+/* ---------- tema nórdico: o título do painel vai para a faixa da vela ----------
+   No drakkar, cada cartão tem a vela de cima (--v-topo) e, logo abaixo, uma barra de cabeçalho à parte (medalhão
+   redondo, título, subtítulo, uma faixa de "foto" e o contador), que gastava ~50px e repetia o medalhão da vela.
+   Agora, como no frontão grego e egípcio (58), o cabeçalho vira um elemento preso (sticky) no alto do cartão com a
+   vela de fundo, e o título e o subtítulo ficam na faixa colorida, à esquerda do medalhão; o contador vai à direita.
+   Embaixo, a vela de baixo (--v-base) vira um rodapé preso, e o que rola passa por baixo dela em vez de por cima. */
+function tvUm(el){var cs=getComputedStyle(el),vt=parseFloat(cs.paddingTop)-2;if(!(vt>40))return;
+ var cab=[].filter.call(el.querySelectorAll('.op-cab'),function(c){return c.offsetParent!==null||c.parentNode===el;})[0];
+ el.classList.add('tv-ok');el.style.setProperty('--tv-vt',vt.toFixed(1)+'px');
+ if(cab){fbCab(el,cab,Math.max(8,vt*.6));}
+ var r=el.querySelector(':scope>.tv-rodape');if(!r){r=document.createElement('i');r.className='tv-rodape';r.setAttribute('aria-hidden','true');}
+ if(r!==el.lastElementChild)el.appendChild(r);
+ var pb=parseFloat(cs.paddingBottom),pl=parseFloat(cs.paddingLeft),pr=parseFloat(cs.paddingRight);
+ r.style.setProperty('transform','translateY('+pb.toFixed(1)+'px)');r.style.setProperty('margin-left','-'+pl+'px');r.style.setProperty('margin-right','-'+pr+'px');
+ /* recorte pelo contorno das velas: o que rola por baixo não aparece nas partes transparentes (acima da verga de cima,
+    abaixo da verga de baixo). Verga de cima em y≈7/92 da vela; de baixo, a curva Q(7,49)-(160,78)-(313,49) em 72. */
+ var W=el.offsetWidth,H=el.offsetHeight,vb=r.offsetHeight||parseFloat(cs.getPropertyValue('--vb'))||60,P=[],px=function(n){return n.toFixed(1)+'px';},y0=vt*7/92;
+ P.push('0 '+px(y0),px(W)+' '+px(y0));
+ for(var i=0;i<=16;i++){var t=1-i/16,a=(1-t)*(1-t),b=2*(1-t)*t,c=t*t,x=(a*7+b*160+c*313)/320*W,y=H-vb+(a*49+b*78+c*49)/72*vb;
+  if(i===0)P.push(px(W)+' '+px(y));P.push(px(x)+' '+px(y));if(i===16)P.push('0 '+px(y));}
+ el.style.setProperty('clip-path','polygon('+P.join(',')+')');}
+function tvTira(el){if(!el.classList.contains('tv-ok'))return;el.classList.remove('tv-ok');el.style.removeProperty('--tv-vt');el.style.removeProperty('clip-path');
+ var r=el.querySelector(':scope>.tv-rodape');if(r)r.remove();
+ [].forEach.call(el.querySelectorAll('.op-cab'),function(cab){['top','transform','margin-left','margin-right','--fb-ty'].forEach(function(p){cab.style.removeProperty(p);});});}
+fbTudo=(function(f0){return function(){var r=f0.apply(this,arguments),B=document.body,tv=B.classList.contains('op-on')&&B.classList.contains('tv');
+ [].forEach.call(document.querySelectorAll('#modo-op .op-g>.op-templo'),function(el){try{if(tv)tvUm(el);else tvTira(el);}catch(e){}});return r;};})(fbTudo);
+/* ======================= Agenda única: os blocos da Programação são itens da agenda =======================
+   Uma fonte só para o dia: os blocos da Grade (21, editáveis e arrastáveis) e os compromissos do
+   calendário (.ics, 20, só leitura) numa lista em ordem de início, cada item com a sua origem.
+   Quem desenha o dia (Clepsidra 49, linha do mar 53, Instrumento de Bordo 60) lê daqui e mostra
+   uma faixa só, AGENDA: bloco em dourado, compromisso em azul.
+   Item: {i,f (minutos do dia, 0–1440), t, loc, dia (dia todo), origem:'bloco'|'compromisso', tip}.
+   Fica espaço para outras origens (ex.: 'feito', sessões do cronômetro) sem mudar quem lê. */
+function agendaDoDia(d){var hj=d||hoje(),L=[];
+ try{tbkDoDia(hj).forEach(function(x){var i=Math.max(0,x.i),f=Math.min(1440,x.f);if(f<=i)return;
+  L.push({i:i,f:f,t:x.t||'Bloco',loc:'',dia:false,origem:'bloco',tip:clHM(i)+'–'+clHM(f)+' · '+(x.t||'Bloco')+' · bloco'});});}catch(e){}
+ try{var d0=new Date(hj+'T00:00:00');agDoDia(hj).forEach(function(x){
+  var i=x.dia?0:Math.max(0,Math.round((x.ini-d0)/6e4)),f=x.dia?1440:Math.min(1440,Math.round((x.fim-d0)/6e4));if(f<=i)f=Math.min(1440,i+30);
+  L.push({i:i,f:f,t:x.t||'Compromisso',loc:x.loc||'',dia:!!x.dia,origem:'compromisso',tip:(x.dia?'dia todo':agHora(x))+' · '+(x.t||'Compromisso')+(x.loc?' · '+x.loc:'')+' · compromisso'});});}catch(e){}
+ L.sort(function(a,b){return a.i-b.i||a.f-b.f;});return L;}
 /* ======================= Templo com abas laterais: Finanças no novo formato =======================
    O AxisHub das Finanças (#ax-hub, 14) vive num shadow root, então o CSS do app não chega lá. Com a central aberta,
    o host ganha a classe .ct e um <style> próprio arruma a aba Mês para a folha larga:
