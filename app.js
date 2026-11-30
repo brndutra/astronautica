@@ -7149,14 +7149,31 @@ function lvDossieGrupo(key,page,title,sub,heading,open){
  if(!d){
   d=document.createElement('details');d.id=id;d.className='fi-dossie-grupo fi-dossie-integrado';d.open=!!open;
   var sum=document.createElement('summary');sum.className='fi-dossie-resumo';
-  if(heading){heading.classList.add('fi-dossie-integrado');sum.appendChild(heading);}
-  else{var t=document.createElement('span');t.textContent=title||'';sum.appendChild(t);}
-  if(sub){var sm=document.createElement('small');sm.textContent=sub;sum.appendChild(sm);}
+  if(heading){
+   var raw=heading.firstChild&&heading.firstChild.nodeType===3?heading.firstChild.nodeValue:heading.textContent;
+   var titleText=String(raw||'').replace(/\s+/g,' ').trim();
+   var subNode=heading.querySelector('span'),subText=subNode?String(subNode.textContent||'').replace(/^\s*\/\/\s*/,'').trim():'';
+   sum.id=heading.id||'';sum.classList.add('fi-dossie-integrado');
+   var t=document.createElement('span');t.textContent=titleText;sum.appendChild(t);
+   if(subText){var sm=document.createElement('small');sm.textContent=subText;sum.appendChild(sm);}
+   heading.remove();
+  }else{
+   var t=document.createElement('span');t.textContent=title||'';sum.appendChild(t);
+   if(sub){var sm=document.createElement('small');sm.textContent=sub;sum.appendChild(sm);}
+  }
   var body=document.createElement('div');body.className='fi-dossie-body';
   d.appendChild(sum);d.appendChild(body);c.appendChild(d);
  }else if(heading){
   var sum0=d.querySelector('summary');
-  if(sum0&&heading.parentNode!==sum0){heading.classList.add('fi-dossie-integrado');sum0.insertBefore(heading,sum0.firstChild);}
+  if(sum0&&heading.parentNode!==sum0){
+   var raw0=heading.firstChild&&heading.firstChild.nodeType===3?heading.firstChild.nodeValue:heading.textContent;
+   var title0=String(raw0||'').replace(/\s+/g,' ').trim();
+   var sub0=heading.querySelector('span'),subText0=sub0?String(sub0.textContent||'').replace(/^\s*\/\/\s*/,'').trim():'';
+   sum0.id=heading.id||sum0.id;sum0.classList.add('fi-dossie-integrado');
+   var a=document.createElement('span');a.textContent=title0;sum0.appendChild(a);
+   if(subText0){var b=document.createElement('small');b.textContent=subText0;sum0.appendChild(b);}
+   heading.remove();
+  }
  }
  return d.querySelector('.fi-dossie-body');
 }
@@ -7200,7 +7217,14 @@ function lvDossieEncaixa(){
   if(sub)sub.textContent='poder principal, substrato, derivados e técnicas';
  }
  function titulo(id,t,sub){
-  var h=document.getElementById(id);if(!h||h.tagName!=='H2')return;
+  var h=document.getElementById(id);if(!h)return;
+  if(h.tagName==='SUMMARY'){
+   var sp=h.querySelector('span'),sm=h.querySelector('small');
+   if(sp)sp.textContent=t;
+   if(sm)sm.textContent=sub;
+   return;
+  }
+  if(h.tagName!=='H2')return;
   var sp=h.querySelector('span'),first=h.firstChild;
   if(first&&first.nodeType===3)first.nodeValue=t+' ';
   else h.insertBefore(document.createTextNode(t+' '),h.firstChild);
