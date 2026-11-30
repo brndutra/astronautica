@@ -15409,7 +15409,7 @@ function postoClique(d){var s=String(d.sel||''),m=s.match(/^\[(data-[a-z0-9-]+)/
  var b=document.querySelector('#modo-op '+s)||document.querySelector('#rod-reg '+s);if(!b)return false;
  if(d.inp){if(!POSTO_SEL.test(String(d.inp)))return false;var i=document.querySelector('#modo-op '+d.inp);if(!i)return false;i.value=String(d.val||'').slice(0,300);i.dispatchEvent(new Event('input',{bubbles:true}));}
  b.click();setTimeout(function(){try{postoGrava(true);}catch(e){}},900);return true;}
-/* ======================= Central: Manual e os seis painéis do Templo =======================
+/* ======================= Central: Manual e os seis painéis do Templo (abas laterais no 43) =======================
    Manual · Concurso · Instruções · Leitura · Enfermaria · Finanças · Projetos.
    Cada aba tem nome base (igual em todos os temas) e, embaixo, o nome do tema quando houver.
    Os painéis continuam sendo os mesmos (mesmo código e mesmos campos). A moldura de todas as abas é o próprio
@@ -15423,8 +15423,12 @@ function ctIcone(k){var eu=(typeof EU_BTS!=='undefined')?EU_BTS.filter(function(
  return '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';}
 /* nome do tema embaixo (Mural e Programação pegam o nome das telas do templo, quando o tema troca) */
 function ctSub(a){var n=typeof ABAS_NOMES!=='undefined'?ABAS_NOMES:{};var t=a[0]==='mural'?n.vis:a[0]==='prog'?n.prog:a[2];return t&&t!==a[1]?t:'';}
-function ctAbasHTML(at){return CT_ABAS.map(function(a){var sb=ctSub(a);return '<button type="button" role="tab" data-ct="'+a[0]+'" aria-selected="'+(a[0]===at)+'">'+ctIcone(a[0])+
- '<span><b>'+esc(a[1])+'</b>'+(sb?'<small>'+esc(sb)+'</small>':'')+'</span></button>';}).join('');}
+var CT_NUM=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+function ctAbasHTML(at){return CT_ABAS.map(function(a,i){var sb=ctSub(a),on=a[0]===at;return '<button type="button" role="tab" id="ct-tab-'+a[0]+'" data-ct="'+a[0]+'" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'" title="'+esc(a[1]+(sb?' · '+sb:''))+'">'+
+ '<i class="ct-n" aria-hidden="true">'+CT_NUM[i]+'</i>'+ctIcone(a[0])+'<span><b>'+esc(a[1])+'</b>'+(sb?'<small>'+esc(sb)+'</small>':'')+'</span></button>';}).join('');}
+/* atalhos para o que mora no rodapé (Plano de Navegação, Programação, Rastreio): abrem a Clepsidra e fecham o templo (55) */
+var CT_DIA=[['mural','Plano de Navegação'],['prog','Programação'],['rast','Rastreio']];
+function ctDiaHTML(){return CT_DIA.map(function(a){return '<button type="button" data-ct="'+a[0]+'" title="'+esc(a[1])+' · abre no rodapé">'+ctIcone(a[0])+'<span><b>'+esc(a[1])+'</b></span></button>';}).join('');}
 /* aba ativa do painel lateral: os três de estudo moram no Laptop */
 function ctAtiva(){var pd=document.getElementById('painel-dir');if(!pd||!pd.classList.contains('on'))return null;
  var b=pd.querySelector('.pd-nb[aria-selected="true"]')||pd.querySelector('[data-pd][aria-selected="true"]'),k=b&&b.getAttribute('data-pd');
@@ -15452,64 +15456,105 @@ function ctTemploFecha(){document.body.classList.remove('ct-templo','ct-rast');t
 /* fechar a central inteira (fundo escuro, ✕ e Esc): Templo, Manual e painel */
 function ctFecha(){ctTemploFecha();try{var cx=document.getElementById('cx');if(cx&&cx.classList.contains('on')&&cx.classList.contains('mf'))cxFecha();}catch(e){}
  try{var pd=document.getElementById('painel-dir');if(pd&&pd.classList.contains('central'))pdFecha();}catch(e){}try{ctMoldura();}catch(e){}}
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.body.classList.contains('ct-on')&&!document.querySelector('dialog[open]'))ctFecha();});
+/* Esc fecha só o templo: o aviso roda antes dos outros (captura na janela) e para aí, para o painel lateral (09) e a
+   Clepsidra (55) não fecharem junto. Um <dialog> aberto por cima tem prioridade e fecha sozinho. */
+window.addEventListener('keydown',function(e){if(e.key!=='Escape'||!document.body.classList.contains('ct-on')||document.querySelector('dialog[open]'))return;
+ e.preventDefault();e.stopImmediatePropagation();ctFecha();},true);
+/* foco do diálogo: entra na aba ativa ao abrir, fica preso entre o sumário e a folha, volta para quem abriu ao fechar.
+   Setas ↑/↓ (e Home/End) andam pelas abas do sumário. */
+var CT_FOCO={on:false,de:null};
+function ctCaixas(){var c=[document.getElementById('ct-barra')],pd=document.getElementById('painel-dir'),cx=document.getElementById('cx');
+ if(pd&&pd.classList.contains('on')&&pd.classList.contains('central'))c.push(pd.querySelector('.pd-corpo'));
+ if(cx&&cx.classList.contains('on')&&cx.classList.contains('mf'))c.push(cx.querySelector('.mf-bx')||cx);return c.filter(Boolean);}
+function ctFocaveis(){var q='a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])',L=[];
+ ctCaixas().forEach(function(c){Array.prototype.forEach.call(c.querySelectorAll(q),function(el){if(el.offsetParent!==null||getComputedStyle(el).position==='fixed')L.push(el);});});return L;}
+function ctFoco(on){if(on===CT_FOCO.on)return;CT_FOCO.on=on;
+ if(on){var a=document.activeElement;CT_FOCO.de=a&&a!==document.body&&!(a.closest&&a.closest('#ct-barra'))?a:null;
+  setTimeout(function(){var b=document.querySelector('#ct-barra .ct-abas [aria-selected="true"]');if(b&&!ctCaixas().some(function(c){return c.contains(document.activeElement);}))b.focus({preventScroll:true});},30);}
+ else{var d=CT_FOCO.de;CT_FOCO.de=null;if(d&&document.contains(d)&&d.offsetParent!==null)try{d.focus({preventScroll:true});}catch(e){}}}
+document.addEventListener('keydown',function(e){if(!document.body.classList.contains('ct-on')||document.querySelector('dialog[open]'))return;
+ var t=e.target,tab=t.closest&&t.closest('#ct-barra .ct-abas [role="tab"]');
+ if(tab&&/^(ArrowDown|ArrowUp|Home|End)$/.test(e.key)){var L=Array.prototype.slice.call(tab.parentNode.querySelectorAll('[role="tab"]')),i=L.indexOf(tab);
+  i=e.key==='Home'?0:e.key==='End'?L.length-1:(i+(e.key==='ArrowDown'?1:-1)+L.length)%L.length;e.preventDefault();L[i].focus();L[i].click();
+  setTimeout(function(){var n=document.querySelector('#ct-barra [data-ct="'+L[i].getAttribute('data-ct')+'"]');if(n)n.focus();},60);return;}
+ if(e.key!=='Tab')return;var F=ctFocaveis();if(!F.length)return;var p=F.indexOf(document.activeElement);
+ /* a ordem é a do diálogo (sumário, depois a folha), não a do documento: o sumário fica no fim do <body> */
+ e.preventDefault();F[p<0?0:(p+(e.shiftKey?-1:1)+F.length)%F.length].focus();});
 /* o botão "templo completo" do operacional abre o templo do mesmo jeito */
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#modo-op [data-opsair]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();ctTemploAbre();},true);
-/* ======================= Moldura da central: o próprio templo do tema =======================
-   A moldura de todas as abas da central é o templo de verdade (#hero-box): frontão, pilares e a faixa da base
-   com semana, mês e diário de bordo, todos funcionando. Nada é copiado.
-   body.ct-on     central aberta: fundo escuro (#ct-fundo) e a .wrap vira folha fixa e centralizada, com zoom
-                  para o templo caber inteiro na altura da tela.
-   body.ct-templo Mural, Programação ou Rastreio (o 42 marca qual). Só o #hero-box fica na .wrap; a grade da
-                  Programação (.wrap>.tb) entra no miolo pelo 31/32, e o Rastreio (.wrap>.rt com a base #rt-base) é
-                  posto no miolo daqui (--ct-rx/ry/rw/rh/rb, em medidas da .wrap).
-   body.ct-painel Manual ou um dos seis painéis: da .wrap fica só o #hero-box, e a folha da aba cobre o miolo
-                  entre os pilares, do frontão até a faixa da base (--ct-x/y/w/h, medidos aqui).
-   A barra de abas (#ct-barra) fica no lugar da placa de navegação do frontão (que some na central),
-   com as cores da placa do tema (--placa-*, no 32). Camadas: fundo 328 · templo 329 · folha 331 · barra 333. */
-function ctAba(){var B=document.body;if(B.classList.contains('ct-templo'))return B.classList.contains('ct-rast')?'rast':BN_TELA==='prog'?'prog':'mural';
- var cx=document.getElementById('cx');if(cx&&cx.classList.contains('on')&&cx.classList.contains('mf'))return 'manual';
+/* ======================= Moldura da central: o templo do tema com abas laterais =======================
+   A moldura de todas as abas da central é o templo de verdade (#hero-box): frontão e pilares do tema. Nada é copiado.
+   body.ct-on     central aberta: fundo do tema (#ct-fundo) e a .wrap vira folha fixa ocupando a tela inteira
+                  (12 px de margem), com zoom só quando a tela é baixa.
+   body.ct-painel Manual ou um dos seis painéis: da .wrap fica só o #hero-box. O miolo entre os pilares
+                  (do pé do frontão ao pé dos pilares, que esticam até o fim da tela) é dividido em duas colunas:
+                  à esquerda o sumário com as abas verticais (#ct-barra .ct-lado, --ct-s*), à direita a folha da aba
+                  (--ct-x/y/w/h). No celular o sumário vira um trilho só de ícones.
+   #ct-barra é o diálogo (role=dialog): o sumário, o ↗ e o ✕. O foco entra na aba ativa ao abrir, fica preso entre
+   o sumário e a folha enquanto a central está aberta e volta para quem abriu ao fechar (42).
+   Não há relógio: ctMoldura roda quando algo muda (abrir/fechar painel, Manual, tamanho da tela ou do templo).
+   Camadas: fundo 328 · templo 329 · folha 331 · barra 333. */
+function ctAba(){var cx=document.getElementById('cx');if(cx&&cx.classList.contains('on')&&cx.classList.contains('mf'))return 'manual';
  try{var k=ctAtiva();return k&&CT_PD.indexOf(k)>=0?k:'';}catch(e){return '';}}
-var CT_PLACA=30;
 function ctPx(el,p,v){var t=Math.round(v*100)/100+'px';if(el.style.getPropertyValue(p)!==t)el.style.setProperty(p,t,'important');}
+function ctVar(el,p,v){var t=Math.round(v)+'px';if(el.style.getPropertyValue(p)!==t)el.style.setProperty(p,t);}
+function ctCel(){return innerWidth<=760;}
+/* sumário: título do templo do tema (o letreiro esquerdo do frontão) */
+function ctTitulo(hb){var t=hb&&hb.querySelector('.nf-txt-l');t=t&&t.textContent.trim();return t||'Templo';}
+function ctBarraMonta(){var br=document.getElementById('ct-barra');if(br)return br;
+ br=document.createElement('div');br.id='ct-barra';br.setAttribute('data-notr','');br.setAttribute('role','dialog');br.setAttribute('aria-modal','true');br.setAttribute('aria-labelledby','ct-tit');
+ br.innerHTML='<aside class="ct-lado"><header class="ct-cab"><small>Sumário</small><b id="ct-tit"></b></header>'+
+  '<nav class="ct-abas" role="tablist" aria-orientation="vertical" aria-label="Abas do templo"></nav>'+
+  '<div class="ct-rota"><small>No rodapé</small><nav class="ct-dia" aria-label="Navegação do dia"></nav></div>'+
+  '<footer class="ct-pe"><a class="ct-ab" target="_blank" rel="noopener" title="abrir este painel numa aba própria do navegador"><span aria-hidden="true">↗</span><em>aba própria</em></a><span class="ct-esc">Esc fecha</span></footer></aside>'+
+  '<button type="button" class="ct-tx" aria-label="fechar o templo">✕</button>';
+ document.body.appendChild(br);br.querySelector('.ct-tx').addEventListener('click',ctFecha);return br;}
+/* o pé dos pilares estica até o fim da tela: a altura do .bn-slot é calculada (só com a central aberta) */
+function ctSlotSolta(hb){var s=hb&&hb.querySelector('.bn-slot');if(s&&s._ct){s._ct=0;['height','min-height','max-height'].forEach(function(p){s.style.removeProperty(p);});['min-height','height'].forEach(function(p){hb.style.removeProperty(p);});}}
 function ctMoldura(){var at=ctAba(),B=document.body,on=!!at,w=document.querySelector('.wrap'),hb=document.getElementById('hero-box');
  if(!w||!hb)on=false;
- B.classList.toggle('ct-on',on);B.classList.toggle('ct-painel',on&&CT_TP.indexOf(at)<0);
+ B.classList.toggle('ct-on',on);B.classList.toggle('ct-painel',on);
  var fd=document.getElementById('ct-fundo'),br=document.getElementById('ct-barra');
- if(!on){if(fd)fd.hidden=true;if(br)br.hidden=true;if(w&&w._ctz){w._ctz=0;['zoom','left','top','width','height'].forEach(function(p){w.style.removeProperty(p);});}return;}
- if(!fd){fd=document.createElement('div');fd.id='ct-fundo';document.body.appendChild(fd);fd.addEventListener('click',ctFecha);}
- if(!br){br=document.createElement('div');br.id='ct-barra';br.setAttribute('data-notr','');br.innerHTML='<nav class="ct-abas" role="tablist"></nav><a class="ct-ab" target="_blank" rel="noopener" title="abrir este painel numa aba própria do navegador" aria-label="abrir numa aba própria">↗</a><button type="button" class="ct-tx" aria-label="fechar">✕</button>';document.body.appendChild(br);
-  br.querySelector('.ct-tx').addEventListener('click',ctFecha);}
- fd.hidden=false;br.hidden=false;
+ try{ctFoco(on);}catch(e){}
+ if(!on){if(fd)fd.hidden=true;if(br)br.hidden=true;ctSlotSolta(hb);if(w&&w._ctz){w._ctz=0;['zoom','left','top','width','height'].forEach(function(p){w.style.removeProperty(p);});}return;}
+ if(!fd){fd=document.createElement('div');fd.id='ct-fundo';fd.innerHTML='<i class="ct-f1"></i><i class="ct-f2"></i><i class="ct-f3"></i>';document.body.appendChild(fd);fd.addEventListener('click',ctFecha);}
+ br=ctBarraMonta();fd.hidden=false;br.hidden=false;
  var nav=br.querySelector('.ct-abas'),h=ctAbasHTML(at);if(nav._h!==h){nav.innerHTML=h;nav._h=h;}
- /* ↗: o painel aberto numa aba própria (42, ctLink); Mural e Programação ficam no templo */
- var ab=br.querySelector('.ct-ab');if(ab){var fora=CT_FORA.indexOf(at)>=0;ab.hidden=fora;if(!fora){var u=ctLink(at);if(ab.getAttribute('href')!==u){ab.setAttribute('href',u);ab.setAttribute('target','astro-'+at);}}}
- /* folha: mesma largura de sempre; zoom para o #hero-box inteiro caber na altura (as medidas da .wrap vão divididas pelo zoom) */
- var L=Math.max(16,innerWidth/2-620),W=innerWidth-2*L,H=innerHeight-28;if(innerWidth<=760){L=0;W=innerWidth;H=innerHeight;}
- var z=w.currentCSSZoom||1,hh=hb.getBoundingClientRect().height/z,k=Math.min(1,Math.max(.55,Math.floor(H/hh*100)/100));
+ var dia=br.querySelector('.ct-dia'),hd=ctDiaHTML();if(dia._h!==hd){dia.innerHTML=hd;dia._h=hd;}
+ var tt=br.querySelector('#ct-tit'),tx=ctTitulo(hb);if(tt.textContent!==tx)tt.textContent=tx;
+ /* ↗: o painel aberto numa aba própria (42, ctLink) */
+ var ab=br.querySelector('.ct-ab');if(ab){var u=ctLink(at);if(ab.getAttribute('href')!==u){ab.setAttribute('href',u);ab.setAttribute('target','astro-'+at);}}
+ /* folha: a tela inteira; zoom só quando a tela é baixa (o frontão não come o miolo) */
+ var cel=ctCel(),M=cel?0:12,L=M,W=innerWidth-2*M,H=innerHeight-2*M;
+ var k=cel?1:Math.min(1,Math.max(.62,Math.floor(innerHeight/960*100)/100));
  if(Math.abs(k-(w._ctz||0))>.004){w._ctz=k;w.style.setProperty('zoom',String(k),'important');}
- /* papel do templo só do frontão para baixo: em volta do telhado aparece o fundo escuro */
- var fr=(hb.querySelector('.neo-frontao')||hb).getBoundingClientRect(),wr=w.getBoundingClientRect(),ft=Math.round((fr.bottom-wr.top)/k+w.scrollTop-4)+'px';
- /* o papel termina no pé da faixa da base */
- var rdb=hb.querySelector('.bn-rod'),fb=rdb&&rdb.offsetParent?Math.round((rdb.getBoundingClientRect().bottom-wr.top)/k+w.scrollTop)+'px':'100000px';
- if(w.style.getPropertyValue('--ct-fb')!==fb)w.style.setProperty('--ct-fb',fb);
+ ctPx(w,'left',L/k);ctPx(w,'top',M/k);ctPx(w,'width',W/k);ctPx(w,'height',H/k);
+ var z=w.currentCSSZoom||k,wr=w.getBoundingClientRect(),fr=(hb.querySelector('.neo-frontao')||hb).getBoundingClientRect();
+ /* pilares até o pé da tela */
+ var sl=hb.querySelector('.bn-slot');
+ if(sl){var sr=sl.getBoundingClientRect(),alvo=(wr.top+H-sr.top)/z-(cel?0:4),atual=sr.height/z;
+  if(alvo>120&&Math.abs(alvo-atual)>1){sl._ct=1;sl.style.setProperty('height',Math.round(alvo)+'px','important');sl.style.setProperty('min-height','0','important');sl.style.setProperty('max-height','none','important');
+   hb.style.setProperty('min-height','0','important');hb.style.setProperty('height','auto','important');}}
+ /* papel do templo só do frontão para baixo: em volta do telhado aparece o fundo do tema */
+ var ft=Math.round((fr.bottom-wr.top)/z+w.scrollTop-4)+'px';
  if(w.style.getPropertyValue('--ct-ft')!==ft)w.style.setProperty('--ct-ft',ft);
  if(!w._ctp){var bg=getComputedStyle(document.body).backgroundColor;w._ctp=(!bg||/rgba\(0, 0, 0, 0\)/.test(bg))?'#f4ead2':bg;w.style.setProperty('--ct-papel',w._ctp);}
- ctPx(w,'left',L/k);ctPx(w,'top',(innerWidth<=760?0:14)/k);ctPx(w,'width',W/k);ctPx(w,'height',H/k);
- /* a distância da placa ao pé do frontão fica guardada: com um painel aberto, a placa sai do frontão (vai para o topo do painel, no 30) */
- var pl=hb.querySelector('.nf2>.pd-pilula'),nr=nav.getBoundingClientRect(),zz=hb.currentCSSZoom||1;
- if(pl){var pr=pl.getBoundingClientRect();if(pr.height)CT_PLACA=(pr.top+pr.height/2-fr.bottom)/zz;}
- var cy=Math.max(fr.bottom+CT_PLACA*zz,(innerWidth<=760?6:14)+nr.height/2);
- br.style.setProperty('--ct-by',Math.round(cy)+'px');br.style.setProperty('--ct-L',L+'px');
- /* miolo entre os pilares: do pé da barra até o topo da faixa da base */
- var vx=hb.querySelector('.vx-hero')||hb,vr=vx.getBoundingClientRect(),rd=hb.querySelector('.bn-rod'),rr=rd&&rd.offsetParent?rd.getBoundingClientRect():null;
- var y=Math.max(vr.top,cy+nr.height/2+8),y2=rr?rr.top-8:vr.bottom,R=document.documentElement.style;
- R.setProperty('--ct-x',Math.round(vr.left)+'px');R.setProperty('--ct-w',Math.round(vr.width)+'px');R.setProperty('--ct-y',Math.round(y)+'px');R.setProperty('--ct-h',Math.max(120,Math.round(y2-y))+'px');
- /* Rastreio no miolo, com a base de hábito semanal (#rt-base) no pé; medidas na escala da .wrap */
- if(at==='rast'){var rb=document.getElementById('rt-base'),rbh=rb?rb.offsetHeight+10:0;
-  [['--ct-rx',(vr.left-wr.left)/k],['--ct-ry',(y-wr.top)/k],['--ct-rw',vr.width/k],['--ct-rh',(y2-y)/k-rbh],['--ct-rb',(y2-wr.top)/k-rbh+10]].forEach(function(v){var t=Math.round(v[1])+'px';if(w.style.getPropertyValue(v[0])!==t)w.style.setProperty(v[0],t);});}}
-setInterval(function(){try{ctMoldura();}catch(e){}},250);
-window.addEventListener('resize',function(){try{ctMoldura();}catch(e){}});
+ br.style.setProperty('--ct-L',L+'px');
+ /* miolo entre os pilares: do pé do frontão até o pé dos pilares; sumário à esquerda e folha à direita (no celular, por cima dos pilares) */
+ var vx=hb.querySelector('.vx-hero')||hb,vr=vx.getBoundingClientRect(),sr2=sl?sl.getBoundingClientRect():vr;
+ var gap=cel?6:12,x=cel?sr2.left+4:vr.left,xw=cel?sr2.width-8:vr.width,y=Math.max(fr.bottom+gap,sr2.top+gap),y2=Math.min(innerHeight-M,sr2.bottom)-gap;
+ var S=cel?52:Math.max(196,Math.min(248,Math.round(xw*.2))),R=document.documentElement;
+ ctVar(R,'--ct-sx',x);ctVar(R,'--ct-sy',y);ctVar(R,'--ct-sw',S);ctVar(R,'--ct-sh',Math.max(120,y2-y));
+ ctVar(R,'--ct-x',x+S+gap);ctVar(R,'--ct-w',xw-S-gap);ctVar(R,'--ct-y',y);ctVar(R,'--ct-h',Math.max(120,y2-y));
+ ctVar(R,'--ct-fy',fr.top);ctVar(R,'--ct-fr',Math.max(8,innerWidth-(wr.left+wr.width)+16));}
+/* repinta só quando algo muda (no lugar do antigo relógio de 250 ms) */
+var ctPend=0;function ctAgenda(){if(ctPend)return;ctPend=requestAnimationFrame(function(){ctPend=0;try{ctMoldura();}catch(e){}});}
+window.addEventListener('resize',ctAgenda);
+(function(){var obs=window.MutationObserver?new MutationObserver(ctAgenda):null,ro=window.ResizeObserver?new ResizeObserver(function(){if(document.body.classList.contains('ct-on'))ctAgenda();}):null,vistos=[];
+ function liga(){['cx','painel-dir','hero-box'].forEach(function(id){var el=document.getElementById(id);if(!el||vistos.indexOf(el)>=0)return;vistos.push(el);
+  if(obs&&id!=='hero-box')obs.observe(el,{attributes:true,attributeFilter:['class']});if(ro&&id==='hero-box')ro.observe(el);});}
+ if(window.MutationObserver)new MutationObserver(liga).observe(document.body,{childList:true});
+ liga();setTimeout(liga,1500);})();
 /* ======================= Posto: placar do campista no topo, Píthos sob chamada e NPC ao lado =======================
    Topo (opHudHTML, chamado pelo opTopR do 22): emblema do tema (abre o seletor de tema, tmMenu no 30, pelo [data-tmenu]
    do 31), nível e XP (gmXP/gmNivel, 06), dracmas (drSaldo, 20; abre a loja), sequência de dias e claro/escuro (#b-tema).

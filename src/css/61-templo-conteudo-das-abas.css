@@ -1,0 +1,22 @@
+/* ======================= Templo com abas laterais: o conteúdo de cada aba no novo formato (moldura no 31) =======================
+   Com o sumário à esquerda, a folha ganha a altura toda do miolo. O nome da aba já está no sumário, então o cabeçalho de
+   cada painel fica baixo e o espaço vai para o conteúdo. */
+/* sem o vão do antigo topo (pd-top com as abas e o ✕, que não aparece na central) */
+html body.ct-painel #painel-dir.pd.on.central .pd-corpo{padding:14px 20px 28px!important;scrollbar-width:thin;scrollbar-gutter:stable}
+html body.ct-painel #cx.mf .mf-bx{padding:14px 20px 24px!important;overflow:auto!important;scrollbar-width:thin}
+/* cabeçalho de cada painel: uma faixa baixa */
+html body.ct-painel #painel-dir.central .pd-cab{padding:30px 32px 20px!important;min-height:0!important}
+html body.ct-painel #painel-dir.central .pd-cab .pd-medal{width:46px!important;height:46px!important}
+html body.ct-painel #painel-dir.central .pd-cab .pd-medal svg{width:24px;height:24px}
+html body.ct-painel #painel-dir.central .pd-cab h2{font-size:25px!important;line-height:1.1!important;margin:2px 0 0!important}
+html body.ct-painel #painel-dir.central .pd-cab .pd-marca{transform:scale(.6);transform-origin:right center;opacity:.55;top:50%!important;bottom:auto!important;margin-top:-59px!important}
+/* Instruções: a gravura da Decodificação vira uma faixa baixa, e o painel de trabalho sobe */
+html body.ct-painel #painel-dir.central #fr-fx.fr.faixa{height:170px!important;min-height:0!important;max-height:170px!important;overflow:hidden!important}
+html body.ct-painel #painel-dir.central #fr-fx.fr.faixa img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 35%!important}
+/* celular: folha com respiro menor e cabeçalho em coluna */
+@media (max-width:760px){
+ html body.ct-painel #painel-dir.pd.on.central .pd-corpo{padding:10px 10px 24px!important}
+ html body.ct-painel #cx.mf .mf-bx{padding:10px!important}
+ html body.ct-painel #painel-dir.central .pd-cab{padding:28px 16px 16px!important}
+ html body.ct-painel #painel-dir.central .pd-cab h2{font-size:21px!important}
+ html body.ct-painel #painel-dir.central .pd-cab .pd-marca{display:none!important}}
