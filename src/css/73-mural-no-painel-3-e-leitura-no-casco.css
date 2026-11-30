@@ -45,3 +45,5 @@ html body.tv.op-on #rod-apps #rod-reg .cr-p.cr-pal{--esc:url("img/acampamento/dk
 html body.eg.op-on #rod-apps #rod-reg .cr-p.cr-ler{--selo:url("img/acampamento/ra-selo-03.svg?v=1")}
 html body.eg.op-on #rod-apps #rod-reg .cr-p.cr-pal{--selo:url("img/acampamento/ra-selo-05.svg?v=1")}
 html body.eg.op-on #rod-apps #rod-reg .cr-p.cr-hab{--selo:url("img/acampamento/ra-selo-08.svg?v=1")}
+/* as fotos do mural não passam da borda do cartão (no nórdico elas saíam pela direita, por cima do casco) */
+#modo-op .op-estudo #pz-ini.p3-mural{overflow:hidden}

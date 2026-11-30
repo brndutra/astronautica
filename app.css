@@ -9547,6 +9547,16 @@ html body.tv.op-on #rod-apps #rod-reg .cr-p.cr-pal{--esc:url("img/acampamento/dk
 html body.eg.op-on #rod-apps #rod-reg .cr-p.cr-ler{--selo:url("img/acampamento/ra-selo-03.svg?v=1")}
 html body.eg.op-on #rod-apps #rod-reg .cr-p.cr-pal{--selo:url("img/acampamento/ra-selo-05.svg?v=1")}
 html body.eg.op-on #rod-apps #rod-reg .cr-p.cr-hab{--selo:url("img/acampamento/ra-selo-08.svg?v=1")}
+/* as fotos do mural não passam da borda do cartão (no nórdico elas saíam pela direita, por cima do casco) */
+#modo-op .op-estudo #pz-ini.p3-mural{overflow:hidden}
+/* ======================= Modo noturno: o botão de voltar ao claro fica visível (2026-11-30) =======================
+   O modo noturno é um filtro de inversão sobre a página inteira (24). No Posto, o único botão de tema que ficou no
+   cabeçalho (o .oh-luz da faixa do nível, 44) virava um sol cinza-escuro sobre fundo escuro, quase invisível, e o
+   usuário não achava como sair do modo noturno. Aqui o botão desfaz o filtro e aparece como um sol dourado. */
+html.noite #modo-op .op-hud .oh-luz{filter:invert(1) hue-rotate(180deg)!important;color:#b5761a!important;background:#fff4d6!important;
+ border-radius:0 999px 999px 0;box-shadow:inset 0 0 0 1px rgba(181,118,26,.45)}
+html.noite #modo-op .op-hud .oh-luz svg{width:18px;height:18px;stroke-width:2}
+html.noite #modo-op .op-hud .oh-luz:hover{background:#ffe7a8!important}
 /* ================= Cabeçalho limpo (80) e correções do rodapé publicadas em 2026-11-30 ================= */
 /* Cheguei e áreas saem do cabeçalho; o cronômetro das áreas está no Instrumento de Bordo */
 html body #modo-op>.op-top>.op-areas{display:none!important}
