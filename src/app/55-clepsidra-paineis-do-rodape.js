@@ -3,7 +3,8 @@
 var CI_TICK=[];
 (function(){
 var tab='plano',day=null,open=false,root=null,origin=null;
-var tabs=[['plano','Plano de Navegação'],['prog','Programação'],['rast','Rastreio']];
+/* o Plano de Navegação virou o Rastreio: Clepsidra de 24h + grade mensal e hábitos semanais (68 + css 64); a aba Rastreio antiga cai aqui */
+var tabs=[['plano','Rastreio'],['prog','Programação']];
 
 var allowed=function(k){return tabs.some(function(t){return t[0]===k;});};
 var originalVai=ctVai, originalAbre=ctTemploAbre;
@@ -21,10 +22,10 @@ function renderMission(){var box=document.getElementById('ci-mission'),panel=doc
  box.hidden=false;updateHTML(box,h);}
 function view(k){if(!allowed(k))k='plano';tab=k;open=true;try{ctFecha();}catch(e){}document.body.classList.add('ci-open');document.body.dataset.ciTab=k;try{pzHero();}catch(e){}
 try{bnTelaSet(k==='prog'?'prog':'visao');}catch(e){}
-try{if(k==='prog')tbkPinta();if(k==='rast')pinta();}catch(e){}refresh();}
+try{if(k==='prog')tbkPinta();if(k==='rast'||k==='plano')pinta();}catch(e){}refresh();}
 function close(){open=false;document.body.classList.remove('ci-open');delete document.body.dataset.ciTab;try{pzHero();}catch(e){}try{bnTelaSet('visao');}catch(e){}refresh();}
-ctVai=function(k){if(k==='mural')k='plano';if(allowed(k)){view(k);return;}if(open)close();return originalVai.apply(this,arguments);};
-ctTemploAbre=function(k){if(k==='mural')k='plano';if(allowed(k))return view(k);return originalAbre.apply(this,arguments);};
+ctVai=function(k){if(k==='mural'||k==='rast')k='plano';if(allowed(k)){view(k);return;}if(open)close();return originalVai.apply(this,arguments);};
+ctTemploAbre=function(k){if(k==='mural'||k==='rast')k='plano';if(allowed(k))return view(k);return originalAbre.apply(this,arguments);};
 function areaHTML(){var A=arD(),d=hoje(),D=A.d[d]||{},a=A.at;return '<div class="ci-area-buttons"><button type="button" data-ci-arrive>'+esc(D.ch?'Chegada '+D.ch:'Cheguei ao Gabinete')+'</button>'+AREAS_V.map(function(x){return '<button type="button" data-ci-area="'+x[0]+'" aria-pressed="'+!!(a&&a.a===x[0])+'" style="--area:'+x[2]+'">'+esc(x[1])+(a&&a.a===x[0]?' · '+arRel(Date.now()-a.i):'')+'</button>';}).join('')+'</div>';}
 function history(d){var b=bounds(d),t=arSoma(b[0],b[1]);return '<div class="ci-date"><button type="button" data-ci-day="-1">‹</button><input type="date" data-ci-date max="'+hoje()+'" value="'+d+'"><button type="button" data-ci-day="1" '+(d>=hoje()?'disabled':'')+'>›</button></div><div class="ci-totals">'+AREAS_V.map(function(a){return '<span style="border-color:'+a[2]+'">'+esc(a[1])+' <b>'+arHM(t[a[0]]||0)+'</b></span>';}).join('')+'</div><div class="ci-history">'+blocks(d).map(function(x){return '<div>'+clHM(minute(x.i,b))+'–'+clHM(minute(x.f,b))+' · '+esc(arArea(x.a)[1])+' · '+arHM(x.f-x.i)+' '+clTemaBadge(x.tema||'legado')+'</div>';}).join('')+'</div>';}
 arPara=function(){var A=arD();if(!A.at)return;var f=Date.now();if(f>A.at.i)A.seg.push({a:A.at.a,i:A.at.i,f:f,tema:A.at.tema||'legado'});A.at=null;};
