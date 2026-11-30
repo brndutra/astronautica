@@ -7146,35 +7146,34 @@ body.eg #lm-clep .cl-card,body.tv #lm-clep .cl-card{--cl-accent:#e8bd70;--cl-lin
 /* expandir/recolher como ícone (seta) */
 #rod-apps #argo-mar .lm-ctl .lm-ico{display:grid!important;place-items:center;width:30px!important;height:28px;padding:0!important}
 #rod-apps #argo-mar .lm-ctl .lm-ico svg{width:16px;height:16px}
-/* ===== Ficha do Personagem e Diário de Bordo separados (src/app/54-ficha-e-diario-separados.js) ===== */
-/* um não aponta mais para o outro */
-#fo .fo-ac button[data-fodiario],#lv .lv-topo .lv-fo-bt{display:none!important}
-/* o livro só tem as fitas do diário */
-#lv .lv-fita:is([data-lvsec="Diário"],[data-lvsec="Dossiê"],[data-lvsec="Bestiário"],[data-lvsec="Profecia"],[data-lvsec="Reinos"]){display:none!important}
+/* ===== Ficha do Personagem e Diário de Bordo: áreas independentes ===== */
+/* A Ficha é o folheto; o livro fica reservado aos registros cifrados. */
+#fo .fo-ac button[data-fodiario],
+#lv .lv-topo .lv-fo-bt{display:none!important}
 
-/* nome do diário no topo do livro */
+/* O livro não oferece seções que agora pertencem à Ficha. */
+#lv .lv-fita:is(
+ [data-lvsec="Diário"],
+ [data-lvsec="Dossiê"],
+ [data-lvsec="Bestiário"],
+ [data-lvsec="Profecia"],
+ [data-lvsec="Reinos"]
+){display:none!important}
+
+/* Nome do diário no topo do livro. */
 #lv .lv-topo .lv-nome{display:flex;flex-direction:column;gap:1px;margin-right:auto;padding:0 4px;line-height:1.1;color:#f3e6c8}
 #lv .lv-topo .lv-nome small{font:700 9px var(--mono,monospace);letter-spacing:.18em;text-transform:uppercase;color:#c9a45a}
 #lv .lv-topo .lv-nome b{font:400 22px "IM Fell English",Georgia,serif;letter-spacing:.02em}
 
-/* aba Dossiê do folheto */
-#fo .fo-dossie[hidden]{display:none!important}
-#fo .fo-dossie{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
-#fo .fo-dsub{display:flex;flex-wrap:wrap;gap:6px;padding:12px 22px 0}
-#fo .fo-dsub button{width:auto!important;margin:0!important;padding:5px 13px!important;border:1px solid var(--fo-linha)!important;border-radius:999px!important;background:transparent!important;color:var(--fo-tinta)!important;font:600 12.5px Georgia,serif!important;cursor:pointer;box-shadow:none!important}
-#fo .fo-dsub button[hidden]{display:none!important}
-#fo .fo-dsub button[aria-selected="true"]{border-color:var(--fo-ac)!important;background:var(--fo-ac)!important;color:#fbf3df!important}
-#fo .fo-dsub button:not([aria-selected="true"]):hover{background:rgba(120,85,45,.1)!important}
-#fo .fo-dsfolhas{flex:1;min-height:0;overflow-y:auto;padding:4px 22px 22px}
-html body #fo .fo-dsfolhas>.lv-folha{display:none!important}
-html body #fo .fo-dsfolhas>.lv-folha.fd-on{display:block!important;background:transparent!important;box-shadow:none!important;padding:8px 0 0!important;max-height:none!important;overflow:visible!important}
-#fo .fo-dsfolhas>.lv-folha>.lv-num,#fo .fo-dsfolhas>.lv-folha .lv-cap{display:none!important}
+/* Compatibilidade visual: nenhuma moldura, subaba ou painel antigo do Dossiê permanece. */
+#fo .fo-dossie,
+#fo .fo-dsub,
+#fo .fo-dsfolhas,
+#fo .fo-abas [data-foaba="dossie"]{display:none!important}
 
-@media (max-width:880px){
- #fo .fo-dsub{flex-wrap:nowrap;overflow-x:auto;padding:10px 12px 0}
- #fo .fo-dsub button{flex:none}
- #fo .fo-dsfolhas{padding:4px 12px 16px}
- #lv .lv-topo .lv-nome b{font-size:18px}}
+@media(max-width:880px){
+ #lv .lv-topo .lv-nome b{font-size:18px}
+}
 /* ================= Painelzinho do Dia (54): cabeçalho fixo com Anotar, abas Inicial, Agenda do Dia e Registros ================= */
 /* só aberto (body.op-pithos): fechado, vale o display:none das colunas do Posto (32) */
 body.op-pithos #modo-op>.op-lat-d.pz{display:flex;flex-direction:column;overflow:hidden}
@@ -8482,70 +8481,96 @@ html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep>#ci-habitos-dia{border-t
  html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep>#ci-rotina{margin:6px 0 10px!important}
  html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep>#ci-mission-panel #ci-mission .ci-m-prio{grid-template-columns:1fr}
 }
-/* ===== Ficha única: conteúdo do antigo Dossiê incorporado às seis páginas do folheto ===== */
-#fo .fo-dossie,
-#fo .fo-dsub,
-#fo .fo-dsfolhas,
-#fo .fo-abas [data-foaba="dossie"]{display:none!important}
+/* ===== Conteúdo do antigo Dossiê integrado às páginas da Ficha ===== */
+/* Todos os blocos preservam seus IDs e controles; só mudam de lugar e hierarquia. */
+#fo .fi-dossie-integrado{
+ box-sizing:border-box!important;min-width:0!important;max-width:100%!important;
+ margin:12px 0!important;overflow-wrap:anywhere;
+}
+#fo .fi-dossie-integrado :is(div,section,article,aside,table,form,fieldset,ul,ol,li){box-sizing:border-box;min-width:0;max-width:100%}
+#fo .fi-dossie-integrado :is(input,textarea,select){box-sizing:border-box;max-width:100%;min-width:0}
+#fo .fi-dossie-integrado :is(h2.sec),
+#fo h2.sec.fi-dossie-integrado{
+ margin:14px 0 9px!important;padding:0 0 6px!important;
+ border:0!important;border-bottom:1px solid var(--fo-linha,rgba(120,85,45,.38))!important;
+ background:transparent!important;box-shadow:none!important;
+ font:400 19px/1.2 Georgia,serif!important;letter-spacing:0!important;
+ color:var(--fo-ac,#9a4a30)!important;text-transform:none!important;
+}
+#fo .fi-dossie-integrado :is(h2.sec) span,
+#fo h2.sec.fi-dossie-integrado span{
+ margin-left:7px!important;font:italic 11px/1.3 Georgia,serif!important;
+ letter-spacing:0!important;text-transform:none!important;color:#8a6f55!important;
+}
+#fo .fi-dossie-integrado :is(p,li,dd,dt,label){overflow-wrap:anywhere}
+#fo .fi-dossie-integrado :is(.card,.monitor,.narr,.band,.eco,.diag,.krypt){
+ max-width:100%!important;min-width:0!important;
+}
+#fo .fi-dossie-integrado.band,
+#fo .fi-dossie-integrado .band{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;
+}
+#fo .fi-dossie-integrado .tiles,
+#fo .fi-dossie-integrado.tiles{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;
+}
+#fo .fi-dossie-integrado .tile{min-width:0!important}
+#fo .fi-dossie-integrado .eco,
+#fo .fi-dossie-integrado .diag{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+#fo .fi-dossie-integrado .log,
+#fo .fi-dossie-integrado.log{max-height:230px!important;overflow:auto!important;overscroll-behavior:contain}
+#fo .fi-dossie-integrado :is(button){max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#fo .fi-dossie-integrado :is(.frm,.acts,.op3,.two){grid-template-columns:minmax(0,1fr)!important}
 
-#fo .fi-integrado[hidden]{display:none!important}
-#fo .fi-integrado{
-  display:block!important;position:relative!important;inset:auto!important;
-  width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;
-  max-height:none!important;overflow:visible!important;opacity:1!important;transform:none!important;
-  margin:12px 0 0!important;padding:14px 20px 18px!important;
-  border:0!important;border-top:1px solid var(--fo-linha,rgba(120,85,45,.38))!important;
-  border-radius:0!important;background:transparent!important;box-shadow:none!important;
+/* Poderes: deixa de ser uma janela modal do Arsenal e passa a ser uma seção permanente de Dons. */
+#fo #h-sec.fichap,
+#fo #h-sec.fichap.on{
+ display:block!important;position:relative!important;inset:auto!important;z-index:auto!important;
+ width:auto!important;height:auto!important;min-width:0!important;max-width:100%!important;
+ max-height:none!important;overflow:visible!important;transform:none!important;
+ margin:14px 0 0!important;padding:12px 0 0!important;
+ border:0!important;border-top:1px solid var(--fo-linha,rgba(120,85,45,.38))!important;
+ border-radius:0!important;background:transparent!important;box-shadow:none!important;
 }
-#fo .fi-integrado>.lv-cab{
-  display:block!important;position:static!important;margin:0 0 10px!important;
-  padding:0 0 7px!important;border:0!important;border-bottom:1px solid var(--fo-linha,rgba(120,85,45,.38))!important;
-  background:transparent!important;
+#fo #h-sec .fpcab{
+ position:static!important;top:auto!important;z-index:auto!important;
+ display:flex!important;align-items:baseline!important;flex-wrap:wrap!important;gap:6px 10px!important;
+ margin:0 0 10px!important;padding:0 0 8px!important;
+ border:0!important;border-bottom:1px solid var(--fo-linha,rgba(120,85,45,.38))!important;
+ background:transparent!important;
 }
-#fo .fi-integrado>.lv-cab .lv-cap,
-#fo .fi-integrado>.lv-num{display:none!important}
-#fo .fi-integrado>.lv-cab .lv-t{
-  display:block!important;font:700 13px/1.25 Georgia,serif!important;
-  letter-spacing:.06em!important;text-transform:uppercase!important;color:var(--fo-ac)!important;
-}
-#fo .fi-integrado>.lv-corpo{display:block!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:0!important}
-#fo .fi-integrado>.lv-corpo>*{max-width:100%;box-sizing:border-box}
-#fo .fi-integrado .lv-corpo h2.sec{margin-top:14px!important}
-#fo .fi-integrado .lv-corpo .card{max-width:100%;box-sizing:border-box}
+#fo #h-sec .fpcab .k9{color:var(--fo-ac)!important}
+#fo #h-sec .fpcab .fpsub{color:#8a6f55!important}
+#fo #h-sec .fpcab .fpx{display:none!important}
+#fo #h-sec .fpbloco{margin:10px 0!important}
+#fo #h-sec .fpbloco .card{max-width:100%!important}
+#fo #h-sec .band{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
 
-/* As páginas estreitas do folheto reorganizam os antigos painéis largos em coluna. */
-#fo .fi-integrado-dos-id .ident{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
-#fo .fi-integrado-dos-id .retcol{max-width:230px;margin:0 auto}
-#fo .fi-integrado-dos-painel .band{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
-#fo .fi-integrado-dos-painel .tiles{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
-#fo .fi-integrado-dos-painel .tile{min-width:0!important}
-#fo .fi-integrado-dos-diag .eco{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
-#fo .fi-integrado-bestiario .bt{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
-#fo .fi-integrado-bestiario .bt-g{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
-#fo .fi-integrado-bestiario .bt-c{min-width:0!important;min-height:82px!important}
-#fo .fi-integrado-bestiario .bt-reg li{grid-template-columns:32px minmax(0,1fr) auto!important;gap:5px!important}
+/* Atributos + Fogo interno: painel único, sem duplicar navegação. */
+#fo #h-painel.fi-dossie-integrado{margin-top:16px!important}
+#fo .fi-dossie-integrado .pomo,
+#fo .fi-dossie-integrado .prog,
+#fo .fi-dossie-integrado .band>*{min-width:0!important;max-width:100%!important}
 
-/* Poderes e derivados deixam de abrir como janela sobreposta: expandem dentro da página Dons. */
-#fo #h-sec.fi-detalhe-dons.on{
-  position:relative!important;inset:auto!important;z-index:auto!important;
-  width:auto!important;height:auto!important;max-height:none!important;overflow:visible!important;
-  margin:14px 0 0!important;padding:12px 0 0!important;
-  border:0!important;border-top:1px solid var(--fo-linha,rgba(120,85,45,.38))!important;
-  border-radius:0!important;background:transparent!important;box-shadow:none!important;
-}
-#fo #h-sec.fi-detalhe-dons.on .fpcab{
-  position:static!important;top:auto!important;z-index:auto!important;
-  margin:0 0 10px!important;padding:0 0 8px!important;
-  border:0!important;border-bottom:1px solid var(--fo-linha,rgba(120,85,45,.38))!important;
-  background:transparent!important;
-}
-#fo #h-sec.fi-detalhe-dons.on .fpcab .k9{color:var(--fo-ac)!important}
-#fo #h-sec.fi-detalhe-dons.on .fpx{width:auto!important;margin-left:auto!important}
+/* Falha, matriz, missão + Ponto fraco + vulnerabilidade + Bestiário. */
+#fo #h-lim.fi-dossie-integrado,
+#fo #h-diag.fi-dossie-integrado{margin-top:16px!important}
+#fo #fi-bestiario{margin-top:18px!important;padding-top:12px!important;border-top:1px solid var(--fo-linha,rgba(120,85,45,.38))!important}
+#fo #fi-bestiario>h2{margin-top:0!important}
+#fo #fi-bestiario .bt{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+#fo #fi-bestiario .bt-col{min-width:0!important}
+#fo #fi-bestiario .bt-g{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+#fo #fi-bestiario .bt-c{min-width:0!important;height:76px!important;padding:6px!important}
+#fo #fi-bestiario .bt-reg li{grid-template-columns:34px minmax(0,1fr) auto!important;gap:6px!important}
+#fo #fi-bestiario .bt-det{min-width:0!important;overflow-wrap:anywhere}
 
 @media(max-width:880px){
-  #fo .fi-integrado{margin-top:8px!important;padding:12px 14px 16px!important}
-  #fo .fi-integrado-dos-painel .tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  #fo .fi-integrado-bestiario .bt-g{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #fo .fi-dossie-integrado{margin:9px 0!important}
+ #fo .fi-dossie-integrado .tiles,
+ #fo .fi-dossie-integrado.tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #fo #fi-bestiario .bt-g{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #fo #fi-bestiario .bt-reg li{grid-template-columns:30px minmax(0,1fr)!important}
+ #fo #fi-bestiario .bt-reg li small:last-child{grid-column:2}
 }
 /* base do cartão presa embaixo, por cima do conteúdo que rola (63) */
 html body:not(.tv).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok>.fb-rodape{display:block;position:sticky;bottom:0;z-index:6;flex:none;align-self:stretch;
