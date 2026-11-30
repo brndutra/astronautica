@@ -108,6 +108,7 @@ function fiNumerologiaHTML(){if(!fiSt())return null;
 }
 
 /* ---------- Vocação: conteúdo do Mapa Profissional Personare ---------- */
+/* O relatório especifica o regente da Casa 2 na Casa 11 e em Aquário; não atribui aqui um planeta regente nominal. */
 function fiVocacaoHTML(){var st=fiSt();if(!st)return null;var V=(st.vocacao=st.vocacao||{});var vc=function(rot,k,d){return fiCampo(rot,'data-frvoc="'+k+'"',V[k]||d);};
  var d1=fiSec('Dados do mapa profissional','<div class="fr-linhas">'+
   vc('Nascimento','birth','20/12/2000')+
