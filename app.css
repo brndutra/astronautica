@@ -8305,3 +8305,13 @@ html body.op-on #argo-mar .lm-ol .rg-li.agora>i{visibility:hidden}
  html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep>:is(.ci-linha-detalhe,#ci-rotina,#ci-mission-panel,#ci-habitos-dia){overflow:visible!important;height:auto!important}
  html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep>.ci-linha-detalhe>.cl-card{overflow-x:auto!important;overflow-y:visible!important}
 }
+
+/* ---------- Botão de expandir dentro do quadro da Vigia: o mar fica mais compacto na largura ---------- */
+@media(min-width:1001px){html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar{grid-template-columns:minmax(118px,.62fr) minmax(0,6fr) minmax(150px,.72fr)!important;padding-left:2.2%!important;padding-right:2.2%!important;column-gap:10px!important}}
+html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar>.rg-box.rg-vigia{align-self:center!important;position:relative!important;padding-right:42px!important}
+#rod-apps #argo-mar .lm-ctl.lm-ctl-vigia{position:absolute;top:50%;right:6px;transform:translateY(-50%);z-index:7;display:flex}
+#rod-apps #argo-mar .lm-ctl.lm-ctl-cel{display:none}
+@media(max-width:1000px){
+ #rod-apps #argo-mar .lm-ctl.lm-ctl-cel{display:flex}
+ #rod-apps #argo-mar .lm-ctl.lm-ctl-vigia{display:none}
+}

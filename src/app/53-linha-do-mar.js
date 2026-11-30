@@ -34,8 +34,8 @@ function lmRail(){var a=opMin(),X=lmDados(),h='';
  h+=X.D.filter(function(x){return x.m>=0&&x.m<=1440;}).map(function(x){return '<b class="lm-pt lm-pt-'+x.k+'" style="left:'+lmPct(x.m)+'%" data-lm="'+esc(x.tip)+'" title="'+esc(x.tip)+'"></b>';}).join('');
  var lbl=X.P.length+' blocos · '+X.E.length+' compromissos · '+X.R.length+' períodos registrados · '+X.D.length+' pontos';
  return '<div class="lm-rail" role="img" aria-label="Linha do dia: '+esc(lbl)+'">'+h+'</div><i class="lm-agora" style="left:'+lmPct(a)+'%"></i>';}
-function lmCtl(){var r=document.getElementById('rod-apps'),on=window.lmPainelAtivo?window.lmPainelAtivo():!!(r&&r.classList.contains('aberto'));
- return '<div class="lm-ctl">'+
+function lmCtl(onde){var r=document.getElementById('rod-apps'),on=window.lmPainelAtivo?window.lmPainelAtivo():!!(r&&r.classList.contains('aberto'));
+ return '<div class="lm-ctl'+(onde?' lm-ctl-'+onde:'')+'">'+
   '<button type="button" class="lm-ico" data-lm-exp aria-controls="ci-tabs" aria-expanded="'+on+'" aria-label="'+(on?'Recolher a Clepsidra':'Expandir a Clepsidra')+'" title="'+(on?'Recolher a Clepsidra':'Expandir a Clepsidra')+'">'+
   '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+(on?'M6 9l6 6 6-6':'M6 15l6-6 6 6')+'"/></svg></button></div>';}
 /* Mesmo conteúdo do 30, com oito fases e a linha por cima */
@@ -47,8 +47,8 @@ argoMarGR=function(){var hj=hoje(),tb=S.tb||{},a=opMin(),p=Math.max(0,Math.min(1
  var q=px?Math.max(0,px.m-a):0,em=px?(q>=60?Math.floor(q/60)+'h'+String(q%60).padStart(2,'0'):q+' min'):'';
  return '<div class="rg-box"><span class="rg-med"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 19c3-1 4-4 6-7s4-5 8-6"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="6" r="1.6"/></svg></span><span><b>Rota da travessia</b><small>'+Math.round(p)+'% do dia · resta '+Math.round(100-p)+'%</small></span></div>'+
   '<div class="lm-sc"><div class="lm-in"><div class="rg-ol lm-ol">'+li+'</div>'+lmRail()+'</div></div>'+
-  '<div class="rg-box"><span><small>vigia de Linceu · próximo</small>'+(px?'<span class="rg-hora">'+esc(px.h)+'</span><b style="display:inline;font-variant:normal;font-size:13px">'+esc(px.t)+'</b> <em>em '+em+'</em>':'<b style="font-size:13px">nada mais hoje</b>')+'</span></div>'+
-  lmCtl();};
+  '<div class="rg-box rg-vigia"><span><small>vigia de Linceu · próximo</small>'+(px?'<span class="rg-hora">'+esc(px.h)+'</span><b style="display:inline;font-variant:normal;font-size:13px">'+esc(px.t)+'</b> <em>em '+em+'</em>':'<b style="font-size:13px">nada mais hoje</b>')+'</span>'+lmCtl('vigia')+'</div>'+
+  lmCtl('cel');};
 /* Depois de repintar o mar, no celular a faixa rola até o agora */
 /* Só centraliza na primeira pintura; nas seguintes guarda a rolagem de quem está olhando a linha. */
 var LM_CENTROU=false;
