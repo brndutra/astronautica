@@ -36,6 +36,7 @@ function fdDossieRola(req){
  if(!el)el=document.querySelector('#fo .lv-folha[data-folha="'+cfg.page+'"]');
  if(!el)return;
  var folha=el.closest('.lv-folha');
+ var detalhe=el.closest('details');if(detalhe)detalhe.open=true;
  if(folha&&folha.closest('#fo')){
   try{fiAba('ficha');fiFace(req.face||cfg.face||'frente');}catch(e){}
   var panel=folha.closest('.fo-p');
