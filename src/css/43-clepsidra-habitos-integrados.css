@@ -107,3 +107,24 @@ html body.ci-open[data-ci-tab=plano] #ci-habitos-dia #ws-box .ws-h:nth-of-type(7
 html body.ci-open[data-ci-tab=plano] #ci-habitos-dia #ws-box .ws-h{border-left:3px solid var(--ws-habit-color)!important;padding-left:7px!important}
 html body.ci-open[data-ci-tab=plano] #ci-habitos-dia #ws-box .ws-h .ws-c{border-color:var(--ws-habit-color)!important}
 html body.ci-open[data-ci-tab=plano] #ci-habitos-dia #ws-box .ws-h .ws-c.on{background:var(--ws-habit-color)!important;border-color:var(--ws-habit-color)!important;color:#102d35!important}
+
+/* Checklist pessoal: gestão diária migrada do antigo painel de hábitos para o Plano de Navegação. */
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .ci-habitos-casco{flex:0 0 auto;margin:0 0 8px;padding:8px 10px;background:var(--ci-well);border:1px solid var(--ci-line);border-radius:7px}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .ci-habitos-casco>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 0 7px;border-bottom:1px solid var(--ci-line)}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .ci-habitos-casco>header>div{display:flex;flex-direction:column;gap:2px}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .ci-habitos-casco>header small{color:var(--ci-gold);font:700 8px var(--mono,monospace);letter-spacing:.13em}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .ci-habitos-casco>header b{color:var(--ci-ink);font:700 15px Georgia,serif}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .ci-habitos-casco>header span{color:var(--ci-muted);font:9px var(--mono,monospace)}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .ci-habit-add{display:flex;flex-direction:row;align-items:center;gap:5px}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .ci-habit-add input{min-width:110px;width:clamp(110px,15vw,210px);padding:5px 7px;border:1px solid var(--ci-line);border-radius:4px;background:var(--ci-lane);color:var(--ci-ink);font:10px var(--sans,system-ui)}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .ci-habit-add button{width:auto!important;margin:0!important;padding:5px 8px!important;border:1px solid var(--ci-gold)!important;border-radius:4px!important;background:var(--ci-plan)!important;color:var(--ci-dark)!important;font:700 8px var(--mono,monospace)!important}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .ci-habit-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 7px;padding-top:6px}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .ci-habit-item{display:grid;grid-template-columns:20px minmax(0,1fr) auto 18px;align-items:center;gap:6px;min-width:0;padding:5px 6px;border-left:3px solid var(--habit-color);border-radius:4px;background:var(--ci-lane)}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .ci-habit-check{width:18px!important;height:18px!important;margin:0!important;padding:0!important;border:1px solid var(--habit-color)!important;border-radius:4px!important;background:transparent!important;color:var(--habit-color)!important;font:700 10px var(--mono,monospace)!important}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .ci-habit-item.done .ci-habit-check{background:var(--habit-color)!important;color:#102d35!important}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .ci-habit-name{min-width:0;overflow-wrap:anywhere;color:var(--ci-ink);font:11px/1.2 var(--sans,system-ui)}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .ci-habit-item.done .ci-habit-name{text-decoration:line-through;opacity:.65}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .ci-habit-item small{color:var(--habit-color);font:8px var(--mono,monospace)}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .ci-habit-remove{width:18px!important;height:18px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;color:var(--ci-muted)!important;font:12px var(--mono,monospace)!important}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .ci-habit-empty{grid-column:1/-1;margin:0;padding:7px;color:var(--ci-muted);font:italic 11px Georgia,serif}
+@media(max-width:560px){html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .ci-habit-list{grid-template-columns:1fr}html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .ci-habitos-casco>header{align-items:flex-start;flex-direction:column}}
