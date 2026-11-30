@@ -105,3 +105,7 @@ html body #fo .fo-cab>div:first-child>.fo-k{flex-basis:100%}
  #fo .fo-abas button b{font-size:11px}
  #fo .fo-abas button small{font-size:9px}
 }
+
+#fo .fr-mapa-natal{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 auto 10px;padding:10px;width:min(100%,520px);box-sizing:border-box;border:1px solid var(--fo-linha);border-radius:6px;background:rgba(255,255,255,.42)}
+#fo .fr-mapa-natal img{display:block;width:min(100%,460px);height:auto;object-fit:contain}
+#fo .fr-mapa-natal figcaption{font:italic 11px Georgia,serif;letter-spacing:.06em;color:#8a6f55;text-align:center}
