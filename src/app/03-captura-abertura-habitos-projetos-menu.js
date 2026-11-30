@@ -840,7 +840,7 @@ function pintaRastro(){
  if(!RTM) RTM=hoje().slice(0,7);
  var Y=+RTM.slice(0,4), M=+RTM.slice(5,7), dias=new Date(Y,M,0).getDate();
  var mesLabel=MESES[M-1]+" "+Y,mesEl=el("rt-mes");if(mesEl&&mesEl.textContent!==mesLabel)mesEl.textContent=mesLabel;
- if(!S.hab.length){var empty=el("rt-w"),kpi0=el("rt-kpi"),emptyHTML='<div class="vzr">nenhum hábito ainda — use o checklist no Plano de Navegação</div>';if(empty&&empty._rtHTML!==emptyHTML){empty.innerHTML=emptyHTML;empty._rtHTML=emptyHTML;}if(kpi0&&kpi0.innerHTML){kpi0.innerHTML="";}return;}
+ if(!S.hab.length){var empty=el("rt-w"),kpi0=el("rt-kpi"),emptyHTML='<div class="vzr">nenhum hábito ainda — use o checklist no Plano de Navegação</div>';if(empty&&empty._rtHTML!==emptyHTML){empty.innerHTML=emptyHTML;empty._rtHTML=emptyHTML;}if(kpi0&&kpi0.innerHTML){kpi0.innerHTML="";kpi0._rtHTML="";}return;}
  var i,d,h='<table class="rtg"><thead><tr><th class="h">H\u00e1bito</th>';
  for(d=1;d<=dias;d++){ var dw=new Date(Y,M-1,d).getDay();
   h+='<th class="d'+((dw===0||dw===6)?" fds":"")+'">'+d+'</th>'; }
