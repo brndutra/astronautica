@@ -17962,15 +17962,17 @@ function odRegGuarda(){var o=document.getElementById('modo-op'),i=o&&o.querySele
 /* hábitos de contagem (da prévia): a Água é a mesma do casco (S.agua, meta 8); um hábito com meta (ex.: "Questões 20")
    sobe a cada toque, em h.cnt[dia], e só fica feito (h.hist) quando chega na meta. Clique direito tira 1. */
 function odHabMeta(h){return (h&&+h.meta>1)?+h.meta:0;}
+/* a marcação no Rastreio (h.hist) manda: feito lá conta como meta; desmarcado lá não passa de meta-1 */
+function odHabCnt(h,d){var m=odHabMeta(h),c=((h.cnt||{})[d])|0,on=(h.hist||[]).indexOf(d)>=0;return on?m:Math.min(c,m-1);}
 function odHabHTML(){var L=Array.isArray(S.hab)?S.hab:[],d=hoje(),n=L.filter(function(h){return (h.hist||[]).indexOf(d)>=0;}).length,ag=(S.agua&&S.agua[d])||0;
  var agua='<button type="button" class="od-hb od-hc'+(ag>=8?' on':'')+'" data-odagua title="água · toque soma 1 copo (clique direito tira 1) · a mesma do casco" style="--hb:#3d7fa6">💧 <span>Água</span> <b>'+ag+'/8</b></button>';
  return '<div class="od-hab"><div class="od-hab-cab"><span class="op-k">hábitos de hoje</span><b>'+n+'/'+L.length+'</b></div><div class="od-hab-l">'+agua+
   (L.length?L.map(function(h,i){var on=(h.hist||[]).indexOf(d)>=0,m=odHabMeta(h);
-   if(m){var c=Math.min(m,((h.cnt||{})[d])|0);return '<button type="button" class="od-hb od-hc'+(on?' on':'')+'" data-odhc="'+i+'" title="'+esc(h.nome)+' · toque soma 1 (clique direito tira 1)" style="--hb:'+esc(h.cor||'#b98d3b')+'">'+(on?'✓ ':'')+'<span>'+esc(h.nome)+'</span> <b>'+c+'/'+m+'</b></button>';}
+   if(m){var c=odHabCnt(h,d);return '<button type="button" class="od-hb od-hc'+(on?' on':'')+'" data-odhc="'+i+'" title="'+esc(h.nome)+' · toque soma 1 (clique direito tira 1)" style="--hb:'+esc(h.cor||'#b98d3b')+'">'+(on?'✓ ':'')+'<span>'+esc(h.nome)+'</span> <b>'+c+'/'+m+'</b></button>';}
    return '<button type="button" class="od-hb'+(on?' on':'')+'" data-ci-habit-toggle="'+i+'" aria-pressed="'+on+'" style="--hb:'+esc(h.cor||'#b98d3b')+'">'+(on?'✓ ':'○ ')+'<span>'+esc(h.nome)+'</span></button>';}).join(''):'')+
   '<label class="od-hab-add"><input data-odhab-in maxlength="40" placeholder="+ hábito" title="um número no fim vira meta de contagem (ex.: Questões 20)"><button type="button" data-odhab-add aria-label="incluir hábito">+</button></label></div></div>';}
 function odHabConta(i,dl){var h=(S.hab||[])[i],m=odHabMeta(h);if(!m)return;var d=hoje();h.cnt=h.cnt&&typeof h.cnt==='object'?h.cnt:{};
- var c=Math.max(0,Math.min(m,(h.cnt[d]|0)+dl));h.cnt[d]=c;Object.keys(h.cnt).forEach(function(k){if(k<gabMaisOD(d,-60))delete h.cnt[k];});
+ var c=Math.max(0,Math.min(m,odHabCnt(h,d)+dl));h.cnt[d]=c;Object.keys(h.cnt).forEach(function(k){if(k<gabMaisOD(d,-60))delete h.cnt[k];});
  h.hist=Array.isArray(h.hist)?h.hist:[];var k=h.hist.indexOf(d);if(c>=m&&k<0){h.hist.push(d);try{op2XP(5);}catch(z){}}else if(c<m&&k>=0)h.hist.splice(k,1);
  grava();try{pintaRastro();}catch(z){}odRepinta();}
 function gabMaisOD(d,n){var x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10);}
