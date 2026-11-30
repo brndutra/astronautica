@@ -7004,6 +7004,29 @@ html body #fo .fo-cab>div:first-child>.fo-k{flex-basis:100%}
  #fo .fo-abas button{padding:6px 10px 5px!important;flex:none}
  #fo .fo-abas button small{display:none}
  #fo .fr-linhas .fr-c{grid-template-columns:90px minmax(0,1fr)}}
+
+
+/* ===== Expansão do Folheto: mapa natal, numerologia e vocação ===== */
+#fo .fo-ver[hidden]{display:none!important}
+#fo .fo-abas{flex-wrap:wrap;gap:3px}
+#fo .fo-abas button{flex:0 0 auto;padding:7px 12px 6px!important}
+#fo .fr-fonte-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#fo .fr-fonte-card{min-width:0;padding:12px 14px;border:1px solid rgba(120,85,45,.24);border-radius:5px;background:rgba(255,255,255,.32)}
+#fo .fr-fonte-card>span{display:block;margin-bottom:4px;font:700 8px var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase;color:var(--fo-ac)}
+#fo .fr-fonte-card h5{margin:0 0 7px;font:700 15px/1.2 Georgia,serif;color:var(--fo-tinta)}
+#fo .fr-copy{margin:0;color:var(--fo-tinta);font:14px/1.55 Georgia,serif}
+#fo .fr-source-note{margin:0;padding:8px 10px;border-left:2px solid var(--fo-ac);background:rgba(120,85,45,.055);color:#806e59;font:italic 11.5px/1.5 Georgia,serif}
+#fo .fo-reino[data-reino="numerologia"] .fr-sec h4,
+#fo .fo-reino[data-reino="vocaçao"] .fr-sec h4{margin-bottom:5px}
+#fo .fo-reino[data-reino="numerologia"] .fr-folha .lv-corpo,
+#fo .fo-reino[data-reino="vocaçao"] .fr-folha .lv-corpo{gap:14px}
+@media(max-width:720px){
+ #fo .fr-fonte-grid{grid-template-columns:1fr}
+ #fo .fo-abas{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}
+ #fo .fo-abas button{padding:7px 9px 6px!important}
+ #fo .fo-abas button b{font-size:11px}
+ #fo .fo-abas button small{font-size:9px}
+}
 /* ======================= Paiol (52): o painel lateral do Posto, ao lado do convés =======================
    Com tela larga, body.op-pithos abre a coluna da direita (--op-lat-d, a mesma do NPC no 32): o convés e o casco
    recuam e o Paiol ocupa o vão, sem cobrir o barco. O mar (#argo-mar) não muda: continua na largura toda.
