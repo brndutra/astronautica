@@ -25,11 +25,11 @@ html body.ci-open[data-ci-tab=rast] #rod-apps .wrap>.rt{flex:1 1 auto!important;
 html body.ci-open[data-ci-tab=rast] #rod-apps .wrap>.rt .co-med{display:none!important}
 
 /* ---------- Linha do dia por cima dos quadrados das fases ---------- */
-html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar .lm-ol{padding-top:0!important}
-html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar .lm-ol .rg-li{padding-top:44px!important}
-/* a linha corre dentro dos quadrados, logo abaixo da crista das ondas e acima do nome da fase */
-#argo-mar .lm-rail{top:40px}
-@media(max-width:1000px){html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar .lm-ol .rg-li{padding-top:40px!important}#argo-mar .lm-rail{top:28px}}
+/* a linha corre dentro dos quadrados, na altura em que ficava o "a Argo está aqui"
+   (o texto guarda o lugar, invisível: o meridiano vermelho já mostra onde a Argo está) */
+#argo-mar .lm-rail{top:100px}
+html body.op-on #argo-mar .lm-ol .rg-li.agora>i{visibility:hidden}
+@media(max-width:1000px){#argo-mar .lm-rail{top:87px}}
 #argo-mar .lm-base{background:rgba(255,246,220,.55);box-shadow:0 0 0 1px rgba(20,50,64,.35)}
 #argo-mar .lm-plano{box-shadow:0 0 0 1px rgba(80,50,15,.55),0 1px 3px rgba(0,0,0,.25)}
 #argo-mar .lm-agenda{background:rgba(23,59,73,.55);box-shadow:0 1px 3px rgba(0,0,0,.25)}
