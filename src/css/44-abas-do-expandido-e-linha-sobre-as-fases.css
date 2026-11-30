@@ -15,9 +15,9 @@ html body.ci-open[data-ci-tab=plano] #lm-clep #ci-mission{display:flex!important
 #ci-mission .ci-m-prio li span{min-width:0;overflow-wrap:anywhere;color:var(--ci-ink);font:12.5px/1.25 var(--sans,system-ui)}
 #ci-mission .ci-m-prio li small{color:var(--ci-muted);font:9px var(--mono,monospace)}
 #ci-mission .ci-m-prio li.ok span{text-decoration:line-through;opacity:.65}
-#rod-apps #ci-mission .ci-m-ck{display:grid!important;place-items:center;width:18px!important;height:18px!important;min-width:0!important;margin:0!important;padding:0!important;border:1px solid var(--ci-gold)!important;border-radius:4px!important;background:transparent!important;color:var(--ci-dark)!important;font:700 11px/1 var(--mono,monospace)!important;cursor:pointer}
-#rod-apps #ci-mission li.ok .ci-m-ck{background:var(--ci-gold)!important}
-#rod-apps #ci-mission .ci-m-edit{align-self:flex-start;width:auto!important;margin:2px 0 0!important;padding:6px 11px!important;border:1px solid var(--ci-gold)!important;border-radius:5px!important;background:var(--ci-plan)!important;color:var(--ci-dark)!important;font:700 9px var(--mono,monospace)!important;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+html body.ci-open #rod-apps #ci-mission .ci-m-ck{display:grid!important;place-items:center;width:18px!important;height:18px!important;min-width:0!important;margin:0!important;padding:0!important;border:1px solid var(--ci-gold)!important;border-radius:4px!important;background:transparent!important;color:var(--ci-dark)!important;font:700 11px/1 var(--mono,monospace)!important;cursor:pointer}
+html body.ci-open #rod-apps #ci-mission li.ok .ci-m-ck{background:var(--ci-gold)!important}
+html body.ci-open #rod-apps #ci-mission .ci-m-edit{align-self:flex-start;width:auto!important;margin:2px 0 0!important;padding:6px 11px!important;border:1px solid var(--ci-gold)!important;border-radius:5px!important;background:var(--ci-plan)!important;color:var(--ci-dark)!important;font:700 9px var(--mono,monospace)!important;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 
 /* Rastreio: o painel ocupa a aba inteira e rola por dentro */
 html body.ci-open[data-ci-tab=rast] #rod-apps .wrap>.rt{flex:1 1 auto!important;min-height:0!important;overflow:auto!important}
@@ -27,9 +27,9 @@ html body.ci-open[data-ci-tab=rast] #rod-apps .wrap>.rt .co-med{display:none!imp
 /* ---------- Linha do dia por cima dos quadrados das fases ---------- */
 /* a linha corre dentro dos quadrados, na altura em que ficava o "a Argo está aqui"
    (o texto guarda o lugar, invisível: o meridiano vermelho já mostra onde a Argo está) */
-#argo-mar .lm-rail{top:100px}
+#argo-mar .lm-rail{top:108px}
 html body.op-on #argo-mar .lm-ol .rg-li.agora>i{visibility:hidden}
-@media(max-width:1000px){#argo-mar .lm-rail{top:87px}}
+@media(max-width:1000px){#argo-mar .lm-rail{top:91px}}
 #argo-mar .lm-base{background:rgba(255,246,220,.55);box-shadow:0 0 0 1px rgba(20,50,64,.35)}
 #argo-mar .lm-plano{box-shadow:0 0 0 1px rgba(80,50,15,.55),0 1px 3px rgba(0,0,0,.25)}
 #argo-mar .lm-agenda{background:rgba(23,59,73,.55);box-shadow:0 1px 3px rgba(0,0,0,.25)}
