@@ -96,3 +96,14 @@ html body.ci-open[data-ci-tab=plano] #ci-habitos-dia #ws-box{display:block!impor
 html body.ci-open[data-ci-tab=plano] #ci-habitos-dia #ws-box .ws-hab{display:grid!important;visibility:visible!important}
 html body.ci-open[data-ci-tab=plano] #ci-habitos-dia #ws-box .ws-h{display:grid!important}
 html body.ci-open[data-ci-tab=plano] #ci-habitos-dia #ws-box .ws-add{display:flex!important}
+
+/* Identidade cromática por hábito semanal: o mesmo item mantém a mesma posição/cor. */
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia #ws-box .ws-h:nth-of-type(2){--ws-habit-color:#d69b45}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia #ws-box .ws-h:nth-of-type(3){--ws-habit-color:#5d9d91}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia #ws-box .ws-h:nth-of-type(4){--ws-habit-color:#8294c8}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia #ws-box .ws-h:nth-of-type(5){--ws-habit-color:#b57a9e}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia #ws-box .ws-h:nth-of-type(6){--ws-habit-color:#b87555}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia #ws-box .ws-h:nth-of-type(7){--ws-habit-color:#8c9c5b}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia #ws-box .ws-h{border-left:3px solid var(--ws-habit-color)!important;padding-left:7px!important}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia #ws-box .ws-h .ws-c{border-color:var(--ws-habit-color)!important}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia #ws-box .ws-h .ws-c.on{background:var(--ws-habit-color)!important;border-color:var(--ws-habit-color)!important;color:#102d35!important}
