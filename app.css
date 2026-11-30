@@ -8936,3 +8936,52 @@ html body.ci-open[data-ci-tab=plano] .rtg tr.rt-habit td.r2 b{color:var(--rt-hab
 #modo-op .op-ordem .od-hab-cab{flex:none;gap:6px}
 #modo-op .op-ordem .od-hab-l{flex:1;min-width:0;margin-top:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 #modo-op .op-ordem .od-hab-l>*{flex:none}
+
+/* ---- cartão baixo (zoom 100% em 1080p/768p, Painelzinho aberto): tudo mais compacto ---- */
+#modo-op .op-ordem.od-h1 .od-sub{grid-template-columns:minmax(0,1fr) 86px;gap:3px 5px;padding:2px 0 4px}
+#modo-op .op-ordem.od-h1 .od-prio{padding:2px 7px 3px}
+#modo-op .op-ordem.od-h1 .od-prio .op-k{font-size:7.5px}
+#modo-op .op-ordem.od-h1 .od-prio ol{margin-top:0}
+#modo-op .op-ordem.od-h1 .od-prio li{min-height:18px;font-size:12px}
+#modo-op .op-ordem.od-h1 .od-prio li>i{font-size:11.5px}
+#modo-op .op-ordem.od-h1 .od-def{font-size:11.5px!important;padding:0 6px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#modo-op .op-ordem.od-h1 .od-oraculo{gap:3px}
+#modo-op .op-ordem.od-h1 .od-ora{padding:1px 5px!important;gap:4px}
+#modo-op .op-ordem.od-h1 .od-ora i{width:14px;font-size:13px}
+#modo-op .op-ordem.od-h1 .od-ora small{font-size:7px}
+#modo-op .op-ordem.od-h1 .od-ora b{font-size:10.5px}
+#modo-op .op-ordem.od-h1 .od-ora-msg{padding:2px 7px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modo-op .op-ordem.od-h1 .od-abas{margin-bottom:4px}
+#modo-op .op-ordem.od-h1 .od-abas button{padding:4px 8px 3px!important;font-size:12px!important}
+#modo-op .op-ordem.od-h1 .od-corpo{gap:5px}
+#modo-op .op-ordem.od-h1 .od-prog{gap:4px}
+#modo-op .op-ordem.od-h1 .od-dnav{gap:4px}
+#modo-op .op-ordem.od-h1 .od-dnav>button{min-width:24px;height:24px;font-size:14px;border-radius:6px}
+#modo-op .op-ordem.od-h1 .od-dnav-t{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:6px;row-gap:0}
+#modo-op .op-ordem.od-h1 .od-dnav-t>b{font-size:14px}
+#modo-op .op-ordem.od-h1 .od-dnav-t small{font-size:10px}
+#modo-op .op-ordem.od-h1 .od-grade{padding:3px 7px;font-size:10.5px}
+#modo-op .op-ordem.od-h1 .od-prog .od-ag li{grid-template-columns:44px minmax(0,1fr) auto auto;gap:6px;padding:3px 2px 3px 5px;font-size:12.5px}
+#modo-op .op-ordem.od-h1 .od-ag li span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modo-op .op-ordem.od-h1 .od-man{padding:3px 8px}
+#modo-op .op-ordem.od-h1 .od-hab{margin-top:4px;padding:3px 0 2px;gap:6px}
+#modo-op .op-ordem.od-h1 .od-hab .op-k{font-size:8px}
+#modo-op .op-ordem.od-h1 .od-hb{padding:3px 8px!important;font-size:11.5px!important}
+/* muito baixo: prioridades e hábitos rolam junto; só as abas ficam presas sob o cabeçalho */
+#modo-op .op-ordem.od-h2 .od-sub{position:relative;top:auto}
+#modo-op .op-ordem.od-h2 .od-hab{position:relative;bottom:auto;box-shadow:none}
+/* estreito: arcano e runa numa linha embaixo das prioridades */
+#modo-op .op-ordem.od-estreito .od-sub{grid-template-columns:minmax(0,1fr)}
+#modo-op .op-ordem.od-estreito .od-oraculo{flex-direction:row}
+#modo-op .op-ordem.od-estreito .od-prog .od-ag li{grid-template-columns:40px minmax(0,1fr) auto}
+#modo-op .op-ordem.od-estreito .od-prog .od-ag li>small{display:none}
+#modo-op .op-ordem.od-estreito .od-hab-cab .op-k{display:none}
+#modo-op .op-g>.op-templo.op-ordem.od-h1{row-gap:0!important}
+#modo-op .op-ordem .od-dnav>button.od-grade{min-width:0;height:auto;font:600 11px/1 inherit;padding:4px 9px;border-radius:999px}
+#modo-op .op-ordem.od-h1 .od-dnav>button.od-grade{font-size:10.5px;padding:3px 7px}
+/* muito baixo: arcano e runa viram dois botões pequenos numa linha */
+#modo-op .op-ordem.od-h2 .od-oraculo{flex-direction:row}
+#modo-op .op-ordem.od-h2 .od-ora small{display:none}
+#modo-op .op-ordem.od-h2 .od-sub{grid-template-columns:minmax(0,1fr)}
+#modo-op .op-ordem.od-estreito .od-dnav-t .od-dnav-r{display:none}
+#modo-op .op-ordem.od-estreito .od-dnav>button.od-grade{padding:3px 6px}
