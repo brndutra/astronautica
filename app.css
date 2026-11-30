@@ -9642,3 +9642,104 @@ html body #modo-op .op-top .npc-fora{display:none!important}
 }
 /* nórdico no celular, expandido: os medalhões passam da altura do casco e a barra de abas ficava por cima */
 @media (max-width:700px){html body.tv.ci-open #rod-apps#rod-apps>.rod-top{height:auto!important;min-height:86px!important;overflow:visible}}
+/* ======================= Painel 3 polido (76): abas do tema, cartões, Mural sem moldura dupla ======================= */
+html body.op-on #modo-op .op-g>.op-estudo.p3{--p3-k:var(--t-k,#426b94);--p3-ink:#2e2418;--p3-mut:#7a6650;--p3-lin:rgba(122,90,54,.2);--p3-pap:#fffaf0;--p3-fundo:#fbf3de}
+html body.tv.op-on #modo-op .op-g>.op-estudo.p3{--p3-fundo:#f5e7c8}
+html body.eg.op-on #modo-op .op-g>.op-estudo.p3{--p3-fundo:#fbf2db}
+
+/* ---------- título dentro do frontão / da vela: legível (nos três painéis, para ficarem iguais) ---------- */
+html body:not(.tv).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok>.op-cab .op-cabt b,
+html body.tv.op-on #modo-op .op-g>.op-templo.tv-ok>.op-cab .op-cabt b{font-family:"IM Fell English SC",Georgia,serif!important;font-variant:normal!important;font-size:16.5px!important;letter-spacing:.03em!important;line-height:1.05!important}
+html body:not(.tv).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok>.op-cab .op-cabt small,
+html body.tv.op-on #modo-op .op-g>.op-templo.tv-ok>.op-cab .op-cabt small{font-size:8.5px!important;letter-spacing:.1em!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+
+/* ---------- abas no desenho do tema ---------- */
+html body.op-on #modo-op .op-estudo.p3 .p3-abas{justify-content:center;gap:4px;margin:2px 0 10px;padding:0 0 1px;border-bottom:0;background:var(--p3-fundo);
+ box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--p3-k) 45%,transparent),0 -18px 0 var(--p3-fundo)}
+html body.op-on #modo-op .op-estudo.p3 .p3-abas button{position:relative;padding:7px 16px 6px!important;font:400 15px/1 "IM Fell English SC",Georgia,serif!important;letter-spacing:.06em;color:var(--p3-mut)!important;border-bottom:0!important}
+html body.op-on #modo-op .op-estudo.p3 .p3-abas button:hover{color:var(--p3-ink)!important}
+html body.op-on #modo-op .op-estudo.p3 .p3-abas button.on{color:var(--p3-k)!important}
+html body.op-on #modo-op .op-estudo.p3 .p3-abas button.on::after{content:"";position:absolute;left:12px;right:12px;bottom:-1px;height:3px;border-radius:2px 2px 0 0;background:var(--p3-k)}
+html body.op-on #modo-op .op-estudo.p3 .p3-abas button.on::before{content:"";position:absolute;left:50%;bottom:-5px;width:7px;height:7px;margin-left:-3.5px;transform:rotate(45deg);background:var(--p3-k);border:2px solid var(--p3-fundo)}
+
+/* ---------- o fim da rolagem esmaece antes da base ---------- */
+html body.op-on #modo-op .op-g>.op-estudo.p3>.fb-rodape::before{content:"";position:absolute;left:18px;right:18px;bottom:100%;height:26px;pointer-events:none;
+ background:linear-gradient(to bottom,transparent,var(--p3-fundo))}
+
+/* ---------- rótulos e números um pouco maiores ---------- */
+html body.op-on #modo-op .op-estudo.p3 .p3-corpo{gap:12px}
+html body.op-on #modo-op .op-estudo.p3 .p3-corpo .op-k{font-size:9.5px!important;letter-spacing:.16em!important}
+html body.op-on #modo-op .op-estudo.p3 .p3-corpo .op-vz{font:italic 13.5px/1.35 Georgia,serif;color:var(--p3-mut);margin:4px 0 0}
+
+/* cartão comum (Profecia e Gabinete) */
+html body.op-on #modo-op .op-estudo.p3 .p3-cartao,
+html body.op-on #modo-op .op-estudo.p3 .p3-pf{margin:0;padding:10px 12px 11px;border:1px solid color-mix(in srgb,var(--p3-k) 30%,#d8c39a);border-top:3px solid var(--p3-k);border-radius:8px;
+ background:var(--p3-pap);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 2px 6px -3px rgba(60,40,20,.25)}
+html body.op-on #modo-op .op-estudo.p3 .p3-cart-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+html body.op-on #modo-op .op-estudo.p3 .p3-cart-cab .op-k{margin:0}
+html body.op-on #modo-op .op-estudo.p3 .p3-cart-t{display:block;margin:2px 0 6px;font:400 19px/1.15 "IM Fell English",Georgia,serif;color:var(--p3-ink)}
+
+/* ---------- Profecia ---------- */
+html body.op-on #modo-op .op-estudo.p3 .p3-pf .p3-pf-t{font:400 19px/1.2 "IM Fell English",Georgia,serif;margin:3px 0 1px}
+html body.op-on #modo-op .op-estudo.p3 .p3-pf .op-bar{height:6px;margin:6px 0 4px}
+html body.op-on #modo-op .op-estudo.p3 .p3-pf .p3-et li{font:14px/1.3 Georgia,serif}
+html body.op-on #modo-op .op-estudo.p3 .p3-pf .p3-in{margin-top:6px;padding:6px 10px;border-color:color-mix(in srgb,var(--p3-k) 35%,transparent);font:italic 13.5px Georgia,serif;background:rgba(255,255,255,.5)}
+/* os quatro números numa faixa só */
+html body.op-on #modo-op .op-estudo.p3 .p3-a-pf .op-kp{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:0!important;border:1px solid color-mix(in srgb,var(--p3-k) 25%,#d8c39a);border-radius:8px;background:var(--p3-pap);overflow:hidden}
+html body.op-on #modo-op .op-estudo.p3 .p3-a-pf .op-kp>div{border:0!important;border-radius:0!important;background:transparent!important;padding:8px 10px!important;gap:3px!important}
+html body.op-on #modo-op .op-estudo.p3 .p3-a-pf .op-kp>div+div{border-left:1px solid var(--p3-lin)!important}
+html body.op-on #modo-op .op-estudo.p3 .p3-a-pf .op-kp small{font-size:8.5px!important;letter-spacing:.14em!important;color:var(--p3-k)!important}
+html body.op-on #modo-op .op-estudo.p3 .p3-a-pf .op-kp b{font:400 21px/1.05 Georgia,serif!important;white-space:nowrap}
+html body.op-on #modo-op .op-estudo.p3 .p3-a-pf .op-kp .op-qb{display:flex;gap:4px}
+/* demais blocos da Profecia: respiro e linha fina entre eles */
+html body.op-on #modo-op .op-estudo.p3 .p3-a-pf>.op-grp:not(.p3-pf){margin:0;padding:2px 2px 0;border:0!important}
+html body.op-on #modo-op .op-estudo.p3 .p3-a-pf>.op-grp:not(.p3-pf)+.op-grp{padding-top:10px;border-top:1px solid var(--p3-lin)!important}
+html body.op-on #modo-op .op-estudo.p3 .p3-a-pf>.op-grp b{font-size:17px}
+
+/* ---------- Gabinete ---------- */
+html body.op-on #modo-op .op-estudo.p3 .p3-gst{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px}
+html body.op-on #modo-op .op-estudo.p3 .p3-sit{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border:1px dashed color-mix(in srgb,var(--p3-k) 40%,#c9a45a);border-radius:999px;
+ font:600 10px/1.4 var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--p3-mut);background:rgba(255,255,255,.45)}
+html body.op-on #modo-op .op-estudo.p3 .p3-sit.ok{border-style:solid;color:var(--p3-k);background:color-mix(in srgb,var(--p3-k) 10%,#fffaf0)}
+html body.op-on #modo-op .op-estudo.p3 .p3-sit b{color:var(--p3-ink)}
+html body.op-on #modo-op .op-estudo.p3 .p3-gst .p3-mini{margin-left:auto}
+html body.op-on #modo-op .op-estudo.p3 .p3-mini{padding:3px 10px!important;font-size:10px!important;letter-spacing:.06em;border-color:color-mix(in srgb,var(--p3-k) 45%,#c9a45a)!important;color:var(--p3-k)!important}
+html body.op-on #modo-op .op-estudo.p3 .p3-cal .p3-marcos li{grid-template-columns:44px minmax(0,1fr) auto;padding:4px 4px;font:14px/1.3 Georgia,serif}
+html body.op-on #modo-op .op-estudo.p3 .p3-cal .p3-marcos li b{font-size:11.5px}
+html body.op-on #modo-op .op-estudo.p3 .p3-cal .p3-marcos li em{font-size:12px}
+html body.op-on #modo-op .op-estudo.p3 .p3-cal .p3-marcos li.p3-hj{border-radius:4px;background:color-mix(in srgb,#b4463a 8%,transparent)}
+html body.op-on #modo-op .op-estudo.p3 .p3-cal .p3-fixos{margin-top:8px}
+html body.op-on #modo-op .op-estudo.p3 .p3-cal .p3-fixos span{padding:3px 10px;border-radius:999px;font-size:11px;background:rgba(255,255,255,.55)}
+html body.op-on #modo-op .op-estudo.p3 .p3-meta-n{font:600 10px var(--mono,monospace);letter-spacing:.1em;text-transform:uppercase;color:var(--p3-mut)}
+html body.op-on #modo-op .op-estudo.p3 .p3-meta-n b{margin-left:4px;font:400 18px Georgia,serif;letter-spacing:0;color:var(--p3-ink)}
+html body.op-on #modo-op .op-estudo.p3 .p3-cons>.op-bar{height:6px;margin:2px 0 8px}
+html body.op-on #modo-op .op-estudo.p3 .p3-gab-l>ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+html body.op-on #modo-op .op-estudo.p3 .p3-gab-l .op-gl{padding:7px 10px;border-left-width:4px;border-left-color:var(--p3-k);background:#fff;box-shadow:0 1px 3px -2px rgba(60,40,20,.4);font:13.5px/1.3 Georgia,serif}
+html body.op-on #modo-op .op-estudo.p3 .p3-gab-l .op-gl.perto{border-left-color:#c9892a}
+html body.op-on #modo-op .op-estudo.p3 .p3-gab-l .op-gl.venc{border-left-color:#b4463a}
+html body.op-on #modo-op .op-estudo.p3 .p3-gab-l .op-gl b{font-size:11px}
+
+/* ---------- Mural: a moldura própria (mapa e friso) não briga com a moldura do painel ---------- */
+html body.op-on #modo-op .op-estudo.p3 #pz-ini .vx-hero::before{border:0!important;border-image:none!important;inset:0!important;opacity:.28;border-radius:8px}
+html body.op-on #modo-op .op-estudo.p3 #pz-ini .vx-hero::after{display:none!important}
+html body.op-on #modo-op .op-estudo.p3 #pz-ini .bn-tit{padding:0 2px}
+html body.op-on #modo-op .op-estudo.p3 #pz-ini .bn-tit .vx-k{display:block;margin:0 0 4px;font:600 9.5px/1.3 var(--mono,monospace)!important;letter-spacing:.16em;color:var(--p3-k)!important;background:none!important;border:0!important}
+html body.op-on #modo-op .op-estudo.p3 #pz-ini .bn-tit h2{margin:8px 0 2px;font:400 25px/1.1 "IM Fell English",Georgia,serif!important;letter-spacing:0!important;color:var(--p3-ink)!important}
+/* "em andamento": rótulos legíveis */
+html body.op-on #modo-op .op-estudo.p3 #pz-ini .orb-mural .om-k{font-size:9.5px!important;letter-spacing:.16em!important}
+html body.op-on #modo-op .op-estudo.p3 #pz-ini .orb-mural .k8{font-size:9.5px!important;letter-spacing:.12em!important}
+html body.op-on #modo-op .op-estudo.p3 #pz-ini .orb-mural input{font:14px/1.3 Georgia,serif!important}
+@media (min-width:900px){html body.op-on #modo-op .op-estudo.p3 #pz-ini #orb-mural{zoom:1!important}}
+
+/* ---------- abas do painel 2 (Hoje · Registros) no mesmo desenho das do painel 3 ---------- */
+html body.op-on #modo-op .op-ordem .od-abas{gap:4px;border-bottom:0;box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--od-k,#806d91) 45%,transparent)}
+html body.op-on #modo-op .op-ordem .od-abas button{position:relative;padding:7px 14px 6px!important;font:400 15px/1 "IM Fell English SC",Georgia,serif!important;letter-spacing:.06em;border-bottom:0!important}
+html body.op-on #modo-op .op-ordem .od-abas button.on{color:var(--od-k,#806d91)!important}
+html body.op-on #modo-op .op-ordem .od-abas button.on::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:3px;border-radius:2px 2px 0 0;background:var(--od-k,#806d91)}
+
+/* celular: o título do frontão cabe inteiro */
+@media (max-width:600px){
+ html body:not(.tv).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok>.op-cab .op-cabt b,
+ html body.tv.op-on #modo-op .op-g>.op-templo.tv-ok>.op-cab .op-cabt b{font-size:13.5px!important;letter-spacing:0!important}
+ html body.op-on #modo-op .op-estudo.p3 .p3-abas button{padding:7px 10px 6px!important;font-size:14px!important}
+}
