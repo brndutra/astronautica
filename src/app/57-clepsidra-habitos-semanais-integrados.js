@@ -3,8 +3,9 @@
 (function(){
  'use strict';
  function integrar(){
-  var host=document.getElementById('ci-habitos-dia'),box=document.getElementById('ws-box');
-  if(!host||!box)return;
+  var host=document.getElementById('ci-habitos-dia');if(!host)return;
+  try{if(typeof wsPinta==='function')wsPinta();}catch(e){}
+  var box=document.getElementById('ws-box');if(!box)return;
   if(box.parentNode!==host)host.appendChild(box);
   box.setAttribute('aria-label','Hábitos semanais');
   var card=box.querySelector('.ws-hab');
