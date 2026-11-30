@@ -503,6 +503,7 @@ function lvDossieEncaixa(){
  titulo('h-painel','Fogo interno','energia, domínio e ações do ciclo');
  titulo('h-lim','Ponto fraco','limiar de sentido e drenos');
  titulo('h-diag','Oráculo','registro secundário · caminhos não escolhidos');
+ try{if(typeof dossieCamp==='function')dossieCamp();}catch(e){}
 }
 function lvBestHost(){
  var c=lvCorpo('destino');if(!c)return null;
