@@ -28,5 +28,5 @@
   }
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',observar,{once:true});
- setInterval(observar,250);
+ CI_TICK.push(observar);
 })();

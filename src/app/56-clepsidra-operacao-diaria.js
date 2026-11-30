@@ -58,7 +58,7 @@ function generateBlocks(){
   var dur=Math.max(15,Math.min(240,+p.min||60)),t=start,guard=0;
   while(t+dur<=1440&&guard++<100&&busy.some(function(x){return t<x[1]&&t+dur>x[0];}))t+=15;
   if(t+dur>1440){miss.push('P'+(i+1)+' sem espaço');return;}
-  L.push({id:typeof tbkId==='function'?tbkId():'ci'+Date.now()+i,i:t,f:t+dur,t:p.t,ciPriority:i+1});
+  var bl={id:typeof tbkId==='function'?tbkId():'ci'+Date.now()+i,i:t,f:t+dur,t:p.t,ciPriority:i+1};try{if(typeof clTemaAtual==='function')bl.tema=clTemaAtual();}catch(z){}L.push(bl);
   busy.push([t,t+dur]);made++;
  });
  if(made&&typeof tbkSalva==='function')tbkSalva([d]);
@@ -111,10 +111,8 @@ function checklistHTML(){
 function renderChecklist(){
  var host=$('#ci-habitos-dia');if(!host)return;
  var h=checklistHTML(),tmp=document.createElement('div');tmp.innerHTML=h;var fresh=tmp.firstElementChild;
- var head=$(':scope > header',host);
- if(!head){head=document.createElement('header');head.innerHTML='<div><small>ROTINA DO DIA</small><h3>Checklist de hábitos</h3><p>Marque cada hábito à medida que concluir.</p></div>';host.prepend(head);}
  var old=host.querySelector(':scope > .hj-mis');
- if(fresh&&(!old||old.outerHTML!==fresh.outerHTML)){if(old)old.replaceWith(fresh);else head.insertAdjacentElement('afterend',fresh);}
+ if(fresh&&(!old||old.outerHTML!==fresh.outerHTML)){if(old)old.replaceWith(fresh);else{var casco=document.getElementById('ci-habitos-casco');if(casco&&casco.parentNode===host)casco.after(fresh);else host.prepend(fresh);}}
 }
 function toggleChecklist(btn){
  var d=hojeISO(),P,Q;
@@ -148,5 +146,5 @@ function update(){
  if(tab==='plano'){renderChecklist();renderHabitChecklist();}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',update,{once:true});
-setInterval(update,700);
+CI_TICK.push(update);
 })();
