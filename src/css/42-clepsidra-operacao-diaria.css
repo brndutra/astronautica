@@ -175,3 +175,14 @@ html body.ci-open[data-ci-tab=plano] #lm-clep .cl-ag-section{margin-top:9px}
 #tb-g #ci-programacao-dia footer{margin-top:10px;padding-top:10px;border-top:1px solid var(--ci-line)}
 #tb-g #ci-programacao-dia .ci-pd-close{grid-column:3}
 @media(max-width:700px){#tb-g #ci-programacao-dia .ci-pd-card{width:100%;padding:10px}#tb-g #ci-programacao-dia .ci-pd-head{grid-template-columns:1fr 28px}#tb-g #ci-programacao-dia .ci-pd-head>label{grid-column:1;grid-row:2}#tb-g #ci-programacao-dia .ci-pd-close{grid-column:2;grid-row:1}#tb-g #ci-programacao-dia .ci-pd-priorities{grid-template-columns:1fr}}
+
+/* Hábitos no Rastreio/Plano: cores distintas e estáveis por item. */
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .hj-mis li:nth-child(6n+1){--habit-accent:#d69b45}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .hj-mis li:nth-child(6n+2){--habit-accent:#5d9d91}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .hj-mis li:nth-child(6n+3){--habit-accent:#8294c8}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .hj-mis li:nth-child(6n+4){--habit-accent:#b57a9e}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .hj-mis li:nth-child(6n+5){--habit-accent:#b87555}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .hj-mis li:nth-child(6n){--habit-accent:#8c9c5b}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .hj-mis li{border-left:3px solid var(--habit-accent)!important}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .hj-mis li button.hj-ck{border-color:var(--habit-accent)!important;color:var(--habit-accent)!important}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .hj-mis li button.hj-ck.on{background:var(--habit-accent)!important;border-color:var(--habit-accent)!important;color:#102d35!important}
