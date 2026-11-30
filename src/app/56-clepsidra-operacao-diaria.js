@@ -16,7 +16,7 @@ function ensureUI(){
    '<form id="ci-pd-form"><label class="ci-pd-mission">Missão do dia<input name="mission" maxlength="140" placeholder="Qual é o principal objetivo deste dia?"></label>'+
    '<div class="ci-pd-priorities">'+[1,2,3].map(function(n){return '<label><span>PRIORIDADE 0'+n+'</span><input name="p'+n+'" maxlength="140" placeholder="Defina a prioridade '+n+'"><small>Duração estimada</small><select name="m'+n+'"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>1 hora</option><option value="90">1h30</option><option value="120">2 horas</option><option value="180">3 horas</option></select></label>';}).join('')+'</div>'+
    '<footer><output id="ci-pd-status" aria-live="polite"></output><div><button type="submit" class="ci-pd-save">Guardar programação</button><button type="button" id="ci-pd-generate">Gerar blocos na Grade</button></div></footer></form>';
-  document.body.appendChild(form);
+  var grid=document.getElementById('tb-g');if(grid)grid.appendChild(form);
   $('#ci-pd-date',form).value=dataAtiva;
   $('#ci-pd-date',form).addEventListener('change',function(){dataAtiva=this.value||hojeISO();loadDay();});
   $('#ci-pd-form',form).addEventListener('submit',function(e){e.preventDefault();saveDay();});
@@ -98,13 +98,16 @@ document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('#ci-habitos-dia [data-hjtop],#ci-habitos-dia [data-hjq],#ci-habitos-dia [data-hjch]');
  if(b){e.preventDefault();toggleChecklist(b);}
 });
-function abreProgramacao(d){var box=document.getElementById('ci-programacao-dia'),date=document.getElementById('ci-pd-date');if(!box)return;dataAtiva=d||hojeISO();if(date)date.value=dataAtiva;loadDay();box.hidden=false;document.body.classList.add('ci-pd-open');var first=box.querySelector('[name="mission"]');if(first)first.focus();}
-function fechaProgramacao(){var box=document.getElementById('ci-programacao-dia');if(box)box.hidden=true;document.body.classList.remove('ci-pd-open');}
-document.addEventListener('click',function(e){var open=e.target.closest&&e.target.closest('[data-ci-missao]');if(open){e.preventDefault();abreProgramacao(open.getAttribute('data-ci-missao'));return;}if(e.target.closest&&e.target.closest('[data-ci-pd-close]')){e.preventDefault();fechaProgramacao();return;}if(e.target&&e.target.id==='ci-programacao-dia')fechaProgramacao();});
+function abreProgramacao(d){var box=document.getElementById('ci-programacao-dia'),date=document.getElementById('ci-pd-date'),grid=document.getElementById('tb-g');if(!box||!grid)return;if(box.parentNode!==grid)grid.appendChild(box);dataAtiva=d||hojeISO();if(date)date.value=dataAtiva;loadDay();box.hidden=false;box.setAttribute('data-open','1');var first=box.querySelector('[name="mission"]');if(first)first.focus();}
+function fechaProgramacao(){var box=document.getElementById('ci-programacao-dia');if(box){box.hidden=true;box.removeAttribute('data-open');}}
+document.addEventListener('click',function(e){var open=e.target.closest&&e.target.closest('[data-ci-programacao]');if(open){e.preventDefault();abreProgramacao(hojeISO());return;}if(e.target.closest&&e.target.closest('[data-ci-pd-close]')){e.preventDefault();fechaProgramacao();return;}if(e.target&&e.target.id==='ci-programacao-dia')fechaProgramacao();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){var box=document.getElementById('ci-programacao-dia');if(box&&!box.hidden)fechaProgramacao();}});
 function update(){
  ensureUI();
- if(!document.getElementById('ci-programacao-dia'))return;
+ var grid=document.getElementById('tb-g'),dialog=document.getElementById('ci-programacao-dia');
+ if(grid&&dialog&&dialog.parentNode!==grid)grid.appendChild(dialog);
+ if(grid&&dialog&&S&&!S.ciPrioridadesVistas){var D=getDay(hojeISO()),tem=!!(D.m&&D.m.trim())||D.prioridades.some(function(p){return p&&p.t&&p.t.trim();});S.ciPrioridadesVistas=true;try{grava();}catch(e){}if(!tem)abreProgramacao(hojeISO());}
+ if(!dialog)return;
  var tab=document.body.dataset.ciTab||'plano';
  if(tab==='prog'){
   var date=$('#ci-pd-date');if(date&&date.value!==dataAtiva&&!document.getElementById('ci-programacao-dia').hidden){dataAtiva=date.value||hojeISO();loadDay();}
