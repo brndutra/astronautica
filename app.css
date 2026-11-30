@@ -9032,6 +9032,8 @@ html body.ci-open[data-ci-tab=plano] .rtg tr.rt-habit td.r2 b{color:var(--rt-hab
 #modo-op .op-g .op-ordem.od-estreito .od-oraculo{border-left:0;border-top:1px solid var(--od-lin)}
 #modo-op .op-g .op-ordem.od-estreito .od-px>em{display:none}
 @media (max-width:1000px){#modo-op .op-g .op-ordem .od-prio ol{flex-wrap:wrap}#modo-op .op-g .op-ordem .od-prio li{flex:1 1 40%}}
+/* hábitos de contagem: o número vai junto do nome */
+#modo-op .op-ordem .od-hb.od-hc b{font:700 11px var(--mono,monospace);margin-left:2px}
 /* ================= Posto em tela baixa (zoom 100% em notebook/monitor com barra do navegador e do Windows) =================
    Com 890px ou menos de altura útil, o convés (100px) e o mar (~175px) comiam um terço da tela e os cartões ficavam
    com ~400px. Aqui o convés e o mar encolhem, e os cartões ganham a altura. */
