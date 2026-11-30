@@ -17799,8 +17799,8 @@ function ctFinInst(){var on=document.body.classList.contains('ct-on'),h=document
      Registros (tudo o que foi anotado hoje: Diário de Bordo, leituras e palavras);
    · rodapé preso: os hábitos do dia (S.hab), que saem do Plano de Navegação. */
 var OD={aba:'hoje',f:'',rf:'',fogo:false,ora:''};
-(function(){try{var o=JSON.parse(localStorage.getItem('astro_od')||'{}');if(o.aba)OD.aba=o.aba;if(o.f!=null)OD.f=o.f;if(o.rf!=null)OD.rf=o.rf;}catch(e){}})();
-function odSalva(){try{localStorage.setItem('astro_od',JSON.stringify({aba:OD.aba,f:OD.f,rf:OD.rf}));}catch(e){}}
+(function(){try{var o=JSON.parse(localStorage.getItem('astro_od')||'{}');if(o.aba)OD.aba=o.aba;if(o.f!=null)OD.f=o.f;if(o.rf!=null)OD.rf=o.rf;if(o.fogoX)OD.fogoX=o.fogoX;}catch(e){}})();
+function odSalva(){try{localStorage.setItem('astro_od',JSON.stringify({aba:OD.aba,f:OD.f,rf:OD.rf,fogoX:OD.fogoX||''}));}catch(e){}}
 /* a runa do dia fica guardada com o resto do estado (o normaliza joga fora o que não conhece) */
 (function(){var n0=normaliza;normaliza=function(p){var b=n0(p);if(p&&p.runaDia&&typeof p.runaDia==='object')b.runaDia=p.runaDia;return b;};})();
 (function(){try{var r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.runaDia&&!S.runaDia)S.runaDia=r.runaDia;}catch(e){}})();
@@ -17869,12 +17869,14 @@ function odManual(){var o=document.getElementById('modo-op'),q=function(s){retur
  var v=t.value.trim();if(!v){t.focus();return;}var a=(i.value||'').split(':'),b=(f.value||'').split(':'),m=(+b[0]*60+ +b[1])-(+a[0]*60+ +a[1]);if(!(m>0)){f.focus();return;}
  var d=new Date();d.setHours(+a[0],+a[1],0,0);var ini=d.getTime();
  vxData().sessions.push({id:'odm'+ini,day:hoje(),task:null,minutes:m,result:v.slice(0,120),ini:ini});try{vxSave();}catch(e){grava();}
- OD.man=false;t.value='';try{op2XP(0,null,'feito registrado · '+odMin(m));}catch(e){}opPinta();}
+ OD.man=false;t.value='';try{op2XP(0,null,'feito registrado · '+odMin(m));}catch(e){}odRepinta();}
 
 /* ---------- aba Registros: tudo o que foi anotado hoje ---------- */
 var OD_TIPOS=['acontecimento','vitória','ideia','pendência'];
 function odRegs(){var hj=hoje(),R=[];
- (S.log||[]).forEach(function(x){if(!x||x.dia!==hj)return;R.push({k:'diario',h:x.t||'',t:String(x.d||'').replace(/<[^>]*>/g,''),tipo:x.tipo||(x.man?'registro':'automático'),neg:!!x.bad});});
+ /* anotações manuais moram em S.pzReg (S.log é um registro rotativo de 40 itens); as cópias no log (pz) não se repetem */
+ try{pzReg().forEach(function(r){if(r&&r.d===hj)R.push({k:'diario',h:r.h||'',t:r.t||'',tipo:r.tipo||'registro'});});}catch(e){}
+ (S.log||[]).forEach(function(x){if(!x||x.dia!==hj||x.pz)return;R.push({k:'diario',h:x.t||'',t:String(x.d||'').replace(/<[^>]*>/g,''),tipo:x.tipo||(x.man?'registro':'automático'),neg:!!x.bad});});
  try{paReg().forEach(function(r){if(r.d!==hj)return;var ts=+((String(r.id).match(/(\d{12,})/)||[])[1]||0);R.push({k:'leitura',h:ts?odHM(ts):'',t:(r.tit||'leitura')+(r.pg?' · p. '+(r.de?r.de+'–':'')+r.pg:''),sub:(r.min?r.min+' min':'')+(r.nota?(r.min?' · ':'')+r.nota:''),tipo:'leitura'});});}catch(e){}
  (S.voc||[]).forEach(function(v){var ts=+((String(v.id).match(/(\d{12,})/)||[])[1]||0);if(!ts||diaStr(Math.floor((ts-new Date(ts).getTimezoneOffset()*60000)/864e5))!==hj)return;R.push({k:'palavra',h:odHM(ts),t:v.t,sub:v.d,tipo:'palavra'});});
  R.sort(function(a,b){return (b.h||'').localeCompare(a.h||'');});return R;}
@@ -17887,8 +17889,9 @@ function odRegHTML(){var R=odRegs(),F=[['','tudo'],['diario','diário'],['leitur
   :'<p class="op-vz">Nada anotado hoje'+(OD.rf?' neste filtro':'')+'.</p>';
  return h+'<p class="od-nota">Diário de Bordo, leituras e palavras do Painelzinho, num lugar só</p>';}
 function odRegGuarda(){var o=document.getElementById('modo-op'),i=o&&o.querySelector('[data-odreg-t]'),s=o&&o.querySelector('[data-odreg-tipo]');if(!i)return;var t=i.value.trim();if(!t){i.focus();return;}
- try{anota(esc(t),0,false,true);var x=S.log&&S.log[0];if(x){x.man=true;x.tipo=s?s.value:'acontecimento';try{x.tema=clTemaAtual();}catch(z){}}}catch(e){return;}
- try{grava();}catch(e){}try{pintaRegDia();}catch(e){}try{clRenderDaily();}catch(e){}i.value='';opPinta();setTimeout(function(){var n=o.querySelector('[data-odreg-t]');if(n)n.focus();},30);}
+ var tp=s?s.value:'acontecimento',rz={id:'z'+Date.now(),d:hoje(),h:hora(),t:t,tipo:tp};try{rz.tema=clTemaAtual();}catch(z){}pzReg().unshift(rz);
+ try{anota(esc(t),0,false,true);var x=S.log&&S.log[0];if(x){x.man=true;x.pz=1;x.tipo=tp;if(rz.tema)x.tema=rz.tema;}}catch(e){}
+ try{grava();}catch(e){}try{pintaRegDia();}catch(e){}try{clRenderDaily();}catch(e){}i.value='';odRepinta();setTimeout(function(){var n=o.querySelector('[data-odreg-t]');if(n)n.focus();},30);}
 
 /* ---------- rodapé: hábitos do dia ---------- */
 function odHabHTML(){var L=Array.isArray(S.hab)?S.hab:[],d=hoje(),n=L.filter(function(h){return (h.hist||[]).indexOf(d)>=0;}).length;
@@ -17898,7 +17901,9 @@ function odHabHTML(){var L=Array.isArray(S.hab)?S.hab:[],d=hoje(),n=L.filter(fun
 
 /* ---------- o cartão inteiro ---------- */
 var OD_ABAS=[['hoje','Hoje'],['ag','Agenda de Bordo'],['reg','Registros']];
-function odHTML(arena){var o=opx(),hj=hoje(),fogOn=OD.fogo||op2FogModo(),apagada=!!o.fog[hj],D=odDia();
+/* a Fogueira abre sozinha às 21h (op2FogModo), mas quem a recolhe manda: OD.fogoX guarda o dia em que foi recolhida */
+function odFogAberto(){return !!OD.fogo||(op2FogModo()&&OD.fogoX!==hoje());}
+function odHTML(arena){var o=opx(),hj=hoje(),fogOn=odFogAberto(),apagada=!!o.fog[hj],D=odDia();
  var P=D.prioridades.filter(function(p){return (p.t||'').trim();}).length,pf=D.prioridades.filter(function(p,i){return (p.t||'').trim()&&D.top[i]&&D.top[i].ok;}).length;
  var extra='<span class="od-cab-x"><button type="button" class="od-fg-bt'+(fogOn?' on':'')+(apagada?' apagada':'')+'" data-odfogo aria-expanded="'+fogOn+'" title="Fogueira · fechar o dia">'+(apagada?'🔥 apagada ✓':'🔥 Fogueira')+'</button>'+
   '<span class="op-cont" title="prioridades feitas hoje">'+(P?pf+'/'+P:'—')+'</span></span>';
@@ -17928,7 +17933,8 @@ function odPrende(c){if(!c)return;var cab=c.querySelector(':scope>.op-cab'),sub=
 window.addEventListener('resize',function(){try{odPrende(document.querySelector('#modo-op .op-fazer'));}catch(e){}});
 
 /* ---------- cliques e teclas ---------- */
-function odRepinta(){var c=document.querySelector('#modo-op .op-fazer');if(c)c._h=null;opPinta();}
+/* o opPinta não mexe num cartão com campo de texto em foco; depois de guardar algo, solta o foco para o cartão repintar */
+function odRepinta(){var c=document.querySelector('#modo-op .op-fazer'),a=document.activeElement;if(c){c._h=null;if(a&&c.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))a.blur();}opPinta();}
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#modo-op [data-odp],#modo-op [data-odmira],#modo-op [data-odora],#modo-op [data-odaba],#modo-op [data-odf],#modo-op [data-odrf],#modo-op [data-odfogo],#modo-op [data-odman],#modo-op [data-odman-ok],#modo-op [data-odreg-ok],#modo-op [data-odhab-add],#modo-op .op-fazer [data-ci-habit-toggle],#modo-op .op-fazer [data-ci-programacao]');if(!t)return;
  var d=t.dataset,hj=hoje();
  if(d.odp!=null){var D=odDia(),i=+d.odp;D.top[i]=D.top[i]||{t:'',ok:false};D.top[i].t=(D.prioridades[i]||{}).t||'';D.top[i].ok=!D.top[i].ok;grava();if(D.top[i].ok)try{op2XP(5,e);}catch(z){}odRepinta();return;}
@@ -17939,7 +17945,7 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
  if(d.odaba){OD.aba=d.odaba;odSalva();odRepinta();var c2=document.querySelector('#modo-op .op-fazer .od-corpo');if(c2)c2.scrollTop=0;return;}
  if(d.odf!=null){OD.f=OD.f===d.odf?'':d.odf;odSalva();odRepinta();return;}
  if(d.odrf!=null){OD.rf=OD.rf===d.odrf?'':d.odrf;odSalva();odRepinta();return;}
- if(d.odfogo!=null){var o=opx();if(OD.fogo||op2FogModo()){OD.fogo=false;if(o.fogAberta===hj){o.fogAberta=null;try{op2Salva();}catch(z){}}}else OD.fogo=true;odRepinta();return;}
+ if(d.odfogo!=null){var o=opx();if(odFogAberto()){OD.fogo=false;OD.fogoX=hj;if(o.fogAberta===hj){o.fogAberta=null;try{op2Salva();}catch(z){}}}else{OD.fogo=true;OD.fogoX='';}odSalva();odRepinta();return;}
  if(d.odman!=null){e.preventDefault();OD.man=!OD.man;odRepinta();if(OD.man)setTimeout(function(){var n=document.querySelector('#modo-op [data-odman-t]');if(n)n.focus();},30);return;}
  if(d.odmanOk!=null){odManual();return;}
  if(d.odregOk!=null){odRegGuarda();return;}
