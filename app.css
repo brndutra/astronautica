@@ -9207,3 +9207,345 @@ html body.pg-sub .wrap>div.tb>.tbcab :is(#tb-sub,#tb-mes,.tb-dt,#b-tb-lp){displa
 #tbk-ed .pg-ars-ed button{padding:2px 7px;font-size:10px}
 #tb-g .tbk-b.pg-ar-on,#tb-g .tbk-ag.pg-ar-on,#tb-g .ag-ev.pg-ar-on{box-shadow:inset 4px 0 0 var(--pg-ar)!important}
 #tb-g .tbk-b.pg-ar-inf{box-shadow:inset 4px 0 0 color-mix(in srgb,var(--pg-ar) 45%,transparent)!important}
+/* ======================= Cadernos (74 + 45): uma folha só, no visual do templo =======================
+   O índice dos cadernos, o caderno TDAH (#cx.mf) e os cadernos próprios (#cad) usam a mesma folha (.cdx-folha):
+   céu do tema em volta, papel no meio, barra com as abas, friso do tema sob a barra (meandro grego, entrelaçado
+   nórdico, lótus egípcio) e índice lateral no papel da placa do tema. As cores vêm em --cd-* (por tema). */
+body{--cdx-friso:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='12'%3E%3Cpath d='M0 11H22M3 11V2H15V8H8V5H11' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E");
+ --cdx-ceu:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(236,196,120,.28),transparent 70%),linear-gradient(180deg,#0d1b33 0%,#16325a 46%,#1f4d6e 78%,#235a72 100%)}
+body.tv{--cdx-friso:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath d='M0 6C4 0 8 0 12 6S20 12 24 6M0 6C4 12 8 12 12 6S20 0 24 6' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E");
+ --cdx-ceu:radial-gradient(ellipse 80% 50% at 30% 0%,rgba(63,201,160,.22),transparent 70%),linear-gradient(180deg,#071612 0%,#0d2a24 45%,#173a35 80%,#1d3f3b 100%)}
+body.eg{--cdx-friso:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12'%3E%3Cpath d='M0 11.3H20M5 11V7M5 7C2.6 5.4 2.6 3 5 .8C7.4 3 7.4 5.4 5 7ZM15 11V8.4M15 8.4C13.4 7.4 13.4 5.6 15 4.4C16.6 5.6 16.6 7.4 15 8.4Z' fill='none' stroke='black' stroke-width='1.3'/%3E%3C/svg%3E");
+ --cdx-ceu:radial-gradient(ellipse 60% 45% at 50% 4%,rgba(255,190,90,.45),transparent 70%),linear-gradient(180deg,#1b1d4a 0%,#3b2d5c 35%,#8a4a3c 72%,#c9813f 100%)}
+
+/* ---------- a folha e as cores por tema ---------- */
+.cdx-folha{--cd-bg:#f4ead2;--cd-card:#fffdf6;--cd-card2:#fbf3df;--cd-ink:#2a2418;--cd-mut:#6b5a44;--cd-ln:rgba(150,115,60,.35);--cd-ac:#8a5a14;--cd-ouro:#b5862a;
+ --cd-side:linear-gradient(180deg,#f6ecd3,#efe1bf);--cd-side2:rgba(138,90,20,.13);--cd-stx:#2a2418;--cd-smut:#9a6b3a;
+ --cd-bar:linear-gradient(180deg,#f9f1dc,#efe2c2);--cd-btx:#2a2418;--cd-bmut:#8a6a3e;--cd-bln:rgba(138,90,20,.35);--cd-aro:#8a5a14}
+body.tv .cdx-folha{--cd-bg:#f3ead6;--cd-card:#fbf8ef;--cd-card2:#f1ead8;--cd-ink:#1f2a26;--cd-mut:#5c6a64;--cd-ln:rgba(36,48,42,.25);--cd-ac:#2f6b45;--cd-ouro:#c9a23a;
+ --cd-side:linear-gradient(180deg,#256139,#1d4a2c);--cd-side2:rgba(255,255,255,.09);--cd-stx:#f3e6c4;--cd-smut:#e9c870;
+ --cd-bar:linear-gradient(180deg,#256139,#1b4429);--cd-btx:#f3e6c4;--cd-bmut:#e9c870;--cd-bln:rgba(233,200,112,.4);--cd-aro:#d4ad4f}
+body.eg .cdx-folha{--cd-bg:#f3ecd8;--cd-card:#fffaea;--cd-card2:#f7efda;--cd-ink:#1b2a44;--cd-mut:#5d6680;--cd-ln:rgba(31,58,99,.25);--cd-ac:#1e3a6e;--cd-ouro:#c9a23a;
+ --cd-side:linear-gradient(180deg,#f8eed6,#f0e3c3);--cd-side2:rgba(30,58,110,.1);--cd-stx:#1e3a6e;--cd-smut:#2a4c86;
+ --cd-bar:linear-gradient(180deg,#22427a,#16305c);--cd-btx:#f7ecd2;--cd-bmut:#e6c56e;--cd-bln:rgba(230,197,110,.45);--cd-aro:#c9a23a}
+/* em volta, o céu do tema (o mesmo do templo) */
+html body #cad.on,html body #cx.mf.on{display:block!important;padding:12px!important;overflow:hidden!important;background:var(--cdx-ceu)!important;box-sizing:border-box}
+html body #cx.mf.on{z-index:899}
+#cad.on>.cdx-folha,#cx.mf>.cdx-folha.mf-bx{position:relative;display:grid!important;grid-template-rows:auto auto minmax(0,1fr)!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;
+ width:100%!important;max-width:none!important;height:100%!important;margin:0!important;padding:0!important;overflow:hidden!important;box-sizing:border-box;text-align:left;
+ background:var(--cd-bg)!important;color:var(--cd-ink)!important;border:1.5px solid var(--cd-aro)!important;border-radius:14px!important;
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--cd-bg) 80%,transparent),0 0 0 4.5px var(--cd-aro),0 30px 70px -30px rgba(0,0,0,.7)!important;
+ font:14px/1.55 var(--sans,system-ui,sans-serif);--cx-tx:var(--cd-ink);--cx-sv:var(--cd-mut);--cx-ln:var(--cd-ln);--cx-ac:var(--cd-ac)}
+#cx.mf .cdx-folha button{font:inherit;color:inherit;cursor:pointer}
+
+/* ---------- barra ---------- */
+:is(#cad,#cx) .cdx-folha .cad-bar{display:flex;align-items:center;gap:14px;min-width:0;padding:10px 16px 0;min-height:56px;box-sizing:border-box;background:var(--cd-bar);color:var(--cd-btx);border:0}
+:is(#cad,#cx) .cdx-folha .cad-bar>*{flex:none}
+:is(#cad,#cx) .cdx-folha .cad-bar>.cad-abas{flex:1 1 0}
+:is(#cad,#cx) .cdx-folha .cad-bar>.cad-tools,:is(#cad,#cx) .cdx-folha .cad-bar>.cad-volta,:is(#cad,#cx) .cdx-folha .cad-bar>.cad-brand{margin-bottom:10px}
+:is(#cad,#cx) .cdx-folha .cad-volta{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;cursor:pointer;white-space:nowrap;padding:5px 14px;border-radius:999px;border:1px solid var(--cd-bln);
+ font:600 13px var(--sans,system-ui);color:var(--cd-btx)}
+:is(#cad,#cx) .cdx-folha .cad-volta:hover{background:color-mix(in srgb,var(--cd-btx) 10%,transparent)}
+:is(#cad,#cx) .cdx-folha .cad-brand{display:flex;flex-direction:column;min-width:120px;max-width:280px}
+:is(#cad,#cx) .cdx-folha .cad-brand small{font:700 9px var(--mono,monospace);letter-spacing:.22em;text-transform:uppercase;color:var(--cd-bmut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#cad,#cx) .cdx-folha .cad-nome{border:0;background:transparent;padding:0;outline:none;width:100%;font:400 21px/1.15 Georgia,serif;font-variant:small-caps;letter-spacing:.05em;color:var(--cd-btx)}
+:is(#cad,#cx) .cdx-folha .cad-nome::placeholder{color:var(--cd-bmut);font-style:italic}
+:is(#cad,#cx) .cdx-folha .cad-abas{display:flex;gap:3px;min-width:0;overflow-x:auto;scrollbar-width:none;align-self:stretch;align-items:flex-end;margin:0}
+:is(#cad,#cx) .cdx-folha .cad-abas button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:7px;white-space:nowrap;padding:8px 14px 9px;border-radius:9px 9px 0 0;
+ border:1px solid transparent;border-bottom:0;font:400 15px Georgia,serif;font-variant:small-caps;letter-spacing:.04em;color:var(--cd-bmut)}
+:is(#cad,#cx) .cdx-folha .cad-abas button i{font:600 9.5px var(--mono,monospace);font-style:normal;opacity:.75;font-variant:normal}
+:is(#cad,#cx) .cdx-folha .cad-abas button:hover{color:var(--cd-btx);background:color-mix(in srgb,var(--cd-btx) 8%,transparent)}
+:is(#cad,#cx) .cdx-folha .cad-abas button:focus-visible{outline:2px solid var(--cd-ouro);outline-offset:-2px}
+:is(#cad,#cx) .cdx-folha .cad-abas button[aria-selected="true"]{background:var(--cd-bg);color:var(--cd-ink);border-color:var(--cd-bln);font-weight:700}
+:is(#cad,#cx) .cdx-folha .cad-abas .cad-abamais{align-self:center;margin-bottom:6px;padding:5px 10px;border-radius:999px;color:var(--cd-bmut);font:500 13px var(--sans,system-ui)}
+:is(#cad,#cx) .cdx-folha .cad-tools{display:flex;align-items:center;gap:8px}
+:is(#cad,#cx) .cdx-folha .cad-bar .cad-q{display:flex;align-items:center;gap:6px;border:1px solid var(--cd-bln);border-radius:999px;padding:4px 12px;color:var(--cd-bmut);background:color-mix(in srgb,var(--cd-btx) 5%,transparent)}
+:is(#cad,#cx) .cdx-folha .cad-bar .cad-q input{all:unset;width:190px;color:var(--cd-btx);font:13.5px var(--sans,system-ui)}
+:is(#cad,#cx) .cdx-folha .cad-bar .cad-q input::placeholder{color:var(--cd-bmut);opacity:.85}
+:is(#cad,#cx) .cdx-folha .cad-tb-b{all:unset;box-sizing:border-box;display:grid;place-items:center;cursor:pointer;min-width:34px;height:34px;padding:0 6px;border-radius:50%;
+ border:1px solid var(--cd-bln);color:var(--cd-btx);text-decoration:none;font:600 15px var(--sans,system-ui)}
+:is(#cad,#cx) .cdx-folha .cad-tb-b:hover{background:color-mix(in srgb,var(--cd-btx) 12%,transparent)}
+:is(#cad,#cx) .cdx-folha .cad-tb-b:focus-visible,:is(#cad,#cx) .cdx-folha .cad-volta:focus-visible{outline:2px solid var(--cd-ouro);outline-offset:2px}
+#cad .cdx-folha .cad-m-only{display:none}
+/* friso do tema sob a barra: a aba ativa desce até ele */
+.cdx-folha>.cdx-friso{display:block;position:relative;height:16px;background:var(--cd-bg);border-top:1px solid var(--cd-bln)}
+.cdx-folha>.cdx-friso::before{content:"";position:absolute;left:14px;right:14px;top:2px;height:12px;background:var(--cd-ac);opacity:.5;-webkit-mask:var(--cdx-friso) repeat-x left center;mask:var(--cdx-friso) repeat-x left center}
+body.tv .cdx-folha>.cdx-friso::before{background:#2f6b45;opacity:.55}
+body.eg .cdx-folha>.cdx-friso::before{background:#1e3a6e;opacity:.55}
+
+/* ---------- mesa: índice lateral (placa do tema) · miolo ---------- */
+:is(#cad,#cx) .cdx-folha .cad-desk{display:grid;min-height:0}
+#cx .cdx-tdah .cad-desk{grid-template-columns:272px minmax(0,1fr)}
+:is(#cad,#cx) .cdx-folha .cad-idx{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto;scrollbar-width:thin;padding:14px 12px 22px;box-sizing:border-box;
+ background:var(--cd-side);color:var(--cd-stx);border-right:1.5px solid var(--cd-aro);box-shadow:inset -4px 0 0 color-mix(in srgb,var(--cd-bg) 55%,transparent)}
+:is(#cad,#cx) .cdx-folha .cad-idxh{display:flex;flex-direction:column;gap:2px;padding:0 6px 8px;border-bottom:1px solid color-mix(in srgb,var(--cd-smut) 40%,transparent)}
+:is(#cad,#cx) .cdx-folha .cad-idxh b{font:400 17px/1.15 Georgia,serif;font-variant:small-caps;letter-spacing:.05em;color:var(--cd-stx);text-transform:none}
+:is(#cad,#cx) .cdx-folha .cad-idxh small{font:12px/1.35 var(--sans,system-ui);color:var(--cd-smut)}
+:is(#cad,#cx) .cdx-folha .cad-idx ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+:is(#cad,#cx) .cdx-folha .cad-idx ol :is(a,button){all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:6px;
+ color:var(--cd-stx);text-decoration:none;font:13.5px/1.3 var(--sans,system-ui);border:1px solid transparent}
+:is(#cad,#cx) .cdx-folha .cad-idx ol :is(a,button)>span{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1px solid color-mix(in srgb,var(--cd-smut) 60%,transparent);
+ font:600 9px Georgia,serif;color:var(--cd-smut);min-width:0}
+:is(#cad,#cx) .cdx-folha .cad-idx ol :is(a,button)>b{flex:1;min-width:0;font:400 14px/1.25 Georgia,serif;display:flex;flex-direction:column}
+:is(#cad,#cx) .cdx-folha .cad-idx ol :is(a,button)>b small{font:11px/1.3 var(--sans,system-ui);color:var(--cd-smut);margin-top:1px}
+:is(#cad,#cx) .cdx-folha .cad-idx ol :is(a,button)>em{flex:none;font:600 8px var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:var(--cd-smut);opacity:.85}
+:is(#cad,#cx) .cdx-folha .cad-idx ol :is(a,button):hover{background:var(--cd-side2)}
+:is(#cad,#cx) .cdx-folha .cad-idx ol :is(a,button):focus-visible{outline:2px solid var(--cd-ouro);outline-offset:-2px}
+:is(#cad,#cx) .cdx-folha .cad-idx ol button.on{background:var(--cd-side2);border-color:color-mix(in srgb,var(--cd-aro) 60%,transparent)}
+:is(#cad,#cx) .cdx-folha .cad-idx ol button.on>span{background:var(--cd-aro);border-color:var(--cd-aro);color:var(--cd-bg)}
+body.tv :is(#cad,#cx) .cdx-folha .cad-idx ol button.on>span{color:#123321}
+:is(#cad,#cx) .cdx-folha .cad-idx .cdx-vz{padding:6px 8px;color:var(--cd-smut);font-style:italic}
+:is(#cad,#cx) .cdx-folha .cad-novas,:is(#cad,#cx) .cdx-folha .cad-outros{display:flex;flex-direction:column;gap:3px}
+:is(#cad,#cx) .cdx-folha :is(.cad-novas,.cad-outros) small{font:700 9px var(--mono,monospace);letter-spacing:.18em;text-transform:uppercase;color:var(--cd-smut);margin:0 6px 2px}
+:is(#cad,#cx) .cdx-folha .cad-novas button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;padding:6px 10px;border-radius:8px;border:1px dashed color-mix(in srgb,var(--cd-smut) 55%,transparent);color:var(--cd-stx)}
+:is(#cad,#cx) .cdx-folha .cad-novas button b{font:400 14px Georgia,serif}
+:is(#cad,#cx) .cdx-folha .cad-novas button span{font-size:11.5px;color:var(--cd-smut)}
+:is(#cad,#cx) .cdx-folha .cad-novas button:hover{border-style:solid;border-color:var(--cd-aro);background:var(--cd-side2)}
+:is(#cad,#cx) .cdx-folha .cad-outros :is(a,button){all:unset;box-sizing:border-box;cursor:pointer;padding:3px 8px;border-radius:6px;color:var(--cd-stx);opacity:.85;text-decoration:none;font:13px var(--sans,system-ui)}
+:is(#cad,#cx) .cdx-folha .cad-outros :is(a,button):hover{opacity:1;background:var(--cd-side2)}
+:is(#cad,#cx) .cdx-folha .cad-outros .cad-novo-l{color:var(--cd-smut);opacity:1}
+:is(#cad,#cx) .cdx-folha .cdx-q{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--cd-smut) 55%,transparent);color:var(--cd-smut);background:color-mix(in srgb,var(--cd-bg) 35%,transparent)}
+:is(#cad,#cx) .cdx-folha .cdx-q input{all:unset;flex:1;min-width:0;color:var(--cd-stx);font:13px var(--sans,system-ui)}
+:is(#cad,#cx) .cdx-folha .cdx-q input::placeholder{color:var(--cd-smut)}
+:is(#cad,#cx) .cdx-folha .cad-main{min-width:0;min-height:0;overflow:auto;scrollbar-width:thin;padding:20px 26px 60px;box-sizing:border-box;
+ background:radial-gradient(ellipse 90% 40% at 50% 0%,color-mix(in srgb,var(--cd-card) 70%,transparent),transparent 70%),var(--cd-bg)}
+#cad .cdx-folha .cad-atl{background:color-mix(in srgb,var(--cd-bg) 65%,#fff);border-left:1.5px solid var(--cd-ln)}
+#cad .cdx-folha .cad-atlh{border-bottom:1px solid var(--cd-aro)}
+#cad .cdx-folha .cad-atlh b{font:400 15px Georgia,serif;font-variant:small-caps;letter-spacing:.06em;text-transform:none}
+
+/* ---------- cabeçalho da aba: placa com friso, como os painéis do templo ---------- */
+:is(#cad,#cx) .cdx-folha .cad-head{position:relative;margin:0 0 18px;padding:28px 26px 18px;border-radius:6px 6px 14px 14px;border:1px solid var(--cd-ln);
+ background:linear-gradient(180deg,var(--cd-card),var(--cd-card2));box-shadow:inset 0 0 0 4px var(--cd-card),inset 0 0 0 5px color-mix(in srgb,var(--cd-ac) 28%,transparent),0 10px 24px -20px rgba(0,0,0,.5)}
+:is(#cad,#cx) .cdx-folha .cad-head::before{content:"";position:absolute;left:12px;right:12px;top:9px;height:12px;background:var(--cd-ac);opacity:.45;-webkit-mask:var(--cdx-friso) repeat-x left center;mask:var(--cdx-friso) repeat-x left center}
+:is(#cad,#cx) .cdx-folha .cad-head h1,:is(#cad,#cx) .cdx-folha .cad-h1{margin:0;font:400 30px/1.15 Georgia,serif;font-variant:small-caps;letter-spacing:.05em;color:var(--cd-ink)}
+:is(#cad,#cx) .cdx-folha .cad-head p{margin:4px 0 0;color:var(--cd-mut);max-width:780px}
+.cdx-folha .cdx-k{display:block;font:700 9.5px var(--mono,monospace);letter-spacing:.22em;text-transform:uppercase;color:var(--cd-ac)}
+.cdx-folha .cdx-k::before{content:"";display:inline-block;width:5px;height:5px;margin:0 8px 2px 1px;background:var(--cd-ac);transform:rotate(45deg);vertical-align:middle}
+#cad .cdx-folha .cad-pc{border-radius:6px 6px 14px 14px;border-top-width:3px}
+
+/* ---------- índice: a estante ---------- */
+#cx .cdx-ind .cad-main{padding:22px 30px 60px}
+#cx .cdx-estante{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;align-items:stretch}
+#cx .cdx-livro{position:relative;display:flex;flex-direction:column;min-height:150px;border-radius:4px 14px 14px 4px;border:1px solid var(--cd-ln);background:var(--cd-card);
+ box-shadow:0 12px 24px -20px rgba(0,0,0,.6);transition:transform .15s,box-shadow .15s}
+#cx .cdx-livro[hidden]{display:none}
+#cx .cdx-livro:hover{transform:translateY(-2px);box-shadow:0 18px 30px -20px rgba(0,0,0,.6)}
+#cx .cdx-lv{all:unset;box-sizing:border-box;cursor:pointer;flex:1;display:flex;align-items:stretch;gap:14px;padding:0 16px 0 0;border-radius:inherit}
+#cx .cdx-lv:focus-visible{outline:2px solid var(--cd-ouro);outline-offset:2px}
+#cx .cdx-lombo{flex:none;position:relative;width:46px;border-radius:4px 0 0 4px;background:var(--cd-ac);display:flex;align-items:center;justify-content:center;
+ box-shadow:inset -3px 0 0 rgba(0,0,0,.18),inset 3px 0 0 rgba(255,255,255,.12)}
+#cx .cdx-lombo::before,#cx .cdx-lombo::after{content:"";position:absolute;left:5px;right:5px;height:12px;background:var(--cd-ouro);-webkit-mask:var(--cdx-friso) repeat-x left center;mask:var(--cdx-friso) repeat-x left center}
+#cx .cdx-lombo::before{top:12px}#cx .cdx-lombo::after{bottom:12px}
+#cx .cdx-lombo i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--cd-ouro);background:color-mix(in srgb,var(--cd-ac) 70%,#000);color:#fff4d6;font:600 10px Georgia,serif;font-style:normal}
+#cx .cdx-livro.casa .cdx-lombo{background:color-mix(in srgb,var(--cd-ouro) 80%,var(--cd-ac))}
+#cx .cdx-livro.casa .cdx-lombo i{background:var(--cd-ac)}
+#cx .cdx-livro.casa .cdx-lombo::before,#cx .cdx-livro.casa .cdx-lombo::after{background:var(--cd-ac)}
+#cx .cdx-lv-t{display:flex;flex-direction:column;gap:3px;padding:16px 0 30px;min-width:0}
+#cx .cdx-lv-t em{font:700 8.5px var(--mono,monospace);letter-spacing:.18em;text-transform:uppercase;font-style:normal;color:var(--cd-ac)}
+#cx .cdx-lv-t b{font:400 24px/1.1 Georgia,serif;font-variant:small-caps;letter-spacing:.04em;color:var(--cd-ink);overflow-wrap:anywhere}
+#cx .cdx-lv-t small{font:600 10.5px var(--mono,monospace);color:var(--cd-mut)}
+#cx .cdx-lv-t>span{font:13px/1.4 var(--sans,system-ui);color:var(--cd-mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#cx .cdx-lv-u{position:absolute;right:12px;bottom:8px;font:600 10px var(--mono,monospace);letter-spacing:.04em;color:var(--cd-ac);text-decoration:none;padding:2px 6px;border-radius:5px}
+#cx .cdx-lv-u:hover{background:color-mix(in srgb,var(--cd-ac) 12%,transparent);text-decoration:underline}
+#cx .cdx-novo{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;min-height:150px;padding:16px 20px;border-radius:4px 14px 14px 4px;
+ border:1.5px dashed color-mix(in srgb,var(--cd-ac) 45%,transparent);color:var(--cd-mut)}
+#cx .cdx-novo b{font:400 22px Georgia,serif;font-variant:small-caps;color:var(--cd-ac)}
+#cx .cdx-novo:hover{border-style:solid;background:color-mix(in srgb,var(--cd-card) 70%,transparent)}
+#cx .cdx-novo[hidden]{display:none}
+#cx .cdx-res{margin-top:26px}
+#cx .cdx-res[hidden],#cx .cdx-nada[hidden]{display:none}
+#cx .cdx-res h3{margin:0 0 10px;font:400 19px Georgia,serif;font-variant:small-caps;letter-spacing:.05em;color:var(--cd-ink)}
+#cx .cdx-res .mf-cards{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+#cx .cdx-nada{margin:18px 0 0;color:var(--cd-mut);font-style:italic}
+
+/* ---------- TDAH: sumário, capa da aba e página ---------- */
+#cx .cdx-folha .mf-card{background:var(--cd-card)}
+#cx .cdx-folha .mf-card.mf-tl{background:transparent}
+#cx .cdx-folha .mf-card:hover{background:color-mix(in srgb,var(--cd-card) 60%,var(--cd-card2))}
+#cx .cdx-folha .mf-painel{background:var(--cd-card2);border-color:var(--cd-ln)}
+#cx .cdx-sum{overflow:visible;padding:0}
+#cx .cdx-gl{all:unset;cursor:pointer;font:inherit;color:inherit}
+#cx .cdx-gl:hover{text-decoration:underline;text-decoration-color:var(--pc);text-underline-offset:4px}
+#cx .cdx-grupo{border-top-width:3px}
+#cx .cdx-grupo .mf-cards{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+#cx .cdx-tdah .cad-main{display:block}
+#cx .cdx-trilha{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 14px;font:600 10px var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase;color:var(--cd-mut)}
+#cx .cdx-trilha button{all:unset;cursor:pointer;color:var(--cd-ac)}
+#cx .cdx-trilha button:hover{text-decoration:underline}
+#cx .cdx-trilha i{font-style:normal;opacity:.6}
+#cx .cdx-trilha span{color:var(--cd-ink)}
+#cx .cdx-trilha em{margin-left:6px;padding:1px 7px;border-radius:999px;border:1px solid var(--cd-ln);font-style:normal;letter-spacing:.12em}
+#cx .cdx-pag{display:flex;flex-direction:column;gap:12px;padding:24px 28px 28px;border-radius:6px 6px 14px 14px;border:1px solid var(--cd-ln);background:var(--cd-card);position:relative;
+ box-shadow:inset 0 0 0 4px var(--cd-card),inset 0 0 0 5px color-mix(in srgb,var(--cd-ac) 18%,transparent),0 12px 26px -22px rgba(0,0,0,.55)}
+#cx .cdx-pag>h3:first-child{font:400 30px/1.15 Georgia,serif!important;font-variant:small-caps;letter-spacing:.04em;color:var(--cd-ink)!important}
+#cx .cdx-passo{display:flex;justify-content:space-between;gap:12px;margin-top:16px}
+#cx .cdx-passo button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:1px;max-width:48%;padding:10px 14px;border-radius:10px;border:1px solid var(--cd-ln);background:var(--cd-card)}
+#cx .cdx-passo button:last-child{text-align:right;align-items:flex-end}
+#cx .cdx-passo button small{font:600 9px var(--mono,monospace);letter-spacing:.16em;text-transform:uppercase;color:var(--cd-mut)}
+#cx .cdx-passo button b{font:400 15px Georgia,serif;color:var(--cd-ink)}
+#cx .cdx-passo button:hover{border-color:var(--cd-ac)}
+/* o ✕ antigo da companhia não aparece na folha */
+#cx.mf .cdx-folha~.cx-x{display:none!important}
+
+/* ---------- telas baixas e celular ---------- */
+@media (max-height:760px){:is(#cad,#cx) .cdx-folha .cad-main{padding-top:14px}:is(#cad,#cx) .cdx-folha .cad-head{padding:24px 22px 14px}:is(#cad,#cx) .cdx-folha .cad-head h1{font-size:26px}}
+@media (max-width:960px){
+ #cx .cdx-tdah .cad-desk{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ #cx .cdx-tdah .cad-idx{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;overflow:visible;border-right:0;border-bottom:1.5px solid var(--cd-aro);box-shadow:none}
+ #cx .cdx-tdah .cad-idx .cdx-q{flex:1 1 100%}
+ #cx .cdx-tdah .cad-idxh,#cx .cdx-tdah .cad-outros{display:none}
+ #cx .cdx-tdah .cad-idx ol{flex:1 1 100%;flex-direction:row;overflow-x:auto;scrollbar-width:none;gap:4px}
+ #cx .cdx-tdah .cad-idx ol li{flex:none}
+ #cx .cdx-tdah .cad-idx ol button{width:auto;padding:5px 10px 5px 6px;white-space:nowrap}
+ #cx .cdx-tdah .cad-idx ol button>b small,#cx .cdx-tdah .cad-idx ol button>em{display:none}}
+@media (max-width:760px){
+ html body #cad.on,html body #cx.mf.on{padding:0!important}
+ #cad.on>.cdx-folha,#cx.mf>.cdx-folha.mf-bx{border:0!important;border-radius:0!important;box-shadow:none!important}
+ :is(#cad,#cx) .cdx-folha .cad-bar{flex-wrap:wrap;gap:8px 10px;padding:8px 12px 0}
+ :is(#cad,#cx) .cdx-folha .cad-brand{flex:1;max-width:none;min-width:0}
+ :is(#cad,#cx) .cdx-folha .cad-bar>.cad-abas{order:5;flex:1 1 100%}
+ :is(#cad,#cx) .cdx-folha .cad-bar>.cad-tools,:is(#cad,#cx) .cdx-folha .cad-bar>.cad-volta,:is(#cad,#cx) .cdx-folha .cad-bar>.cad-brand{margin-bottom:0}
+ :is(#cad,#cx) .cdx-folha .cad-bar .cad-q{display:none}
+ #cx .cdx-ind .cad-bar .cad-q{display:flex;order:6;flex:1 1 100%;margin-bottom:8px}
+ #cx .cdx-ind .cad-bar .cad-q input{width:100%}
+ :is(#cad,#cx) .cdx-folha .cad-volta{padding:4px 10px;font-size:12px}
+ :is(#cad,#cx) .cdx-folha .cad-nome{font-size:18px}
+ :is(#cad,#cx) .cdx-folha .cad-main{padding:14px 12px 50px}
+ #cx .cdx-ind .cad-main{padding:14px 12px 50px}
+ :is(#cad,#cx) .cdx-folha .cad-head h1,:is(#cad,#cx) .cdx-folha .cad-h1{font-size:24px}
+ #cx .cdx-estante{grid-template-columns:minmax(0,1fr);gap:12px}
+ #cx .cdx-livro,#cx .cdx-novo{min-height:118px}
+ #cx .cdx-pag{padding:18px 14px 20px}
+ #cx .cdx-pag>h3:first-child{font-size:24px!important}
+ #cad .cdx-folha .cad-m-only{display:grid}
+ #cad .cdx-folha .cad-idx,#cad .cdx-folha .cad-atl{top:112px}}
+@media (max-width:960px) and (min-width:761px){#cad .cdx-folha .cad-m-only{display:grid}#cad .cdx-folha .cad-idx,#cad .cdx-folha .cad-atl{top:82px;bottom:12px}}
+/* botões cheios (usar, guardar, lista/matriz ativos) na cor do tema com letra clara */
+#cx .cdx-folha button.cx-pri,#cx .cdx-folha button.on:not(.cdx-idx-on){background:var(--cd-ac);border-color:var(--cd-ac);color:var(--cd-card)}
+#cx .cdx-folha .cad-idx ol button.on{color:var(--cd-stx)}
+/* caderno próprio em tela estreita: índice e atalhos continuam sendo gavetas (☰ e ★, do 33) */
+@media (max-width:960px){
+ html body #cad .cdx-folha .cad-desk{grid-template-columns:minmax(0,1fr)}
+ html body #cad .cdx-folha :is(.cad-idx,.cad-atl){display:none;position:fixed;bottom:0;z-index:4;width:min(300px,86vw);box-shadow:0 0 40px rgba(0,0,0,.4)}
+ html body #cad .cdx-folha .cad-idx{left:0}
+ html body #cad .cdx-folha .cad-atl{right:0;background:var(--cd-bg)}
+ html body #cad.lado-idx .cdx-folha .cad-idx,html body #cad.lado-atl .cdx-folha .cad-atl{display:flex}}
+/* índice no celular: a busca ganha a linha de baixo inteira */
+@media (max-width:760px){
+ #cx .cdx-ind .cad-bar>.cad-tools{order:6;flex:1 1 100%;margin-bottom:8px}
+ #cx .cdx-ind .cad-bar .cad-q{flex:1 1 auto;margin:0;order:0}}
+/* ======================= Templo: sumário mais temático (moldura no 31, abas no 42) =======================
+   Sem o Manual (agora índice dos cadernos, 74). O sumário vira uma placa do tema: friso do tema no alto e no pé
+   (meandro, entrelaçado, lótus), título centrado com losango, numerais romanos em medalhões e a aba ativa como placa
+   cheia da cor do tema. */
+#ct-barra>.ct-lado{padding:10px 0 8px;gap:8px;
+ background:radial-gradient(ellipse 120% 60% at 50% 0%,color-mix(in srgb,var(--placa-k,#8a5a14) 9%,transparent),transparent 70%),var(--placa-bg,#f4ead2)}
+#ct-barra>.ct-lado::before,#ct-barra>.ct-lado::after{content:"";flex:none;display:block;height:12px;margin:0 12px;background:var(--placa-k,#8a5a14);opacity:.6;
+ -webkit-mask:var(--cdx-friso) repeat-x left center;mask:var(--cdx-friso) repeat-x left center}
+#ct-barra .ct-cab{position:relative;text-align:center;padding:4px 14px 16px;border-bottom:0}
+#ct-barra .ct-cab::after{content:"";position:absolute;left:18px;right:18px;bottom:5px;height:9px;
+ background:linear-gradient(var(--placa-k,#8a5a14),var(--placa-k,#8a5a14)) left 50%/calc(50% - 10px) 1px no-repeat,linear-gradient(var(--placa-k,#8a5a14),var(--placa-k,#8a5a14)) right 50%/calc(50% - 10px) 1px no-repeat;opacity:.7}
+#ct-barra .ct-cab small{letter-spacing:.3em}
+#ct-barra .ct-cab b{font-size:19px;letter-spacing:.08em}
+#ct-barra .ct-abas{gap:3px}
+#ct-barra .ct-abas>button{min-height:50px;padding:7px 10px 7px 6px;border:1px solid transparent;border-radius:min(var(--placa-raio,2px),12px)}
+#ct-barra .ct-abas>button+button{box-shadow:0 -2px 0 -1px color-mix(in srgb,var(--placa-k,#8a5a14) 0%,transparent)}
+#ct-barra .ct-n{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;text-align:center;opacity:1;font:600 9.5px Georgia,serif;letter-spacing:0;
+ border:1px solid color-mix(in srgb,var(--placa-k,#8a5a14) 55%,transparent);color:var(--placa-sub,#9a6b3a);
+ box-shadow:inset 0 0 0 2px var(--placa-ring,#f4ead2),inset 0 0 0 2.6px color-mix(in srgb,var(--placa-k,#8a5a14) 22%,transparent)}
+#ct-barra .ct-abas>button:hover .ct-n{border-color:var(--placa-k,#8a5a14)}
+#ct-barra .ct-abas>button[aria-selected="true"]{border-color:color-mix(in srgb,var(--placa-k,#8a5a14) 65%,transparent);
+ background:linear-gradient(180deg,color-mix(in srgb,var(--placa-k,#8a5a14) 24%,transparent),color-mix(in srgb,var(--placa-k,#8a5a14) 11%,transparent));
+ box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--placa-ring,#f4ead2) 70%,transparent)}
+#ct-barra .ct-abas>button[aria-selected="true"]::before{left:-8px;top:50%;bottom:auto;width:8px;height:8px;margin-top:-4px;border-radius:0;transform:rotate(45deg);left:-12px}
+#ct-barra .ct-abas>button[aria-selected="true"] .ct-n{background:var(--placa-k,#8a5a14);border-color:var(--placa-k,#8a5a14);color:var(--placa-ring,#f4ead2);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--placa-ring,#f4ead2) 45%,transparent)}
+#ct-barra .ct-abas>button[aria-selected="true"] b{letter-spacing:.05em}
+#ct-barra .ct-rota{border-top:0;position:relative;padding-top:16px}
+#ct-barra .ct-rota::before{content:"";position:absolute;left:18px;right:18px;top:0;height:9px;opacity:.55;
+ background:linear-gradient(var(--placa-k,#8a5a14),var(--placa-k,#8a5a14)) left 50%/calc(50% - 10px) 1px no-repeat,linear-gradient(var(--placa-k,#8a5a14),var(--placa-k,#8a5a14)) right 50%/calc(50% - 10px) 1px no-repeat}
+#ct-barra .ct-pe{border-top:1px dotted color-mix(in srgb,var(--placa-k,#8a5a14) 45%,transparent)}
+@media (max-height:720px){#ct-barra .ct-abas>button{min-height:40px}#ct-barra .ct-n{width:23px;height:23px}}
+@media (max-width:760px){
+ #ct-barra>.ct-lado::before,#ct-barra>.ct-lado::after{margin:0 6px;height:8px;-webkit-mask-size:auto 8px;mask-size:auto 8px}
+ #ct-barra .ct-cab::after,#ct-barra .ct-rota::before{display:none}
+ #ct-barra .ct-abas>button[aria-selected="true"]::before{display:none}}
+/* losango no meio dos dois traços */
+#ct-barra .ct-cab::before,#ct-barra .ct-rota::after{content:"";position:absolute;left:50%;width:7px;height:7px;margin-left:-3.5px;background:var(--placa-k,#8a5a14);transform:rotate(45deg);opacity:.8}
+#ct-barra .ct-cab::before{bottom:6px}
+#ct-barra .ct-rota::after{top:1px}
+@media (max-width:760px){#ct-barra .ct-cab::before,#ct-barra .ct-rota::after{display:none}}
+/* celular: o trilho de ícones continua sem os numerais */
+@media (max-width:760px){#ct-barra .ct-n{display:none}}
+/* ================= Cabeçalho limpo (80) e correções do rodapé publicadas em 2026-11-30 ================= */
+/* Cheguei e áreas saem do cabeçalho; o cronômetro das áreas está no Instrumento de Bordo */
+html body #modo-op>.op-top>.op-areas{display:none!important}
+/* um só botão de claro/escuro: fica o do placar */
+html body #modo-op .op-top .pz-ceu>.pz-lua,html body #modo-op .op-top .pz-ceu>.pz-sep{display:none!important}
+.cab-menu-tg{display:none}
+
+/* ---------- Áreas no Instrumento de Bordo ---------- */
+#lm-clep .civ-areas{display:flex;flex-direction:column;gap:4px;padding:6px 0 4px;border-bottom:1px solid var(--ci-line)}
+#lm-clep .civ-ar-bts{display:flex;flex-wrap:wrap;gap:4px}
+html body #lm-clep .civ-ar{display:inline-flex!important;align-items:center;gap:5px;width:auto!important;min-width:0!important;margin:0!important;padding:3px 8px!important;border:1px solid rgba(164,195,182,.3)!important;border-radius:999px!important;background:rgba(16,52,72,.35)!important;color:#e9efe9!important;font:600 10.5px/1.2 var(--sans,system-ui)!important;cursor:pointer;box-shadow:none!important}
+#lm-clep .civ-ar i{width:8px;height:8px;border-radius:50%;background:var(--ar)}
+#lm-clep .civ-ar b{font:700 10px var(--mono,monospace);color:#fff}
+html body #lm-clep .civ-ar.on{background:var(--ar)!important;border-color:var(--ar)!important;color:#fff!important}
+html body #lm-clep .civ-ar.on i{background:#fff}
+#lm-clep .civ-ar-dia{display:flex;height:4px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.12)}
+#lm-clep .civ-ar-dia .vz{flex:1;background:transparent}
+
+/* ---------- Linha do dia dentro do mar também em tela baixa ----------
+   (o mar encolhe em 65; a linha presa a 108px do topo ficava fora e era cortada) */
+@media (min-width:1001px) and (max-height:980px){
+ #argo-mar .lm-rail{top:auto!important;bottom:3px;height:14px}
+ #argo-mar .lm-base,#argo-mar .lm-feito{top:6px}
+ #argo-mar .lm-tk{top:3px;height:8px}
+ #argo-mar .lm-ag{top:0;height:7px}
+ #argo-mar .lm-ag.lm-agenda{top:2px;height:3px}
+ #argo-mar .lm-real{top:8px;height:5px}
+ #argo-mar .lm-pt{top:3px;width:8px;height:8px;margin-left:-4px}
+ html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar .lm-ol .rg-li{padding-bottom:13px!important}
+}
+
+/* ---------- Casco mais fino em tela baixa (inclusive no nórdico) ---------- */
+@media (min-width:1001px) and (max-height:980px){
+ html body.tv.op-on #rod-apps#rod-apps .rod-top{height:74px!important;min-height:74px!important}
+}
+@media (min-width:1001px) and (max-height:720px){
+ html body.op-on:not(.cab-x) #rod-apps#rod-apps .rod-top{height:58px!important;min-height:58px!important}
+ html body.op-on #rod-apps#rod-apps #rod-reg .cp-reg{zoom:.66}
+}
+
+/* ---------- Rastreio no rodapé: mesmo fundo escuro em todos os temas; sem o ícone sobre o mês ---------- */
+html body.ci-open #rod-apps#rod-apps#rod-apps#rod-apps .wrap>div.rt.rt{background:var(--ci-lane,rgba(16,52,72,.55))!important;color:#f3e9cf}
+html body.ci-open #rod-apps#rod-apps#rod-apps#rod-apps .wrap>div.rt.rt>.cab{background:transparent!important}
+html body.ci-open #rod-apps#rod-apps#rod-apps#rod-apps .wrap>div.rt.rt>.cab .sec,html body.ci-open #rod-apps#rod-apps#rod-apps#rod-apps .wrap>div.rt.rt>.cab .mes{color:#f6ead0!important;-webkit-text-fill-color:#f6ead0!important;text-shadow:none!important}
+html body.ci-open #rod-apps#rod-apps#rod-apps#rod-apps .wrap>div.rt.rt .vzr{color:#cfe3dc!important}
+html body.ci-open #rod-apps#rod-apps#rod-apps#rod-apps .wrap>div.rt.rt .ws-card{background:rgba(16,52,72,.45)!important;color:#cfe3dc!important}
+html body.ci-open[data-ci-tab] #rod-apps .wrap>.rt .co-sim{display:none!important}
+
+/* ---------- Celular: medalhões roláveis e menu num botão ---------- */
+@media (max-width:700px){
+ html body.op-on #rod-apps#rod-apps #rod-reg{overflow-x:auto!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ html body.op-on #rod-apps#rod-apps #rod-reg::-webkit-scrollbar{display:none}
+ html body.op-on #rod-apps#rod-apps #rod-reg .cp-reg{flex-wrap:nowrap!important;width:max-content!important;max-width:none!important}
+ html body #modo-op .op-topr{position:relative}
+ html body #modo-op .op-topr .cab-menu-tg{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:600 12px var(--sans,system-ui);cursor:pointer}
+ html body #modo-op .op-topr .cab-menu-tg svg{width:16px;height:16px}
+ html body:not(.cab-menu-on) #modo-op .op-topr>.op-pill-nav{display:none!important}
+ html body.cab-menu-on #modo-op .op-topr>.op-pill-nav{position:absolute;top:calc(100% + 6px);right:0;z-index:60;display:flex!important;flex-direction:column;align-items:stretch;width:auto;min-width:200px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+ html body.cab-menu-on #modo-op .op-topr>.op-pill-nav>*{border-left:0!important;text-align:left}
+}
+/* o "···" do cabeçalho era o histórico das falas do guardião; ele já fala na coluna ao lado da embarcação */
+html body #modo-op .op-top .npc-fora{display:none!important}
+
+/* ---------- Meridiano do agora: só na altura da linha do dia, sem cortar o rótulo da faixa ---------- */
+#argo-mar .lm-agora{top:100px}
+@media(max-width:1000px){#argo-mar .lm-agora{top:84px}}
+@media (min-width:1001px) and (max-height:980px){#argo-mar .lm-agora{top:auto;bottom:0;height:22px}}
+/* tela bem baixa (1366×650): a fase mostra só o rótulo; o que está planejado aparece na linha do dia */
+@media (min-width:1001px) and (max-height:720px){
+ html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar .lm-ol .rg-li>span{display:none!important}
+}
+/* nórdico no celular, expandido: os medalhões passam da altura do casco e a barra de abas ficava por cima */
+@media (max-width:700px){html body.tv.ci-open #rod-apps#rod-apps>.rod-top{height:auto!important;min-height:86px!important;overflow:visible}}

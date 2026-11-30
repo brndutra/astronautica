@@ -21,6 +21,16 @@ function civPontos(hj){var P=[],mm=function(h){var m=/(\d{1,2}):(\d{2})/.exec(St
   (F[hj]||[]).forEach(function(m){if(m>=300)P.push({m:m,k:'flagra',tip:clHM(m)+' · flagra depois do recolher'});});
   (F[ontem]||[]).forEach(function(m){if(m<300)P.push({m:m,k:'flagra',tip:clHM(m)+' · flagra depois do recolher'});});}catch(e){}
  return P.filter(function(x){return x.m>=0&&x.m<=1440;}).map(function(x){return '<i class="civ-pt civ-pt-'+x.k+'" style="top:'+ciVertPct(x.m)+'%" title="'+esc(x.tip)+'"></i>';}).join('');}
+/* cronômetro das áreas (46), que saiu do cabeçalho: fica junto da faixa DIÁRIO, que é o que ele preenche */
+function civAreasHTML(){var A,at,T={},tot=0;try{A=arD();at=A.at;var d0=new Date();d0.setHours(0,0,0,0);T=arSoma(d0.getTime(),Date.now());}catch(e){return '';}
+ AREAS_V.forEach(function(x){tot+=T[x[0]]||0;});
+ var bts=AREAS_V.map(function(x){var on=at&&at.a===x[0],v=T[x[0]]||0;
+  return '<button type="button" class="civ-ar'+(on?' on':'')+'" data-civ-ar="'+x[0]+'" style="--ar:'+x[2]+'" title="'+esc(x[1]+(on?' · ligada desde '+clHM((at.i-d0ms())/6e4)+' (toque para desligar)':' (toque para ligar)')+(v?' · hoje '+arHM(v):''))+'"><i></i><span>'+esc(x[1].split(' ')[0])+'</span>'+(on?'<b>'+arRel(Date.now()-at.i)+'</b>':'')+'</button>';}).join('');
+ var bar=tot?AREAS_V.map(function(x){var v=T[x[0]]||0;return v?'<i style="flex:'+v+';background:'+x[2]+'" title="'+esc(x[1]+' · '+arHM(v))+'"></i>':'';}).join(''):'<i class="vz"></i>';
+ return '<div class="civ-areas" aria-label="Áreas: cronômetro do dia"><div class="civ-ar-bts">'+bts+'</div><div class="civ-ar-dia" title="hoje'+(tot?' · '+arHM(tot):'')+'">'+bar+'</div></div>';}
+function d0ms(){var d=new Date();d.setHours(0,0,0,0);return d.getTime();}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-civ-ar]');if(!b)return;e.preventDefault();try{arLiga(b.getAttribute('data-civ-ar'));}catch(z){}
+ var c=b.closest('.civ-areas');if(c)c.outerHTML=civAreasHTML();});
 function ciVertHTML(){
  var hj=hoje(),a=opMin(),B=[],E=[],R=[],T=[],tot=0,nx=null;
  try{agendaDoDia(hj).forEach(function(x){if(x.dia)return;if(x.origem==='bloco'){B.push(x);tot+=Math.max(0,x.f-x.i);}else E.push(x);});}catch(e){}
@@ -37,6 +47,7 @@ function ciVertHTML(){
  return '<section class="civ" aria-label="Instrumento de bordo: o dia de 00h a 24h">'+
   '<header class="civ-cab"><span class="cl-emblem" aria-hidden="true">⌛</span><div><small>INSTRUMENTO DE BORDO</small><b>Clepsidra</b></div>'+
    '<p><span><b>'+(B.length+E.length)+'</b> na agenda · '+(tot/60).toFixed(1).replace('.',',')+' h planejadas</span><span><b>'+(real/60).toFixed(1).replace('.',',')+' h</b> registradas</span></p></header>'+
+  civAreasHTML()+
   '<div class="civ-cols" aria-hidden="true"><span></span><span>agenda</span><span>diário</span><span>marcos</span></div>'+
   '<div class="civ-corpo">'+horas+
    '<div class="civ-f civ-agenda">'+civAgenda(B,E)+'</div>'+
