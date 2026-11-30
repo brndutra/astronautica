@@ -23,7 +23,7 @@ opEstudoHTML=(function(f0){return function(){var h=f0.apply(this,arguments);
 function p3CalTitulo(){var de=new Date();de.setHours(0,0,0,0);var ate=new Date(de);ate.setDate(ate.getDate()+1);var E=[];
  try{E=trgEventos(de,ate).filter(function(e){return !/^Vigília|^Inteligência/.test(e.t);});}catch(e){}
  try{(GAB.agenda||[]).forEach(function(a){if(a.d===hoje())E.push({t:a.t+(a.h?' · '+a.h:''),ini:new Date(a.d+'T12:00:00')});});}catch(e){}
- var s=E.filter(function(e){return /sess[aã]o/i.test(e.t);})[0];
+ var s=E.filter(function(e){return /^sess[aã]o\b/i.test(e.t);})[0];try{if(!s&&(GAB.ses||[]).some(function(x){return x.date===hoje();}))s=1;}catch(e){}
  if(s)return 'Sessão hoje, '+p3DM(new Date());
  if(E.length)return 'Hoje, '+p3DM(new Date())+' · '+E.length+(E.length>1?' marcos':' marco');
  return 'Nada marcado para hoje';}
