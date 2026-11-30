@@ -90,3 +90,9 @@ html body.ci-open #ci-habitos-dia #ws-box .lat-n{
  html body.ci-open #ci-habitos-dia #ws-box .ws-wk{grid-column:1;grid-row:2;justify-content:flex-start}
  html body.ci-open #ci-habitos-dia #ws-box .ws-h{grid-template-columns:minmax(0,1fr) auto 18px}
 }
+
+/* Recria o spread semanal no painel de hábitos mesmo quando a Grade foi montada depois da inicialização. */
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia #ws-box{display:block!important;visibility:visible!important;flex:0 0 auto!important;min-width:0!important;min-height:0!important;opacity:1!important}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia #ws-box .ws-hab{display:grid!important;visibility:visible!important}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia #ws-box .ws-h{display:grid!important}
+html body.ci-open[data-ci-tab=plano] #ci-habitos-dia #ws-box .ws-add{display:flex!important}
