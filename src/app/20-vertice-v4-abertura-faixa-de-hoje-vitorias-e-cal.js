@@ -419,11 +419,13 @@ function wsPinta(){var tb=document.querySelector('.wrap > .tb');if(!tb)return;va
    if(t.dataset.wsMk){var p=t.dataset.wsMk.split(':'),mk=W.mk[Q.mes]=W.mk[Q.mes]||{},row=mk[p[0]]=mk[p[0]]||{};row[p[1]]=!row[p[1]];}
    else if(t.dataset.wsDel){W.sem=W.sem.filter(function(h){return h.id!==t.dataset.wsDel;});}
    else{var inp=b.querySelector('[data-ws-in]'),v=inp.value.trim();if(!v)return;W.sem.push({id:'w'+Date.now().toString(36),n:v.slice(0,40)});}
-   grava();b.innerHTML=wsHTML();});
+   grava();b.innerHTML=wsHTML();b._wsHTML=b.innerHTML;});
   b.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.hasAttribute('data-ws-in')){e.preventDefault();var a=b.querySelector('[data-ws-add]');if(a)a.click();}});
   b.addEventListener('change',function(e){var k=e.target.dataset.wsMes;if(!k)return;var W=wsD(),m=wsSemanas().mes;W.mes[m]=W.mes[m]||{};W.mes[m][k]=e.target.value.slice(0,600);grava();});}
- b.dataset.vxHidden='false';var rt=document.querySelector('.wrap > div.rt');if(rt){if(b.parentNode!==rt)rt.appendChild(b);}else if(b.previousElementSibling!==tb)tb.parentNode.insertBefore(b,tb.nextSibling);
- var a=document.activeElement;if(!(a&&b.contains(a)))b.innerHTML=wsHTML();}
+ b.dataset.vxHidden='false';var host=document.getElementById('ci-habitos-dia');
+ if(host){if(b.parentNode!==host)host.appendChild(b);}
+ else{var rt=document.querySelector('.wrap > div.rt');if(rt){if(b.parentNode!==rt)rt.appendChild(b);}else if(b.previousElementSibling!==tb)tb.parentNode.insertBefore(b,tb.nextSibling);}
+ var a=document.activeElement,html=wsHTML();if(!(a&&b.contains(a))&&b._wsHTML!==html){b.innerHTML=html;b._wsHTML=html;}}
 
 /* ---------- Ferramentas: o que é para mexer e passar o tempo fica num menu, aberto pelo ícone no índice ---------- */
 LAT_IC.runa='<svg viewBox="0 0 24 24"><path d="M8 3.5v17M8 7.5l7-4M8 11.5l7-4"/></svg>';
