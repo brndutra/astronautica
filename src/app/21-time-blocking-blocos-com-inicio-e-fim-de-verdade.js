@@ -455,7 +455,7 @@ function latAxGrava(st){try{localStorage.setItem('sfp_bruno_v4',JSON.stringify(s
 function latGastoHoje(){var st=latAx(),hj=hoje(),t=0;if(st&&Array.isArray(st.entries))st.entries.forEach(function(x){if(x.diaGasto===hj)t+=+x.efet||+x.valor||0;});
  return 'R$ '+t.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function latMeds(){var st=latAx(),H=st&&st.habit;return {st:st,H:H,meds:(H&&Array.isArray(H.medications))?H.medications:[]};}
-function latMedHTML(){var M=latMeds(),hj=hoje();if(!M.meds.length)return '<small>cadastre em Loja › Enfermaria</small>';
+function latMedHTML(){var M=latMeds(),hj=hoje();if(!M.meds.length)return '<small>cadastre na aba Saúde do templo</small>';
  var L=(M.H.medsLog&&M.H.medsLog[hj])||[],out='';
  M.meds.forEach(function(m){var ts=(m.times&&m.times.length)?m.times:[''];ts.forEach(function(t){var tok=t?m.id+'@'+t:m.id,on=L.indexOf(tok)>=0;
   out+='<button type="button" class="cr-t'+(on?' on':'')+'" data-cr-med="'+esc(tok)+'">'+esc((m.name||'remédio').slice(0,18))+(t?' '+esc(t):'')+'</button>';});});return out;}
@@ -613,7 +613,7 @@ function pdPilula(){var n=document.getElementById('tt-indice');if(!n)return;var 
  var bs=[n.querySelector('[data-tt="fin"]'),n.querySelector('[data-ic="b9"]'),n.querySelector('[data-ic="laptop"]'),n.querySelector('[data-ic="enf"]')].filter(Boolean);if(!bs.length)return;
  if(!p){p=document.createElement('div');p.className='pd-pilula';p.setAttribute('role','group');p.setAttribute('aria-label','Painéis laterais');n.insertBefore(p,bs[0]);}
  bs.forEach(function(b,i){if(p.children[i]!==b)p.insertBefore(b,p.children[i]||null);});
- var tt={fin:'Bolsa de Dracmas',b9:'Bunker 9',laptop:'Laptop · Eumátheia',enf:'Enfermaria'};bs.forEach(function(b){var k=b.dataset.ic||b.dataset.tt;if(tt[k]){b.title=tt[k];b.setAttribute('aria-label',tt[k]);}});}
+ var tt={fin:'Bolsa de Dracmas',b9:'Bunker 9',laptop:'Laptop · Eumátheia',enf:'Saúde'};bs.forEach(function(b){var k=b.dataset.ic||b.dataset.tt;if(tt[k]){b.title=tt[k];b.setAttribute('aria-label',tt[k]);}});}
 (function(){var i0=ttIcones;ttIcones=function(){i0();try{pdPilula();}catch(e){}};})();
 /* banner inicial arrumado: título e data, identidade com ações, base com notas e colar */
 function bnArruma(){var h=document.querySelector('#hero-box .vx-hero');if(!h)return;h.classList.add('bn2');

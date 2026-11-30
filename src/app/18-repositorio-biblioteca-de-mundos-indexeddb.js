@@ -343,7 +343,7 @@
   if(!confirm('Substituir os dados das finanças deste aparelho pelo backup?'))return;localStorage.setItem(K,JSON.stringify(o));location.reload();});};}
  if(document.readyState!=='loading')poe();else document.addEventListener('DOMContentLoaded',poe);})();
 ;try{var __s0=save;save=function(){var r=__s0.apply(this,arguments);try{axSalvou();}catch(e){}return r;};}catch(e){}
-AX.selectWorld=function(id){selectWorld(id);};AX.gt=function(k){openGT(k);};AX.selo=function(){try{updateRavenBadge();}catch(e){}};AX.st=function(){return state;};AX.save=function(){save();};AX.uid=function(){return uid();};
+AX.selectWorld=function(id){selectWorld(id);};AX.gt=function(k){openGT(k);};AX.selo=function(){try{updateRavenBadge();}catch(e){}};AX.st=function(){return state;};AX.fin={TAX:TAX,GMETA:GMETA,SECBASE:SECBASE,num:num,uid:uid,monthLabel:monthLabel,addMonths:addMonths,monthDiff:monthDiff,cmp:cmp,planLoad:planLoad,renderAll:function(){try{renderAll();}catch(e){}},mes:function(k){if(k)mes=k;return mes;}};AX.save=function(){save();};AX.uid=function(){return uid();};
 AX.recarrega=function(){try{load();renderAll();if(typeof refreshAwbTrackers==="function")refreshAwbTrackers();if(typeof updateRavenBadge==="function")updateRavenBadge();}catch(e){console.error(e);}};
 }/* ===== Peças nativas: Enfermaria com medidores, Captura melhorada, Bunker 9 com o Corvo ===== */
 function nvEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
