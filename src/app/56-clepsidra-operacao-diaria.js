@@ -12,10 +12,9 @@ function ensureUI(){
  form=document.getElementById('ci-programacao-dia');
  if(!form){
   form=document.createElement('section');form.id='ci-programacao-dia';form.className='ci-programacao-dia';
-  form.setAttribute('role','dialog');form.setAttribute('aria-modal','true');form.setAttribute('aria-labelledby','ci-pd-title');form.hidden=true;form.innerHTML='<header class="ci-pd-head"><div><small>PROGRAMAÇÃO ANTECIPADA</small><h2 id="ci-pd-title">Missões e prioridades</h2><p>Planeje o dia selecionado na Grade semanal.</p></div><label>Dia de planejamento<input type="date" id="ci-pd-date"></label><button type="button" class="ci-pd-close" data-ci-pd-close aria-label="Fechar">×</button></header>'+
-   '<form id="ci-pd-form"><label class="ci-pd-mission">Missão do dia<input name="mission" maxlength="140" placeholder="Qual é o principal objetivo deste dia?"></label>'+
+  form.setAttribute('role','dialog');form.setAttribute('aria-modal','true');form.setAttribute('aria-labelledby','ci-pd-title');form.hidden=true;form.innerHTML='<div class="ci-pd-card"><header class="ci-pd-head"><div><small>PROGRAMAÇÃO ANTECIPADA</small><h2 id="ci-pd-title">Missões e prioridades</h2><p>Planeje o dia selecionado na Grade semanal.</p></div><label>Dia de planejamento<input type="date" id="ci-pd-date"></label><button type="button" class="ci-pd-close" data-ci-pd-close aria-label="Fechar">×</button></header><form id="ci-pd-form"><label class="ci-pd-mission">Missão do dia<input name="mission" maxlength="140" placeholder="Qual é o principal objetivo deste dia?"></label>'+
    '<div class="ci-pd-priorities">'+[1,2,3].map(function(n){return '<label><span>PRIORIDADE 0'+n+'</span><input name="p'+n+'" maxlength="140" placeholder="Defina a prioridade '+n+'"><small>Duração estimada</small><select name="m'+n+'"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>1 hora</option><option value="90">1h30</option><option value="120">2 horas</option><option value="180">3 horas</option></select></label>';}).join('')+'</div>'+
-   '<footer><output id="ci-pd-status" aria-live="polite"></output><div><button type="submit" class="ci-pd-save">Guardar programação</button><button type="button" id="ci-pd-generate">Gerar blocos na Grade</button></div></footer></form>';
+   '<footer><output id="ci-pd-status" aria-live="polite"></output><div><button type="submit" class="ci-pd-save">Guardar programação</button><button type="button" id="ci-pd-generate">Gerar blocos na Grade</button></div></footer></form></div>';
   var grid=document.getElementById('tb-g');if(grid)grid.appendChild(form);
   $('#ci-pd-date',form).value=dataAtiva;
   $('#ci-pd-date',form).addEventListener('change',function(){dataAtiva=this.value||hojeISO();loadDay();});
@@ -106,7 +105,6 @@ function update(){
  ensureUI();
  var grid=document.getElementById('tb-g'),dialog=document.getElementById('ci-programacao-dia');
  if(grid&&dialog&&dialog.parentNode!==grid)grid.appendChild(dialog);
- if(grid&&dialog&&S&&!S.ciPrioridadesVistas){var D=getDay(hojeISO()),tem=!!(D.m&&D.m.trim())||D.prioridades.some(function(p){return p&&p.t&&p.t.trim();});S.ciPrioridadesVistas=true;try{grava();}catch(e){}if(!tem)abreProgramacao(hojeISO());}
  if(!dialog)return;
  var tab=document.body.dataset.ciTab||'plano';
  if(tab==='prog'){
