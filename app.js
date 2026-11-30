@@ -17061,7 +17061,6 @@ var dataAtiva=hojeISO();
 var escx=function(s){return typeof esc==='function'?esc(String(s==null?'':s)):String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
 function ensureUI(){
  var host=$('#lm-clep'),form;
- if(!host)return;
  form=document.getElementById('ci-programacao-dia');
  if(!form){
   form=document.createElement('section');form.id='ci-programacao-dia';form.className='ci-programacao-dia';
@@ -17074,8 +17073,8 @@ function ensureUI(){
   $('#ci-pd-form',form).addEventListener('submit',function(e){e.preventDefault();saveDay();});
   $('#ci-pd-generate',form).addEventListener('click',generateBlocks);
  }
- var habits=$('#ci-habitos-dia',host);
- if(!habits){habits=document.createElement('section');habits.id='ci-habitos-dia';habits.className='ci-habitos-dia';host.appendChild(habits);}
+ if(host){var habits=$('#ci-habitos-dia',host);
+  if(!habits){habits=document.createElement('section');habits.id='ci-habitos-dia';habits.className='ci-habitos-dia';host.appendChild(habits);}}
 }
 function getDay(d){
  var A=arD(),D=A.d[d]||(A.d[d]={});
