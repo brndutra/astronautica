@@ -474,8 +474,8 @@ function lvDossieGrupo(key,page,title,sub,heading,open){
   var sum=document.createElement('summary');sum.className='fi-dossie-resumo';
   if(heading){
    var raw=heading.firstChild&&heading.firstChild.nodeType===3?heading.firstChild.nodeValue:heading.textContent;
-   var titleText=String(raw||'').replace(/\\s+/g,' ').trim();
-   var subNode=heading.querySelector('span'),subText=subNode?String(subNode.textContent||'').replace(/^\\s*\\/\\/\\s*/,'').trim():'';
+   var titleText=String(raw||'').replace(/\s+/g,' ').trim();
+   var subNode=heading.querySelector('span'),subText=subNode?String(subNode.textContent||'').replace(/^\s*\/\/\s*/,'').trim():'';
    sum.id=heading.id||'';sum.classList.add('fi-dossie-integrado');
    var t=document.createElement('span');t.textContent=titleText;sum.appendChild(t);
    if(subText){var sm=document.createElement('small');sm.textContent=subText;sum.appendChild(sm);}
@@ -490,8 +490,8 @@ function lvDossieGrupo(key,page,title,sub,heading,open){
   var sum0=d.querySelector('summary');
   if(sum0&&heading.parentNode!==sum0){
    var raw0=heading.firstChild&&heading.firstChild.nodeType===3?heading.firstChild.nodeValue:heading.textContent;
-   var title0=String(raw0||'').replace(/\\s+/g,' ').trim();
-   var sub0=heading.querySelector('span'),subText0=sub0?String(sub0.textContent||'').replace(/^\\s*\\/\\/\\s*/,'').trim():'';
+   var title0=String(raw0||'').replace(/\s+/g,' ').trim();
+   var sub0=heading.querySelector('span'),subText0=sub0?String(sub0.textContent||'').replace(/^\s*\/\/\s*/,'').trim():'';
    sum0.id=heading.id||sum0.id;sum0.classList.add('fi-dossie-integrado');
    var a=document.createElement('span');a.textContent=title0;sum0.appendChild(a);
    if(subText0){var b=document.createElement('small');b.textContent=subText0;sum0.appendChild(b);}
