@@ -45,44 +45,46 @@ function fvSelHTML(){var c=opx().cfg,G=fvOpcoes(),at=fvAtual(),sel=(c.vk==='__p'
   '<option value="__p"'+(sel==='__p'?' selected':'')+'>personalizado: dar um nome…</option></select></label>';
  if(sel==='__p')h+='<input class="fv-nome" data-fvnome maxlength="80" placeholder="nome do que vai ser feito" value="'+esc(c.vt||'')+'">';
  return h;}
-function fvTemposHTML(){var e=fvEn(),sug=e===1?[5,15]:e===2?[25]:e===3?[45,50,90]:[];
- return '<div class="op-ch fv-ch">'+[5,15,25,45,50,90].map(function(m){var t=m===5?'só 5 minutos: se passar, o tempo continua contando e entra no registro':m+' minutos';
-  return '<button type="button" data-fvmin="'+m+'" class="'+(m===5?'fv-5':'')+(sug.indexOf(m)>=0?' fv-sug':'')+'" title="'+t+'" aria-label="'+t+'">'+(m===5?'<small>só</small>5':m)+'</button>';}).join('')+'</div>';}
+function fvTemposHTML(){var e=fvEn(),sug=e===1?[5,10,15]:e===2?[10,25]:e===3?[45,90]:[];
+ return '<div class="op-ch fv-ch">'+[5,10,15,25,45,90].map(function(m){var so=m===5||m===10,t=m===5?'só 5 minutos: se passar, o tempo continua contando e entra no registro':m===10?'só 10 minutos: para a tarefa que você está empurrando; no fim, seguir ou parar com honra':m+' minutos';
+  return '<button type="button" data-fvmin="'+m+'" class="'+(so?'fv-5':'')+(sug.indexOf(m)>=0?' fv-sug':'')+'" title="'+t+'" aria-label="'+t+'">'+(so?'<small>só</small>'+m:m)+'</button>';}).join('')+'</div>';}
 function fvSo5El(f){return f.pausa!=null?f.dur-f.pausa:Date.now()-f.ini;}
 
 opFocoHTML=(function(f0){return function(){var h=f0.apply(this,arguments),f=tdD().foco;
  if(!f){h=h.replace(/<div class="op-ch">[\s\S]*?<\/div>/,'').replace(/<div class="op-bt">[\s\S]*?<\/div>/,'');
-  var bloco='<div class="fv-box">'+fvSelHTML()+fvTemposHTML()+'</div>',i=h.indexOf('<div class="op-dsv'),j=h.indexOf('<p class="op-hj">'),k=i>=0?i:j;
+  var bloco='<div class="fv-box">'+fvSelHTML()+fvTemposHTML()+fvFerrHTML()+'</div>',i=h.indexOf('<div class="op-dsv'),j=h.indexOf('<p class="op-hj">'),k=i>=0?i:j;
   return k>=0?h.slice(0,k)+bloco+h.slice(k):h+bloco;}
  var x='';/* no só 5, o disco já mostra o tempo corrido e "além dos 5"; os avisos explicam a regra */
  var i2=h.indexOf('<div class="op-bt');return (i2>=0?h.slice(0,i2)+x+h.slice(i2):h+x);};})(opFocoHTML);
 
-opEscudo=(function(f0){return function(){var f=tdD().foco;if(f&&f.so5){var el=fvSo5El(f);
- if(el>=5*60000)return tdEscudo(1,f.pausa!=null?'pausado':'rodando',tdMMSS(el),f.pausa!=null?'pausado':'além dos 5');}return f0.apply(this,arguments);};})(opEscudo);
+opEscudo=(function(f0){return function(){var f=tdD().foco;if(f&&f.so5){var el=fvSo5El(f),B=fvBase(f);
+ if(el>=B*60000)return tdEscudo(1,f.pausa!=null?'pausado':'rodando',tdMMSS(el),f.pausa!=null?'pausado':'além dos '+B);}return f0.apply(this,arguments);};})(opEscudo);
 
 /* qualquer começo genérico (disco flutuante, atalhos antigos) leva o vínculo escolhido; 5 minutos ganha a regra do "só 5" */
 tdFocoIni=(function(f0){return function(min,rot,pi){var gen=!rot||/^(bloco de \d+ min|só 5 minutos|foco|bloco do ciclo)$/.test(rot),it=gen?fvAtual():null;
  /* cronômetro genérico (ex.: o disco flutuante) sem nada ligado não começa: pede um nome no cartão do Foco */
  if(gen&&!it&&!FV_K){try{tdAvisa('Dê um nome ao que vai fazer','No cartão do Foco, escolha a que este tempo vai ou escreva um nome.',null,false);}catch(e){}
   var n=document.querySelector('#modo-op [data-fvnome]')||document.querySelector('#modo-op [data-fvsel]');if(n){n.classList.add('fv-falta');try{n.focus();}catch(e){}}return;}
- if(it)rot=(min===5?'só 5 · ':'')+it.t;var r=f0.call(this,min,rot,pi),f=tdD().foco;
- if(f){if(it)f.vk=it.k;else if(FV_K){f.vk=FV_K.k;}if(min===5&&!/^(pausa|recarga)/i.test(rot||'')){f.so5=1;f.avisou=1;f.so5n=0;}tdSalva();}FV_K=null;return r;};})(tdFocoIni);
+ if(it)rot=(min===5?'só 5 · ':min===10?'só 10 · ':'')+it.t;var r=f0.call(this,min,rot,pi),f=tdD().foco;
+ if(f){if(it)f.vk=it.k;else if(FV_K){f.vk=FV_K.k;}if((min===5||min===10)&&!/^(pausa|recarga)/i.test(rot||'')){f.so5=1;f.so5b=min;f.avisou=1;f.so5n=0;}tdSalva();}FV_K=null;return r;};})(tdFocoIni);
 var FV_K=null;
 function fvComeca(m,ev){if(tdD().foco){try{op2XP(0,ev,'já há um foco rodando');}catch(z){}return;}
  var it=fvAtual();if(!it){var n=document.querySelector('#modo-op [data-fvnome]')||document.querySelector('#modo-op [data-fvsel]');if(n){n.classList.add('fv-falta');n.focus();}
   try{op2XP(0,ev,'dê um nome ao que vai fazer');}catch(z){}return;}
- FV_K=it;if(m!==5)tdPref().ult=m;tdFocoIni(m,(m===5?'só 5 · ':'')+it.t,-1);try{tdDisco(true);}catch(z){}opPinta();}
+ FV_K=it;if(m!==5&&m!==10)tdPref().ult=m;tdFocoIni(m,(m===5?'só 5 · ':m===10?'só 10 · ':'')+it.t,-1);try{tdDisco(true);}catch(z){}opPinta();}
 
 /* só 5: depois dos 5 minutos o relógio não para; avisa aos 5, 10, 20, 30… e o registro leva o tempo todo */
 var FV_MARCOS=[5,10,20,30,40,50,60,90,120];
-function fvTick(){var f=tdD().foco;if(!f||!f.so5||f.pausaModo||f.pausa!=null)return;var el=Date.now()-f.ini;
- if(el>=5*60000&&f.dur-el<2*60000){f.dur=el+5*60000;f.avisou=1;tdSalva();}
- var n=f.so5n||0,min=Math.floor(el/60000);if(n<FV_MARCOS.length&&min>=FV_MARCOS[n]){var mm=FV_MARCOS[n];while(n<FV_MARCOS.length&&min>=FV_MARCOS[n])n++;f.so5n=n;tdSalva();
-  tdAvisa(mm===5?'Passaram os 5 minutos':'Já são '+mm+' minutos',mm===5?'Pode seguir: o tempo continua contando e vai inteiro para o registro quando você encerrar.':'Continua contando. Encerre quando quiser: o registro leva o tempo todo.',
-   [['seguir',null],['encerrar e registrar',function(){tdFocoFim(true);try{opPinta();}catch(e){}}]],mm===5);}}
+function fvBase(f){return (f&&+f.so5b)||5;}
+function fvTick(){var f=tdD().foco;if(!f||!f.so5||f.pausaModo||f.pausa!=null)return;var el=Date.now()-f.ini,B=fvBase(f),BM=B*60000;
+ if(el>=BM&&f.dur-el<2*60000){f.dur=el+5*60000;f.avisou=1;tdSalva();}
+ var M=FV_MARCOS.filter(function(x){return x>=B;}),n=f.so5n||0,min=Math.floor(el/60000);if(n<M.length&&min>=M[n]){var mm=M[n];while(n<M.length&&min>=M[n])n++;f.so5n=n;tdSalva();
+  var pri=mm===B,dez=B===10&&pri;
+  tdAvisa(dez?'Dez minutos feitos':pri?'Passaram os 5 minutos':'Já são '+mm+' minutos',dez?'Começar era a parte difícil, e ela já foi. Seguir ou parar com honra? O tempo continua contando até você decidir.':pri?'Pode seguir: o tempo continua contando e vai inteiro para o registro quando você encerrar.':'Continua contando. Encerre quando quiser: o registro leva o tempo todo.',
+   [['seguir',null],[dez?'parar com honra':'encerrar e registrar',function(){tdFocoFim(true);try{opPinta();}catch(e){}}]],pri);}}
 setInterval(function(){try{fvTick();}catch(e){}},1000);
 /* o disco flutuante também mostra o tempo corrido no "só 5" */
-tdDisco=(function(f0){return function(){var r=f0.apply(this,arguments);try{var f=tdD().foco,d=document.getElementById('td-disco');if(f&&f.so5&&d){var el=fvSo5El(f),t=d.querySelector('.td-t');if(t&&el>=5*60000)t.textContent='+'+tdMMSS(el-5*60000);}}catch(e){}return r;};})(tdDisco);
+tdDisco=(function(f0){return function(){var r=f0.apply(this,arguments);try{var f=tdD().foco,d=document.getElementById('td-disco');if(f&&f.so5&&d){var el=fvSo5El(f),BM=fvBase(f)*60000,t=d.querySelector('.td-t');if(t&&el>=BM)t.textContent='+'+tdMMSS(el-BM);}}catch(e){}return r;};})(tdDisco);
 
 /* pós-sessão leve: registrou, pergunta se a coisa ligada ficou feita (um toque, sem tela) */
 function fvFeito(k){var Q=mmD(),hj=hoje(),p=String(k||'').split(':');
@@ -161,7 +163,7 @@ function pgGrade(forca){var g=document.getElementById('tb-g'),corpo=g&&g.querySe
  /* cabeçalho de cada dia: as tarefas sem hora */
  var cols=[].map.call(corpo.querySelectorAll('.tbk-col[data-tbkdia]'),function(c){return c.getAttribute('data-tbkdia');}),hs=g.querySelectorAll('.tbk-cab>.tbk-dh');
  [].forEach.call(hs,function(h,i){var d=cols[i];if(!d)return;var fe=Q.feitas[d]||[],L=pgChDia(d,false),nq=Q.dia.filter(function(q){return fe.indexOf(q.id)>=0;}).length,nc=L.filter(function(c){return c.ok;}).length,tot=Q.dia.length+L.length,feito=nq+nc;
-  var b=mk('button','pg-tray'+(tot&&feito===tot?' tudo':''),'<i aria-hidden="true"></i>'+(tot?feito+'/'+tot:'+')+' tarefas','');b.type='button';b.setAttribute('data-pgtray',d);b.title='tarefas sem hora de '+pgDiaRot(d);h.appendChild(b);});
+  var b=mk('button','pg-tray'+(tot&&feito===tot?' tudo':''),(tot?'<i aria-hidden="true"></i>'+feito+'/'+tot+' tarefas <b>＋</b>':'<b>＋</b> incluir'),'');b.type='button';b.setAttribute('data-pgtray',d);b.title='tarefas sem hora de '+pgDiaRot(d)+' · incluir tarefa, compromisso ou bloco';h.appendChild(b);});
  try{pgArGrade();}catch(e){}}
 setInterval(function(){if(document.body.classList.contains('ci-open')&&document.body.dataset.ciTab==='prog')try{pgGrade(false);}catch(e){}},400);
 
@@ -178,13 +180,17 @@ function pgAreaSelect(cur,titulo){var ef=cur||pgArInfere(titulo);return '<select
  pgAreas().map(function(a){return '<option value="'+a[0]+'"'+(a[0]===ef?' selected':'')+'>'+esc(a[1])+'</option>';}).join('')+'</select>';}
 function pgPopHTML(){var P=PGP,Q=mmD(),x=function(attr){return '<button type="button" class="pg-x" '+attr+'>tirar</button>';};if(!P)return '';
  if(P.kind==='tray'){var d=P.arg,fe=Q.feitas[d]||[],L=pgChDia(d,false);
-  var lq=Q.dia.map(function(q){var ok=fe.indexOf(q.id)>=0;return '<li class="'+(ok?'ok':'')+'"><button type="button" class="pg-ck" data-pgq="'+esc(q.id)+'" aria-pressed="'+ok+'">'+(ok?'✓':'')+'</button><span>'+esc(q.t)+'</span><i class="pg-dot" style="--ar:'+(pgArCor(q.a||pgArInfere(q.t))||'#b9ab92')+'"></i><button type="button" class="pg-x" data-pgq-x="'+esc(q.id)+'" aria-label="tirar a diária">×</button></li>';}).join('');
-  var lc=L.map(function(c){var ok=!!c.ok;return '<li class="'+(ok?'ok':'')+'"><button type="button" class="pg-ck" data-pgch="'+esc(c.id)+'" aria-pressed="'+ok+'">'+(ok?'✓':'')+'</button><span>'+esc(c.t)+'</span><i class="pg-dot" style="--ar:'+(pgArCor(c.a||pgArInfere(c.t))||'#b9ab92')+'"></i><button type="button" class="pg-x" data-pgch-x="'+esc(c.id)+'" aria-label="tirar a tarefa">×</button></li>';}).join('');
-  return '<header><b>Tarefas</b><small>'+esc(pgDiaRot(d))+'</small><button type="button" class="pg-fx" data-pgp-fecha aria-label="fechar">×</button></header>'+
+  var lq=Q.dia.map(function(q){var ok=fe.indexOf(q.id)>=0;return '<li class="'+(ok?'ok':'')+'"><button type="button" class="pg-ck" data-pgq="'+esc(q.id)+'" aria-pressed="'+ok+'">'+(ok?'✓':'')+'</button><span>'+esc(q.t)+'</span><i class="pg-dot" style="--ar:'+(pgArCor(q.a||pgArInfere(q.t))||'#b9ab92')+'"></i>'+pgStarBt('q:'+q.id,d)+pgPlayBt('q:'+q.id)+'<button type="button" class="pg-x" data-pgq-x="'+esc(q.id)+'" aria-label="tirar a diária">×</button></li>';}).join('');
+  var lc=L.map(function(c){var ok=!!c.ok;return '<li class="'+(ok?'ok':'')+'"><button type="button" class="pg-ck" data-pgch="'+esc(c.id)+'" aria-pressed="'+ok+'">'+(ok?'✓':'')+'</button><span>'+esc(c.t)+'</span><i class="pg-dot" style="--ar:'+(pgArCor(c.a||pgArInfere(c.t))||'#b9ab92')+'"></i>'+pgStarBt('ch:'+c.id,d)+pgPlayBt('ch:'+c.id)+'<button type="button" class="pg-x" data-pgch-x="'+esc(c.id)+'" aria-label="tirar a tarefa">×</button></li>';}).join('');
+  var tp=P.tipo||'tarefa',V=P.val||{};
+  return '<header><b>Dia</b><small>'+esc(pgDiaRot(d))+' · ★ prioridade · ▶ foco</small><button type="button" class="pg-fx" data-pgp-fecha aria-label="fechar">×</button></header>'+
    '<span class="pg-k">diárias · todo dia</span><ul>'+(lq||'<li class="pg-vz">nenhuma</li>')+'</ul>'+
    '<span class="pg-k">chalé · tarefas da casa</span><ul>'+(lc||'<li class="pg-vz">nada sem hora neste dia</li>')+'</ul>'+
-   '<div class="pg-nova"><input data-pgp-t data-pgfoco maxlength="80" placeholder="nova tarefa"><input type="time" data-pgp-h aria-label="hora (opcional)" title="com hora, ela vai para a coluna do dia">'+pgAreaSelect('','')+
-   '<button type="button" class="pg-rep" data-pgp-rep aria-pressed="false" title="vira diária: aparece todo dia">↻ todo dia</button><button type="button" class="pg-ok" data-pgp-add>incluir</button></div>';}
+   '<div class="pg-nova"><div class="pg-tipos" role="group" aria-label="incluir">'+[['tarefa','tarefa'],['comp','compromisso'],['bloco','bloco']].map(function(x){return '<button type="button" data-pgp-tipo="'+x[0]+'" aria-pressed="'+(tp===x[0])+'" class="'+(tp===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>'+
+   '<input data-pgp-t data-pgfoco maxlength="80" value="'+esc(V.t||'')+'" placeholder="'+(tp==='tarefa'?'nova tarefa':tp==='comp'?'consulta, reunião, aniversário…':'o que ocupa este bloco')+'">'+
+   '<input type="time" data-pgp-h value="'+esc(V.h||'')+'" aria-label="'+(tp==='tarefa'?'hora (opcional)':'início')+'" title="'+(tp==='tarefa'?'com hora, ela vai para a coluna do dia':'início')+'">'+
+   (tp==='tarefa'?'':'<input type="time" data-pgp-f value="'+esc(V.f||'')+'" aria-label="fim" title="fim">')+pgAreaSelect(V.a||'',V.t||'')+
+   (tp==='tarefa'?'<button type="button" class="pg-rep" data-pgp-rep aria-pressed="false" title="vira diária: aparece todo dia">↻ todo dia</button>':'')+'<button type="button" class="pg-ok" data-pgp-add>incluir</button></div>';}
  if(P.kind==='tq'||P.kind==='tqnovo'){var t=P.kind==='tq'?rtD().toques[P.arg]:{h:P.arg,n:'',on:true};if(!t)return '';
   return '<header><b>'+(P.kind==='tq'?'Marco':'Novo marco')+'</b><small>toque da Concha</small><button type="button" class="pg-fx" data-pgp-fecha aria-label="fechar">×</button></header>'+
    '<div class="pg-lin"><input type="time" data-pgp-h value="'+esc(t.h)+'" aria-label="hora"><input data-pgp-t data-pgfoco maxlength="60" value="'+esc(t.n||'')+'" placeholder="nome do marco"></div>'+
@@ -205,22 +211,29 @@ function pgPopHTML(){var P=PGP,Q=mmD(),x=function(attr){return '<button type="bu
    '<p class="pg-ics-t">'+esc(P.arg)+'</p><div class="pg-bts">'+pgAreaSelect(T[P.arg]||'',P.arg)+'<button type="button" class="pg-ok" data-pgp-icsok>pronto</button></div>';}
  return '';}
 function pgPopVal(s){var p=document.getElementById('pg-pop'),n=p&&p.querySelector(s);return n?(n.tagName==='BUTTON'?n.getAttribute('aria-pressed')==='true':n.value):'';}
-function pgPopAdd(){var d=PGP.arg,t=String(pgPopVal('[data-pgp-t]')).trim();if(!t){var n=document.querySelector('#pg-pop [data-pgp-t]');if(n)n.focus();return;}
+function pgPopAdd(){var d=PGP.arg,tp=PGP.tipo||'tarefa',t=String(pgPopVal('[data-pgp-t]')).trim();if(!t){var n=document.querySelector('#pg-pop [data-pgp-t]');if(n)n.focus();return;}
  var a=pgPopVal('[data-pgp-ar]')||pgArInfere(t),h=tbkMin(pgPopVal('[data-pgp-h]')),Q=mmD();
  if(!a){var s=document.querySelector('#pg-pop [data-pgp-ar]');if(s){s.classList.add('fv-falta');s.focus();}return;}
+ if(tp==='bloco'){var tr=false;try{tr=tbkTr(d);}catch(z){}if(tr){try{tdAvisa(d<hoje()?'Dia que já passou':'Dia trancado',d<hoje()?'Blocos de dias passados não mudam.':'Para mudar os blocos, abra o cadeado (replanejar).',null,false);}catch(z){}return;}}
+ if(tp!=='tarefa'){var f=tbkMin(pgPopVal('[data-pgp-f]'));if(f===0)f=1440;if(h==null||f==null||f<=h){var fi=document.querySelector('#pg-pop '+(h==null?'[data-pgp-h]':'[data-pgp-f]'));if(fi){fi.classList.add('fv-falta');fi.focus();}return;}
+  if(tp==='comp'){pgO().ev.push({id:'pe'+Date.now().toString(36),d:d,i:h,f:f,t:t.slice(0,80),a:a});op2Salva();pgAgSync();try{agPintaTudo();}catch(z){}}
+  else{var B=tbkD();(B[d]=B[d]||[]).push({id:tbkId(),i:h,f:f,t:t.slice(0,60),a:a});try{tbkSalva([d]);}catch(z){try{grava();}catch(y){}}}
+  PGP.val={};pgRepinta();pgPopRe();var n3=document.querySelector('#pg-pop [data-pgp-t]');if(n3)n3.focus();return;}
  if(pgPopVal('[data-pgp-rep]'))Q.dia.push({id:mmId(),t:t.slice(0,80),a:a});else Q.chale.push({id:mmId(),t:t.slice(0,80),ok:false,d:d,h:h,a:a});
  mmSalva();pgGrade(true);pgPopRe();var n2=document.querySelector('#pg-pop [data-pgp-t]');if(n2)n2.focus();}
 
 /* cliques: marcos no eixo, bandeja do dia, tarefa e compromisso na coluna, botões da janelinha */
-document.addEventListener('pointerdown',function(e){var t=e.target;if(t.closest&&t.closest('#tb-g .pg-tf,#tb-g .tbk-ag.pg-loc,#tb-g .tbk-ag.pg-ics'))e.stopPropagation();
+document.addEventListener('pointerdown',function(e){var t=e.target;if(t.closest&&t.closest('[data-pgst],[data-pgplay],#tbk-ed .pg-bt-box'))e.stopPropagation();if(t.closest&&t.closest('#tb-g .pg-tf,#tb-g .tbk-ag.pg-loc,#tb-g .tbk-ag.pg-ics'))e.stopPropagation();
  var p=document.getElementById('pg-pop');if(p&&!p.hidden&&!p.contains(t)&&!(t.closest&&t.closest('[data-pgtray],[data-pgtq],.pg-tf,.tbk-ag.pg-loc,.tbk-ag.pg-ics,.tbk-eixo')))pgPopFecha();},true);
 /* outro módulo pode refazer a grade no meio do clique: o alvo sai do DOM. Por isso se acha a peça pelo atributo,
    sem exigir que ela ainda esteja dentro de #tb-g, e a janelinha se ancora na peça nova equivalente. */
 function pgVivo(b,attr){if(b.isConnected)return b;var v=b.getAttribute(attr),g=document.getElementById('tb-g');return (g&&v!=null&&g.querySelector('['+attr+'="'+v+'"]'))||b;}
 document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var b;
+ if((b=t.closest('[data-pgst]'))){e.preventDefault();e.stopPropagation();pgPrToggle(b.dataset.pgst,b.dataset.pgsd);return;}
+ if((b=t.closest('[data-pgplay]'))){e.preventDefault();e.stopPropagation();pgPlay(b.dataset.pgplay);return;}
  if((b=t.closest('.pg-deco[data-pgtray]'))){e.preventDefault();e.stopPropagation();pgPop(pgVivo(b,'data-pgtray'),'tray',b.getAttribute('data-pgtray'));return;}
  if((b=t.closest('.pg-deco[data-pgtq]'))){e.preventDefault();e.stopPropagation();pgPop(pgVivo(b,'data-pgtq'),'tq',+b.getAttribute('data-pgtq'));return;}
- if((b=t.closest('.pg-tf [data-pgtfck]'))){e.preventDefault();e.stopPropagation();var c=mmD().chale.filter(function(z){return z.id===b.getAttribute('data-pgtfck');})[0];if(c){c.ok=c.ok?false:(c.d||hoje());mmSalva();pgGrade(true);}return;}
+ if((b=t.closest('.pg-tf [data-pgtfck]'))){e.preventDefault();e.stopPropagation();var c=mmD().chale.filter(function(z){return z.id===b.getAttribute('data-pgtfck');})[0];if(c){c.ok=c.ok?false:(c.d||hoje());pgPrDeTarefas(c.d||hoje());mmSalva();pgGrade(true);}return;}
  if((b=t.closest('.pg-tf'))){e.preventDefault();e.stopPropagation();var sp=b.querySelector('[data-pgtf]');if(sp){var sv=pgVivo(sp,'data-pgtf');pgPop(sv.closest('.pg-tf')||sv,'tf',sp.getAttribute('data-pgtf'));}return;}
  if((b=t.closest('.tbk-ag.pg-ics'))){e.preventDefault();e.stopPropagation();pgPop(pgVivo(b,'data-pgics'),'ics',b.dataset.pgics);return;}
  if((b=t.closest('.tbk-ag.pg-loc'))){e.preventDefault();e.stopPropagation();pgPop(pgVivo(b,'data-pgev'),'ev',b.dataset.pgev);return;}
@@ -229,8 +242,9 @@ document.addEventListener('click',function(e){var t=e.target;if(!t.closest)retur
  var p=document.getElementById('pg-pop');if(!p||p.hidden||!p.contains(t)||!(b=t.closest('button')))return;var d=b.dataset,Q=mmD(),P=PGP;if(!P)return;
  if(d.pgpFecha!=null){pgPopFecha();return;}
  if(d.pgpRep!=null||d.pgpOn!=null){b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));return;}
- if(d.pgq){var day=P.arg,fe=Q.feitas[day]=Q.feitas[day]||[],i=fe.indexOf(d.pgq);if(i>=0)fe.splice(i,1);else fe.push(d.pgq);mmSalva();pgGrade(true);pgPopRe();return;}
- if(d.pgch){var c2=Q.chale.filter(function(z){return z.id===d.pgch;})[0];if(c2){c2.ok=c2.ok?false:P.arg;mmSalva();pgGrade(true);pgPopRe();}return;}
+ if(d.pgpTipo){P.val={t:pgPopVal('[data-pgp-t]'),h:pgPopVal('[data-pgp-h]'),f:pgPopVal('[data-pgp-f]'),a:pgPopVal('[data-pgp-ar]')};P.tipo=d.pgpTipo;pgPopRe();var nt=document.querySelector('#pg-pop [data-pgp-t]');if(nt)nt.focus();return;}
+ if(d.pgq){var day=P.arg,fe=Q.feitas[day]=Q.feitas[day]||[],i=fe.indexOf(d.pgq);if(i>=0)fe.splice(i,1);else fe.push(d.pgq);pgPrDeTarefas(day);mmSalva();pgGrade(true);pgPopRe();return;}
+ if(d.pgch){var c2=Q.chale.filter(function(z){return z.id===d.pgch;})[0];if(c2){c2.ok=c2.ok?false:(c2.d||P.arg);pgPrDeTarefas(c2.d||P.arg);mmSalva();pgGrade(true);pgPopRe();}return;}
  if(d.pgqX||d.pgchX){if(!b.classList.contains('pg-certo')){b.classList.add('pg-certo');b.textContent='tirar?';return;}
   if(d.pgqX)Q.dia=Q.dia.filter(function(z){return z.id!==d.pgqX;});else Q.chale=Q.chale.filter(function(z){return z.id!==d.pgchX;});mmSalva();pgGrade(true);pgPopRe();return;}
  if(d.pgpAdd!=null){pgPopAdd();return;}
@@ -304,3 +318,194 @@ function pgArAuto(){try{var hj=hoje(),n=new Date(),m=n.getHours()*60+n.getMinute
  var b=B.sort(function(p,q){return q.i-p.i;})[0],c=opx().cfg,ch=hj+':'+b.id;if(c.arAuto===ch)return;c.arAuto=ch;
  var A=arD();if(!(A.at&&A.at.a===b.a))arLiga(b.a);else{try{grava();}catch(e){}}}catch(e){}}
 setInterval(pgArAuto,30000);setTimeout(pgArAuto,4000);
+
+/* ======================= 6 · Prioridades viram estrelas; tarefa liga o foco; tarefas dentro de blocos =======================
+   Pedido de 2026-11-30 (madrugada):
+   · Qualquer item da coluna do dia (bloco, compromisso, tarefa, diária) ganha uma estrela ★: marcada, ele vira uma das 3
+     prioridades do dia. O formato antigo continua: arD().d[dia].prioridades/top, e S.opx.prf[dia][i] guarda de qual item
+     veio cada uma ('b:id', 'ev:id', 'ag:título', 'ch:id', 'q:id'). Tarefa feita = prioridade feita, e vice-versa.
+   · A janela "Missões e prioridades" fica só com a missão; "definir prioridade" leva para a Grade.
+   · Tarefa tem ▶: começa o foco ligado a ela (e liga a área dela, ou a do bloco onde ela está).
+   · Bloco vira contêiner: tarefas do chalé com c.b = id do bloco. No editor do bloco dá para incluir, marcar e tirar.
+     Durante o bloco, o Foco mostra primeiro as tarefas dele; a área do bloco segue contando ao trocar de tarefa. */
+function pgPrLe(d){var o=opx().prf,R=o&&o[d],A=arD().d[d];return (R&&A&&Array.isArray(A.prioridades))?{D:A,R:R}:null;}
+function pgPrD(d){var A=arD(),D=A.d[d]||(A.d[d]={});D.prioridades=Array.isArray(D.prioridades)?D.prioridades:[];while(D.prioridades.length<3)D.prioridades.push({t:'',min:60});
+ D.top=Array.isArray(D.top)?D.top:[];var o=opx();if(!o.prf||typeof o.prf!=='object')o.prf={};var R=o.prf[d]=Array.isArray(o.prf[d])?o.prf[d]:[];return {D:D,R:R};}
+function pgPrIdx(d,ref){var x=pgPrLe(d);if(!x)return -1;for(var i=0;i<x.D.prioridades.length;i++)if(x.R[i]===ref&&((x.D.prioridades[i]||{}).t||'').trim())return i;return -1;}
+function pgPrInfo(ref,d){var k=String(ref).split(':')[0],id=String(ref).slice(k.length+1),Q=mmD();
+ if(k==='b'){var b=(tbkD()[d]||[]).filter(function(x){return x.id===id;})[0];return b&&{t:b.t,min:b.f-b.i,ok:false};}
+ if(k==='ev'){var e=pgO().ev.filter(function(x){return x.id===id;})[0];return e&&{t:e.t,min:e.f-e.i,ok:false};}
+ if(k==='ag')return {t:id,min:60,ok:false};
+ if(k==='ch'){var c=Q.chale.filter(function(x){return x.id===id;})[0];return c&&{t:c.t,min:30,ok:!!c.ok};}
+ if(k==='q'){var q=Q.dia.filter(function(x){return x.id===id;})[0];return q&&{t:q.t,min:30,ok:(Q.feitas[d]||[]).indexOf(id)>=0};}
+ return null;}
+function pgPrPinta(){try{pgGrade(true);}catch(e){}try{pgPopRe();}catch(e){}try{pgBlTarRe();}catch(e){}try{odRepinta();}catch(e){try{opPinta();}catch(z){}}}
+function pgPrToggle(ref,d){try{pgPrTitulos(d);}catch(e){}var x=pgPrD(d),i=pgPrIdx(d,ref);
+ if(i>=0){x.D.prioridades[i]={t:'',min:60};x.D.top[i]={t:'',ok:false};x.R[i]=null;}
+ else{var inf=pgPrInfo(ref,d);if(!inf||!inf.t)return;var j=-1;for(var n=0;n<3;n++)if(!((x.D.prioridades[n]||{}).t||'').trim()){j=n;break;}
+  if(j<0){var sv=-1;for(var m=0;m<3;m++){if(!x.R[m]){sv=m;break;}}
+   if(sv<0){try{tdAvisa('Já há 3 prioridades neste dia','Tire a estrela de uma para marcar outra.',null,false);}catch(e){}return;}
+   /* prioridade antiga, sem item na grade: oferece trocar (senão ela ocuparia a vaga para sempre) */
+   var vt=String((x.D.prioridades[sv]||{}).t||'').slice(0,60);
+   try{tdAvisa('Já há 3 prioridades neste dia','"'+vt+'" não está ligada a nenhum item da grade. Trocar por "'+String(inf.t).slice(0,60)+'"?',[['trocar',function(){x.D.prioridades[sv]={t:'',min:60};x.D.top[sv]={t:'',ok:false};x.R[sv]=null;pgPrToggle(ref,d);}],['deixar',null]],false);}catch(e){}return;}
+  x.D.prioridades[j]={t:String(inf.t).slice(0,140),min:Math.max(15,Math.min(240,inf.min||60))};while(x.D.top.length<=j)x.D.top.push({t:'',ok:false});
+  x.D.top[j]={t:x.D.prioridades[j].t,ok:!!inf.ok};x.R[j]=ref;}
+ try{grava();}catch(e){}pgPrPinta();}
+/* tarefa → prioridade (quando se marca a tarefa) e prioridade → tarefa (quando se marca a prioridade) */
+function pgPrDeTarefas(d){var x=pgPrLe(d);if(!x)return;var mud=false;x.R.forEach(function(ref,i){if(!ref||!/^(ch|q):/.test(ref)||!(x.D.prioridades[i]||{}).t)return;var inf=pgPrInfo(ref,d);if(!inf)return;
+ x.D.top[i]=x.D.top[i]||{t:x.D.prioridades[i].t,ok:false};if(!!x.D.top[i].ok!==inf.ok){x.D.top[i].ok=inf.ok;mud=true;}});if(mud){try{grava();}catch(e){}}}
+function pgPrParaTarefas(d){var x=pgPrLe(d);if(!x)return;var Q=mmD(),mud=false;x.R.forEach(function(ref,i){if(!ref||!(x.D.prioridades[i]||{}).t)return;var ok=!!(x.D.top[i]&&x.D.top[i].ok),k=ref.split(':')[0],id=ref.slice(k.length+1);
+ if(k==='ch'){var c=Q.chale.filter(function(z){return z.id===id;})[0];if(c&&!!c.ok!==ok){c.ok=ok?(c.d||d):false;mud=true;}}
+ if(k==='q'){var fe=Q.feitas[d]=Q.feitas[d]||[],p=fe.indexOf(id);if(ok&&p<0){fe.push(id);mud=true;}if(!ok&&p>=0){fe.splice(p,1);mud=true;}}});if(mud)mmSalva();}
+/* se o item mudou de nome, a prioridade acompanha */
+function pgPrTitulos(d){var x=pgPrLe(d);if(!x)return;var mud=false;x.R.forEach(function(ref,i){var P=x.D.prioridades[i];if(!ref||!P||!P.t)return;var inf=pgPrInfo(ref,d);
+ /* o item foi apagado: a vaga volta a ficar livre */
+ if(!inf){x.D.prioridades[i]={t:'',min:60};if(x.D.top[i])x.D.top[i]={t:'',ok:false};x.R[i]=null;mud=true;return;}
+ if(inf&&inf.t&&inf.t!==P.t){P.t=String(inf.t).slice(0,140);if(x.D.top[i])x.D.top[i].t=P.t;mud=true;}});if(mud){try{grava();}catch(e){}}}
+fvFeito=(function(f0){return function(k){var r=f0.apply(this,arguments);try{if(/^pl:/.test(k))pgPrParaTarefas(hoje());else pgPrDeTarefas(hoje());}catch(e){}return r;};})(fvFeito);
+document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
+ if(t.closest('#modo-op [data-odp]'))setTimeout(function(){pgPrParaTarefas(hoje());},0);
+ else if(t.closest('#modo-op [data-opq]'))setTimeout(function(){pgPrDeTarefas(hoje());},0);
+ /* "definir prioridade" (Ordem do Dia, painel da missão) agora leva para a Grade, onde se marca a estrela */
+ var b=t.closest('.od-def[data-ci-programacao],.ci-m-def[data-ci-programacao],.ci-m-edit[data-ci-programacao]');
+ if(b){e.preventDefault();e.stopImmediatePropagation();pgAbre();setTimeout(function(){try{tdAvisa('Prioridades do dia','Marque a estrela ☆ em até 3 itens da coluna do dia.',null,false);}catch(z){}},300);}},true);
+
+function pgStarBt(ref,d){var on=pgPrIdx(d,ref)>=0;return '<button type="button" class="pg-st'+(on?' on':'')+'" data-pgst="'+esc(ref)+'" data-pgsd="'+esc(d)+'" aria-pressed="'+on+'" title="'+(on?'tirar das prioridades do dia':'marcar como prioridade do dia')+'" aria-label="'+(on?'tirar das prioridades':'marcar como prioridade')+'">'+(on?'★':'☆')+'</button>';}
+function pgPlayBt(ref){return '<button type="button" class="pg-pl" data-pgplay="'+esc(ref)+'" title="começar o foco nesta tarefa" aria-label="começar o foco nesta tarefa">▶</button>';}
+
+/* ---------- tarefas dentro de blocos ---------- */
+function pgBlAcha(id){var B=tbkD(),r=null;Object.keys(B).some(function(d){var b=(B[d]||[]).filter(function(x){return x.id===id;})[0];if(b){r={d:d,b:b};return true;}});return r;}
+function pgBlTar(bid){var a=pgBlAcha(bid);return mmD().chale.filter(function(c){if(c.b!==bid)return false;
+ /* o bloco pode ter sido arrastado para outro dia: a tarefa vai junto */
+ if(a&&c.d!==a.d){c.d=a.d;if(c.ok&&c.ok!==a.d)c.ok=a.d;}return true;});}
+pgChDia=(function(f0){return function(d,comHora){var L=f0.apply(this,arguments);return comHora?L:L.filter(function(c){return !(c.b&&pgBlAcha(c.b));});};})(pgChDia);
+function pgBlTarHTML(bid,d){var L=pgBlTar(bid);
+ return '<span class="pg-k">tarefas do bloco</span><ul class="pg-btl">'+L.map(function(c){var ok=!!c.ok;return '<li class="'+(ok?'ok':'')+'"><button type="button" class="pg-ck" data-pgbck="'+esc(c.id)+'" aria-pressed="'+ok+'">'+(ok?'✓':'')+'</button><span>'+esc(c.t)+'</span>'+
+  pgStarBt('ch:'+c.id,d)+pgPlayBt('ch:'+c.id)+'<button type="button" class="pg-x" data-pgbx="'+esc(c.id)+'" aria-label="tirar a tarefa">×</button></li>';}).join('')+'</ul>'+
+  '<div class="pg-btadd"><input data-pgbt-n maxlength="80" placeholder="incluir tarefa neste bloco"><button type="button" data-pgbt-add aria-label="incluir">+</button></div>';}
+function pgBlTarRe(){var p=document.getElementById('tbk-ed'),w=p&&p.querySelector('.pg-bt-box');if(!w)return;var id=p.getAttribute('data-tbkid'),a=pgBlAcha(id);if(a)w.innerHTML=pgBlTarHTML(id,a.d);}
+tbkEdita=(function(f0){return function(id){var r=f0.apply(this,arguments),p=document.getElementById('tbk-ed'),a=pgBlAcha(id);if(!p||!a)return r;
+ var w=document.createElement('div');w.className='pg-bt-box';w.innerHTML=pgBlTarHTML(id,a.d);var bt=p.querySelector('.tbk-bt');p.insertBefore(w,bt||null);return r;};})(tbkEdita);
+function pgBlTarAdd(){var p=document.getElementById('tbk-ed'),n=p&&p.querySelector('[data-pgbt-n]');if(!n)return;var t=n.value.trim();if(!t){n.focus();return;}
+ var id=p.getAttribute('data-tbkid'),a=pgBlAcha(id);if(!a)return;mmD().chale.push({id:mmId(),t:t.slice(0,80),ok:false,d:a.d,h:null,b:id,a:a.b.a||pgArInfere(a.b.t)||pgArInfere(t)});mmSalva();
+ pgBlTarRe();var n2=document.querySelector('#tbk-ed [data-pgbt-n]');if(n2)n2.focus();}
+/* nos cliques do editor do bloco: o 21 trata os próprios botões; aqui só os da lista de tarefas */
+document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var b=t.closest('#tbk-ed [data-pgbck],#tbk-ed [data-pgbx],#tbk-ed [data-pgbt-add]');if(!b)return;e.preventDefault();e.stopPropagation();var Q=mmD();
+ if(b.dataset.pgbck){var c=Q.chale.filter(function(z){return z.id===b.dataset.pgbck;})[0];if(c){var ab=c.b&&pgBlAcha(c.b);if(ab)c.d=ab.d;c.ok=c.ok?false:(c.d||hoje());pgPrDeTarefas(c.d||hoje());mmSalva();pgBlTarRe();}return;}
+ if(b.dataset.pgbx){if(!b.classList.contains('pg-certo')){b.classList.add('pg-certo');b.textContent='tirar?';return;}Q.chale=Q.chale.filter(function(z){return z.id!==b.dataset.pgbx;});mmSalva();pgBlTarRe();return;}
+ pgBlTarAdd();},true);
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches&&e.target.matches('#tbk-ed [data-pgbt-n]')){e.preventDefault();e.stopPropagation();pgBlTarAdd();}},true);
+
+/* ---------- ▶ numa tarefa: foco ligado a ela, com a área dela (ou a do bloco onde ela está) ---------- */
+function pgPlay(ref){if(tdD().foco){try{tdAvisa('Já há um foco rodando','Encerre o atual para começar outro.',null,false);}catch(e){}return;}
+ var k=ref.split(':')[0],id=ref.slice(k.length+1),Q=mmD(),c=opx().cfg,ar='';
+ if(k==='ch'||k==='q'){var it=k==='ch'?Q.chale.filter(function(z){return z.id===id;})[0]:Q.dia.filter(function(z){return z.id===id;})[0];if(!it)return;
+  c.vk=ref;if(!fvItem(ref)){c.vk='__p';c.vt=it.t;}var bl=it.b&&pgBlAcha(it.b);ar=(bl&&bl.b.a)||it.a||pgArInfere(it.t);}
+ else{var inf=pgPrInfo(ref,hoje());if(!inf||!inf.t)return;c.vk='__p';c.vt=String(inf.t).slice(0,80);
+  if(k==='b'){var bb=pgBlAcha(id);ar=bb&&(bb.b.a||pgArInfere(bb.b.t));}else if(k==='ev'){var ev=pgO().ev.filter(function(z){return z.id===id;})[0];ar=ev&&(ev.a||pgArInfere(ev.t));}else ar=pgArT()[id]||pgArInfere(id);}
+ try{var A=arD();if(ar&&!(A.at&&A.at.a===ar))arLiga(ar);}catch(e){}
+ var m=25;try{m=+tdPref().ult||25;}catch(e){}pgPopFecha();fvComeca(m,null);}
+
+/* durante um bloco, o Foco mostra primeiro as tarefas dele */
+fvOpcoes=(function(f0){return function(){var G=f0.apply(this,arguments);try{var hj=hoje(),n=new Date(),m=n.getHours()*60+n.getMinutes(),b=(tbkD()[hj]||[]).filter(function(x){return x.i<=m&&m<x.f;}).sort(function(p,q){return q.i-p.i;})[0];
+ if(!b)return G;var L=pgBlTar(b.id).filter(function(c){return !c.ok;}).map(function(c){return {k:'ch:'+c.id,t:c.t,tipo:'ch',id:c.id};});if(!L.length)return G;
+ var ks=L.map(function(x){return x.k;});G=G.map(function(g){return {k:g.k,n:g.n,L:g.L.filter(function(x){return ks.indexOf(x.k)<0;})};}).filter(function(g){return g.L.length;});
+ G.unshift({k:'blk',n:'neste bloco · '+(b.t||''),L:L});}catch(e){}return G;};})(fvOpcoes);
+
+/* ---------- na Grade: estrelas, ▶ e contagem de tarefas do bloco; janela da missão sem os campos de prioridade ---------- */
+pgGrade=(function(f0){return function(forca){var g=document.getElementById('tb-g'),corpo=g&&g.querySelector('.tbk-corpo');if(!corpo)return;var ja=!!corpo.querySelector('.pg-deco');f0.apply(this,arguments);if(ja&&!forca)return;
+ var mk=function(html){var w=document.createElement('div');w.innerHTML=html;var n=w.firstChild;n.classList.add('pg-deco');return n;};
+ [].forEach.call(corpo.querySelectorAll('.tbk-col[data-tbkdia]'),function(col){var d=col.getAttribute('data-tbkdia');try{pgPrTitulos(d);}catch(e){}
+  [].forEach.call(col.querySelectorAll('.tbk-b[data-tbkb]'),function(n){var id=n.getAttribute('data-tbkb'),L=pgBlTar(id),sm=n.querySelector('small');(sm||n).appendChild(mk(pgStarBt('b:'+id,d)));
+   if(L.length){var f=L.filter(function(c){return c.ok;}).length;var c=mk('<i class="pg-btn'+(f===L.length?' tudo':'')+'" title="tarefas do bloco">✓ '+f+'/'+L.length+'</i>');n.appendChild(c);}});
+  [].forEach.call(col.querySelectorAll('.pg-tf'),function(n){var sp=n.querySelector('[data-pgtf]');if(!sp)return;var r='ch:'+sp.getAttribute('data-pgtf');n.appendChild(mk(pgStarBt(r,d)));if(!n.classList.contains('ok'))n.appendChild(mk(pgPlayBt(r)));});
+  [].forEach.call(col.querySelectorAll('.tbk-ag.pg-loc,.tbk-ag.pg-ics'),function(n){var r=n.dataset.pgev?'ev:'+n.dataset.pgev:'ag:'+n.dataset.pgics;n.appendChild(mk(pgStarBt(r,d)));});});
+ var tb=g.querySelector('.tbk-toolbar [data-ci-programacao]');if(tb&&tb.textContent!=='Missão do dia'){tb.textContent='Missão do dia';tb.title='a missão do dia; as prioridades são as estrelas ☆ nos itens da Grade';}
+ var dl=document.getElementById('ci-programacao-dia');if(dl&&!dl.dataset.pgm){dl.dataset.pgm='1';var h2=dl.querySelector('#ci-pd-title'),pp=dl.querySelector('.ci-pd-head p');if(h2)h2.textContent='Missão do dia';if(pp)pp.textContent='As prioridades agora são as estrelas ☆ nos itens da Grade (até 3 por dia).';}};})(pgGrade);
+
+/* ======================= 7 · Aba Hoje da Ordem do Dia: o que importa no dia, com ★ e ▶ =======================
+   Pedido de 2026-11-30: a lista do Hoje foca em tarefas e compromissos (Gabinete, concurso, casa, diárias), cada um
+   com o cronômetro a um toque. Em cima, as tarefas sem hora (diárias e chalé, as com ★ primeiro); embaixo, a agenda com
+   hora: compromissos, blocos (com as tarefas de dentro) e tarefas com hora. O que já passou fica recolhido. Os toques da
+   Concha saem desta lista (estão no mar e no eixo da Grade). A navegação de dias, "+ programar bloco" e "registrar feito
+   à mão" do 69 continuam. */
+var PGOD={antes:false};
+function pgOdHM(m){return pgHM(Math.max(0,Math.min(1439,m)));}
+function pgOdAgenda(d){var L=[];
+ try{agendaDoDia(d).forEach(function(x){if(x.origem==='bloco')return;var loc=pgO().ev.filter(function(e){return e.d===d&&e.i===x.i&&e.t===x.t;})[0];
+  L.push({k:'comp',i:x.dia?-1:x.i,f:x.dia?-1:x.f,t:x.t+(x.loc?' · '+x.loc:''),ref:loc?'ev:'+loc.id:'ag:'+x.t,a:loc&&loc.a||pgArT()[x.t]||pgArInfere(x.t)});});}catch(e){}
+ try{tbkDoDia(d).forEach(function(b){L.push({k:'bloco',i:b.i,f:b.f,t:b.t||'Bloco',ref:'b:'+b.id,a:b.a||pgArInfere(b.t),sub:pgBlTar(b.id)});});}catch(e){}
+ pgChDia(d,true).forEach(function(c){L.push({k:'tarefa',i:c.h,f:c.h,t:c.t,ref:'ch:'+c.id,a:c.a||pgArInfere(c.t),ok:!!c.ok});});
+ L.sort(function(p,q){return p.i-q.i||p.f-q.f;});return L;}
+function pgOdTarefas(d){var Q=mmD(),fe=Q.feitas[d]||[],L=[];
+ Q.dia.forEach(function(q){L.push({k:'q',t:q.t,ref:'q:'+q.id,a:q.a||pgArInfere(q.t),ok:fe.indexOf(q.id)>=0,tag:'diária'});});
+ pgChDia(d,false).forEach(function(c){L.push({k:'ch',t:c.t,ref:'ch:'+c.id,a:c.a||pgArInfere(c.t),ok:!!c.ok,tag:''});});
+ L.forEach(function(x){x.pr=pgPrIdx(d,x.ref)>=0;});L.sort(function(p,q){return (p.ok-q.ok)||(q.pr-p.pr);});return L;}
+function pgOdLi(x,d,eh,cls){var tarefa=/^(ch|q):/.test(x.ref),pr=pgPrIdx(d,x.ref)>=0,cor=pgArCor(x.a)||'#b9ab92',ar=(pgAreas().filter(function(z){return z[0]===x.a;})[0]||[])[1]||'';
+ var hr=x.i==null?'':x.i<0?'<time>dia</time>':'<time>'+pgOdHM(x.i)+(x.f>x.i?'<i>–'+pgOdHM(x.f)+'</i>':'')+'</time>';
+ return '<li class="pg-od-li pg-od-'+x.k+(x.ok?' ok':'')+(pr?' pr':'')+(cls||'')+'" style="--ar:'+cor+'">'+hr+
+  (tarefa?'<button type="button" class="pg-ck" data-pgodck="'+esc(x.ref)+'" data-pgodd="'+esc(d)+'" aria-pressed="'+!!x.ok+'" aria-label="'+(x.ok?'desmarcar ':'marcar ')+esc(x.t)+'">'+(x.ok?'✓':'')+'</button>':'<i class="pg-od-dot" aria-hidden="true"></i>')+
+  '<span title="'+esc(x.t+(ar?' · '+ar:''))+'">'+esc(x.t)+(x.tag?'<em>'+esc(x.tag)+'</em>':'')+'</span>'+pgStarBt(x.ref,d)+(eh&&!x.ok?pgPlayBt(x.ref):'<i class="pg-od-vz"></i>')+'</li>';}
+function pgOdHTML(d){var hj=hoje(),eh=d===hj,a=eh?opMin():(d<hj?1441:-1),T=pgOdTarefas(d),A=pgOdAgenda(d),nf=T.filter(function(x){return x.ok;}).length;
+ var h='<div class="pg-od"><div class="pg-od-k"><b>tarefas</b><small>'+nf+'/'+T.length+' feitas · ★ prioridade · ▶ foco</small><button type="button" class="od-lk" data-pgir="tarefas" title="incluir na Grade da Programação">＋ incluir</button></div>'+
+  (T.length?'<ol class="pg-od-l">'+T.map(function(x){return pgOdLi(x,d,eh);}).join('')+'</ol>':'<p class="op-vz">Nenhuma tarefa sem hora neste dia.</p>');
+ var foi=function(x){return x.i>=0&&(x.f>x.i?x.f:x.i+1)<=a&&!(x.k==='tarefa'&&!x.ok);},np=A.filter(foi).length,lis=[];
+ A.forEach(function(x){var pas=foi(x),c=pas?' foi'+(np>=2&&!PGOD.antes?' pg-od-esc':''):'';lis.push(pgOdLi(x,d,eh&&!pas,c));
+  (x.sub||[]).forEach(function(t){lis.push(pgOdLi({k:'sub',t:t.t,ref:'ch:'+t.id,a:t.a||x.a,ok:!!t.ok},d,eh,' pg-od-in'+c));});});
+ h+='<div class="pg-od-k"><b>agenda</b><small>compromissos, blocos e tarefas com hora</small></div>'+(np>=2?'<button type="button" class="pg-od-antes" data-pgodantes>'+(PGOD.antes?'▾ esconder o que já passou':'▸ '+np+' '+(np===1?'item':'itens')+' antes de agora')+'</button>':'')+
+  (A.length?'<ol class="pg-od-l">'+lis.join('')+'</ol>':'<p class="op-vz">Nada com hora neste dia.</p>');
+ return h+'</div>';}
+odHojeHTML=function(arena){var prog=odProgHTML(),d=odDiaSel(),meu=pgOdHTML(d);
+ var r=prog.replace(/<li class="od-antes">[\s\S]*?<\/li>/,'').replace(/<ol class="od-ag">[\s\S]*?<\/ol>|<p class="op-vz">Nada programado[^<]*<\/p>/,function(){return meu;});return r===prog?prog+meu:r;};
+document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var b=t.closest('#modo-op [data-pgodck],#modo-op [data-pgodantes]');if(!b)return;e.preventDefault();e.stopPropagation();
+ if(b.hasAttribute('data-pgodantes')){PGOD.antes=!PGOD.antes;try{odRepinta();}catch(z){}return;}
+ var ref=b.dataset.pgodck,d=b.dataset.pgodd||hoje(),k=ref.split(':')[0],id=ref.slice(k.length+1),Q=mmD();
+ if(k==='q'){var fe=Q.feitas[d]=Q.feitas[d]||[],i=fe.indexOf(id);if(i>=0)fe.splice(i,1);else fe.push(id);}
+ else{var c=Q.chale.filter(function(z){return z.id===id;})[0];if(!c)return;c.ok=c.ok?false:(c.d||d);}
+ pgPrDeTarefas(d);mmSalva();try{odRepinta();}catch(z){}},true);
+
+/* ======================= 8 · Ferramentas do caderno TDAH dentro do Foco =======================
+   Pedido de 2026-11-30: o cartão do Foco usa as ferramentas do caderno TDAH (36/37) sem precisar abrir o caderno.
+   · Fôlego de foco: começa um bloco do tamanho do fôlego medido (m3Fol, mediana das últimas medidas); sem medida, leva
+     o caderno na página de medir.
+   · Só 10 minutos: fica na linha dos tempos, ao lado do só 5, com a mesma regra (passa e continua contando); aos 10,
+     pergunta se segue ou para com honra.
+   · Carta / Óstraco / Runa de missão (M3_CARTAS): sorteia uma missão pequena que cabe na energia de agora; ▶ começa o
+     foco com ela; ao encerrar, conta como missão do dia no caderno (m3().cartas[hoje]).
+   · Energia: o indicador do Foco também marca a Energia do momento do caderno (mfDia().en).
+   · "?" explica quando usar pausar, movimento e desviei (dispersão). Nada muda no caderno: só se lê e grava nos mesmos lugares. */
+var FVC={id:'',ab:false},FV_AJ=false;
+function fvCartaNome(){var n=String(typeof M3_DK!=='undefined'?M3_DK:'Cartas de missão').split(' ')[0].toLowerCase();return n.replace(/s$/,'');}
+function fvFol(){try{return m3Fol();}catch(e){return 0;}}
+function fvCartaSorteia(){var e=fvEn(),lim=e===1?5:e===2?10:99,hj=[];try{hj=m3().cartas[hoje()]||[];}catch(z){}
+ var F=M3_CARTAS.filter(function(x){return x.min<=lim&&x.id!==FVC.id;}),F2=F.filter(function(x){return hj.indexOf(x.id)<0;}),P=F2.length?F2:F;FVC.id=P.length?P[Math.floor(Math.random()*P.length)].id:'';FVC.ab=true;}
+function fvCarta(){return FVC.id?M3_CARTAS.filter(function(x){return x.id===FVC.id;})[0]:null;}
+function fvFerrHTML(){var fol=fvFol(),cn=fvCartaNome(),C=FVC.ab?fvCarta():null;
+ var h='<div class="fv-ferr">'+(fol?'<button type="button" data-fvfol title="Fôlego de foco: um bloco do tamanho que você aguenta antes de a cabeça sair (mediana das suas medidas). Toda semana, tente 1 ou 2 minutos a mais.">fôlego <b>'+fol+'′</b></button>'
+  :'<button type="button" data-fvfolmed title="Fôlego de foco: medir quanto tempo você aguenta numa tarefa chata (abre o caderno TDAH)">medir fôlego</button>')+
+  '<button type="button" data-fvcarta class="'+(C?'on':'')+'" title="'+esc(M3_DK)+': uma missão pequena que cabe na energia de agora">✦ '+esc(cn)+'</button>'+
+  '<button type="button" class="fv-aj" data-fvajuda aria-expanded="'+FV_AJ+'" title="quando usar pausa, movimento e desviei">?</button></div>';
+ if(C)h+='<div class="fv-carta"><span>'+esc(C.t)+'</span><small>'+C.min+' min</small><button type="button" class="fv-cgo" data-fvcgo title="começar o foco com esta missão">▶</button><button type="button" data-fvcout title="sortear outra">↻</button><button type="button" data-fvcx aria-label="fechar">×</button></div>';
+ return h;}
+function fvAjudaHTML(){return '<div class="fv-ajuda" role="note"><button type="button" class="fv-ajx" data-fvajuda aria-label="fechar">×</button>'+
+ '<p><b>Pausar</b> é para quando algo de fora tira você da mesa (telefone, porta, alguém chamando): o tempo congela e espera. Descanso não é pausa no meio: é a pausa curta entre um bloco e outro.</p>'+
+ '<p><b>Movimento</b> vem no fim do bloco, de 2 a 5 minutos: água, alongar, 10 agachamentos, andar até a janela. Mãos inquietas no meio do bloco (bolinha, rabiscar, girar a caneta) não param o tempo.</p>'+
+ '<p><b>Desviei</b> é a dispersão: a cabeça saiu? Toque (Alt+D), diga quantos minutos ficou fora e volte. Se acontecer três vezes no mesmo bloco, o bloco está maior que o seu fôlego: encurte.</p></div>';}
+/* o "?" também no cartão rodando (na linha do "hoje"), e a dica aparece por cima do cartão */
+opFocoHTML=(function(f0){return function(){var h=f0.apply(this,arguments),f=tdD().foco;
+ if(f){var q=' <button type="button" class="fv-aj fv-aj-r" data-fvajuda aria-expanded="'+FV_AJ+'" title="quando usar pausar, movimento e desviei">?</button>',i=h.lastIndexOf('</p>');h=i>=0&&h.indexOf('<p class="op-hj">')>=0?h.slice(0,i)+q+h.slice(i):h+q;}
+ return FV_AJ?h+fvAjudaHTML():h;};})(opFocoHTML);
+/* ao encerrar um foco que veio de uma carta, ela conta como missão do dia no caderno */
+tdFocoFim=(function(f0){return function(registrar){var f=tdD().foco,cid=f&&f.carta;var r=f0.apply(this,arguments);
+ if(f&&f.cprev){var c=opx().cfg;c.vk=f.cprev[0];c.vt=f.cprev[1];}
+ if(cid&&registrar!==false){try{var m=m3();m.cartas[hoje()]=m.cartas[hoje()]||[];if(m.cartas[hoje()].indexOf(cid)<0)m.cartas[hoje()].push(cid);grava();}catch(e){}}return r;};})(tdFocoFim);
+function fvRe(){try{var c=document.querySelector('#modo-op .op-foco');if(c)c._h=null;}catch(e){}try{opPinta();}catch(e){}}
+window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#modo-op [data-fven]');if(b){var k={1:'baixa',2:'media',3:'alta'}[b.getAttribute('data-fven')];try{if(k){mfDia().en=k;}}catch(z){}}},true);
+document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var b=t.closest('#modo-op [data-fvfol],#modo-op [data-fvfolmed],#modo-op [data-fvcarta],#modo-op [data-fvcgo],#modo-op [data-fvcout],#modo-op [data-fvcx],#modo-op [data-fvajuda]');if(!b)return;
+ e.preventDefault();e.stopImmediatePropagation();var d=b.dataset;
+ if(d.fvajuda!=null){FV_AJ=!FV_AJ;fvRe();return;}
+ if(d.fvfolmed!=null){try{cxAbre('mf','foco',{});}catch(z){try{mfAbre('foco');}catch(y){}}return;}
+ if(d.fvfol!=null){var fol=fvFol();if(fol)fvComeca(fol,e);return;}
+ if(d.fvcarta!=null||d.fvcout!=null){fvCartaSorteia();fvRe();return;}
+ if(d.fvcx!=null){FVC.ab=false;fvRe();return;}
+ if(d.fvcgo!=null){var C=fvCarta();if(!C)return;var c=opx().cfg,pv=[c.vk,c.vt];c.vk='__p';c.vt=C.t.slice(0,80);FVC.ab=false;fvComeca(Math.max(2,C.min),e);var f=tdD().foco;if(f){f.carta=C.id;f.cprev=pv;tdSalva();}else{c.vk=pv[0];c.vt=pv[1];}return;}},true);
