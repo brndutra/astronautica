@@ -8418,7 +8418,7 @@ html body.ci-open #rod-apps #ci-mission .ci-m-def{justify-self:start;width:auto!
 html body.ci-open #rod-apps #ci-mission .ci-m-def:hover{color:var(--ci-gold)!important}
 html body.ci-open[data-ci-tab=plano] #lm-clep .cl-trackbar.cl-points{height:30px!important;min-height:0!important}
 html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep>#ci-mission-panel{align-self:start!important;height:auto!important}
-/* ================= Plano de Navegação: Instrumento de Bordo na vertical (60) com os marcos, prioridades como cabeçalho dos hábitos ================= */
+/* ================= Plano de Navegação: Instrumento de Bordo na vertical (63) com os marcos, prioridades como cabeçalho dos hábitos ================= */
 
 /* ---------- grade da aba: instrumento à esquerda, de cima a baixo; prioridades + hábitos à direita ---------- */
 html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep{
@@ -8547,3 +8547,17 @@ html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep>#ci-habitos-dia{border-t
   #fo .fi-integrado-dos-painel .tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   #fo .fi-integrado-bestiario .bt-g{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+/* base do cartão presa embaixo, por cima do conteúdo que rola (63) */
+html body:not(.tv).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok>.fb-rodape{display:block;position:sticky;bottom:0;z-index:6;flex:none;align-self:stretch;
+ height:var(--af);margin-top:auto;pointer-events:none;background:var(--fb-rod) 0 100%/100% 100% no-repeat}
+/* lista dos processos de uma linha do conselho, aberta no próprio Arena (64) */
+#modo-op .op-gl[data-glk]{cursor:pointer}
+#modo-op .op-gl[data-glk]>b::after{content:' ▸';color:#9a6b3a}
+#modo-op .op-gl.aberto>b::after{content:' ▾'}
+#modo-op .op-gl-proc{display:block!important;list-style:none;margin:2px 0 6px;padding:6px 8px;border-left:3px solid #c9a45a;border-radius:4px;background:#fffaf0}
+#modo-op .op-gl-proc>ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#modo-op .op-gl-proc>ul>li{display:grid;grid-template-columns:26px 1fr auto;gap:6px;align-items:center;padding:0;border:0;background:none}
+#modo-op .op-gl-proc b{font:700 11px var(--mono,monospace);color:#3a2a1c;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#modo-op .op-gl-proc small{display:block;font:12px Georgia,serif;color:#6b5140;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modo-op .op-gl-proc>ul>li>div{min-width:0}
+#modo-op .op-gl-proc>a{display:inline-block;margin-top:5px;font:700 10px var(--mono,monospace);letter-spacing:.1em;text-transform:uppercase;color:#7a4a28}

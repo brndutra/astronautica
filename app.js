@@ -17601,4 +17601,46 @@ function ciVertHTML(){
    '<div class="civ-marcos">'+marcos+'</div>'+
    '<i class="civ-agora" style="top:'+ciVertPct(a)+'%"><span>'+clHM(a)+'</span></i>'+
   '</div></section>';}
+/* ---------- a base do cartão fica por cima do que rola ----------
+   No 58 a base (--fb-rod) era só uma camada de fundo do cartão. Como o cartão rola (overflow:auto), o conteúdo mais
+   comprido (ex.: Escudo com sessão rodando: botões do cronômetro, desviei, "só 5 minutos") passava por cima do
+   desenho da base. Agora cada cartão encaixado ganha um rodapé preso (sticky) com a base de fundo, como o frontão:
+   ocupa zero no fluxo (margem negativa) e o que rola passa por baixo dele. */
+function fbRodape(el){var r=el.querySelector(':scope>.fb-rodape');
+ if(!el.classList.contains('fb-ok')){if(r)r.remove();return;}
+ if(!r){r=document.createElement('i');r.className='fb-rodape';r.setAttribute('aria-hidden','true');}
+ if(r!==el.lastElementChild)el.appendChild(r);
+ var cs=getComputedStyle(el),pb=parseFloat(cs.paddingBottom)+parseFloat(cs.borderBottomWidth),pl=parseFloat(cs.paddingLeft),pr=parseFloat(cs.paddingRight);
+ r.style.setProperty('transform','translateY('+pb.toFixed(1)+'px)');r.style.setProperty('margin-left','-'+pl+'px');r.style.setProperty('margin-right','-'+pr+'px');}
+fbUm=(function(f0){return function(el){var x=f0.apply(this,arguments);try{fbRodape(el);}catch(e){}return x;};})(fbUm);
+fbTira=(function(f0){return function(el){var x=f0.apply(this,arguments);try{var r=el.querySelector(':scope>.fb-rodape');if(r)r.remove();}catch(e){}return x;};})(fbTira);
+/* o opPinta troca o miolo do Arena (innerHTML) e leva o rodapé junto: devolve depois de cada pintura */
+opPinta=(function(f0){return function(){var x=f0.apply(this,arguments);try{[].forEach.call(document.querySelectorAll('#modo-op .op-g>.op-templo.fb-ok'),fbRodape);}catch(e){}return x;};})(opPinta);
+/* ---------- conselho no Arena: tocar na linha abre os processos ali mesmo ----------
+   Antes, tocar numa linha do "conselho" (corrigir/minutar de uma sessão) saía do Posto e abria o painel antigo do
+   Sully inteiro (ficha, tracinhos, corvo, designações). Agora a linha abre e fecha, no próprio cartão, a lista dos
+   processos ainda em aberto daquela sessão e papel (número, classe, assunto, pendências), com "copiar" e o link
+   para o Ex Officio. O andamento continua vindo do Ex Officio ("fecham sozinhas"). O botão do Sully no topo e o
+   "ver quests" do aviso continuam abrindo o painel dele. */
+var GL_ABERTO={};
+function glChave(r){return r.s.date+'|'+r.p;}
+function glListaHTML(r){var L=r.abertos||[];
+ return '<li class="op-gl-proc"><ul>'+(L.length?L.map(function(i){return '<li><span class="sat-n">'+esc(String(i.n||''))+'</span><div><b>'+esc(i.cnj||'')+'</b><small>'+
+   esc(String(i.cl||'').replace(/APELAÇÃO CÍVEL/,'ApCiv').replace(/AGRAVO DE INSTRUMENTO/,'AI').replace(/REMESSA NECESSÁRIA CÍVEL/,'RemNec'))+(i.as?' · '+esc(i.as):'')+
+   (i.pend?' · '+i.pend+' pendência'+(i.pend>1?'s':''):'')+'</small></div><button type="button" class="sat-cp" data-satcp="'+esc(i.cnj||'')+'" title="copiar o número">copiar</button></li>';}).join(''):
+  '<li class="op-vz">tudo entregue nesta sessão</li>')+'</ul><a href="https://gabinete-cmt.com/office" target="_blank" rel="noopener">abrir no Ex Officio ↗</a></li>';}
+satOpGrupo=(function(f0){return function(){var h=f0.apply(this,arguments);if(!h)return h;
+ var R=gabResumo().filter(function(r){return r.rest||r.fh;}).slice(0,3),i=0;
+ return h.replace(/<li class="op-gl([^"]*)" data-satir="1">([\s\S]*?)<\/li>/g,function(m,cls,corpo){var r=R[i++];if(!r)return m;var k=glChave(r),ab=!!GL_ABERTO[k];
+  return '<li class="op-gl'+cls+(ab?' aberto':'')+'" data-glk="'+esc(k)+'" role="button" tabindex="0" aria-expanded="'+ab+'" title="ver os processos desta sessão">'+corpo+'</li>'+(ab?glListaHTML(r):'');});};})(satOpGrupo);
+function glToca(li){var k=li.getAttribute('data-glk');GL_ABERTO[k]=!GL_ABERTO[k];try{opPinta();}catch(e){}}
+document.addEventListener('click',function(e){var li=e.target.closest&&e.target.closest('#modo-op li[data-glk]');if(!li)return;e.preventDefault();e.stopPropagation();glToca(li);},true);
+document.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;var li=e.target.closest&&e.target.closest('#modo-op li[data-glk]');if(!li)return;e.preventDefault();glToca(li);});
+/* ---------- "só 5 minutos" no Posto começa na hora ----------
+   No Posto, o botão do Escudo chamava tdSo5, que abre o aviso do Toby ("qual é o menor primeiro passo?" com
+   começar / agora não) e só começava depois do segundo toque. No Posto o toque já é a decisão: começa os 5 minutos
+   direto, com o nome da primeira tarefa aberta do dia, se houver. Fora do Posto o aviso continua igual. */
+tdSo5=(function(f0){return function(){if(!document.body.classList.contains('op-on'))return f0.apply(this,arguments);
+ var i=-1,alvo='';try{var x=plDia(hoje());i=x.top.findIndex(function(t){return (t.t||'').trim()&&!t.ok;});alvo=i>=0?x.top[i].t:'';}catch(e){}
+ tdFocoIni(5,alvo?'5 min · '+alvo:'só 5 minutos',i);try{opPinta();}catch(e){}};})(tdSo5);
 })();
