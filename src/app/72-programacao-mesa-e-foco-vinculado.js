@@ -66,7 +66,7 @@ opEscudo=(function(f0){return function(){var f=tdD().foco;if(f&&f.so5){var el=fv
 /* qualquer começo genérico (disco flutuante, atalhos antigos) leva o vínculo escolhido; 5 minutos ganha a regra do "só 5" */
 tdFocoIni=(function(f0){return function(min,rot,pi){var gen=!rot||/^(bloco de \d+ min|só 5 minutos|foco|bloco do ciclo)$/.test(rot),it=gen?fvAtual():null;
  if(it)rot=(min===5?'só 5 · ':'')+it.t;var r=f0.call(this,min,rot,pi),f=tdD().foco;
- if(f){if(it)f.vk=it.k;else if(FV_K){f.vk=FV_K.k;}if(min===5){f.so5=1;f.avisou=1;f.so5n=0;}tdSalva();}FV_K=null;return r;};})(tdFocoIni);
+ if(f){if(it)f.vk=it.k;else if(FV_K){f.vk=FV_K.k;}if(min===5&&!/^(pausa|recarga)/i.test(rot||'')){f.so5=1;f.avisou=1;f.so5n=0;}tdSalva();}FV_K=null;return r;};})(tdFocoIni);
 var FV_K=null;
 function fvComeca(m,ev){if(tdD().foco){try{op2XP(0,ev,'já há um foco rodando');}catch(z){}return;}
  var it=fvAtual();if(!it){var n=document.querySelector('#modo-op [data-fvnome]')||document.querySelector('#modo-op [data-fvsel]');if(n){n.classList.add('fv-falta');n.focus();}
@@ -75,7 +75,7 @@ function fvComeca(m,ev){if(tdD().foco){try{op2XP(0,ev,'já há um foco rodando')
 
 /* só 5: depois dos 5 minutos o relógio não para; avisa aos 5, 10, 20, 30… e o registro leva o tempo todo */
 var FV_MARCOS=[5,10,20,30,40,50,60,90,120];
-function fvTick(){var f=tdD().foco;if(!f||!f.so5||f.pausa!=null)return;var el=Date.now()-f.ini;
+function fvTick(){var f=tdD().foco;if(!f||!f.so5||f.pausaModo||f.pausa!=null)return;var el=Date.now()-f.ini;
  if(el>=5*60000&&f.dur-el<2*60000){f.dur=el+5*60000;f.avisou=1;tdSalva();}
  var n=f.so5n||0,min=Math.floor(el/60000);if(n<FV_MARCOS.length&&min>=FV_MARCOS[n]){var mm=FV_MARCOS[n];while(n<FV_MARCOS.length&&min>=FV_MARCOS[n])n++;f.so5n=n;tdSalva();
   tdAvisa(mm===5?'Passaram os 5 minutos':'Já são '+mm+' minutos',mm===5?'Pode seguir: o tempo continua contando e vai inteiro para o registro quando você encerrar.':'Continua contando. Encerre quando quiser: o registro leva o tempo todo.',
@@ -91,7 +91,10 @@ function fvFeito(k){var Q=mmD(),hj=hoje(),p=String(k||'').split(':');
  if(p[0]==='ch'){var c=Q.chale.filter(function(x){return x.id===p[1];})[0];if(c){c.ok=hj;mmSalva();return true;}}
  if(p[0]==='pf'){var pf=Q.prof.filter(function(x){return x.id===p[1];})[0];if(pf&&pf.passos[+p[2]]){pf.passos[+p[2]].ok=true;mmSalva();return true;}}
  return false;}
-tdFocoFim=(function(f0){return function(registrar){var f=tdD().foco,k=f&&f.vk,el=f?Math.round(fvSo5El(f)/60000):0,nome=f&&(f.rot||'').replace(/^só 5 · /,''),r=f0.apply(this,arguments);
+tdFocoFim=(function(f0){return function(registrar){var f=tdD().foco,k=f&&f.vk,el=f?Math.round(fvSo5El(f)/60000):0,nome=f&&(f.rot||'').replace(/^só 5 · /,'');
+ /* o registro do original corta em f.dur: no só 5, o tempo corrido inteiro vale mesmo que o relógio tenha ficado parado (aba em segundo plano) */
+ if(f&&f.so5&&!f.pausaModo&&f.pausa==null){var el0=Date.now()-f.ini;if(el0>f.dur)f.dur=el0;}
+ var r=f0.apply(this,arguments);
  if(registrar&&f&&!f.pausaModo&&k&&/^(pl|q|ch|pf):/.test(k))tdAvisa('Registrado: '+(el>=1?el+' min':'menos de 1 min')+' · '+nome,'Ficou feito?',[['feito ✓',function(){if(fvFeito(k)){try{op2XP(5,null);}catch(e){}}try{opPinta();}catch(e){}}],['ainda não',null]],false);
  return r;};})(tdFocoFim);
 
