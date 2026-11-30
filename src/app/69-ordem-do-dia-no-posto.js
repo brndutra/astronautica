@@ -35,7 +35,7 @@ function odOra(){var hj=hoje(),T=S.tarot||{},R=S.runaDia||{},c=T.dia===hj&&AC_AR
 function odOraHTML(){var O=odOra(),bt=function(k,x,ic,lab,nome,tit){return '<button type="button" class="od-ora'+(x?' vira':'')+(OD.ora===k?' on':'')+'" data-odora="'+k+'" aria-pressed="'+(OD.ora===k)+'" title="'+esc(tit)+'"><i>'+ic+'</i><span><small>'+lab+'</small><b>'+nome+'</b></span></button>';};
  return '<div class="od-oraculo">'+bt('arc',O.c,O.c?esc(O.c[2]):'✦','arcano',O.c?esc(O.c[1]):'tirar',O.c?O.c[1]+' · '+O.c[3]:'arcano do dia · tira uma vez, muda à meia-noite')+
   bt('run',O.r,O.r?O.r[0]:'ᚱ','runa',O.r?esc(O.r[1]):'tirar',O.r?O.r[1]+' · '+O.r[2]:'runa do dia · tira uma vez, muda à meia-noite')+
-  (OD.px?'<button type="button" class="od-ora od-px-ab" data-odpx title="mostrar o próximo" aria-label="mostrar o próximo"><i>⏱</i></button>':'')+'</div>';}
+  (OD.px?'<button type="button" class="od-ora od-px-ab" data-odpx title="mostrar o próximo" aria-label="mostrar o próximo"><i>»</i></button>':'')+'</div>';}
 /* faixa "próximo" (veio da Agenda do Dia do Painelzinho): o que vem a seguir hoje; minimizável */
 function odProx(){var hj=hoje(),a=opMin(),L=[],ag=null,nx=null;try{L=odProg(hj);}catch(e){}
  L.forEach(function(x){if(x.k==='feito'||x.i<0)return;if(!ag&&x.k!=='toque'&&x.i<=a&&x.f>a)ag=x;if(!nx&&x.i>a)nx=x;});return {ag:ag,nx:nx};}
