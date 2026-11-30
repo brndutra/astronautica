@@ -132,6 +132,6 @@ setTimeout(function(){try{var o=document.getElementById('modo-op'),v=o&&o.queryS
 function crPopEncaixa(){var pp=document.querySelector('.cp-reg .cr-pop');if(!pp)return;
  if(window.innerWidth>1000){pp.classList.remove('cr-pop-fixo');return;}
  var r=document.querySelector('.cp-reg'),rr=r&&r.getBoundingClientRect();if(!rr)return;
- pp.classList.add('cr-pop-fixo');pp.style.left='8px';pp.style.top=Math.max(8,rr.top-pp.offsetHeight-8)+'px';}
+ pp.classList.add('cr-pop-fixo');pp.style.setProperty('left','8px','important');pp.style.setProperty('top',Math.max(8,rr.top-pp.offsetHeight-8)+'px','important');}
 latRegPinta=(function(f0){return function(){var r=f0.apply(this,arguments);try{crPopEncaixa();}catch(e){}return r;};})(latRegPinta);
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.cp-reg [data-cr-pop]'))setTimeout(crPopEncaixa,0);},true);
