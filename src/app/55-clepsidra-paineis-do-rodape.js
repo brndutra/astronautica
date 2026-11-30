@@ -1,6 +1,6 @@
 /* Integração da Clepsidra: reaproveita as estruturas vivas da aplicação. */
 (function(){
-var tab='plano',day=null,open=false,root=null,origin=null;
+var tab='plano',day=null,open=false,root=null,origin=null,missionOpen=null;
 var tabs=[['plano','Plano de Navegação'],['prog','Programação'],['rast','Rastreio']];
 var allowed=function(k){return tabs.some(function(t){return t[0]===k;});};
 var originalVai=ctVai, originalAbre=ctTemploAbre;
@@ -17,7 +17,7 @@ D.prioridades.forEach(function(p,i){if(!p.t)return;if(L.some(function(x){return 
 var dur=Math.max(15,Math.min(240,+p.min||60)),t=start;while(t+dur<=1440&&occupied.some(function(x){return t<x[1]&&t+dur>x[0];}))t+=15;
 if(t+dur>1440){missing.push('P'+(i+1)+' sem horário');return;}L.push({id:tbkId(),i:t,f:t+dur,t:p.t,ciPriority:i+1,tema:clTemaAtual()});occupied.push([t,t+dur]);count++;});
 if(count)tbkSalva([d]);return count+' bloco(s) criado(s). '+missing.join(' · ');}
-function renderMission(){var box=document.getElementById('ci-mission');if(!box)return;if(!box._init){box.innerHTML=missionForm();box._init=true;box.addEventListener('submit',function(e){e.preventDefault();var D=daily(),F=new FormData(box);D.m=String(F.get('mission')||'').trim();D.prioridades=[0,1,2].map(function(i){return {t:String(F.get('p'+i)||'').trim(),min:Math.max(15,Math.min(240,+F.get('m'+i)||60))};});grava();var out=box.querySelector('output');out.textContent=e.submitter&&e.submitter.value==='plan'?plan(D):'Definições guardadas.';refresh();});}}
+function renderMission(){var box=document.getElementById('ci-mission'),panel=document.getElementById('ci-mission-panel');if(!box||!panel)return;var D=daily(),has=!!(D.m&&D.m.trim())||D.prioridades.some(function(p){return p&&p.t&&p.t.trim();});if(missionOpen===null)missionOpen=!has;panel.classList.toggle('expanded',!!missionOpen);var toggle=panel.querySelector('[data-ci-mission-toggle]');if(toggle){toggle.setAttribute('aria-expanded',String(!!missionOpen));var summary=panel.querySelector('[data-ci-mission-summary]');if(summary)summary.textContent=has?(D.m||D.prioridades.filter(function(p){return p&&p.t;}).map(function(p){return p.t;}).join(' · ')):'Ainda sem prioridades definidas';}box.hidden=!missionOpen;if(!box._init){box.innerHTML=missionForm();box._init=true;box.addEventListener('submit',function(e){e.preventDefault();var D=daily(),F=new FormData(box);D.m=String(F.get('mission')||'').trim();D.prioridades=[0,1,2].map(function(i){return {t:String(F.get('p'+i)||'').trim(),min:Math.max(15,Math.min(240,+F.get('m'+i)||60))};});grava();var out=box.querySelector('output');out.textContent=e.submitter&&e.submitter.value==='plan'?plan(D):'Definições guardadas.';missionOpen=true;refresh();});}}
 function view(k){if(!allowed(k))k='plano';tab=k;open=true;try{ctFecha();}catch(e){}document.body.classList.add('ci-open');document.body.dataset.ciTab=k;try{pzHero();}catch(e){}
 try{bnTelaSet(k==='prog'?'prog':'visao');}catch(e){}
 try{if(k==='prog')tbkPinta();if(k==='rast')pinta();}catch(e){}refresh();}
@@ -84,12 +84,11 @@ var planPanel=document.getElementById('lm-clep');
 if(!planPanel){
  planPanel=document.createElement('section');
  planPanel.id='lm-clep';
- planPanel.innerHTML='<div class="ci-linha-detalhe"></div><form id="ci-mission"></form><section id="ci-rotina" aria-label="Programação de hoje">'+
-  '<div class="ci-toques"></div><div class="ci-toque-bar"><span class="ci-proximo"></span><button type="button" data-ci-toques aria-expanded="false">Ajustar toques</button></div>'+
-  '<div class="ci-editor-toques" hidden></div><div id="ci-hoje" class="hj-grade"></div></section>'+
-  '<div id="ci-periodos"><div class="ci-registro-bar"><button type="button" data-brg="sem">Semana</button><button type="button" data-brg="mes">Mês</button>'+
-  '<form data-ci-registro><input name="t" maxlength="400" required placeholder="O que aconteceu agora?" aria-label="Anotação rápida"><button type="submit">Registrar</button></form>'+
-  '<button type="button" data-ci-registros>Registros</button><span class="ci-status" role="status"></span></div></div>';
+ planPanel.innerHTML='<section class="ci-linha-detalhe"></section>'+
+  '<section id="ci-rotina" aria-label="Marcos e toques do dia"><div class="ci-toques"></div><div class="ci-toque-bar"><span class="ci-proximo"></span><button type="button" data-ci-toques aria-expanded="false">Ajustar marcos</button></div><div class="ci-editor-toques" hidden></div><div id="ci-hoje" class="hj-grade"></div></section>'+
+  '<aside id="ci-mission-panel" class="ci-mission-panel"><button type="button" class="ci-mission-toggle" data-ci-mission-toggle aria-expanded="false"><span><small>COMANDO DO DIA</small><b>Missão e prioridades</b><em data-ci-mission-summary>Defina o foco e as prioridades</em></span><i aria-hidden="true">⌄</i></button><form id="ci-mission" hidden></form></aside>'+
+  '<section id="ci-habitos-dia" class="ci-habitos-dia" aria-label="Checklist de hábitos diários e semanais"></section>'+
+  '<div id="ci-periodos"><div class="ci-registro-bar"><button type="button" data-brg="sem">Semana</button><button type="button" data-brg="mes">Mês</button><form data-ci-registro><input name="t" maxlength="400" required placeholder="O que aconteceu agora?" aria-label="Anotação rápida"><button type="submit">Registrar</button></form><button type="button" data-ci-registros>Registros</button><span class="ci-status" role="status"></span></div></div>';
  wr.prepend(planPanel);
 }
 if(open&&tab==='plano'){renderPlan(planPanel);renderMission();}
@@ -97,6 +96,7 @@ if(open&&tab==='plano'){renderPlan(planPanel);renderMission();}
 window.lmPainelAtivo=function(){return open;};
 window.lmAlternaPainel=function(){if(open)close();else view(tab);argoMarPinta();};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ci-tab],[data-ci-area],[data-ci-day],[data-ci-arrive]');if(!b)return;e.preventDefault();if(b.dataset.ciTab)view(b.dataset.ciTab);else if(b.dataset.ciArea)arLiga(b.dataset.ciArea);else if(b.hasAttribute('data-ci-arrive')){var A=arD(),D=A.d[hoje()]||(A.d[hoje()]={});if(!D.ch){D.ch=arAgoraHM();try{cxDiario('Cheguei no gabinete às '+D.ch+'.');}catch(z){}}if(!A.at||A.at.a!=='gab'){arPara();A.at={a:'gab',i:Date.now(),tema:clTemaAtual()};}grava();refresh();}else{day=dateShift(day||hoje(),+b.dataset.ciDay);refresh();}},true);
+document.addEventListener('click',function(e){var mt=e.target.closest('[data-ci-mission-toggle]');if(mt){missionOpen=!missionOpen;renderMission();return;}});
 document.addEventListener('click',function(e){
  var b=e.target.closest('[data-ci-toques],[data-ci-registros]');if(!b)return;
  if(b.hasAttribute('data-ci-registros')){close();argoMarPinta();opPithos(true);paAba('reg',true);return;}
