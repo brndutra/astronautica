@@ -65,7 +65,7 @@ function odProgHTML(){var d=odDiaSel(),hj=hoje(),R=odDiaRot(d),eh=d===hj,a=eh?op
  var L=odProg(d),pl=0,fe=0,nx=-1,K={bloco:'bloco',compromisso:'agenda',toque:'toque',feito:'feito'};
  L.forEach(function(x,i){if((x.k==='bloco'||x.k==='compromisso')&&x.i>=0&&x.f>x.i)pl+=x.f-x.i;if(x.k==='feito')fe+=x.min;if(eh&&nx<0&&x.k!=='feito'&&x.i>=0&&x.f>=a&&!(x.k==='toque'&&x.i<a))nx=i;});
  var h='<div class="od-dnav"><button type="button" data-oddia="-1" aria-label="dia anterior">‹</button><div class="od-dnav-t"><b>'+esc(R.nome)+'</b><small>'+esc(R.data)+(tr&&d>=hj?' · trancado':'')+'</small><small class="od-dnav-r">'+odMin(pl)+' programadas · <span class="od-feito-p">feito <b>'+odMin(fe)+'</b></span></small></div>'+
-  (eh?'':'<button type="button" class="od-dnav-h" data-oddia="0">hoje</button>')+'<button type="button" class="od-grade" data-ci-programacao title="abrir a Programação (grade da semana)">grade ↗</button><button type="button" data-oddia="1" aria-label="dia seguinte">›</button></div>';
+  (eh?'':'<button type="button" class="od-dnav-h" data-oddia="0">hoje</button>')+'<button type="button" class="od-grade" data-odgrade title="abrir a Programação (grade da semana)">grade ↗</button><button type="button" data-oddia="1" aria-label="dia seguinte">›</button></div>';
  var nAntes=0,nAntes0=-1;if(eh)L.forEach(function(x,i){if(x.k!=='feito'&&x.i>=0&&(x.f>x.i?x.f:x.i+1)<=a){nAntes++;if(nAntes0<0)nAntes0=i;}});if(nAntes<2)nAntes0=-1;
  h+=L.length?'<ol class="od-ag">'+L.map(function(x,i){
    var hr=x.i<0?'dia':x.k==='toque'||x.f<=x.i?odHM2(x.i):odHM2(x.i)+'<i>–'+odHM2(x.f)+'</i>';
@@ -76,8 +76,8 @@ function odProgHTML(){var d=odDiaSel(),hj=hoje(),R=odDiaRot(d),eh=d===hj,a=eh?op
   :'<p class="op-vz">Nada programado para '+esc(R.nome)+'.</p>';
  /* programar um bloco aqui mesmo */
  if(!tr){var ult=L.filter(function(x){return x.k==='bloco';}).reduce(function(m,x){return Math.max(m,x.f);},0),ini=eh?Math.max(Math.ceil(a/15)*15,ult):(ult||8*60);ini=Math.min(ini,1380);
-  h+='<details class="od-man od-nb"'+(OD.nb?' open':'')+'><summary data-odnb>+ programar bloco'+(eh?'':' para '+esc(R.nome))+'</summary><div class="od-man-c"><input data-odb-t maxlength="80" placeholder="o que vai fazer"><div class="od-man-h"><input type="time" data-odb-i value="'+odHM2(ini)+'" aria-label="início"><span>até</span><input type="time" data-odb-f value="'+odHM2(Math.min(1440,ini+60))+'" aria-label="fim"><button type="button" class="op-pri" data-odb-ok>programar</button></div></div></details>';}
- else if(d>=hj)h+='<p class="od-nota">Dia trancado: para mudar, replaneje na <button type="button" class="od-lk" data-ci-programacao>Programação</button>.</p>';
+  h+='<details class="od-man od-nb"'+(OD.nb?' open':'')+'><summary data-odnb>+ programar bloco'+(eh?'':' para '+esc(R.nome))+'</summary><div class="od-man-c"><input data-odb-t maxlength="80" placeholder="o que vai fazer"><div class="od-man-h"><input type="time" data-odb-i value="'+odHM2(ini)+'" aria-label="início"><span>até</span><input type="time" data-odb-f value="'+odHM2(Math.min(1440,ini+60)%1440)+'" aria-label="fim"><button type="button" class="op-pri" data-odb-ok>programar</button></div></div></details>';}
+ else if(d>=hj)h+='<p class="od-nota">Dia trancado: para mudar, replaneje na <button type="button" class="od-lk" data-odgrade>Programação</button>.</p>';
  if(eh){var hh=odHM(Date.now()-30*60000),ag2=odHM(Date.now());
   h+='<details class="od-man"'+(OD.man?' open':'')+'><summary data-odman>✎ registrar feito à mão</summary><div class="od-man-c"><input data-odman-t maxlength="120" placeholder="o que fez"><div class="od-man-h"><input type="time" data-odman-i value="'+hh+'" aria-label="início"><span>até</span><input type="time" data-odman-f value="'+ag2+'" aria-label="fim"><button type="button" class="op-pri" data-odman-ok>registrar</button></div></div></details>';}
  return '<section class="od-prog">'+h+'</section>';}
@@ -164,7 +164,7 @@ window.addEventListener('resize',function(){try{odPrende(document.querySelector(
 /* ---------- cliques e teclas ---------- */
 /* o opPinta não mexe num cartão com campo de texto em foco; depois de guardar algo, solta o foco para o cartão repintar */
 function odRepinta(){var c=document.querySelector('#modo-op .op-fazer'),a=document.activeElement;if(c){c._h=null;if(a&&c.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))a.blur();}opPinta();}
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#modo-op [data-odp],#modo-op [data-odmira],#modo-op [data-odora],#modo-op [data-odaba],#modo-op [data-odf],#modo-op [data-odrf],#modo-op [data-odfogo],#modo-op [data-odman],#modo-op [data-odman-ok],#modo-op [data-odreg-ok],#modo-op [data-odhab-add],#modo-op [data-oddia],#modo-op [data-odantes],#modo-op [data-odnb],#modo-op [data-odb-ok],#modo-op [data-odbx],#modo-op [data-odbf],#modo-op .op-fazer [data-ci-habit-toggle],#modo-op .op-fazer [data-ci-programacao]');if(!t)return;
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#modo-op [data-odp],#modo-op [data-odmira],#modo-op [data-odora],#modo-op [data-odaba],#modo-op [data-odf],#modo-op [data-odrf],#modo-op [data-odfogo],#modo-op [data-odman],#modo-op [data-odman-ok],#modo-op [data-odreg-ok],#modo-op [data-odhab-add],#modo-op [data-oddia],#modo-op [data-odgrade],#modo-op [data-odantes],#modo-op [data-odnb],#modo-op [data-odb-ok],#modo-op [data-odbx],#modo-op [data-odbf],#modo-op .op-fazer [data-ci-habit-toggle],#modo-op .op-fazer [data-ci-programacao]');if(!t)return;
  var d=t.dataset,hj=hoje();
  if(d.odp!=null){var D=odDia(),i=+d.odp;D.top[i]=D.top[i]||{t:'',ok:false};D.top[i].t=(D.prioridades[i]||{}).t||'';D.top[i].ok=!D.top[i].ok;grava();if(D.top[i].ok)try{op2XP(5,e);}catch(z){}odRepinta();return;}
  if(d.odmira!=null){var D2=odDia(),p=D2.prioridades[+d.odmira]||{};if(!(p.t||'').trim())return;if(tdD().foco){try{op2XP(0,e,'já há um foco no Escudo');}catch(z){}return;}var dur=25;try{dur=op2Dur()||25;}catch(z){}tdFocoIni(dur,p.t,-1);try{tdDisco(true);}catch(z){}odRepinta();return;}
@@ -180,6 +180,8 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
  if(d.oddia!=null){var n=+d.oddia;OD.dia=n===0?'':gabMais(odDiaSel(),n);if(OD.dia===hj)OD.dia='';OD.aba='hoje';odRepinta();return;}
  if(d.odnb!=null){e.preventDefault();OD.nb=!OD.nb;odRepinta();if(OD.nb)setTimeout(function(){var n2=document.querySelector('#modo-op [data-odb-t]');if(n2)n2.focus();},30);return;}
  if(d.odbOk!=null){odBlocoNovo();return;}
+ /* a grade da semana mora na aba Programação do painel expandido */
+ if(d.odgrade!=null){try{ctVai('prog');}catch(z){}return;}
  if(d.odantes!=null){OD.antes=!OD.antes;odRepinta();return;}
  if(d.odbx!=null){odBlocoTira(d.odbx);return;}
  if(d.odbf!=null){var bb=(tbkDoDia(hj).filter(function(x){return x.id===d.odbf;})[0]);if(!bb)return;if(tdD().foco){try{op2XP(0,e,'já há um foco no Escudo');}catch(z){}return;}var du=Math.max(5,Math.min(90,bb.f-Math.max(bb.i,opMin())));tdFocoIni(du,bb.t,-1);try{tdDisco(true);}catch(z){}odRepinta();return;}
