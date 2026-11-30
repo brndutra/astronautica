@@ -44,7 +44,7 @@ function tbkRaias(L){var out=[],grupo=[],fimG=-1;function fecha(){var raias=[];g
 function tbkPinta(){var g=el('tb-g');if(!g)return;var dias=tbSemana(),hj=hoje();if(tbkSincroniza(dias)){try{grava();}catch(e){}}
  g.classList.add('tbk');var H0=TBK.ini,H1=TBK.fim,alt=g.clientHeight;TBK.px=alt>260?Math.max(18,Math.min(36,Math.floor((alt-44)/((H1-H0)/60)))):26;
  var px=TBK.px,y=function(m){return Math.round((m-H0)/60*px);},h='',agora=new Date(),am=agora.getHours()*60+agora.getMinutes();
- h+='<div class="tbk-cab"><span></span>'+dias.map(function(d,i){var tod=[];try{tod=agDoDia(d).filter(function(x){return x.dia;});}catch(e){}
+ h+='<div class="tbk-toolbar"><span>GRADE SEMANAL</span><button type="button" data-ci-programacao>Missão e prioridades</button></div><div class="tbk-cab"><span></span>'+dias.map(function(d,i){var tod=[];try{tod=agDoDia(d).filter(function(x){return x.dia;});}catch(e){}
   var tr=tbkTr(d),pas=d<hj;return '<div class="tbk-dh'+(d===hj?' hoje':'')+(tr?' tr':'')+'">'+(pas?'':'<button type="button" class="tbk-lk'+(tr?' on':'')+'" data-tbklock="'+d+'" title="'+(tr?'dia trancado · replanejar':'trancar o dia')+'" aria-label="'+(tr?'replanejar o dia':'trancar o dia')+'">'+(tr?TBK_LOCK:TBK_OPEN)+'</button>')+'<small>'+TBD[i]+(d===hj?' · hoje':'')+'</small><b>'+(+d.slice(8))+'</b>'+(tod.length?'<i title="'+esc(tod.map(function(x){return x.t;}).join(' · '))+'">'+esc(tod.length===1?tod[0].t:tod.length+' eventos')+'</i>':'')+'</div>';}).join('')+'</div>';
  h+='<div class="tbk-corpo" style="height:'+y(H1)+'px;--tbk-h:'+px+'px"><div class="tbk-eixo">';
  TD_H.forEach(function(H){var s=+H*60;h+='<div class="tbk-fx fx-'+tbkTurno(H)+'" style="top:'+y(s)+'px;height:'+(y(Math.min(H1,s+180))-y(s))+'px"><b>'+H+'</b><small>'+esc(tdFaixaNome(H))+'</small></div>';});
@@ -455,7 +455,7 @@ function latAxGrava(st){try{localStorage.setItem('sfp_bruno_v4',JSON.stringify(s
 function latGastoHoje(){var st=latAx(),hj=hoje(),t=0;if(st&&Array.isArray(st.entries))st.entries.forEach(function(x){if(x.diaGasto===hj)t+=+x.efet||+x.valor||0;});
  return 'R$ '+t.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function latMeds(){var st=latAx(),H=st&&st.habit;return {st:st,H:H,meds:(H&&Array.isArray(H.medications))?H.medications:[]};}
-function latMedHTML(){var M=latMeds(),hj=hoje();if(!M.meds.length)return '<small>cadastre em Loja › Enfermaria</small>';
+function latMedHTML(){var M=latMeds(),hj=hoje();if(!M.meds.length)return '<small>cadastre na aba Saúde do templo</small>';
  var L=(M.H.medsLog&&M.H.medsLog[hj])||[],out='';
  M.meds.forEach(function(m){var ts=(m.times&&m.times.length)?m.times:[''];ts.forEach(function(t){var tok=t?m.id+'@'+t:m.id,on=L.indexOf(tok)>=0;
   out+='<button type="button" class="cr-t'+(on?' on':'')+'" data-cr-med="'+esc(tok)+'">'+esc((m.name||'remédio').slice(0,18))+(t?' '+esc(t):'')+'</button>';});});return out;}
@@ -613,7 +613,7 @@ function pdPilula(){var n=document.getElementById('tt-indice');if(!n)return;var 
  var bs=[n.querySelector('[data-tt="fin"]'),n.querySelector('[data-ic="b9"]'),n.querySelector('[data-ic="laptop"]'),n.querySelector('[data-ic="enf"]')].filter(Boolean);if(!bs.length)return;
  if(!p){p=document.createElement('div');p.className='pd-pilula';p.setAttribute('role','group');p.setAttribute('aria-label','Painéis laterais');n.insertBefore(p,bs[0]);}
  bs.forEach(function(b,i){if(p.children[i]!==b)p.insertBefore(b,p.children[i]||null);});
- var tt={fin:'Bolsa de Dracmas',b9:'Bunker 9',laptop:'Laptop · Eumátheia',enf:'Enfermaria'};bs.forEach(function(b){var k=b.dataset.ic||b.dataset.tt;if(tt[k]){b.title=tt[k];b.setAttribute('aria-label',tt[k]);}});}
+ var tt={fin:'Bolsa de Dracmas',b9:'Bunker 9',laptop:'Laptop · Eumátheia',enf:'Saúde'};bs.forEach(function(b){var k=b.dataset.ic||b.dataset.tt;if(tt[k]){b.title=tt[k];b.setAttribute('aria-label',tt[k]);}});}
 (function(){var i0=ttIcones;ttIcones=function(){i0();try{pdPilula();}catch(e){}};})();
 /* banner inicial arrumado: título e data, identidade com ações, base com notas e colar */
 function bnArruma(){var h=document.querySelector('#hero-box .vx-hero');if(!h)return;h.classList.add('bn2');

@@ -196,8 +196,8 @@ function axMonta(){return;var w=finWrap();if(!w||(AX.raiz&&AX.raiz.isConnected))
  AX.pronto=false;setTimeout(function(){AX.pronto=true;},1500);
  try{(new Function('document','location','localStorage','setInterval','__axRola',js.textContent.replace(/window\.scrollTo\(/g,'__axRola('))).call(window,doc,loc,ls,si,axRola);}
  catch(e){console.error('AxisHub:',e);}}
-/* sub-abas da Loja: Tesouro, Diário de Bordo, Carga, Enfermaria e Rotas, mais exportar e importar */
-var AX_NAV=[['finance','Tesouro'],['habit','Diário de Bordo'],['mapa','Carga'],['sono','Enfermaria'],['projects','Bunker 9']];
+/* sub-abas da Loja: Tesouro, Ritos (hábitos), Carga, Enfermaria e Rotas, mais exportar e importar */
+var AX_NAV=[['finance','Tesouro'],['habit','Ritos'],['mapa','Carga'],['sono','Enfermaria'],['projects','Bunker 9']];
 function axBotao(k){return AX.raiz&&AX.raiz.querySelector('.awb-nav [data-awb-tab="'+k+'"],.awb-nav [data-awb-action="'+k+'"]');}
 function axNavPinta(){var n=document.getElementById('loja-nav');if(!n)return;
  var painel=AX.raiz&&AX.raiz.querySelector('.awb-nav .panel-on');

@@ -1,0 +1,247 @@
+/* ======================= Ordem do Dia no Posto (68) ======================= */
+#modo-op .op-ordem{--od-k:var(--t-k,#9a6b3a);--od-ink:#3a2a1c;--od-mut:#7a6650;--od-pap:#fffaf0;--od-lin:rgba(122,90,54,.22);--od-bg:#f8f1e1}
+#modo-op .op-ordem button{width:auto;min-height:0;font:inherit;cursor:pointer}
+#modo-op .op-ordem .op-cab .od-cab-x{display:inline-flex;align-items:center;gap:6px;margin-left:auto;pointer-events:auto}
+#modo-op .op-ordem .od-fg-bt{border:0!important;border-radius:999px!important;background:#7a2f17!important;color:#ffe9c2!important;font:700 10.5px/1 var(--mono,monospace)!important;letter-spacing:.04em;padding:4px 9px!important;white-space:nowrap;box-shadow:none!important}
+#modo-op .op-ordem .od-fg-bt.on{background:#ffe9c2!important;color:#7a2f17!important;box-shadow:0 0 0 2px #7a2f17 inset!important}
+#modo-op .op-ordem .od-fg-bt.apagada{background:#e8dcc4!important;color:#6b5a44!important}
+
+/* Fogueira aberta logo abaixo do cabeçalho */
+#modo-op .op-ordem .od-fogo{flex:none;margin:4px 0 6px;border:1.5px solid #7a2f17;border-radius:10px;background:linear-gradient(#fff4e4,#fbe6cf);padding:2px}
+#modo-op .op-ordem .od-fogo .op-fog{margin:0!important;border:0!important;background:transparent!important}
+
+/* sub-cabeçalho preso: prioridades + arcano e runa */
+#modo-op .op-ordem .od-sub{position:sticky;top:var(--od-top,0px);z-index:5;flex:none;display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:4px 6px;padding:4px 0 6px;margin:0;background:var(--od-bg)}
+#modo-op .op-ordem .od-prio{min-width:0;border:1.5px solid var(--od-k);border-radius:9px;background:var(--od-pap);padding:4px 8px 5px}
+#modo-op .op-ordem .od-prio .op-k{font-size:8.5px;letter-spacing:.16em}
+#modo-op .op-ordem .od-prio ol{list-style:none;margin:2px 0 0;padding:0}
+#modo-op .op-ordem .od-prio li{display:grid;grid-template-columns:12px 20px minmax(0,1fr) auto;gap:5px;align-items:center;min-height:22px;font-size:13px;line-height:1.2;color:var(--od-ink)}
+#modo-op .op-ordem .od-prio li>i{font:700 13px/1 Georgia,serif;font-style:normal;color:var(--od-k);text-align:center}
+#modo-op .op-ordem .od-prio li>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modo-op .op-ordem .od-prio li.ok>span{text-decoration:line-through;color:var(--od-mut)}
+#modo-op .op-ordem .od-prio li.od-vz{grid-template-columns:12px minmax(0,1fr)}
+#modo-op .op-ordem .od-def{justify-self:start;border:1px dashed var(--od-lin)!important;background:transparent!important;color:var(--od-mut)!important;font:italic 12.5px Georgia,serif!important;padding:1px 8px!important;border-radius:6px!important;box-shadow:none!important}
+#modo-op .op-ordem .od-mira{border:1px solid var(--od-lin)!important;border-radius:999px!important;background:#fff!important;color:var(--od-ink)!important;font:600 10.5px/16px var(--mono,monospace)!important;padding:0 6px!important;box-shadow:none!important}
+#modo-op .op-ordem .od-oraculo{display:flex;flex-direction:column;gap:4px;min-width:0}
+#modo-op .op-ordem .od-ora{flex:1 1 0;display:flex!important;align-items:center;gap:5px;min-width:0;padding:2px 6px!important;border:1.5px dashed var(--od-k)!important;border-radius:8px!important;background:var(--od-pap)!important;color:var(--od-ink)!important;text-align:left;box-shadow:none!important}
+#modo-op .op-ordem .od-ora i{flex:none;width:18px;font:400 16px/1 Georgia,'Segoe UI Symbol','Noto Sans Runic',serif;font-style:normal;text-align:center;color:var(--od-k)}
+#modo-op .op-ordem .od-ora span{display:flex;flex-direction:column;min-width:0}
+#modo-op .op-ordem .od-ora small{font:700 7.5px/1.1 var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--od-mut)}
+#modo-op .op-ordem .od-ora b{font:600 11.5px/1.15 inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modo-op .op-ordem .od-ora.vira{border-style:solid!important;background:linear-gradient(#fff3d4,#fbe6bf)!important}
+#modo-op .op-ordem .od-ora.vira i{color:#7a2f17}
+#modo-op .op-ordem .od-ora.on{box-shadow:0 0 0 2px var(--od-k) inset!important}
+#modo-op .op-ordem .od-ora-msg{grid-column:1/-1;margin:0;padding:3px 8px;border-left:3px solid var(--od-k);border-radius:6px;background:var(--od-pap);font:italic 12.5px/1.3 Georgia,serif;color:var(--od-ink)}
+#modo-op .op-ordem .od-ora-msg b{font-style:normal}
+
+/* abas, presas logo abaixo do sub-cabeçalho */
+#modo-op .op-ordem .od-abas{position:sticky;top:var(--od-top2,0px);z-index:4;flex:none;display:flex;gap:2px;border-bottom:1px solid var(--od-lin);background:var(--od-bg);margin:0 0 6px}
+#modo-op .op-ordem .od-abas button{border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:transparent!important;color:var(--od-mut)!important;font:600 12.5px/1 inherit!important;padding:6px 8px 5px!important;box-shadow:none!important}
+#modo-op .op-ordem .od-abas button.on{color:var(--od-ink)!important;border-bottom-color:var(--od-k)!important}
+#modo-op .op-ordem .od-corpo{flex:1 0 auto;display:flex;flex-direction:column;gap:8px;min-width:0}
+#modo-op .op-ordem .od-filtros{display:flex;flex-wrap:wrap;gap:4px}
+#modo-op .op-ordem .od-chip{border:1px solid var(--od-lin)!important;border-radius:999px!important;background:var(--od-pap)!important;color:var(--od-ink)!important;font:500 11.5px/1 inherit!important;padding:3px 9px!important;box-shadow:none!important}
+#modo-op .op-ordem .od-chip.on{background:var(--od-ink)!important;color:#fff8e8!important;border-color:var(--od-ink)!important}
+#modo-op .op-ordem .od-chip b{font-weight:700;opacity:.7}
+#modo-op .op-ordem .od-corpo .op-grp[hidden]{display:none!important}
+
+/* Agenda de Bordo */
+#modo-op .op-ordem .od-prox{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:center;padding:5px 10px;border-left:4px solid var(--od-k);border-radius:8px;background:var(--od-pap)}
+#modo-op .op-ordem .od-prox small,#modo-op .op-ordem .od-ag small,#modo-op .op-ordem .od-reg small{font:700 9px/1.1 var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--od-mut)}
+#modo-op .op-ordem .od-prox small{grid-column:1/-1}
+#modo-op .op-ordem .od-prox b{font-size:13.5px;color:var(--od-ink)}
+#modo-op .op-ordem .od-ag-cab{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#modo-op .op-ordem .od-feito-p{border-radius:999px;background:#e5f1e5;color:#2f6b3a;font:600 11px/1 inherit;padding:3px 8px;white-space:nowrap}
+#modo-op .op-ordem :is(.od-ag,.od-reg){list-style:none;margin:0;padding:0}
+#modo-op .op-ordem :is(.od-ag,.od-reg) li{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:4px 2px;border-bottom:1px solid var(--od-lin);font-size:13px;color:var(--od-ink)}
+#modo-op .op-ordem :is(.od-ag,.od-reg) time{font-variant-numeric:tabular-nums;font-weight:600;color:var(--od-mut)}
+#modo-op .op-ordem :is(.od-ag,.od-reg) time{white-space:nowrap}
+#modo-op .op-ordem :is(.od-ag,.od-reg) em{display:block;font-style:normal;font-size:11.5px;color:var(--od-mut)}
+#modo-op .op-ordem .od-ag li.od-foi{opacity:.5}
+#modo-op .op-ordem .od-ag li.od-agora{background:#fff3d4;border-radius:6px;font-weight:600}
+#modo-op .op-ordem .od-ag li.od-fei{background:#eef6ee;border-radius:6px}
+#modo-op .op-ordem .od-ag li.od-fei :is(time,small){color:#2f6b3a}
+#modo-op .op-ordem .od-man{border:1px solid var(--od-lin);border-radius:9px;background:var(--od-pap);padding:5px 9px}
+#modo-op .op-ordem .od-man summary{cursor:pointer;font:700 9.5px var(--mono,monospace);letter-spacing:.1em;text-transform:uppercase;color:var(--od-mut)}
+#modo-op .op-ordem .od-man-c{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+#modo-op .op-ordem .od-man-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#modo-op .op-ordem .od-man input,#modo-op .op-ordem .od-reg-in :is(input,select){min-width:0;font:inherit;font-size:13px;border:1px solid var(--od-lin);border-radius:7px;padding:4px 7px;background:#fff;color:var(--od-ink)}
+#modo-op .op-ordem .od-man input[type=time]{width:auto}
+#modo-op .op-ordem .od-7 .op-k{margin-bottom:3px}
+
+/* Registros */
+#modo-op .op-ordem .od-reg-in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px}
+#modo-op .op-ordem .od-reg .od-r-vit small{color:#2f6b3a}#modo-op .op-ordem .od-reg .od-r-pen small{color:#8f3f25}
+#modo-op .op-ordem .od-reg .od-r-ide small{color:#5a3f8f}#modo-op .op-ordem .od-reg .od-r-leitura small{color:#1f5a7a}
+#modo-op .op-ordem .od-reg .od-r-palavra small{color:#7a5a1f}#modo-op .op-ordem .od-reg .od-r-neg small{color:#8f3f25}
+#modo-op .op-ordem .od-nota{margin:0;font:italic 12px Georgia,serif;color:var(--od-mut)}
+
+/* hábitos do dia, presos em cima da base do cartão */
+#modo-op .op-ordem .od-hab{position:sticky;bottom:var(--od-bot,0px);z-index:5;flex:none;margin:8px 0 0;padding:6px 0 4px;border-top:2px solid var(--od-k);background:var(--od-bg)}
+#modo-op .op-ordem .od-hab-cab{display:flex;justify-content:space-between;align-items:center;color:var(--od-ink)}
+#modo-op .op-ordem .od-hab-l{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+#modo-op .op-ordem .od-hb{border:1px solid var(--od-lin)!important;border-radius:999px!important;background:var(--od-pap)!important;color:var(--od-ink)!important;font:500 12px/1 inherit!important;padding:4px 9px!important;box-shadow:none!important}
+#modo-op .op-ordem .od-hb.on{background:color-mix(in srgb,var(--hb) 18%,#fff)!important;border-color:var(--hb)!important;color:#24402a!important}
+#modo-op .op-ordem .od-hab-add{display:inline-flex;align-items:center;gap:2px;border:1px dashed var(--od-lin);border-radius:999px;padding:0 2px 0 8px;background:transparent}
+#modo-op .op-ordem .od-hab-add input{width:84px;border:0;background:transparent;font:inherit;font-size:12px;color:var(--od-ink);outline:0;padding:3px 0}
+#modo-op .op-ordem .od-hab-add button{border:0!important;background:transparent!important;color:var(--od-k)!important;font:700 14px/1 inherit!important;padding:0 6px!important;box-shadow:none!important}
+
+/* o "ver tudo" antigo da Arena não aparece mais */
+#modo-op .op-ordem details.op-tudo{display:none!important}
+
+/* tema nórdico: as cores do linho */
+body.tv #modo-op .op-ordem{--od-ink:#2f2418;--od-pap:#fbf4e6;--od-bg:#efe3c8}
+/* tema egípcio: papiro */
+body.eg #modo-op .op-ordem{--od-bg:#f3e6c4}
+
+/* celular: tudo em uma coluna, sem prender nada */
+@media (max-width:720px){
+ #modo-op .op-ordem .od-sub{position:static;grid-template-columns:minmax(0,1fr)}
+ #modo-op .op-ordem .od-oraculo{flex-direction:row}
+ #modo-op .op-ordem .od-abas{position:static}
+ #modo-op .op-ordem .od-hab{position:static}
+ #modo-op .op-ordem .od-reg-in{grid-template-columns:minmax(0,1fr) auto}
+ #modo-op .op-ordem .od-reg-in input{grid-column:1/-1;grid-row:1}
+}
+
+/* ======================= Rastreio (o antigo Plano de Navegação): Clepsidra de 24h à esquerda,
+   grade mensal do Rastreador e hábitos semanais à direita. O .rt continua filho direto do .wrap. ======================= */
+html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap{display:grid!important;grid-template-columns:minmax(330px,.8fr) minmax(0,1.6fr)!important;grid-template-rows:minmax(0,1fr) auto!important;column-gap:12px!important;row-gap:6px!important;overflow:hidden!important}
+html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap>#lm-clep{grid-column:1!important;grid-row:1/3!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important;grid-template-areas:"instrument" "routine"!important;min-height:0!important;overflow:hidden!important}
+html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap>#lm-clep>:is(#ci-mission-panel,#ci-habitos-dia,#ci-periodos){display:none!important}
+html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap>div.rt.rt{display:block!important;visibility:visible!important;position:relative!important;inset:auto!important;grid-column:2!important;grid-row:1!important;width:auto!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:10px 12px!important;box-sizing:border-box!important;overflow:auto!important;overscroll-behavior:contain;background:var(--ci-lane)!important;color:var(--ci-ink)!important;border:1px solid var(--ci-line)!important;border-radius:8px!important;box-shadow:none!important}
+html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap>div.rt.rt #rt-w{max-height:none!important;height:auto!important;overflow:visible!important}
+html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap>div.rt.rt :is(.co-med){display:none!important}
+html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap>div.rt.rt::before,html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap>div.rt.rt::after,html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap>div.rt.rt>.cab::before,html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap>div.rt.rt>.cab::after{display:none!important;content:none!important;animation:none!important}
+html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap>#rt-base{display:flex!important;visibility:visible!important;position:relative!important;grid-column:2!important;grid-row:2!important;width:auto!important;max-height:26vh!important;overflow:auto!important;margin:0!important;padding:8px 12px!important;box-sizing:border-box!important;background:var(--ci-surface)!important;color:var(--ci-ink)!important;border:0!important;border-top:3px double var(--ci-edge)!important;border-radius:0!important}
+html body.ci-open[data-ci-tab=plano] .rtg tr.rt-habit td.h{border-left:3px solid var(--rt-habit-color)!important}
+html body.ci-open[data-ci-tab=plano] .rtg tr.rt-habit td.c.on5{background:var(--rt-habit-color)!important}
+html body.ci-open[data-ci-tab=plano] .rtg tr.rt-habit td.c.hoje2{box-shadow:inset 0 0 0 1px var(--ci-ink)!important}
+html body.ci-open[data-ci-tab=plano] .rtg tr.rt-habit td.r2 b{color:var(--rt-habit-color)!important}
+@media (max-width:850px){
+ html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;grid-auto-rows:max-content!important;align-content:start!important;overflow-y:auto!important}
+ html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap>#lm-clep{grid-row:auto!important;min-height:560px!important;overflow:visible!important}
+ html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap>div.rt.rt,html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap>#rt-base{grid-column:1!important;grid-row:auto!important;max-height:none!important;overflow:visible!important}
+}
+
+/* ---- aba Hoje = programação do dia (agenda + blocos + toques + feito), por dia ---- */
+#modo-op .op-ordem .od-prog{display:flex;flex-direction:column;gap:7px}
+#modo-op .op-ordem .od-dnav{display:flex;align-items:center;gap:6px}
+#modo-op .op-ordem .od-dnav>button{flex:none;min-width:30px;height:30px;border:1px solid var(--od-lin);border-radius:8px;background:var(--od-pap);color:var(--od-ink);font:600 16px/1 inherit;cursor:pointer}
+#modo-op .op-ordem .od-dnav>button.od-dnav-h{min-width:0;padding:0 9px;font:700 10px/1 var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase}
+#modo-op .op-ordem .od-dnav-t{flex:1;min-width:0;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+#modo-op .op-ordem .od-dnav-t>b{font:600 17px/1.1 Georgia,serif;color:var(--od-ink);text-transform:capitalize}
+#modo-op .op-ordem .od-dnav-t small{font:600 11px/1.2 var(--mono,monospace);color:var(--od-mut)}
+#modo-op .op-ordem .od-prog-res{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--od-mut)}
+#modo-op .op-ordem .od-prog-res b{color:var(--od-ink)}
+#modo-op .op-ordem .od-grade{margin-left:auto;border:1px solid var(--od-lin);border-radius:999px;background:transparent;color:var(--od-ink);font:600 11px/1 inherit;padding:4px 9px;cursor:pointer}
+#modo-op .op-ordem .od-prog .od-ag li{grid-template-columns:50px minmax(0,1fr) auto auto;align-items:center}
+#modo-op .op-ordem .od-prog .od-ag time i{display:block;font-style:normal;font-size:10.5px;font-weight:500;opacity:.8}
+#modo-op .op-ordem .od-ag li.od-k-bloco{border-left:3px solid #c9973a;padding-left:6px}
+#modo-op .op-ordem .od-ag li.od-k-compromisso{border-left:3px solid #3f6fa8;padding-left:6px}
+#modo-op .op-ordem .od-ag li.od-k-toque{border-left:3px dotted var(--od-mut);padding-left:6px;font-size:12px}
+#modo-op .op-ordem .od-ag li.od-k-feito{border-left:3px solid #4b8a55;padding-left:6px}
+#modo-op .op-ordem .od-ac{display:inline-flex;gap:3px}
+#modo-op .op-ordem .od-bt{border:1px solid var(--od-lin);border-radius:6px;background:var(--od-pap);color:var(--od-ink);font:600 11px/1 inherit;padding:3px 6px;cursor:pointer}
+#modo-op .op-ordem .od-bx{color:#8a3a2a}
+#modo-op .op-ordem .od-lk{border:0;background:none;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
+#modo-op .op-ordem .od-afazer{display:flex;flex-direction:column;gap:7px;margin-top:6px;padding-top:8px;border-top:2px solid var(--od-lin)}
+#modo-op .op-ordem .od-ag li.od-esc{display:none}
+#modo-op .op-ordem .od-prog .od-ag li.od-antes{display:block;border:0;padding:2px 0}
+#modo-op .op-ordem .od-antes button{border:0;background:none;padding:2px 0;color:var(--od-mut);font:700 9.5px var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+/* mais espaço para a linha do tempo: resumo do dia na mesma linha da navegação; hábitos numa faixa só */
+#modo-op .op-ordem .od-dnav-t{flex-direction:column;align-items:flex-start;gap:1px}
+#modo-op .op-ordem .od-dnav-t .od-dnav-r{font:500 11px/1.2 inherit;color:var(--od-mut)}
+#modo-op .op-ordem .od-dnav-r .od-feito-p{padding:1px 6px;font-size:10.5px}
+#modo-op .op-ordem .od-dnav .od-grade{margin-left:0;flex:none}
+#modo-op .op-ordem .od-hab{display:flex;align-items:center;gap:8px;padding:5px 0 3px;box-shadow:0 16px 0 var(--od-bg)}
+#modo-op .op-ordem .od-hab-cab{flex:none;gap:6px}
+#modo-op .op-ordem .od-hab-l{flex:1;min-width:0;margin-top:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#modo-op .op-ordem .od-hab-l>*{flex:none}
+
+/* ---- cartão baixo (zoom 100% em 1080p/768p, Painelzinho aberto): tudo mais compacto ---- */
+#modo-op .op-ordem.od-h1 .od-sub{grid-template-columns:minmax(0,1fr) 86px;gap:3px 5px;padding:2px 0 4px}
+#modo-op .op-ordem.od-h1 .od-prio{padding:2px 7px 3px}
+#modo-op .op-ordem.od-h1 .od-prio .op-k{font-size:7.5px}
+#modo-op .op-ordem.od-h1 .od-prio ol{margin-top:0}
+#modo-op .op-ordem.od-h1 .od-prio li{min-height:18px;font-size:12px}
+#modo-op .op-ordem.od-h1 .od-prio li>i{font-size:11.5px}
+#modo-op .op-ordem.od-h1 .od-def{font-size:11.5px!important;padding:0 6px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#modo-op .op-ordem.od-h1 .od-oraculo{gap:3px}
+#modo-op .op-ordem.od-h1 .od-ora{padding:1px 5px!important;gap:4px}
+#modo-op .op-ordem.od-h1 .od-ora i{width:14px;font-size:13px}
+#modo-op .op-ordem.od-h1 .od-ora small{font-size:7px}
+#modo-op .op-ordem.od-h1 .od-ora b{font-size:10.5px}
+#modo-op .op-ordem.od-h1 .od-ora-msg{padding:2px 7px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modo-op .op-ordem.od-h1 .od-abas{margin-bottom:4px}
+#modo-op .op-ordem.od-h1 .od-abas button{padding:4px 8px 3px!important;font-size:12px!important}
+#modo-op .op-ordem.od-h1 .od-corpo{gap:5px}
+#modo-op .op-ordem.od-h1 .od-prog{gap:4px}
+#modo-op .op-ordem.od-h1 .od-dnav{gap:4px}
+#modo-op .op-ordem.od-h1 .od-dnav>button{min-width:24px;height:24px;font-size:14px;border-radius:6px}
+#modo-op .op-ordem.od-h1 .od-dnav-t{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:6px;row-gap:0}
+#modo-op .op-ordem.od-h1 .od-dnav-t>b{font-size:14px}
+#modo-op .op-ordem.od-h1 .od-dnav-t small{font-size:10px}
+#modo-op .op-ordem.od-h1 .od-grade{padding:3px 7px;font-size:10.5px}
+#modo-op .op-ordem.od-h1 .od-prog .od-ag li{grid-template-columns:44px minmax(0,1fr) auto auto;gap:6px;padding:3px 2px 3px 5px;font-size:12.5px}
+#modo-op .op-ordem.od-h1 .od-ag li span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modo-op .op-ordem.od-h1 .od-man{padding:3px 8px}
+#modo-op .op-ordem.od-h1 .od-hab{margin-top:4px;padding:3px 0 2px;gap:6px}
+#modo-op .op-ordem.od-h1 .od-hab .op-k{font-size:8px}
+#modo-op .op-ordem.od-h1 .od-hb{padding:3px 8px!important;font-size:11.5px!important}
+/* muito baixo: prioridades e hábitos rolam junto; só as abas ficam presas sob o cabeçalho */
+#modo-op .op-ordem.od-h2 .od-sub{position:relative;top:auto}
+#modo-op .op-ordem.od-h2 .od-hab{position:relative;bottom:auto;box-shadow:none}
+/* estreito: arcano e runa numa linha embaixo das prioridades */
+#modo-op .op-ordem.od-estreito .od-sub{grid-template-columns:minmax(0,1fr)}
+#modo-op .op-ordem.od-estreito .od-oraculo{flex-direction:row}
+#modo-op .op-ordem.od-estreito .od-prog .od-ag li{grid-template-columns:40px minmax(0,1fr) auto}
+#modo-op .op-ordem.od-estreito .od-prog .od-ag li>small{display:none}
+#modo-op .op-ordem.od-estreito .od-hab-cab .op-k{display:none}
+#modo-op .op-g>.op-templo.op-ordem.od-h1{row-gap:0!important}
+#modo-op .op-ordem .od-dnav>button.od-grade{min-width:0;height:auto;font:600 11px/1 inherit;padding:4px 9px;border-radius:999px}
+#modo-op .op-ordem.od-h1 .od-dnav>button.od-grade{font-size:10.5px;padding:3px 7px}
+/* muito baixo: arcano e runa viram dois botões pequenos numa linha */
+#modo-op .op-ordem.od-h2 .od-oraculo{flex-direction:row}
+#modo-op .op-ordem.od-h2 .od-ora small{display:none}
+#modo-op .op-ordem.od-h2 .od-sub{grid-template-columns:minmax(0,1fr)}
+#modo-op .op-ordem.od-estreito .od-dnav-t .od-dnav-r{display:none}
+#modo-op .op-ordem.od-estreito .od-dnav>button.od-grade{padding:3px 6px}
+
+/* ---------- faixa do cabeçalho (2026-11-30): prioridades, arcano/runa e "próximo" numa faixa só, colada no cabeçalho ---------- */
+#modo-op .op-g .op-ordem .od-sub{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;padding:0;margin:0 0 6px;border:0;border-bottom:3px double var(--od-k);background:var(--od-pap);box-shadow:0 4px 8px -8px rgba(40,25,10,.45)}
+#modo-op .op-g .op-ordem .od-prio{border:0;border-radius:0;background:transparent;padding:3px 6px;min-width:0}
+#modo-op .op-g .op-ordem .od-prio>.op-k{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#modo-op .op-g .op-ordem .od-prio ol{display:flex;gap:4px;margin:0;min-width:0}
+#modo-op .op-g .op-ordem .od-prio li{flex:1 1 0;min-width:0;display:flex;gap:4px;align-items:center;min-height:22px;padding:0 4px;border-right:1px solid var(--od-lin);font-size:12px}
+#modo-op .op-g .op-ordem .od-prio li:last-child{border-right:0}
+#modo-op .op-g .op-ordem .od-prio li>i{flex:none;font-size:12px}
+#modo-op .op-g .op-ordem .od-prio li>span{flex:1 1 auto}
+#modo-op .op-g .op-ordem .od-prio li .op-ck{flex:none;width:15px!important;height:15px!important}
+#modo-op .op-g .op-ordem .od-prio .od-mira{display:none}
+#modo-op .op-g .op-ordem .od-prio li:hover .od-mira,#modo-op .op-g .op-ordem .od-prio li:focus-within .od-mira{display:inline-block}
+#modo-op .op-g .op-ordem .od-def{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0!important;padding:0 2px!important;font-size:11.5px!important}
+#modo-op .op-g .op-ordem .od-oraculo{flex-direction:row;align-items:center;gap:3px;padding:2px 5px 2px 6px;border-left:1px solid var(--od-lin)}
+#modo-op .op-g .op-ordem .od-ora{flex:none;width:24px!important;height:22px;justify-content:center;padding:0!important;border-width:1px!important;border-radius:6px!important}
+#modo-op .op-g .op-ordem .od-ora span{display:none}
+#modo-op .op-g .op-ordem .od-ora i{width:auto;font-size:13px}
+#modo-op .op-g .op-ordem .od-ora-msg{border-left:0;border-top:1px solid var(--od-lin);border-radius:0;padding:2px 8px;font-size:11.5px;white-space:normal}
+/* "próximo" */
+#modo-op .op-g .op-ordem .od-px{grid-column:1/-1;display:flex;align-items:baseline;gap:6px;min-width:0;padding:2px 4px 3px 9px;border-top:1px solid var(--od-lin);font-size:12px;color:var(--od-ink)}
+#modo-op .op-ordem .od-px-k{flex:none;font:700 8px/1 var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--od-k)}
+#modo-op .op-ordem .od-px>b{flex:0 1 auto;min-width:0;display:flex;gap:5px;align-items:baseline;font:600 12.5px/1.25 Georgia,serif}
+#modo-op .op-ordem .od-px>b time{flex:none;font:700 11px var(--mono,monospace);color:#8a2f1f}
+#modo-op .op-ordem .od-px>b span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modo-op .op-ordem .od-px>small{flex:none;font:8px var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--od-mut)}
+#modo-op .op-ordem .od-px>em{flex:1 1 0;min-width:0;font:italic 11px Georgia,serif;color:var(--od-mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+#modo-op .op-ordem .od-px-x{flex:none;margin-left:auto!important;align-self:center;width:18px!important;height:16px;padding:0!important;border:1px solid var(--od-lin)!important;border-radius:4px!important;background:transparent!important;color:var(--od-mut)!important;font:700 12px/1 system-ui,sans-serif!important;box-shadow:none!important}
+#modo-op .op-ordem .od-px>em+.od-px-x{margin-left:0!important}
+/* cartão estreito: as prioridades ocupam a linha toda e quebram */
+#modo-op .op-g .op-ordem.od-estreito .od-sub{grid-template-columns:minmax(0,1fr)}
+#modo-op .op-g .op-ordem.od-estreito .od-prio ol{flex-wrap:wrap}
+#modo-op .op-g .op-ordem.od-estreito .od-prio li{flex:1 1 40%}
+#modo-op .op-g .op-ordem.od-estreito .od-oraculo{border-left:0;border-top:1px solid var(--od-lin)}
+#modo-op .op-g .op-ordem.od-estreito .od-px>em{display:none}
+@media (max-width:1000px){#modo-op .op-g .op-ordem .od-prio ol{flex-wrap:wrap}#modo-op .op-g .op-ordem .od-prio li{flex:1 1 40%}}
+/* hábitos de contagem: o número vai junto do nome */
+#modo-op .op-ordem .od-hb.od-hc b{font:700 11px var(--mono,monospace);margin-left:2px}

@@ -1,9 +1,5 @@
 /* ======================= Central: barra de abas e painel lateral como folha da central (moldura e posição no 31) ======================= */
-.ct-abas{display:flex;gap:6px;align-items:stretch}
-#ct-barra .ct-abas>button{all:unset;box-sizing:border-box!important;display:flex!important;align-items:center;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;border:0!important;cursor:pointer;transition:background .15s,color .15s}
-.ct-abas svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.ct-abas span{display:flex;flex-direction:column;line-height:1.1}
-.ct-abas small{opacity:.75;margin-top:2px;text-transform:uppercase}
+/* as abas ficam no sumário lateral do templo (31) */
 /* um dos seis painéis aberto: o lateral vira folha da central, sem as abas verticais e sem a navegação antiga */
 html body #painel-dir.pd.on.central{inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;width:auto!important;height:auto!important;border-radius:0!important}
 #painel-dir.central>.pd-abas,#painel-dir.central .pd-nav,#painel-dir.central .pd-top .pd-pilula{display:none!important}

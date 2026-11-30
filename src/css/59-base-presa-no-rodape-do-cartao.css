@@ -1,0 +1,3 @@
+/* base do cartão presa embaixo, por cima do conteúdo que rola (63) */
+html body:not(.tv).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok>.fb-rodape{display:block;position:sticky;bottom:0;z-index:6;flex:none;align-self:stretch;
+ height:var(--af);margin-top:auto;pointer-events:none;background:var(--fb-rod) 0 100%/100% 100% no-repeat}

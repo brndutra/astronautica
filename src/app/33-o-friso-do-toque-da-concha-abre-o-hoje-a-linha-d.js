@@ -22,7 +22,7 @@ function hojePinta(){var bl=document.getElementById('tp-friso-bloco'),fz=documen
 function hojeRepinta(){try{grava();}catch(e){}try{tpFriso();}catch(e){}try{diaPinta();}catch(e){}try{var p=document.getElementById('tp-painel');if(p){p._h='';p4Painel();}}catch(e){}try{var b=document.getElementById('rt-box');if(b)b.innerHTML=rtHTML();}catch(e){}hojePinta();}
 document.addEventListener('click',function(e){var fz=e.target.closest&&e.target.closest('#tp-friso-bloco > #tp-friso');
  if(fz){if(e.target.closest('.tf-leg b'))return;e.preventDefault();e.stopPropagation();HOJE_ABERTO=!HOJE_ABERTO;try{localStorage.setItem('astro_hoje_pan',HOJE_ABERTO?'1':'0');}catch(z){}hojePinta();return;}
- var b=e.target.closest&&e.target.closest('#tp-friso-bloco .hj-grade .hj-ck');if(!b)return;e.preventDefault();e.stopPropagation();var d=b.dataset,R=rtD(),hj=hoje(),Q=mmD();
+ var b=e.target.closest&&e.target.closest('#tp-friso-bloco .hj-grade .hj-ck,#ci-hoje .hj-ck');if(!b)return;e.preventDefault();e.stopPropagation();var d=b.dataset,R=rtD(),hj=hoje(),Q=mmD();
  if(d.hjt!=null){var t=R.toques[+d.hjt];if(t)t.on=!t.on;}
  else if(d.hjadd!=null){var ex=R.toques.filter(function(t){return t.h===d.hjadd&&t.n===d.hjn;})[0];if(ex)ex.on=!ex.on;else R.toques.push({h:d.hjadd,n:d.hjn,on:true});}
  else if(d.hjtop!=null){var x=plDia(hj).top[+d.hjtop];if(x)x.ok=!x.ok;}
@@ -78,7 +78,7 @@ pdPilula=function(){var n=document.getElementById('tt-indice');var p=document.qu
  var q=function(sel){return (p&&p.querySelector(sel))||(n&&n.querySelector(sel));};
  var fin=q('[data-tt="fin"]'),b9=q('[data-ic="b9"]'),lap=q('[data-ic="laptop"]'),enf=q('[data-ic="enf"]');if(!fin&&!b9&&!enf)return;
  if(!p){if(!n)return;p=document.createElement('div');p.className='pd-pilula';p.setAttribute('role','group');p.setAttribute('aria-label','Painéis');n.insertBefore(p,fin||b9||enf);}
- var tt={fin:'Bolsa de Dracmas · finanças',b9:'Bunker 9 · projetos',enf:'Enfermaria · saúde'};
+ var tt={fin:'Bolsa de Dracmas · finanças',b9:'Bunker 9 · projetos',enf:'Saúde'};
  [[fin,'fin'],[b9,'b9'],[enf,'enf']].forEach(function(x){if(x[0]){x[0].title=tt[x[1]];x[0].setAttribute('aria-label',tt[x[1]]);}});
  var eus=EU_BTS.map(function(e){var b=p.querySelector('[data-eusolo="'+e[0]+'"]');if(!b){b=document.createElement('button');b.type='button';b.className='tt-ic eu-bt';b.dataset.eusolo=e[0];b.innerHTML=e[2];}b.title=e[1];b.setAttribute('aria-label',e[1]);return b;});
  var tel=p.querySelector('.bn-telas');

@@ -1,0 +1,28 @@
+/* ===== Ficha do Personagem e Diário de Bordo: áreas independentes ===== */
+/* A Ficha é o folheto; o livro fica reservado aos registros cifrados. */
+#fo .fo-ac button[data-fodiario],
+#lv .lv-topo .lv-fo-bt{display:none!important}
+
+/* O livro não oferece seções que agora pertencem à Ficha. */
+#lv .lv-fita:is(
+ [data-lvsec="Diário"],
+ [data-lvsec="Dossiê"],
+ [data-lvsec="Bestiário"],
+ [data-lvsec="Profecia"],
+ [data-lvsec="Reinos"]
+){display:none!important}
+
+/* Nome do diário no topo do livro. */
+#lv .lv-topo .lv-nome{display:flex;flex-direction:column;gap:1px;margin-right:auto;padding:0 4px;line-height:1.1;color:#f3e6c8}
+#lv .lv-topo .lv-nome small{font:700 9px var(--mono,monospace);letter-spacing:.18em;text-transform:uppercase;color:#c9a45a}
+#lv .lv-topo .lv-nome b{font:400 22px "IM Fell English",Georgia,serif;letter-spacing:.02em}
+
+/* Compatibilidade visual: nenhuma moldura, subaba ou painel antigo do Dossiê permanece. */
+#fo .fo-dossie,
+#fo .fo-dsub,
+#fo .fo-dsfolhas,
+#fo .fo-abas [data-foaba="dossie"]{display:none!important}
+
+@media(max-width:880px){
+ #lv .lv-topo .lv-nome b{font-size:18px}
+}

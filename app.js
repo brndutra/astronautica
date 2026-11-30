@@ -786,14 +786,14 @@ function pintaAbertura(){
   '<div><span class="v2">'+(S.cap.length)+'</span><span class="k7">na caixa</span></div>';
 }
 function pintaHab(){
- var h="",i,j,H=S.hab;
+ var alvo=el("hb-l");if(!alvo)return;var h="",i,j,H=S.hab;
  for(i=0;i<H.length;i++){ var x=H[i], st=seq(x.hist), feito=(x.hist||[]).indexOf(hoje())>=0, g="";
   for(j=6;j>=0;j--) g+='<i class="'+(((x.hist||[]).indexOf(diaStr(hojeN()-j))>=0)?"on2":"")+'"></i>';
   h+='<div class="hb"><span class="n6">'+esc(x.nome)+'</span><span class="grid7">'+g+'</span>'+
      '<span class="sq" title="dias feitos nos últimos 7">'+jan7(x.hist)+'/7</span>'+
      '<button data-hb="'+i+'"'+(feito?' disabled':'')+'>'+(feito?"feito":"marcar")+'</button>'+
      '<button class="x4" data-hx="'+i+'">✕</button></div>'; }
- el("hb-l").innerHTML=h||'<div class="travado" style="color:var(--line2)">nenhum hábito registrado</div>';
+ alvo.innerHTML=h||'<div class="travado" style="color:var(--line2)">nenhum hábito registrado</div>';
  lig("b-hab",function(){ var v=el("hb-in").value.trim(); if(!v)return;
   S.hab.push({id:"h"+Date.now(),nome:v,hist:[]}); el("hb-in").value=""; pinta();});
  var n=document.querySelectorAll("[data-hb]");
@@ -1526,11 +1526,13 @@ function pintaSB(){
   if(novo) move(0,4,"Ciclo registrado no di\u00e1rio. O que foi absorvido virou texto.",false,-8,1,0);
   else pinta(); });
 }
+var HAB_CORES=['#d6a14b','#5d9d91','#8294c8','#b57a9e','#bd7658','#8c9c5b','#5793b5','#b0a06a'];
+function habCor(x,i){if(x&&x.cor)return x.cor;return HAB_CORES[(i||0)%HAB_CORES.length];}
 function pintaRastro(){
  if(!RTM) RTM=hoje().slice(0,7);
  var Y=+RTM.slice(0,4), M=+RTM.slice(5,7), dias=new Date(Y,M,0).getDate();
- el("rt-mes").textContent=MESES[M-1]+" "+Y;
- if(!S.hab.length){ el("rt-w").innerHTML='<div class="vzr">nenhum h\u00e1bito ainda \u2014 crie o primeiro no campo acima e marque os dias na grade</div>'; el("rt-kpi").innerHTML=""; return; }
+ var mesLabel=MESES[M-1]+" "+Y,mesEl=el("rt-mes");if(mesEl&&mesEl.textContent!==mesLabel)mesEl.textContent=mesLabel;
+ if(!S.hab.length){var empty=el("rt-w"),kpi0=el("rt-kpi"),emptyHTML='<div class="vzr">nenhum hábito ainda — inclua no pé da Ordem do Dia, no Posto</div>';if(empty&&empty._rtHTML!==emptyHTML){empty.innerHTML=emptyHTML;empty._rtHTML=emptyHTML;}if(kpi0&&kpi0.innerHTML){kpi0.innerHTML="";kpi0._rtHTML="";}return;}
  var i,d,h='<table class="rtg"><thead><tr><th class="h">H\u00e1bito</th>';
  for(d=1;d<=dias;d++){ var dw=new Date(Y,M-1,d).getDay();
   h+='<th class="d'+((dw===0||dw===6)?" fds":"")+'">'+d+'</th>'; }
@@ -1539,11 +1541,11 @@ function pintaRastro(){
  for(d=1;d<=dias;d++) colT.push(0);
  var hojeStr=hoje(), hn=hojeN();
  for(i=0;i<S.hab.length;i++){ var x=S.hab[i], H=x.hist||[], n=0;
-  h+='<tr><td class="h">'+esc(x.nome)+'</td>';
+  h+='<tr class="rt-habit" style="--rt-habit-color:'+habCor(x,i)+'"><td class="h"><span class="rt-habit-name">'+esc(x.nome)+'</span></td>';
   for(d=1;d<=dias;d++){
    var ds=RTM+"-"+String(d).padStart(2,"0"), on=H.indexOf(ds)>=0, fut=diaN(ds)>hn;
    if(on){ n++; colT[d-1]++; }
-   h+='<td class="c'+(on?" on5":"")+(ds===hojeStr?" hoje2":"")+(fut?" fut":"")+'"'+(fut?"":' data-rc="'+i+'|'+ds+'"')+'></td>';
+   h+='<td class="c'+(on?" on5":"")+(ds===hojeStr?" hoje2":"")+(fut?" fut":"")+'" style="--rt-habit-color:'+habCor(x,i)+'"'+(fut?"":' data-rc="'+i+'|'+ds+'"')+'></td>';
   }
   var poss=Math.min(dias, (RTM===hojeStr.slice(0,7))?+hojeStr.slice(8):dias);
   feitosT+=n; possT+=poss;
@@ -1553,17 +1555,18 @@ function pintaRastro(){
  for(d=1;d<=dias;d++){ var q=colT[d-1], cl=q===0?"q1":(q>=S.hab.length?"q3":"q2");
   h+='<td class="'+cl+'">'+(q||"")+'</td>'; }
  h+='<td class="r2"></td></tr></tbody></table>';
- el("rt-w").innerHTML=h;
+ var rtW=el("rt-w");if(rtW&&rtW._rtHTML!==h){rtW.innerHTML=h;rtW._rtHTML=h;}
  var cem=0;
  for(d=0;d<dias;d++) if(colT[d]===S.hab.length&&S.hab.length) cem++;
  var melhor=0;
  for(i=0;i<S.hab.length;i++){ var ord=(S.hab[i].hist||[]).slice().sort(), run=0, prev=null, j;
   for(j=0;j<ord.length;j++){ var dn=diaN(ord[j]); run=(prev!==null&&dn===prev+1)?run+1:1; if(run>melhor) melhor=run; prev=dn; } }
- el("rt-kpi").innerHTML=
-  '<div><span class="v4">'+(possT?Math.round(feitosT/possT*100):0)+'%</span><span class="l4">do m\u00eas</span></div>'+
-  '<div><span class="v4">'+feitosT+'</span><span class="l4">marca\u00e7\u00f5es</span></div>'+
+ var kpiHTML=
+  '<div><span class="v4">'+(possT?Math.round(feitosT/possT*100):0)+'%</span><span class="l4">do mês</span></div>'+
+  '<div><span class="v4">'+feitosT+'</span><span class="l4">marcações</span></div>'+
   '<div><span class="v4">'+cem+'</span><span class="l4">dias 100%</span></div>'+
-  '<div><span class="v4">'+melhor+'</span><span class="l4">melhor sequ\u00eancia</span></div>';
+  '<div><span class="v4">'+melhor+'</span><span class="l4">melhor sequência</span></div>';
+ var kpiEl=el("rt-kpi");if(kpiEl&&kpiEl._rtHTML!==kpiHTML){kpiEl.innerHTML=kpiHTML;kpiEl._rtHTML=kpiHTML;}
  var c=document.querySelectorAll("[data-rc]");
  for(i=0;i<c.length;i++) c[i].addEventListener("click",function(){
   var q2=this.getAttribute("data-rc").split("|"), x2=S.hab[+q2[0]], ds2=q2[1];
@@ -2808,8 +2811,8 @@ function axMonta(){return;var w=finWrap();if(!w||(AX.raiz&&AX.raiz.isConnected))
  AX.pronto=false;setTimeout(function(){AX.pronto=true;},1500);
  try{(new Function('document','location','localStorage','setInterval','__axRola',js.textContent.replace(/window\.scrollTo\(/g,'__axRola('))).call(window,doc,loc,ls,si,axRola);}
  catch(e){console.error('AxisHub:',e);}}
-/* sub-abas da Loja: Tesouro, Diário de Bordo, Carga, Enfermaria e Rotas, mais exportar e importar */
-var AX_NAV=[['finance','Tesouro'],['habit','Diário de Bordo'],['mapa','Carga'],['sono','Enfermaria'],['projects','Bunker 9']];
+/* sub-abas da Loja: Tesouro, Ritos (hábitos), Carga, Enfermaria e Rotas, mais exportar e importar */
+var AX_NAV=[['finance','Tesouro'],['habit','Ritos'],['mapa','Carga'],['sono','Enfermaria'],['projects','Bunker 9']];
 function axBotao(k){return AX.raiz&&AX.raiz.querySelector('.awb-nav [data-awb-tab="'+k+'"],.awb-nav [data-awb-action="'+k+'"]');}
 function axNavPinta(){var n=document.getElementById('loja-nav');if(!n)return;
  var painel=AX.raiz&&AX.raiz.querySelector('.awb-nav .panel-on');
@@ -3421,6 +3424,8 @@ var FC_EG='<div class="fc-top"><div><span class="fc-k">Casa do Brooklyn &middot;
  '<div class="fc-sec"><b>Matriz do destino</b><p><em>20 Julgamento, a balança</em> &middot; 12 Enforcado &middot; 2 Sacerdotisa &middot; 7 Carro &middot; <em>centro 5, Hierofante</em></p></div></div>'+
  '<div class="fc-sec fc-prof"><b>Feitiço atual &middot; a prova do tribunal</b><p>O íbis do último grau desce o Nilo<br>com a lei na paleta.<br>Escreve devagar e acerta a palavra;<br>queima se corre, vence se pesa.</p></div>'+
  '<p class="fc-obs"><span>Registro do Toby:</span> escrita e leitura excelentes. Pendências: dormir, beber água e comer antes do expediente.</p>';
+/* a versão grega fica guardada para o seletor de versão da Ficha do Personagem (50/51) */
+var FC_GR=FC_HTML;
 FC_HTML=(function(){var t='';try{t=localStorage.getItem('astro_tema')||'';}catch(e){}return t==='valhala'?FC_TV:t==='egito'?FC_EG:FC_HTML;})();
 function fcFicha(){var vb=document.getElementById('vx-body');if(!vb)return;
  var f=document.getElementById('fc-ficha');
@@ -3617,7 +3622,7 @@ fcFicha=function(){var d=fcDlg(),c=document.getElementById('fc-dlg-c');var f=doc
  if(f.parentNode!==c)c.appendChild(f);f.style.display='';
  /* no Arsenal fica só o cartão que abre o diálogo */
  var s=arsSec();if(s&&!document.getElementById('fc-abre')){s.innerHTML='<button type="button" id="fc-abre" class="fc-abre"><img alt="" src="'+(typeof ARTE_R!=='undefined'?ARTE_R:'')+'">'+
-  '<span><b>Ficha do Campista</b><small>e Diário do Semideus · abre com senha</small></span><i>🔒 abrir</i></button>';
+  '<span><b>Ficha do Campista</b><small>quem você é · abre com senha</small></span><i>🔒 abrir</i></button>';
   document.getElementById('fc-abre').onclick=fcAbreDlg;}};
 cfMonta=function(){var c0=document.getElementById('fc-dlg-c'),f=document.getElementById('fc-ficha');if(!c0||!f)return;var c=document.getElementById('cf-cofre');
  if(!c){c=document.createElement('div');c.id='cf-cofre';c.className='cf';
@@ -3849,13 +3854,13 @@ function cpEnfeita(){var h=document.querySelector('.vx-hero');if(!h||h.querySele
  h.insertAdjacentHTML('beforeend','<div class="cp-postal" aria-hidden="true"><div class="fr"><div><small>Greetings from</small><b>Camp<br>Half-Blood</b><span>Long Island, N.Y.</span></div></div><svg class="cp-selo" viewBox="0 0 44 52"><defs><mask id="cpSeloM"><rect width="44" height="52" fill="#fff"/><g fill="#000">'+[4,12,20,28,36,44].map(function(x){return '<circle cx="'+x+'" cy="0" r="2.2"/><circle cx="'+x+'" cy="52" r="2.2"/>';}).join('')+[4,12,20,28,36,44,52].map(function(y){return '<circle cx="0" cy="'+y+'" r="2.2"/><circle cx="44" cy="'+y+'" r="2.2"/>';}).join('')+'</g></mask></defs><rect width="44" height="52" fill="#fffdf4" mask="url(#cpSeloM)"/><rect x="5" y="5" width="34" height="42" fill="#2d4a6c"/><circle cx="22" cy="22" r="9" fill="#f2a33a"/><g stroke="#f2a33a" stroke-width="1.3" stroke-linecap="round">'+[0,1,2,3,4,5,6,7].map(function(i){var a=i*Math.PI/4;return '<path d="M'+(22+12*Math.cos(a)).toFixed(1)+' '+(22+12*Math.sin(a)).toFixed(1)+' L'+(22+15*Math.cos(a)).toFixed(1)+' '+(22+15*Math.sin(a)).toFixed(1)+'"/>';}).join('')+'</g><path d="M14 22h16M26 18l4 4-4 4" stroke="#2d4a6c" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="22" y="43" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="7" fill="#fff4d4">ΔΩ · 3¢</text></svg><svg class="cp-carimbo" viewBox="0 0 58 40" fill="none" stroke="#3a2f4a" stroke-width="1.2"><circle cx="18" cy="20" r="15"/><circle cx="18" cy="20" r="11"/><text x="18" y="18" text-anchor="middle" font-family="Georgia,serif" font-size="4.6" fill="#3a2f4a" stroke="none">LONG IS.</text><text x="18" y="25" text-anchor="middle" font-family="Georgia,serif" font-size="4.6" fill="#3a2f4a" stroke="none">N.Y.</text><path d="M33 12q6-3 12 0t12 0M33 20q6-3 12 0t12 0M33 28q6-3 12 0t12 0"/></svg></div>'+
   '<div class="cp-dracmas" title="dracmas"><i class="mosaico">Δ</i><i class="mosaico">Ω</i><i class="mosaico">Ψ</i><i class="mosaico">Δ</i></div>');}
 (function(){var r0=vxRender;vxRender=function(){r0();try{cpEnfeita();}catch(e){console.error('cabeçalho:',e);}};})();
-/* ---------- Acampamento: horário do dia, colar de contas, Captura da Bandeira e Guia do Campista ---------- */
+/* ---------- Acampamento: horário do dia, colar de contas e Captura da Bandeira ---------- */
 var AC_MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 var AC_GLIFOS=['Α','Β','Γ','Δ','Ε','Ζ','Η','Θ','Ι','Κ','Λ','Μ','Ω','Ψ','Φ','Σ','☉','☾','✦'];
 var AC_CORES=['#d99b52','#c9a227','#7f9a68','#6b8fb3','#b86b5a','#9a7bb0'];
 (function(){var n0=normaliza;normaliza=function(p){var b=n0(p);
  b.colar=(p&&p.colar&&typeof p.colar==='object')?p.colar:{};b.bandeira=(p&&p.bandeira&&typeof p.bandeira==='object')?p.bandeira:{};
- b.guiaVisto=!!(p&&p.guiaVisto);return b;};})();
+ return b;};})();
 (function(){var x0=gmXP;gmXP=function(){var x=x0(),f=0;Object.keys(S.bandeira||{}).forEach(function(k){if(S.bandeira[k]&&S.bandeira[k].ok)f+=20;});
  x.bandeira=f;x.total+=f;return x;};})();
 GM_REGRAS.push(['bandeira da semana capturada','+20']);
@@ -3899,31 +3904,6 @@ function acPos(){var v=vxData();if(v.view!=='op'||v.edit)return;var body=documen
 (function(){var r0=vxRender;vxRender=function(){r0();try{acPos();}catch(e){console.error('acampamento:',e);}};})();
 
 
-/* Guia do Campista */
-var AC_GUIA=[
- ['Bem-vindo, meio-sangue','Se você abriu isto, o pior já passou: alguém te reconheceu, você chegou inteiro e ganhou um chalé. Este app é o acampamento inteiro no bolso. Ele não exige que você seja um herói o dia todo. Exige só o próximo passo.'],
- ['As regras da casa','<ol><li><b>Um bloco de cada vez.</b> Quíron nunca cobrou a lista inteira de ninguém.</li><li><b>Três missões por dia, no máximo.</b> Profecias longas demais terminam mal.</li><li><b>Dia ruim também conta.</b> Sobreviver é uma atividade oficial do acampamento.</li><li><b>Anote antes de esquecer.</b> A Névoa apaga tudo o que fica só na cabeça.</li><li><b>Fechou o dia, apaga a fogueira.</b> O checklist de fim de dia existe por um motivo.</li></ol>'],
- ['O dia no acampamento','<ul class="ac-horas"><li><b>06h</b> alvorada e treino leve</li><li><b>09h</b> treino na arena: o bloco mais pesado do dia</li><li><b>12h</b> almoço no pavilhão</li><li><b>15h</b> atividades do acampamento</li><li><b>18h</b> jantar e oferenda à fogueira</li><li><b>21h</b> fogueira e toque de recolher</li></ul>A faixa de agora aparece na Casa Grande e na extensão. O que você escreve na Semana vira a escala de cada faixa.'],
- ['As abas e os painéis','<ul><li><b>Casa Grande</b>: o banner com o mural e o registro do dia, a Grade semanal, o spread do mês e o rastreador de hábitos.</li><li><b>Missões</b>: o Mural de Missões (tarefas do Chalé, Diárias e do Conselho, as missões do Oráculo e o desafio da Profecia) e o Bunker 9, com projetos e retomadas.</li><li><b>Laptop de Dédalo</b>, à direita: Táticas de Guerra (concurso e roda do ciclo) e Grego Antigo e Outras (línguas).</li><li><b>Arsenal</b>: o kit do Hékatos e a forja abrem pelo menu de ferramentas ou pelo cartão do Arsenal, à esquerda.</li><li><b>Bolsa de Dracmas</b>: o seu dinheiro de verdade, com Diário de Bordo, Carga, Enfermaria e Bunker 9.</li><li><b>À esquerda</b>: nível, arsenal, Dracmas de Ouro, Copa dos Chalés, colar, bandeira, vitórias e a Enfermaria do Acampamento.</li></ul>'],
- ['Dracmas, XP e nível','Foco, estudo, hábitos, missões e etapas rendem XP. A cada 100 XP você sobe de nível. As <b>Dracmas de Ouro</b> são a moeda do acampamento: 10 por hora de foco ou de estudo. Com elas você compra temas de chalé, insígnias do crachá e sons ambientes na Loja do acampamento (ícone de ferramentas, no alto). A <b>Bolsa de Dracmas</b> é outra coisa: é o seu dinheiro de verdade, na aba 05.'],
- ['Colar de contas','No fim de cada verão os campistas ganham uma conta com o símbolo do que viveram. Aqui é uma por mês: toque na conta do mês, escreva o marco e escolha o símbolo. Em dezembro você tem o ano inteiro pendurado no pescoço.'],
- ['Captura da Bandeira','Toda semana tem uma bandeira: a meta que, se cair até sexta, vale a semana. Escreva qual é na segunda, capture até sexta (com tolerância até domingo) e ganhe +20 XP. As bandeiras das últimas semanas ficam marcadas embaixo.'],
- ['A extensão','Pelo atalho Alt+Shift+A você abre o acampamento de qualquer aba do navegador: treino com timer, ciclo de estudos, humor, contadores, captura, hábitos e gastos. Tudo chega aqui na próxima sincronização.']];
-function acGuia(){var w=document.getElementById('ac-guia');if(w)w.remove();w=document.createElement('div');w.id='ac-guia';w.setAttribute('role','dialog');w.setAttribute('aria-label','Guia do Campista');
- w.innerHTML='<div class="acg-bk"></div><div class="acg-bx"><button type="button" class="acg-x" aria-label="Fechar">✕</button>'+
-  '<span class="acg-k">guia de sobrevivência</span><h2>Guia do Campista</h2>'+
-  '<nav class="acg-ix">'+AC_GUIA.map(function(g,i){return '<button type="button" data-acg="'+i+'">'+g[0]+'</button>';}).join('')+'</nav>'+
-  '<div class="acg-corpo">'+AC_GUIA.map(function(g,i){return '<section id="acg-'+i+'"><h3>'+g[0]+'</h3><div>'+g[1]+'</div></section>';}).join('')+'</div></div>';
- document.body.appendChild(w);
- function fecha(){w.remove();if(!S.guiaVisto){S.guiaVisto=true;grava();}}
- w.querySelector('.acg-x').onclick=fecha;w.querySelector('.acg-bk').onclick=fecha;
- w.addEventListener('keydown',function(e){if(e.key==='Escape')fecha();});
- w.querySelector('.acg-ix').onclick=function(e){var b=e.target.closest('[data-acg]');if(!b)return;var t=w.querySelector('#acg-'+b.dataset.acg);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});};
- try{w.querySelector('.acg-x').focus();}catch(e){}}
-function acGuiaBotao(){var h=document.querySelector('.vx-hero');if(!h||h.querySelector('.cp-guia'))return;
- h.insertAdjacentHTML('beforeend','<button type="button" class="cp-guia">Guia do Campista</button>');h.querySelector('.cp-guia').onclick=acGuia;}
-(function(){var r0=vxRender;vxRender=function(){r0();try{acGuiaBotao();}catch(e){console.error('guia:',e);}};})();
-setTimeout(function(){try{if(!S.guiaVisto)acGuia();}catch(e){}},1200);
 /* ---------- Referências do acampamento: medalhão do Chalé 7, louros, carta do dia e mosaico ---------- */
 (function(){var n0=normaliza;normaliza=function(p){var b=n0(p);
  b.campista=(p&&p.campista&&typeof p.campista==='object')?p.campista:{nome:'Duke',chale:'7'};
@@ -6564,7 +6544,7 @@ load();paintTabs();renderAll();refreshSyncBadge();selectWorld('habitos');showWor
   if(!confirm('Substituir os dados das finanças deste aparelho pelo backup?'))return;localStorage.setItem(K,JSON.stringify(o));location.reload();});};}
  if(document.readyState!=='loading')poe();else document.addEventListener('DOMContentLoaded',poe);})();
 ;try{var __s0=save;save=function(){var r=__s0.apply(this,arguments);try{axSalvou();}catch(e){}return r;};}catch(e){}
-AX.selectWorld=function(id){selectWorld(id);};AX.gt=function(k){openGT(k);};AX.selo=function(){try{updateRavenBadge();}catch(e){}};AX.st=function(){return state;};AX.save=function(){save();};AX.uid=function(){return uid();};
+AX.selectWorld=function(id){selectWorld(id);};AX.gt=function(k){openGT(k);};AX.selo=function(){try{updateRavenBadge();}catch(e){}};AX.st=function(){return state;};AX.fin={TAX:TAX,GMETA:GMETA,SECBASE:SECBASE,num:num,uid:uid,monthLabel:monthLabel,addMonths:addMonths,monthDiff:monthDiff,cmp:cmp,planLoad:planLoad,renderAll:function(){try{renderAll();}catch(e){}},mes:function(k){if(k)mes=k;return mes;}};AX.save=function(){save();};AX.uid=function(){return uid();};
 AX.recarrega=function(){try{load();renderAll();if(typeof refreshAwbTrackers==="function")refreshAwbTrackers();if(typeof updateRavenBadge==="function")updateRavenBadge();}catch(e){console.error(e);}};
 }/* ===== Peças nativas: Enfermaria com medidores, Captura melhorada, Bunker 9 com o Corvo ===== */
 function nvEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -7054,29 +7034,24 @@ window.ASTRO={get S(){return S;},grava:function(){grava();},pinta:function(){pin
  cofre:{aberto:function(){return !!CF.chave;},cifra:function(t){return cfCifra(t);},decifra:function(o){return cfDecifra(o);}}};
 /* ---------- Ficha do Campista como livro: cada seção é uma página, duas por vez ----------
    Capa de couro trancada (a senha do cofre abre). Aberto, mostra as páginas lado a lado,
-   com fitas marcadoras por seção e setas para virar. As páginas largas (Reinos e Dossiê)
+   com fitas marcadoras por seção e setas para virar. As páginas largas (Reinos e Profecia)
    ocupam as duas folhas. Em tela estreita, uma página por vez. */
 var LV={pg:0,alvo:null,folhaT:0};
 var LV_FOLHAS=[
  {id:'registro',sec:'Registro',cap:'Capítulo I',t:'Registro do campista'},
  {id:'atrib',sec:'Atributos',cap:'Capítulo II',t:'Atributos'},
  {id:'dons',sec:'Dons',cap:'Capítulo III',t:'Dons e atividades'},
- {id:'destino',sec:'Destino',cap:'Capítulo IV',t:'Falha, matriz e missão'},
+ {id:'destino',sec:'Destino',cap:'Capítulo IV',t:'Falha, matriz e campo'},
  {id:'diario',sec:'Diário',cap:'Capítulo V',t:'Diário do Semideus'},
  {id:'folha',sec:'Diário',cap:'Capítulo V',t:'Folha livre'},
- {id:'reinos',sec:'Reinos',cap:'Capítulo VI',t:'Reinos da árvore',dupla:true},
- {id:'dos-id',sec:'Dossiê',cap:'Apêndice',t:'Dossiê · identidade',dupla:true},
- {id:'dos-ficha',sec:'Dossiê',cap:'Apêndice',t:'Dossiê · dons e técnicas',dupla:true},
- {id:'dos-painel',sec:'Dossiê',cap:'Apêndice',t:'Dossiê · fogo interno',dupla:true},
- {id:'dos-lim',sec:'Dossiê',cap:'Apêndice',t:'Dossiê · ponto fraco',dupla:true},
- {id:'dos-diag',sec:'Dossiê',cap:'Apêndice',t:'Dossiê · oráculo',dupla:true}];
+ {id:'reinos',sec:'Reinos',cap:'Capítulo VI',t:'Reinos da árvore',dupla:true}];
 LV_FOLHAS.splice(7,0,{id:'profecia',sec:'Profecia',cap:'Capítulo VII',t:'Profecia do ciclo',dupla:true});
 /* Diário: registro do dia, da semana, do mês e andamentos, cada um na sua página */
 (function(){var i=LV_FOLHAS.findIndex(function(f){return f.id==='diario';});if(i<0)return;LV_FOLHAS[i].t='Registro do dia';
  LV_FOLHAS.splice(i+1,0,{id:'reg-sem',sec:'Diário',cap:'Capítulo V',t:'Registro da semana'},{id:'reg-mes',sec:'Diário',cap:'Capítulo V',t:'Registro do mês'},{id:'andam',sec:'Diário',cap:'Capítulo V',t:'Andamentos'});})();
-var LV_DOS_CORTE={'h-sec':'dos-ficha','h-painel':'dos-painel','h-lim':'dos-lim','h-diag':'dos-diag'};
-/* Bestiário: as criaturas do antagonista do dia, vencidas na Arena e registradas na Fogueira */
-(function(){var i=LV_FOLHAS.findIndex(function(f){return f.id==='profecia';});LV_FOLHAS.splice(i<0?LV_FOLHAS.length:i+1,0,{id:'bestiario',sec:'Bestiário',cap:'Capítulo VIII',t:'Bestiário',dupla:true});})();
+/* O antigo arquivo é redistribuído por assunto nas páginas canônicas da Ficha. */
+var LV_DOS_CORTE={'h-sec':'dons','h-painel':'atrib','h-lim':'destino','h-diag':'dons','h-cript':'destino'};
+/* O Bestiário deixa de ser capítulo independente: integra a página de missão e campo da Ficha. */
 var LV_BEST_SEL=null;
 function lvBestHTML(){if(typeof ANTAG==='undefined')return '';var A=(typeof antD==='function')?antD():{dia:{}},B=A.best||{},hj=null;try{hj=antHoje();}catch(e){}
  var ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
@@ -7091,11 +7066,13 @@ function lvBestHTML(){if(typeof ANTAG==='undefined')return '';var A=(typeof antD
  return '<div class="bt"><div class="bt-col"><div class="bt-top"><span class="bt-k">'+ven+' de '+ANTAG.length+' vencidos</span></div><div class="bt-g">'+cards+'</div>'+det+'</div>'+
   '<div class="bt-col"><span class="bt-k">registro das caçadas</span>'+(lst?'<ul class="bt-reg">'+lst+'</ul>':'<p class="bt-vz">Nenhuma criatura vencida ainda. A primeira vitória entra aqui, com o dia e o bloco.</p>')+
   '<p class="bt-nota">O veredito de cada dia e a carta de amanhã ficam na Fogueira.</p></div></div>';}
-function lvBestPinta(){var c=lvCorpo('bestiario');if(!c)return;if(!c._lig){c._lig=1;c.addEventListener('click',function(e){var b=e.target.closest('[data-btsel]');if(!b)return;LV_BEST_SEL=LV_BEST_SEL===b.dataset.btsel?null:b.dataset.btsel;lvBestPinta();});}
- var h=lvBestHTML();if(c._h!==h){c._h=h;c.innerHTML=h;}}
-lvPinta=(function(f0){return function(){var r=f0.apply(this,arguments);try{var v=document.querySelector('#lv [data-folha="bestiario"]');if(v&&!v.hidden)lvBestPinta();}catch(e){}return r;};})(lvPinta);
+function lvBestPinta(){
+ var c=document.getElementById('fi-bestiario-body');if(!c)return;
+ if(!c._lig){c._lig=1;c.addEventListener('click',function(e){var b=e.target.closest('[data-btsel]');if(!b)return;LV_BEST_SEL=LV_BEST_SEL===b.dataset.btsel?null:b.dataset.btsel;lvBestPinta();});}
+ var h=lvBestHTML();if(c._h!==h){c._h=h;c.innerHTML=h;}
+}
+lvPinta=(function(f0){return function(){var r=f0.apply(this,arguments);try{if(document.getElementById('fi-bestiario-body'))lvBestPinta();}catch(e){}return r;};})(lvPinta);
 (function(){var st=document.createElement('style');st.id='lv-best-css';st.textContent=[
- '#lv .lv-fita[data-lvsec="Bestiário"]{--c:#8a6a1e}',
  '#lv .bt{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px}',
  '@media(max-width:880px){#lv .bt{grid-template-columns:1fr}}',
  '#lv .bt-col{display:flex;flex-direction:column;gap:10px;min-width:0}',
@@ -7165,27 +7142,129 @@ function lvCofre(){var h=document.getElementById('lv-cofre');if(!h)return;var c=
   h.appendChild(c);cfTela();}
  if(c.parentNode!==h)h.appendChild(c);}
 
-/* leva cada parte da ficha para a sua página */
+/* Cria subseções internas na própria página da Ficha, sem folhas ou navegação paralelas. */
+function lvDossieGrupo(key,page,title,sub,heading,open){
+ var c=lvCorpo(page);if(!c)return null;
+ var id='fi-dossie-'+key,d=document.getElementById(id);
+ if(!d){
+  d=document.createElement('details');d.id=id;d.className='fi-dossie-grupo fi-dossie-integrado';d.open=!!open;
+  var sum=document.createElement('summary');sum.className='fi-dossie-resumo';
+  if(heading){
+   var raw=heading.firstChild&&heading.firstChild.nodeType===3?heading.firstChild.nodeValue:heading.textContent;
+   var titleText=String(raw||'').replace(/\s+/g,' ').trim();
+   var subNode=heading.querySelector('span'),subText=subNode?String(subNode.textContent||'').replace(/^\s*\/\/\s*/,'').trim():'';
+   sum.id=heading.id||'';sum.classList.add('fi-dossie-integrado');
+   var t=document.createElement('span');t.textContent=titleText;sum.appendChild(t);
+   if(subText){var sm=document.createElement('small');sm.textContent=subText;sum.appendChild(sm);}
+   heading.remove();
+  }else{
+   var t=document.createElement('span');t.textContent=title||'';sum.appendChild(t);
+   if(sub){var sm=document.createElement('small');sm.textContent=sub;sum.appendChild(sm);}
+  }
+  var body=document.createElement('div');body.className='fi-dossie-body';
+  d.appendChild(sum);d.appendChild(body);c.appendChild(d);
+ }else if(heading){
+  var sum0=d.querySelector('summary');
+  if(sum0&&heading.parentNode!==sum0){
+   var raw0=heading.firstChild&&heading.firstChild.nodeType===3?heading.firstChild.nodeValue:heading.textContent;
+   var title0=String(raw0||'').replace(/\s+/g,' ').trim();
+   var sub0=heading.querySelector('span'),subText0=sub0?String(sub0.textContent||'').replace(/^\s*\/\/\s*/,'').trim():'';
+   sum0.id=heading.id||sum0.id;sum0.classList.add('fi-dossie-integrado');
+   var a=document.createElement('span');a.textContent=title0;sum0.appendChild(a);
+   if(subText0){var b=document.createElement('small');b.textContent=subText0;sum0.appendChild(b);}
+   heading.remove();
+  }
+ }
+ return d.querySelector('.fi-dossie-body');
+}
+function lvDossieEncaixa(){
+ var arq=document.getElementById('arq-antigo');
+ if(arq){
+  var g=document.getElementById('lv-guarda');if(g&&arq.parentNode!==g)g.appendChild(arq);
+  var filhos=Array.prototype.filter.call(arq.children,function(n){return n.tagName!=='SUMMARY';});
+  var box=filhos.length&&!LV_DOS_CORTE[filhos[0].id]?lvDossieGrupo('identidade','registro','Origem e linhagem','Arquivo Σ · ascendência, símbolos e identidade ampliada',null,false):null;
+  filhos.forEach(function(n){
+   if(n.id==='h-sec'){
+    box=lvCorpo('dons');n.classList.add('fi-dossie-integrado');if(box)box.appendChild(n);return;
+   }
+   if(n.id==='h-painel'){
+    box=lvDossieGrupo('fogo','atrib',null,null,n,false);return;
+   }
+   if(n.id==='h-lim'){
+    box=lvDossieGrupo('ponto','destino',null,null,n,false);return;
+   }
+   if(n.id==='h-diag'){
+    box=lvDossieGrupo('oraculo','dons',null,null,n,false);return;
+   }
+   if(n.id==='h-cript'){
+    box=lvDossieGrupo('vulnerabilidade','destino','Vulnerabilidade','A Energia Errada · anulador ambiental e modo de falha',null,false);
+   }
+   if(box){n.classList.add('fi-dossie-integrado');box.appendChild(n);}
+  });
+  arq.hidden=true;
+ }
+ /* Compatibilidade com versões em que os blocos antigos não vieram agrupados no arquivo. */
+ Object.keys(LV_DOS_CORTE).forEach(function(id){
+  var n=document.getElementById(id),c=lvCorpo(LV_DOS_CORTE[id]);
+  if(n&&c&&!c.contains(n)){n.dataset.vxHidden='false';n.classList.add('fi-dossie-integrado');c.appendChild(n);}
+ });
+ var hs=document.getElementById('h-sec');
+ if(hs){
+  hs.classList.add('on','fi-dossie-integrado');hs.dataset.vxHidden='false';
+  var x=hs.querySelector('.fpx');if(x)x.hidden=true;
+  var k=hs.querySelector('.fpcab .k9'),sub=hs.querySelector('.fpcab .fpsub');
+  if(k)k.textContent='Dons e técnicas';
+  if(sub)sub.textContent='poder principal, substrato, derivados e técnicas';
+ }
+ function titulo(id,t,sub){
+  var h=document.getElementById(id);if(!h)return;
+  if(h.tagName==='SUMMARY'){
+   var sp=h.querySelector('span'),sm=h.querySelector('small');
+   if(sp)sp.textContent=t;
+   if(sm)sm.textContent=sub;
+   return;
+  }
+  if(h.tagName!=='H2')return;
+  var sp=h.querySelector('span'),first=h.firstChild;
+  if(first&&first.nodeType===3)first.nodeValue=t+' ';
+  else h.insertBefore(document.createTextNode(t+' '),h.firstChild);
+  if(sp)sp.textContent='// '+sub;
+ }
+ titulo('h-painel','Fogo interno','energia, domínio e ações do ciclo');
+ titulo('h-lim','Ponto fraco','limiar de sentido e drenos');
+ titulo('h-diag','Oráculo','ECO · registro secundário · caminhos não escolhidos');
+}
+function lvBestHost(){
+ var c=lvCorpo('destino');if(!c)return null;
+ var s=document.getElementById('fi-bestiario');
+ if(!s){
+  s=document.createElement('details');s.id='fi-bestiario';s.className='fi-dossie-grupo fi-dossie-integrado fi-bestiario';
+  s.innerHTML='<summary class="fi-dossie-resumo"><span>Bestiário</span><small>18 criaturas · registro das caçadas</small></summary><div id="fi-bestiario-body" class="fi-dossie-body"></div>';
+  c.appendChild(s);
+ }else if(s.parentNode!==c)c.appendChild(s);
+ return s.querySelector('#fi-bestiario-body');
+}
+/* leva cada parte da ficha para sua página; o arquivo antigo já foi absorvido acima */
 function lvMonta(){var lv=lvEstrutura();if(!lv)return;lvCofre();
  var f=document.getElementById('fc-ficha');
  if(!f){f=document.createElement('div');f.id='fc-ficha';f.className='fc';f.innerHTML=FC_HTML;}
  f.hidden=false;f.style.display='';
- var reg=lvCorpo('registro');if(f.parentNode!==reg)reg.appendChild(f);
+ var reg=lvCorpo('registro');if(reg&&f.parentNode!==reg)reg.appendChild(f);
  if(!f.dataset.lv){f.dataset.lv='1';
-  var at=f.querySelector(':scope > .fc-sec');if(at)lvCorpo('atrib').appendChild(at);
-  var dois=f.querySelectorAll(':scope > .fc-two');if(dois[0])lvCorpo('dons').appendChild(dois[0]);
-  var dest=lvCorpo('destino');if(dois[1])dest.appendChild(dois[1]);
-  Array.prototype.forEach.call(f.querySelectorAll(':scope > .fc-prof, :scope > .fc-obs'),function(n){dest.appendChild(n);});}
- var di=document.getElementById('cf-diario');if(di&&di.parentNode!==lvCorpo('diario'))lvCorpo('diario').appendChild(di);
+  var at=f.querySelector(':scope > .fc-sec');if(at&&lvCorpo('atrib'))lvCorpo('atrib').appendChild(at);
+  var dois=f.querySelectorAll(':scope > .fc-two');if(dois[0]&&lvCorpo('dons'))lvCorpo('dons').appendChild(dois[0]);
+  var dest=lvCorpo('destino');if(dois[1]&&dest)dest.appendChild(dois[1]);
+  Array.prototype.forEach.call(f.querySelectorAll(':scope > .fc-prof, :scope > .fc-obs'),function(n){if(dest)dest.appendChild(n);});}
+ var di=document.getElementById('cf-diario');if(di&&lvCorpo('diario')&&di.parentNode!==lvCorpo('diario'))lvCorpo('diario').appendChild(di);
  lvFolhaMonta();
- var rs=axReinosSec();if(rs&&rs.parentNode!==lvCorpo('reinos'))lvCorpo('reinos').appendChild(rs);
- var arq=document.getElementById('arq-antigo');
- if(arq){var g=document.getElementById('lv-guarda');if(arq.parentNode!==g)g.appendChild(arq);
-  var filhos=Array.prototype.filter.call(arq.children,function(n){return n.tagName!=='SUMMARY';});
-  if(filhos.length){var alvo='dos-id';filhos.forEach(function(n){if(LV_DOS_CORTE[n.id])alvo=LV_DOS_CORTE[n.id];n.dataset.vxHidden='false';lvCorpo(alvo).appendChild(n);});}
-  arq.hidden=true;}
- lvEstado();}
-function lvFolhas(){return LV_FOLHAS.filter(function(f){if(f.id.indexOf('dos-')===0||f.id==='reinos'){var c=lvCorpo(f.id);return c&&c.children.length>0;}return true;});}
+ var rs=axReinosSec();if(rs&&lvCorpo('reinos')&&rs.parentNode!==lvCorpo('reinos'))lvCorpo('reinos').appendChild(rs);
+ lvDossieEncaixa();
+ lvBestHost();
+ lvEstado();
+ try{if(typeof dossieCamp==='function')dossieCamp();}catch(e){}
+ try{lvBestPinta();}catch(e){}
+}
+function lvFolhas(){return LV_FOLHAS.filter(function(f){if(f.id==='reinos'){var c=lvCorpo(f.id);return c&&c.children.length>0;}return true;});}
 function lvSpreads(){var L=lvFolhas(),r=[],i=0;
  if(LV_ESTREITO.matches)return L.map(function(f){return [f.id];});
  while(i<L.length){var a=L[i];if(a.dupla){r.push([a.id]);i++;continue;}var b=L[i+1];
@@ -7214,7 +7293,7 @@ function lvPinta(anim){var S2=lvSpreads();if(!S2.length)return;LV.pg=Math.max(0,
 function lvVira(d){var n=lvSpreads().length;var p=Math.max(0,Math.min(n-1,LV.pg+d));if(p===LV.pg)return;LV.pg=p;lvPinta(d);}
 function lvIrNo(id){var S2=lvSpreads();for(var i=0;i<S2.length;i++){if(S2[i].indexOf(id)>=0){var d=i>LV.pg?1:-1;LV.pg=i;lvPinta(d);return true;}}return false;}
 function lvIrSec(sec){var f=lvFolhas().filter(function(x){return x.sec===sec;})[0];if(f)lvIrNo(f.id);}
-/* vai até a página que contém um elemento (atalhos do sumário para o Dossiê) */
+/* vai até a página que contém um elemento, inclusive âncoras do arquivo antigo */
 function lvIrEl(elId){var el=document.getElementById(elId);var s=el&&el.closest('.lv-folha');if(!s)return false;lvIrNo(s.getAttribute('data-folha'));setTimeout(function(){try{el.scrollIntoView({block:'start',behavior:'smooth'});}catch(e){}},120);return true;}
 try{var p0=+localStorage.getItem('astro_lv_pg');if(p0>0)LV.pg=p0;}catch(e){}
 if(LV_ESTREITO.addEventListener)LV_ESTREITO.addEventListener('change',function(){LV.pg=0;lvPinta();});
@@ -7241,7 +7320,7 @@ function lvFolhaLimpa(){var t=document.getElementById('lv-folha-ed');if(t){t.inn
 fcFicha=function(){fcDlg();lvMonta();
  /* no Arsenal fica só o cartão que abre o livro */
  var s=arsSec();if(s&&!document.getElementById('fc-abre')){s.innerHTML='<button type="button" id="fc-abre" class="fc-abre"><img alt="" src="'+(typeof ARTE_R!=='undefined'?ARTE_R:'')+'">'+
-  '<span><b>Ficha do Campista</b><small>e Diário do Semideus · abre com senha</small></span><i>🔒 abrir</i></button>';
+  '<span><b>Ficha do Campista</b><small>quem você é · abre com senha</small></span><i>🔒 abrir</i></button>';
   document.getElementById('fc-abre').onclick=fcAbreDlg;}};
 cfMonta=function(){fcDlg();lvMonta();};
 arqNoDialogo=function(){lvMonta();};
@@ -7253,8 +7332,8 @@ axReinosSec=function(){var s=document.getElementById('fc-reinos');
   s.addEventListener('click',function(e){var b=e.target.closest('[data-reino]');if(!b)return;if(b.getAttribute('aria-pressed')==='true'){axReinoSai();return;}axReino(b.getAttribute('data-reino'));});}
  var c=lvCorpo('reinos');if(c&&s.parentNode!==c)c.appendChild(s);s.hidden=false;return s;};
 (function(){var t0=cfTela;cfTela=function(){t0.apply(this,arguments);if(!CF.chave)lvFolhaLimpa();try{lvEstado();}catch(e){}};})();
-/* o Dossiê saiu do <details>: a tradução para o acampamento percorre as páginas dele */
-dossieCamp=function(){Array.prototype.forEach.call(document.querySelectorAll('#lv .lv-folha[data-folha^="dos-"] .lv-corpo'),function(root){
+/* A tradução de tema também percorre as subseções incorporadas à Ficha. */
+dossieCamp=function(){Array.prototype.forEach.call(document.querySelectorAll('#fo .fi-dossie-integrado, #lv .lv-folha[data-folha^="dos-"] .lv-corpo'),function(root){
  var tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;
  while((n=tw.nextNode())){var v=n.nodeValue;if(!v||!v.trim())continue;var nv=dsTraduz(v);if(nv!==v)n.nodeValue=nv;}
  Array.prototype.forEach.call(root.querySelectorAll('[placeholder]'),function(i){var v=i.getAttribute('placeholder'),nv=dsTraduz(v);if(nv!==v)i.setAttribute('placeholder',nv);});});};
@@ -7810,11 +7889,13 @@ function wsPinta(){var tb=document.querySelector('.wrap > .tb');if(!tb)return;va
    if(t.dataset.wsMk){var p=t.dataset.wsMk.split(':'),mk=W.mk[Q.mes]=W.mk[Q.mes]||{},row=mk[p[0]]=mk[p[0]]||{};row[p[1]]=!row[p[1]];}
    else if(t.dataset.wsDel){W.sem=W.sem.filter(function(h){return h.id!==t.dataset.wsDel;});}
    else{var inp=b.querySelector('[data-ws-in]'),v=inp.value.trim();if(!v)return;W.sem.push({id:'w'+Date.now().toString(36),n:v.slice(0,40)});}
-   grava();b.innerHTML=wsHTML();});
+   grava();b.innerHTML=wsHTML();b._wsHTML=b.innerHTML;});
   b.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.hasAttribute('data-ws-in')){e.preventDefault();var a=b.querySelector('[data-ws-add]');if(a)a.click();}});
   b.addEventListener('change',function(e){var k=e.target.dataset.wsMes;if(!k)return;var W=wsD(),m=wsSemanas().mes;W.mes[m]=W.mes[m]||{};W.mes[m][k]=e.target.value.slice(0,600);grava();});}
- b.dataset.vxHidden='false';var rt=document.querySelector('.wrap > div.rt');if(rt){if(b.parentNode!==rt)rt.appendChild(b);}else if(b.previousElementSibling!==tb)tb.parentNode.insertBefore(b,tb.nextSibling);
- var a=document.activeElement;if(!(a&&b.contains(a)))b.innerHTML=wsHTML();}
+ b.dataset.vxHidden='false';var host=document.getElementById('ci-habitos-dia');
+ if(host){if(b.parentNode!==host)host.appendChild(b);}
+ else{var rt=document.querySelector('.wrap > div.rt');if(rt){if(b.parentNode!==rt)rt.appendChild(b);}else if(b.previousElementSibling!==tb)tb.parentNode.insertBefore(b,tb.nextSibling);}
+ var a=document.activeElement,html=wsHTML();if(!(a&&b.contains(a))&&b._wsHTML!==html){b.innerHTML=html;b._wsHTML=html;}}
 
 /* ---------- Ferramentas: o que é para mexer e passar o tempo fica num menu, aberto pelo ícone no índice ---------- */
 LAT_IC.runa='<svg viewBox="0 0 24 24"><path d="M8 3.5v17M8 7.5l7-4M8 11.5l7-4"/></svg>';
@@ -8493,7 +8574,7 @@ function tbkRaias(L){var out=[],grupo=[],fimG=-1;function fecha(){var raias=[];g
 function tbkPinta(){var g=el('tb-g');if(!g)return;var dias=tbSemana(),hj=hoje();if(tbkSincroniza(dias)){try{grava();}catch(e){}}
  g.classList.add('tbk');var H0=TBK.ini,H1=TBK.fim,alt=g.clientHeight;TBK.px=alt>260?Math.max(18,Math.min(36,Math.floor((alt-44)/((H1-H0)/60)))):26;
  var px=TBK.px,y=function(m){return Math.round((m-H0)/60*px);},h='',agora=new Date(),am=agora.getHours()*60+agora.getMinutes();
- h+='<div class="tbk-cab"><span></span>'+dias.map(function(d,i){var tod=[];try{tod=agDoDia(d).filter(function(x){return x.dia;});}catch(e){}
+ h+='<div class="tbk-toolbar"><span>GRADE SEMANAL</span><button type="button" data-ci-programacao>Missão e prioridades</button></div><div class="tbk-cab"><span></span>'+dias.map(function(d,i){var tod=[];try{tod=agDoDia(d).filter(function(x){return x.dia;});}catch(e){}
   var tr=tbkTr(d),pas=d<hj;return '<div class="tbk-dh'+(d===hj?' hoje':'')+(tr?' tr':'')+'">'+(pas?'':'<button type="button" class="tbk-lk'+(tr?' on':'')+'" data-tbklock="'+d+'" title="'+(tr?'dia trancado · replanejar':'trancar o dia')+'" aria-label="'+(tr?'replanejar o dia':'trancar o dia')+'">'+(tr?TBK_LOCK:TBK_OPEN)+'</button>')+'<small>'+TBD[i]+(d===hj?' · hoje':'')+'</small><b>'+(+d.slice(8))+'</b>'+(tod.length?'<i title="'+esc(tod.map(function(x){return x.t;}).join(' · '))+'">'+esc(tod.length===1?tod[0].t:tod.length+' eventos')+'</i>':'')+'</div>';}).join('')+'</div>';
  h+='<div class="tbk-corpo" style="height:'+y(H1)+'px;--tbk-h:'+px+'px"><div class="tbk-eixo">';
  TD_H.forEach(function(H){var s=+H*60;h+='<div class="tbk-fx fx-'+tbkTurno(H)+'" style="top:'+y(s)+'px;height:'+(y(Math.min(H1,s+180))-y(s))+'px"><b>'+H+'</b><small>'+esc(tdFaixaNome(H))+'</small></div>';});
@@ -8904,7 +8985,7 @@ function latAxGrava(st){try{localStorage.setItem('sfp_bruno_v4',JSON.stringify(s
 function latGastoHoje(){var st=latAx(),hj=hoje(),t=0;if(st&&Array.isArray(st.entries))st.entries.forEach(function(x){if(x.diaGasto===hj)t+=+x.efet||+x.valor||0;});
  return 'R$ '+t.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
 function latMeds(){var st=latAx(),H=st&&st.habit;return {st:st,H:H,meds:(H&&Array.isArray(H.medications))?H.medications:[]};}
-function latMedHTML(){var M=latMeds(),hj=hoje();if(!M.meds.length)return '<small>cadastre em Loja › Enfermaria</small>';
+function latMedHTML(){var M=latMeds(),hj=hoje();if(!M.meds.length)return '<small>cadastre na aba Saúde do templo</small>';
  var L=(M.H.medsLog&&M.H.medsLog[hj])||[],out='';
  M.meds.forEach(function(m){var ts=(m.times&&m.times.length)?m.times:[''];ts.forEach(function(t){var tok=t?m.id+'@'+t:m.id,on=L.indexOf(tok)>=0;
   out+='<button type="button" class="cr-t'+(on?' on':'')+'" data-cr-med="'+esc(tok)+'">'+esc((m.name||'remédio').slice(0,18))+(t?' '+esc(t):'')+'</button>';});});return out;}
@@ -9062,7 +9143,7 @@ function pdPilula(){var n=document.getElementById('tt-indice');if(!n)return;var 
  var bs=[n.querySelector('[data-tt="fin"]'),n.querySelector('[data-ic="b9"]'),n.querySelector('[data-ic="laptop"]'),n.querySelector('[data-ic="enf"]')].filter(Boolean);if(!bs.length)return;
  if(!p){p=document.createElement('div');p.className='pd-pilula';p.setAttribute('role','group');p.setAttribute('aria-label','Painéis laterais');n.insertBefore(p,bs[0]);}
  bs.forEach(function(b,i){if(p.children[i]!==b)p.insertBefore(b,p.children[i]||null);});
- var tt={fin:'Bolsa de Dracmas',b9:'Bunker 9',laptop:'Laptop · Eumátheia',enf:'Enfermaria'};bs.forEach(function(b){var k=b.dataset.ic||b.dataset.tt;if(tt[k]){b.title=tt[k];b.setAttribute('aria-label',tt[k]);}});}
+ var tt={fin:'Bolsa de Dracmas',b9:'Bunker 9',laptop:'Laptop · Eumátheia',enf:'Saúde'};bs.forEach(function(b){var k=b.dataset.ic||b.dataset.tt;if(tt[k]){b.title=tt[k];b.setAttribute('aria-label',tt[k]);}});}
 (function(){var i0=ttIcones;ttIcones=function(){i0();try{pdPilula();}catch(e){}};})();
 /* banner inicial arrumado: título e data, identidade com ações, base com notas e colar */
 function bnArruma(){var h=document.querySelector('#hero-box .vx-hero');if(!h)return;h.classList.add('bn2');
@@ -11968,7 +12049,7 @@ fioFixo=(function(f0){return function(){f0.apply(this,arguments);try{var nav=doc
    pilastras, entrelaçado no lugar da grega, medalhão do valknut no frontão e vetores nórdicos no lugar das fotos. */
 var TV_ON=(function(){try{return localStorage.getItem('astro_tema')==='valhala';}catch(e){return false;}})();
 var EG_ON=(function(){try{return localStorage.getItem('astro_tema')==='egito';}catch(e){return false;}})();
-var TV_TERMOS=[["Acampamento Meio-Sangue", "Hotel Valhala"], ["Uma flecha de cada vez.", "Uma batalha de cada vez."], ["acampamento Meio-Sangue", "hotel Valhala"], ["uma flecha de cada vez.", "uma batalha de cada vez."], ["Folheto do acampamento", "Folheto do hotel"], ["corvos gêmeos de Apolo", "corvos gêmeos de Odin"], ["folheto do acampamento", "folheto do hotel"], ["Inspeção dos chalés", "Inspeção dos quartos"], ["o jarro guarda tudo", "o poço guarda tudo"], ["Captura da bandeira", "Combate do dia"], ["Captura da Bandeira", "Combate do Dia"], ["inspeção dos chalés", "inspeção dos quartos"], ["captura da bandeira", "combate do dia"], ["captura da Bandeira", "combate do Dia"], ["bandeira capturada", "combate vencido"], ["Campo de arquearia", "Campo de tiro de Ullr"], ["Missões do Oráculo", "Missões das Nornas"], ["acender a fogueira", "servir o banquete"], ["Acender a fogueira", "Servir o banquete"], ["campo de arquearia", "campo de tiro de Ullr"], ["missões do Oráculo", "missões das Nornas"], ["Long Island, N.Y.", "Boston, Mass."], ["Ficha do campista", "Ficha do einherji"], ["Ronda das Harpias", "Ronda das Valquírias"], ["Conselheiro-Chefe", "Thane-Chefe"], ["conselheiro-chefe", "thane-chefe"], ["Píthos de Pandora", "Poço de Mímir"], ["Ariadne · retomar", "Heimdall · retomar"], ["Escudo de Aquiles", "Escudo de Odin"], ["Bússola de Dédalo", "Bússola de Heimdall"], ["long Island, N.Y.", "boston, Mass."], ["ficha do campista", "ficha do einherji"], ["ronda das Harpias", "ronda das Valquírias"], ["conselheiro-Chefe", "thane-Chefe"], ["píthos de Pandora", "poço de Mímir"], ["ariadne · retomar", "heimdall · retomar"], ["escudo de Aquiles", "escudo de Odin"], ["bússola de Dédalo", "bússola de Heimdall"], ["Bússola de Dédalo", "Bússola de Heimdall"], ["BÚSSOLA DE DÉDALO", "BÚSSOLA DE HEIMDALL"], ["Guia do Campista", "Manual do Einherji"], ["Tarefas do Chalé", "Tarefas do Quarto"], ["Bolsa de Dracmas", "Tesouro de Andvari"], ["Tear de Penélope", "Tear de Frigg"], ["Posto de comando", "Mesa do Thane"], ["Mural de Missões", "Mural das Sagas"], ["guia do Campista", "manual do Einherji"], ["tarefas do Chalé", "tarefas do Quarto"], ["bolsa de Dracmas", "tesouro de Andvari"], ["tear de Penélope", "tear de Frigg"], ["posto de comando", "mesa do Thane"], ["mural de Missões", "mural das Sagas"], ["Camp Half-Blood", "Hotel Valhalla"], ["Toque da Concha", "Toque do Gjallarhorn"], ["Diário de bordo", "Saga do dia"], ["Copa dos Chalés", "Placar dos Andares"], ["dracmas de ouro", "marcos de ouro"], ["Sátiro Protetor", "Einherji Guardião"], ["camp Half-Blood", "hotel Valhalla"], ["toque da Concha", "toque do Gjallarhorn"], ["diário de bordo", "saga do dia"], ["copa dos Chalés", "placar dos Andares"], ["sátiro Protetor", "einherji Guardião"], ["Fio de Ariadne", "Novelo de Frigg"], ["corvo de Apolo", "corvo de Odin"], ["fio de Ariadne", "novelo de Frigg"], ["na Casa Grande", "no Saguão"], ["da Casa Grande", "do Saguão"], ["Linha de tiro", "Campo de tiro"], ["arco de Apolo", "lança de Odin"], ["abrir cérebro", "abrir o poço"], ["linha de tiro", "campo de tiro"], ["a Casa Grande", "o Saguão"], ["Astronáutica", "Hotel Valhala"], ["ASTRONÁUTICA", "HOTEL VALHALA"], ["Tênis alados", "Botas de Víðarr"], ["astronáutica", "hotel Valhala"], ["tênis alados", "botas de Víðarr"], ["Long Island", "Boston"], ["acampamento", "hotel"], ["Acampamento", "Hotel"], ["da Fogueira", "do Banquete"], ["da fogueira", "do banquete"], ["na Fogueira", "no Banquete"], ["na fogueira", "no banquete"], ["Casa Grande", "Saguão"], ["long Island", "boston"], ["casa Grande", "saguão"], ["HALF-BLOOD", "VALHALLA"], ["Half-Blood", "Valhalla"], ["Hefesto TV", "Rádio Bifröst"], ["Refeitório", "Salão do Banquete"], ["a Fogueira", "o Banquete"], ["a fogueira", "o banquete"], ["half-Blood", "valhalla"], ["hefesto TV", "rádio Bifröst"], ["refeitório", "salão do Banquete"], ["Chalé VII", "Andar XIX"], ["CHALÉ VII", "ANDAR XIX"], ["campistas", "einherjar"], ["Recreação", "Lazer do Salão"], ["Clepsidra", "Ampulheta de Sól"], ["chalé VII", "andar XIX"], ["recreação", "lazer do Salão"], ["clepsidra", "ampulheta de Sól"], ["campista", "einherji"], ["Campista", "Einherji"], ["Fogueira", "Banquete"], ["fogueira", "banquete"], ["Profecia", "Saga"], ["profecia", "saga"], ["Conselho", "Thing"], ["conselho", "thing"], ["Bunker 9", "Forja de Nidavellir"], ["Alvorada", "Despertar"], ["Pavilhão", "Salão"], ["bunker 9", "forja de Nidavellir"], ["alvorada", "despertar"], ["pavilhão", "salão"], ["Chalé 7", "Andar 19"], ["chalé 7", "andar 19"], ["Harpias", "Valquírias"], ["harpias", "valquírias"], ["Oráculo", "Nornas"], ["oráculo", "nornas"], ["dracmas", "marcos"], ["Dracmas", "Marcos"], ["Esfinge", "Fenrir"], ["Cérebro", "Poço"], ["esfinge", "fenrir"], ["cérebro", "poço"], ["Concha", "Gjallarhorn"], ["concha", "gjallarhorn"], ["Chalés", "Andares"], ["chalés", "andares"], ["sátiro", "einherji"], ["Sátiro", "Einherji"], ["Quíron", "Helgi"], ["Píthos", "Mímir"], ["quíron", "helgi"], ["píthos", "mímir"], ["Chalé", "Quarto"], ["chalé", "quarto"], ["Apolo", "Odin"], ["apolo", "odin"], ["Camp", "Hotel"], ["CAMP", "HOTEL"], ["camp", "hotel"]];
+var TV_TERMOS=[["Acampamento Meio-Sangue", "Hotel Valhala"], ["Uma flecha de cada vez.", "Uma batalha de cada vez."], ["acampamento Meio-Sangue", "hotel Valhala"], ["uma flecha de cada vez.", "uma batalha de cada vez."], ["Folheto do acampamento", "Folheto do hotel"], ["corvos gêmeos de Apolo", "corvos gêmeos de Odin"], ["folheto do acampamento", "folheto do hotel"], ["Inspeção dos chalés", "Inspeção dos quartos"], ["o jarro guarda tudo", "o poço guarda tudo"], ["Captura da bandeira", "Combate do dia"], ["Captura da Bandeira", "Combate do Dia"], ["inspeção dos chalés", "inspeção dos quartos"], ["captura da bandeira", "combate do dia"], ["captura da Bandeira", "combate do Dia"], ["bandeira capturada", "combate vencido"], ["Campo de arquearia", "Campo de tiro de Ullr"], ["Missões do Oráculo", "Missões das Nornas"], ["campo de arquearia", "campo de tiro de Ullr"], ["missões do Oráculo", "missões das Nornas"], ["Long Island, N.Y.", "Boston, Mass."], ["Ficha do campista", "Ficha do einherji"], ["Ronda das Harpias", "Ronda das Valquírias"], ["Conselheiro-Chefe", "Thane-Chefe"], ["conselheiro-chefe", "thane-chefe"], ["Píthos de Pandora", "Poço de Mímir"], ["Ariadne · retomar", "Heimdall · retomar"], ["Escudo de Aquiles", "Escudo de Odin"], ["Bússola de Dédalo", "Bússola de Heimdall"], ["long Island, N.Y.", "boston, Mass."], ["ficha do campista", "ficha do einherji"], ["ronda das Harpias", "ronda das Valquírias"], ["conselheiro-Chefe", "thane-Chefe"], ["píthos de Pandora", "poço de Mímir"], ["ariadne · retomar", "heimdall · retomar"], ["escudo de Aquiles", "escudo de Odin"], ["bússola de Dédalo", "bússola de Heimdall"], ["Bússola de Dédalo", "Bússola de Heimdall"], ["BÚSSOLA DE DÉDALO", "BÚSSOLA DE HEIMDALL"], ["Guia do Campista", "Manual do Einherji"], ["Tarefas do Chalé", "Tarefas do Quarto"], ["Bolsa de Dracmas", "Tesouro de Andvari"], ["Tear de Penélope", "Tear de Frigg"], ["Posto de comando", "Mesa do Thane"], ["Mural de Missões", "Mural das Sagas"], ["guia do Campista", "manual do Einherji"], ["tarefas do Chalé", "tarefas do Quarto"], ["bolsa de Dracmas", "tesouro de Andvari"], ["tear de Penélope", "tear de Frigg"], ["posto de comando", "mesa do Thane"], ["mural de Missões", "mural das Sagas"], ["Camp Half-Blood", "Hotel Valhalla"], ["Toque da Concha", "Toque do Gjallarhorn"], ["Diário de bordo", "Saga do dia"], ["Copa dos Chalés", "Placar dos Andares"], ["dracmas de ouro", "marcos de ouro"], ["Sátiro Protetor", "Einherji Guardião"], ["camp Half-Blood", "hotel Valhalla"], ["toque da Concha", "toque do Gjallarhorn"], ["diário de bordo", "saga do dia"], ["copa dos Chalés", "placar dos Andares"], ["sátiro Protetor", "einherji Guardião"], ["Fio de Ariadne", "Novelo de Frigg"], ["corvo de Apolo", "corvo de Odin"], ["fio de Ariadne", "novelo de Frigg"], ["na Casa Grande", "no Saguão"], ["da Casa Grande", "do Saguão"], ["Linha de tiro", "Campo de tiro"], ["arco de Apolo", "lança de Odin"], ["abrir cérebro", "abrir o poço"], ["linha de tiro", "campo de tiro"], ["a Casa Grande", "o Saguão"], ["Astronáutica", "Hotel Valhala"], ["ASTRONÁUTICA", "HOTEL VALHALA"], ["Tênis alados", "Botas de Víðarr"], ["astronáutica", "hotel Valhala"], ["tênis alados", "botas de Víðarr"], ["Long Island", "Boston"], ["acampamento", "hotel"], ["Acampamento", "Hotel"], ["Casa Grande", "Saguão"], ["long Island", "boston"], ["casa Grande", "saguão"], ["HALF-BLOOD", "VALHALLA"], ["Half-Blood", "Valhalla"], ["Hefesto TV", "Rádio Bifröst"], ["Refeitório", "Salão do Banquete"], ["half-Blood", "valhalla"], ["hefesto TV", "rádio Bifröst"], ["refeitório", "salão do Banquete"], ["Chalé VII", "Andar XIX"], ["CHALÉ VII", "ANDAR XIX"], ["campistas", "einherjar"], ["Recreação", "Lazer do Salão"], ["Clepsidra", "Ampulheta de Sól"], ["chalé VII", "andar XIX"], ["recreação", "lazer do Salão"], ["clepsidra", "ampulheta de Sól"], ["campista", "einherji"], ["Campista", "Einherji"], ["Profecia", "Saga"], ["profecia", "saga"], ["Conselho", "Thing"], ["conselho", "thing"], ["Bunker 9", "Forja de Nidavellir"], ["Alvorada", "Despertar"], ["Pavilhão", "Salão"], ["bunker 9", "forja de Nidavellir"], ["alvorada", "despertar"], ["pavilhão", "salão"], ["Chalé 7", "Andar 19"], ["chalé 7", "andar 19"], ["Harpias", "Valquírias"], ["harpias", "valquírias"], ["Oráculo", "Nornas"], ["oráculo", "nornas"], ["dracmas", "marcos"], ["Dracmas", "Marcos"], ["Esfinge", "Fenrir"], ["Cérebro", "Poço"], ["esfinge", "fenrir"], ["cérebro", "poço"], ["Concha", "Gjallarhorn"], ["concha", "gjallarhorn"], ["Chalés", "Andares"], ["chalés", "andares"], ["sátiro", "einherji"], ["Sátiro", "Einherji"], ["Quíron", "Helgi"], ["Píthos", "Mímir"], ["quíron", "helgi"], ["píthos", "mímir"], ["Chalé", "Quarto"], ["chalé", "quarto"], ["Apolo", "Odin"], ["apolo", "odin"], ["Camp", "Hotel"], ["CAMP", "HOTEL"], ["camp", "hotel"]];
 /* termos genéricos (por último) e versões em CAIXA ALTA de todos os termos */
 TV_TERMOS=TV_TERMOS.concat([["Hékatos · “o que acerta de longe”", "Sanngetall · “o que acerta a verdade”"], ["Arsenal do Hékatos", "Arsenal do Sanngetall"], ["“Hékatos mira.”", "“Sanngetall mira.”"], ["o Hékatos", "filho de Odin"], ["HÉKATOS", "SANNGETALL"], ["Hékatos", "Sanngetall"], ["Odin · sol, arco, música e cura", "Odin · sabedoria, runas, poesia e batalha"], ["Diário do Semideus", "Diário do Einherji"], ["Semideus", "Einherji"], ["semideus", "einherji"], ["Caduceu de Hermes", "Cajado rúnico de Odin"], ["Céu de Zeus", "Céu de Thor"], ["Hermes Express", "Correio dos Corvos"], ["George e Martha atendem", "Hugin e Munin atendem"], ["Laptop de Dédalo", "Laptop de Blitzen"], ["bússola de dédalo", "bússola de Blitzen"], ["Bússola de Dédalo", "Bússola de Blitzen"], ["Dédalo", "Blitzen"], ["Rumo da Argo", "Rumo do Banana Grande"], ["Trabalhos de Hércules", "Façanhas de Thor"], ["trabalhos de Hércules", "façanhas de Thor"], ["A Hidra de Lerna", "Jörmungandr, a Serpente do Mundo"], ["A corça de Cerineia", "O cervo Eikthyrnir"], ["As aves do Estínfalo", "As águias de Hræsvelgr"], ["O javali de Erimanto", "O javali Sæhrímnir"], ["O leão de Nemeia", "O lobo Fenrir"], ["Os estábulos de Áugias", "Os salões de Útgarda"], ["Lira de casco de tartaruga", "Harpa de Bragi"], ["Flauta de pã", "Flauta de osso"], ["Aspís de madeira e bronze", "Escudo redondo de tília"], ["Xíphos de bronze", "Espada de ferro"], ["Elmo calcídico", "Elmo de ferro"], ["Linotórax", "Cota de malha"], ["Grevas de bronze", "Perneiras de couro"], ["Quíton de campo", "Túnica de lã"], ["Pelte de vime e couro", "Escudo leve de vime"], ["Pílos de feltro", "Gorro de lã"], ["Sandálias de couro cru", "Botas de couro cru"], ["Flechas de ponta de bronze", "Flechas de ponta de ferro"], ["Tabuinhas de Cadmo", "Tábuas rúnicas de Hearthstone"], ["Relógio-escudo de Tyson", "Relógio-escudo de Blitzen"], ["Hotel Júpiter", "Hotel Valhala"]]).concat([['Long Island Sound','Boston'],['Acampamento','Hotel'],['acampamento','hotel'],['Meio-Sangue','Einherji'],['meio-sangue','einherji'],['meio-sangues','einherjar'],['Chalé de Apolo','Andar 19'],['chalé de Apolo','andar 19'],['Chalé','Quarto'],['chalé','quarto'],['Chalés','Quartos'],['chalés','quartos'],['Quíron','Helgi']]);
 if(EG_ON&&window.EG_TERMOS)TV_TERMOS=window.EG_TERMOS.slice();
@@ -12268,10 +12349,11 @@ function argoMastros(){var g=document.querySelector('#modo-op .op-g');if(!g)retu
  Array.prototype.forEach.call(g.querySelectorAll(':scope > .op-templo'),function(n,i){if(i>3)return;var r=n.getBoundingClientRect();g.style.setProperty('--m'+(i+1),(r.left-R.left+r.width/2-12).toFixed(1)+'px');});}
 
 /* Rota da travessia no mar (tema grego): Clepsidra à esquerda, seis turnos em ondas, Vigia de Linceu à direita */
-function argoMarGR(){var hj=hoje(),tb=S.tb||{},a=opMin(),ini=360,fim=1440,p=Math.max(0,Math.min(100,(a-ini)/(fim-ini)*100));
+function argoMarGR(){var hj=hoje(),tb=S.tb||{},B=tbkDoDia(hj),a=opMin(),ini=360,fim=1440,p=Math.max(0,Math.min(100,(a-ini)/(fim-ini)*100));
  var hm=String(Math.floor(a/60)%24).padStart(2,'0')+':'+String(a%60).padStart(2,'0');
- var li=TD_H.map(function(H){var m0=+H*60,m1=m0+180,st=a>=m1?' passou':(a>=m0?' agora':''),tx=(tb[hj+'|'+H]||'').trim()||'livre';
-  return '<div class="rg-li'+st+'" title="'+esc(H+'–'+(+H+3)+'h · '+tdFaixaNome(H)+' · '+tx)+'"><small>'+H+'h · '+esc(tdFaixaNome(H))+(st===' agora'?' · agora':'')+'</small><span>'+esc(tx)+'</span>'+(st===' agora'?'<i>'+(document.body.classList.contains('eg')?'a barca está aqui':document.body.classList.contains('tv')?'o drakkar está aqui':'a Argo está aqui')+' · '+hm+'</i>':'')+'</div>';}).join('');
+ var li=TD_H.map(function(H){var m0=+H*60,m1=m0+180,st=a>=m1?' passou':(a>=m0?' agora':''),planned=B.filter(function(b){return b.i<m1&&b.f>m0;}).map(function(b){return b.t||'Bloco';});
+  var tx=planned.join(' · ')||(tb[hj+'|'+H]||'').trim()||'livre';
+  return '<div class="rg-li'+st+'" title="'+esc(H+'–'+(+H+3)+'h · '+tdFaixaNome(H)+' · '+tx)+'"><small>'+H+'–'+(+H+3)+'h · '+esc(tdFaixaNome(H))+(st===' agora'?' · agora':'')+'</small><span>'+esc(tx)+'</span>'+(st===' agora'?'<i>'+(document.body.classList.contains('eg')?'a barca está aqui':document.body.classList.contains('tv')?'o drakkar está aqui':'a Argo está aqui')+' · '+hm+'</i>':'')+'</div>';}).join('');
  var px=null;try{px=clepProx();}catch(e){}
  var q=px?Math.max(0,px.m-a):0,em=px?(q>=60?Math.floor(q/60)+'h'+String(q%60).padStart(2,'0'):q+' min'):'';
  return '<div class="rg-box"><span class="rg-med"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 19c3-1 4-4 6-7s4-5 8-6"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="6" r="1.6"/></svg></span><span><b>Rota da travessia</b><small>'+Math.round(p)+'% do dia · resta '+Math.round(100-p)+'%</small></span></div>'+
@@ -12503,7 +12585,7 @@ function mtEnc(){var rd=document.getElementById('rod-apps');if(!rd)return;var e=
 (function(){var p0=antPinta;antPinta=function(){var r=p0.apply(this,arguments);try{mtEnc();}catch(e){}return r;};})();
 setTimeout(function(){try{mtEnc();}catch(e){}},1200);
 /* ======================= Panteão · equivalências entre os três temas ======================= */
-var PANTEAO=[["Personagens próprios do app", [["Você (banner)", "Chase Maverick Duke · o Hékatos", "Chase Maverick Duke · Sanngetall, filho de Odin", "Chase Maverick Duke · mago do caminho de Thoth", "nível, XP e ficha"], ["Guardião", "Sully Brookhaven · sátiro protetor, Aquário", "Brynn Halvorsen · valquíria recrutadora, Sagitário", "Toby Nefer · babuíno escriba, Libra", "ritos e designações"], ["Mensageiro", "Polly McCaw · corvo de Apolo (Cass fica no ninho)", "Hugin · corvo de Odin (Munin fica com Odin)", "Benh · Bennu de Aten (chega em brasa nas más notícias)", "avisos, entregas e más notícias"]]], ["Patronos e guias", [["Patrono", "Apolo", "Odin", "Thoth", "pai divino · arsenal e campo de tiro"], ["Diretor", "Quíron", "Helgi", "Amós", "Casa Grande"], ["Conselho", "Conselheiro-Chefe", "Thane-Chefe", "Sacerdote-Leitor Chefe", "designações do gabinete"], ["Oráculo", "Oráculo", "Nornas", "Livro de Thoth", "missões"], ["Ronda da noite", "Harpias", "Valquírias", "Shabtis", "recolher"]]], ["Painéis e objetos", [["Laptop / Bússola", "Dédalo", "Blitzen", "Ptah", "painel de estudos"], ["Retomar", "Fio de Ariadne", "Novelo de Frigg", "Nó de Ísis", "de onde você parou"], ["Captura", "Píthos de Pandora", "Poço de Mímir", "Vaso canópico", "caixa de entrada"], ["Anotações", "Tabuinhas de Cadmo", "Tábuas rúnicas de Hearthstone", "Papiros de Thoth", "notas"], ["Hábitos", "Tear de Penélope", "Tear de Frigg", "Tear de Neith", "rastreados"], ["Disco de foco", "Escudo de Aquiles", "Escudo de Odin", "Olho de Hórus", "foco"], ["Integrações", "Hermes Express · George e Martha", "Correio dos Corvos · Hugin e Munin", "Correio de Thoth · najas de Uadjet", "apps ligados"], ["Notícias", "Hefesto TV", "Rádio Bifröst", "Rádio de Ptah", "leituras"], ["Clima", "Céu de Zeus", "Céu de Thor", "Céu de Nut", "tempo"], ["Relógio-escudo", "Tyson", "Blitzen", "Bes (amuleto)", "arsenal"], ["Moeda", "Dracmas", "Marcos de ouro", "Debens de ouro", "loja e prêmios"], ["Bolsa", "Bolsa de Dracmas", "Tesouro de Andvari", "Tesouro do Faraó", "finanças"], ["Calçado", "Tênis alados", "Botas de Víðarr", "Sandálias de Hórus", "trajeto"]]], ["Lugares e rotina", [["Casa", "Acampamento Meio-Sangue", "Hotel Valhala", "Casa do Brooklyn", "o app"], ["Seu lugar", "Chalé 7", "Andar 19", "Nomo 21", "quarto / aposento"], ["Sede", "Casa Grande", "Saguão", "Grande Salão", ""], ["Refeições", "Pavilhão / Refeitório", "Salão do Banquete", "Terraço", ""], ["Fim do dia", "Fogueira", "Banquete", "Braseiro", "fechar o dia"], ["Toque", "Concha", "Gjallarhorn", "Sistro", "avisos de hora"], ["Amanhecer", "Alvorada", "Despertar", "Nascer de Rá", "06h"], ["Ampulheta", "Clepsidra", "Ampulheta de Sól", "Relógio de água de Karnak", "o dia escoando"], ["Oficina", "Bunker 9", "Forja de Nidavellir", "Oficina de Ptah", "projetos"], ["Desafio do dia", "Captura da bandeira", "Combate do dia", "Duelo do dia", "vitórias"], ["Navio (operacional)", "Argo", "Drakkar", "Barca de Rá", "modo operacional"]]], ["Monstros e provas", [["Fim de expediente", "Procusto", "Procusto", "Procusto", "diálogo das 19h"], ["Enigmas", "Esfinge", "Fenrir", "Esfinge", "estudos"], ["Metas longas", "Trabalhos de Hércules", "Façanhas de Thor", "Provas de Hórus", ""], ["1ª prova", "Hidra de Lerna", "Jörmungandr", "Apófis", ""], ["2ª prova", "Leão de Nemeia", "Lobo Fenrir", "Leoa Sekhmet", ""], ["3ª prova", "Javali de Erimanto", "Javali Sæhrímnir", "Crocodilo de Sobek", ""], ["4ª prova", "Corça de Cerineia", "Cervo Eikthyrnir", "Íbis de Thoth", ""], ["5ª prova", "Aves do Estínfalo", "Águias de Hræsvelgr", "Demônios-pássaro do Duat", ""], ["6ª prova", "Estábulos de Áugias", "Salões de Útgarda", "Salões do Duat", ""]]], ["Arsenal", [["Arma", "Xíphos de bronze", "Espada de ferro", "Khopesh de bronze", ""], ["Escudo", "Aspís de madeira e bronze", "Escudo redondo de tília", "Escudo de couro de hipopótamo", ""], ["Elmo", "Elmo calcídico", "Elmo de ferro", "Coroa azul (khepresh)", ""], ["Couraça", "Linotórax", "Cota de malha", "Couraça de linho", ""], ["Instrumento", "Lira de casco de tartaruga", "Harpa de Bragi", "Harpa do templo", ""]]]];
+var PANTEAO=[["Personagens próprios do app", [["Você (banner)", "Chase Maverick Duke · o Hékatos", "Chase Maverick Duke · Sanngetall, filho de Odin", "Chase Maverick Duke · mago do caminho de Thoth", "nível, XP e ficha"], ["Guardião", "Sully Brookhaven · sátiro protetor, Aquário", "Brynn Halvorsen · valquíria recrutadora, Sagitário", "Toby Nefer · babuíno escriba, Libra", "ritos e designações"], ["Mensageiro", "Polly McCaw · corvo de Apolo (Cass fica no ninho)", "Hugin · corvo de Odin (Munin fica com Odin)", "Benh · Bennu de Aten (chega em brasa nas más notícias)", "avisos, entregas e más notícias"]]], ["Patronos e guias", [["Patrono", "Apolo", "Odin", "Thoth", "pai divino · arsenal e campo de tiro"], ["Diretor", "Quíron", "Helgi", "Amós", "Casa Grande"], ["Conselho", "Conselheiro-Chefe", "Thane-Chefe", "Sacerdote-Leitor Chefe", "designações do gabinete"], ["Oráculo", "Oráculo", "Nornas", "Livro de Thoth", "missões"], ["Ronda da noite", "Harpias", "Valquírias", "Shabtis", "recolher"]]], ["Painéis e objetos", [["Laptop / Bússola", "Dédalo", "Blitzen", "Ptah", "painel de estudos"], ["Retomar", "Fio de Ariadne", "Novelo de Frigg", "Nó de Ísis", "de onde você parou"], ["Captura", "Píthos de Pandora", "Poço de Mímir", "Vaso canópico", "caixa de entrada"], ["Anotações", "Tabuinhas de Cadmo", "Tábuas rúnicas de Hearthstone", "Papiros de Thoth", "notas"], ["Hábitos", "Tear de Penélope", "Tear de Frigg", "Tear de Neith", "rastreados"], ["Disco de foco", "Escudo de Aquiles", "Escudo de Odin", "Olho de Hórus", "foco"], ["Integrações", "Hermes Express · George e Martha", "Correio dos Corvos · Hugin e Munin", "Correio de Thoth · najas de Uadjet", "apps ligados"], ["Notícias", "Hefesto TV", "Rádio Bifröst", "Rádio de Ptah", "leituras"], ["Clima", "Céu de Zeus", "Céu de Thor", "Céu de Nut", "tempo"], ["Relógio-escudo", "Tyson", "Blitzen", "Bes (amuleto)", "arsenal"], ["Moeda", "Dracmas", "Marcos de ouro", "Debens de ouro", "loja e prêmios"], ["Bolsa", "Bolsa de Dracmas", "Tesouro de Andvari", "Tesouro do Faraó", "finanças"], ["Calçado", "Tênis alados", "Botas de Víðarr", "Sandálias de Hórus", "trajeto"]]], ["Lugares e rotina", [["Casa", "Acampamento Meio-Sangue", "Hotel Valhala", "Casa do Brooklyn", "o app"], ["Seu lugar", "Chalé 7", "Andar 19", "Nomo 21", "quarto / aposento"], ["Sede", "Casa Grande", "Saguão", "Grande Salão", ""], ["Refeições", "Pavilhão / Refeitório", "Salão do Banquete", "Terraço", ""], ["Fim do dia", "Fogueira", "Fogueira", "Braseiro", "fechar o dia"], ["Toque", "Concha", "Gjallarhorn", "Sistro", "avisos de hora"], ["Amanhecer", "Alvorada", "Despertar", "Nascer de Rá", "06h"], ["Ampulheta", "Clepsidra", "Ampulheta de Sól", "Relógio de água de Karnak", "o dia escoando"], ["Oficina", "Bunker 9", "Forja de Nidavellir", "Oficina de Ptah", "projetos"], ["Desafio do dia", "Captura da bandeira", "Combate do dia", "Duelo do dia", "vitórias"], ["Navio (operacional)", "Argo", "Drakkar", "Barca de Rá", "modo operacional"]]], ["Monstros e provas", [["Fim de expediente", "Procusto", "Procusto", "Procusto", "diálogo das 19h"], ["Enigmas", "Esfinge", "Fenrir", "Esfinge", "estudos"], ["Metas longas", "Trabalhos de Hércules", "Façanhas de Thor", "Provas de Hórus", ""], ["1ª prova", "Hidra de Lerna", "Jörmungandr", "Apófis", ""], ["2ª prova", "Leão de Nemeia", "Lobo Fenrir", "Leoa Sekhmet", ""], ["3ª prova", "Javali de Erimanto", "Javali Sæhrímnir", "Crocodilo de Sobek", ""], ["4ª prova", "Corça de Cerineia", "Cervo Eikthyrnir", "Íbis de Thoth", ""], ["5ª prova", "Aves do Estínfalo", "Águias de Hræsvelgr", "Demônios-pássaro do Duat", ""], ["6ª prova", "Estábulos de Áugias", "Salões de Útgarda", "Salões do Duat", ""]]], ["Arsenal", [["Arma", "Xíphos de bronze", "Espada de ferro", "Khopesh de bronze", ""], ["Escudo", "Aspís de madeira e bronze", "Escudo redondo de tília", "Escudo de couro de hipopótamo", ""], ["Elmo", "Elmo calcídico", "Elmo de ferro", "Coroa azul (khepresh)", ""], ["Couraça", "Linotórax", "Cota de malha", "Couraça de linho", ""], ["Instrumento", "Lira de casco de tartaruga", "Harpa de Bragi", "Harpa do templo", ""]]]];
 function panteaoAbre(){var at=TV_ON?2:(typeof EG_ON!=='undefined'&&EG_ON)?3:1,ex=function(x){return String(x).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});};
  var h='<div class="pt-box" role="dialog" aria-label="Panteão · equivalências entre temas"><button type="button" class="pt-x" aria-label="fechar">×</button>'+
   '<span class="pt-k">panteão · o mesmo app em três mitologias</span><h2>Equivalências entre temas</h2>'+
@@ -13405,7 +13487,7 @@ function hojePinta(){var bl=document.getElementById('tp-friso-bloco'),fz=documen
 function hojeRepinta(){try{grava();}catch(e){}try{tpFriso();}catch(e){}try{diaPinta();}catch(e){}try{var p=document.getElementById('tp-painel');if(p){p._h='';p4Painel();}}catch(e){}try{var b=document.getElementById('rt-box');if(b)b.innerHTML=rtHTML();}catch(e){}hojePinta();}
 document.addEventListener('click',function(e){var fz=e.target.closest&&e.target.closest('#tp-friso-bloco > #tp-friso');
  if(fz){if(e.target.closest('.tf-leg b'))return;e.preventDefault();e.stopPropagation();HOJE_ABERTO=!HOJE_ABERTO;try{localStorage.setItem('astro_hoje_pan',HOJE_ABERTO?'1':'0');}catch(z){}hojePinta();return;}
- var b=e.target.closest&&e.target.closest('#tp-friso-bloco .hj-grade .hj-ck');if(!b)return;e.preventDefault();e.stopPropagation();var d=b.dataset,R=rtD(),hj=hoje(),Q=mmD();
+ var b=e.target.closest&&e.target.closest('#tp-friso-bloco .hj-grade .hj-ck,#ci-hoje .hj-ck');if(!b)return;e.preventDefault();e.stopPropagation();var d=b.dataset,R=rtD(),hj=hoje(),Q=mmD();
  if(d.hjt!=null){var t=R.toques[+d.hjt];if(t)t.on=!t.on;}
  else if(d.hjadd!=null){var ex=R.toques.filter(function(t){return t.h===d.hjadd&&t.n===d.hjn;})[0];if(ex)ex.on=!ex.on;else R.toques.push({h:d.hjadd,n:d.hjn,on:true});}
  else if(d.hjtop!=null){var x=plDia(hj).top[+d.hjtop];if(x)x.ok=!x.ok;}
@@ -13461,7 +13543,7 @@ pdPilula=function(){var n=document.getElementById('tt-indice');var p=document.qu
  var q=function(sel){return (p&&p.querySelector(sel))||(n&&n.querySelector(sel));};
  var fin=q('[data-tt="fin"]'),b9=q('[data-ic="b9"]'),lap=q('[data-ic="laptop"]'),enf=q('[data-ic="enf"]');if(!fin&&!b9&&!enf)return;
  if(!p){if(!n)return;p=document.createElement('div');p.className='pd-pilula';p.setAttribute('role','group');p.setAttribute('aria-label','Painéis');n.insertBefore(p,fin||b9||enf);}
- var tt={fin:'Bolsa de Dracmas · finanças',b9:'Bunker 9 · projetos',enf:'Enfermaria · saúde'};
+ var tt={fin:'Bolsa de Dracmas · finanças',b9:'Bunker 9 · projetos',enf:'Saúde'};
  [[fin,'fin'],[b9,'b9'],[enf,'enf']].forEach(function(x){if(x[0]){x[0].title=tt[x[1]];x[0].setAttribute('aria-label',tt[x[1]]);}});
  var eus=EU_BTS.map(function(e){var b=p.querySelector('[data-eusolo="'+e[0]+'"]');if(!b){b=document.createElement('button');b.type='button';b.className='tt-ic eu-bt';b.dataset.eusolo=e[0];b.innerHTML=e[2];}b.title=e[1];b.setAttribute('aria-label',e[1]);return b;});
  var tel=p.querySelector('.bn-telas');
@@ -14018,7 +14100,7 @@ rodRearruma=function(){var orb=document.getElementById('orbp'),v=document.queryS
  var vel=document.querySelector('#hero-box > .bn-rod > .br-orb');if(vel&&!vel.querySelector('#orbp'))vel.remove();
  rodPanPoe();};
 var ROD_PAN='';
-function rodPanPoe(){var rod=document.querySelector('#hero-box > .bn-rod');if(!rod)return;var p=document.getElementById('rod-pan');
+function rodPanPoe(){var plano=document.querySelector('body.ci-open[data-ci-tab=plano] #ci-periodos'),noPlano=plano&&(ROD_PAN==='sem'||ROD_PAN==='mes');var rod=noPlano?plano:document.querySelector('#hero-box > .bn-rod');if(!rod)return;var p=document.getElementById('rod-pan');
  if(!p){p=document.createElement('section');p.id='rod-pan';p.className='rod-pan';p.hidden=true;p.setAttribute('data-notr','');
   p.innerHTML='<header><span class="rp-k"></span><b class="rp-t"></b><button type="button" class="rp-x" data-rpx aria-label="fechar">×</button></header><div class="rp-c rp-sem"></div><div class="rp-c rp-mes"></div><div class="rp-c rp-reg"><div class="rp-col rp-hoje"><h5>registros de hoje</h5></div><div class="rp-col rp-cron"><h5>crônicas do chalé · uma entrada por ciclo</h5></div></div>';
   p.addEventListener('input',function(e){var k=e.target.dataset&&e.target.dataset.rprev;if(!k)return;var W=wsD(),key=revSemana().k;W.rev=W.rev||{};W.rev[key]=W.rev[key]||{};W.rev[key][k]=e.target.value;clearTimeout(rodPanPoe.t);rodPanPoe.t=setTimeout(function(){try{grava();}catch(z){}},500);});
@@ -14027,6 +14109,7 @@ function rodPanPoe(){var rod=document.querySelector('#hero-box > .bn-rod');if(!r
    var W=wsD(),mm=wsSemanas().mes;W.mes[mm]=W.mes[mm]||{};W.mes[mm][k]=val;try{grava();}catch(z){}});
   p.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT')e.target.blur();});}
  if(p.parentNode!==rod)rod.appendChild(p);
+ if(noPlano)return;
  var rl=document.getElementById('rd-l'),hj=p.querySelector('.rp-hoje');if(rl&&rl.parentNode!==hj)hj.appendChild(rl);
  var dj=document.getElementById('qa-d-dj'),cr=p.querySelector('.rp-cron');if(dj){dj.classList.remove('dj-sem');if(dj.parentNode!==cr)cr.appendChild(dj);if(!dj.open)dj.open=true;}
  var n=rl?rl.querySelectorAll(':scope > *:not(.rdvz):not(.empty)').length:0,vb=rod.querySelector('.br-ver'),vt=n?'registros ('+n+')':'registros';if(vb&&vb.textContent!==vt)vb.textContent=vt;
@@ -14043,10 +14126,10 @@ function rodPanConteudo(k){var p=document.getElementById('rod-pan');if(!p)return
 function rodPanAbre(k){var p=document.getElementById('rod-pan');if(!p){rodPanPoe();p=document.getElementById('rod-pan');}if(!p)return;
  if(k==null||(!p.hidden&&ROD_PAN===k)){p.hidden=true;ROD_PAN='';rodPanPoe();return;}
  ROD_PAN=k;p.dataset.modo=k;p.hidden=false;rodPanConteudo(k);rodPanPoe();var i=k!=='reg'&&p.querySelector('.rp-'+k+' input');if(i)setTimeout(function(){try{i.focus({preventScroll:true});}catch(z){}},60);}
-window.addEventListener('click',function(e){if(!e.target.closest)return;var g=e.target.closest('#hero-box .bn-rod [data-brg],#hero-box .bn-rod [data-brver]');
+window.addEventListener('click',function(e){if(!e.target.closest)return;var g=e.target.closest('#hero-box .bn-rod [data-brg],#hero-box .bn-rod [data-brver],#ci-periodos [data-brg]');
  if(g){e.preventDefault();e.stopPropagation();rodPanAbre(g.dataset.brg||'reg');return;}
  if(e.target.closest('#rod-pan [data-rpx]')){e.preventDefault();e.stopPropagation();rodPanAbre(null);return;}
- var p=document.getElementById('rod-pan');if(p&&!p.hidden&&!e.target.closest('#rod-pan')&&!e.target.closest('#hero-box .bn-rod'))rodPanAbre(null);},true);
+ var p=document.getElementById('rod-pan');if(p&&!p.hidden&&!e.target.closest('#rod-pan')&&!e.target.closest('#hero-box .bn-rod,#ci-periodos'))rodPanAbre(null);},true);
 document.addEventListener('keydown',function(e){var p=document.getElementById('rod-pan');if(e.key==='Escape'&&p&&!p.hidden)rodPanAbre(null);});
 (function(){var b0=bnRod;bnRod=function(){var r=b0.apply(this,arguments);try{rodPanPoe();}catch(e){}return r;};var q0=qaOrganiza;qaOrganiza=function(){var r=q0.apply(this,arguments);try{rodPanPoe();}catch(e){}return r;};})();
 setTimeout(function(){try{rodRearruma();}catch(e){}},1700);
@@ -14154,13 +14237,13 @@ var EV_IC={
  pena:'<svg viewBox="0 0 40 40"><path d="M28 4C16 8 12 20 12 34"/><path d="M28 4c-2 10-8 16-16 20M22 8l-7 3M25 14l-9 4"/></svg>'};
 var EV_CFG=TV_ON?{cod:'VLH 1912',tag:['correspondência particular','corvos de Odin'],selos:[['ansuz','runa'],['valknut','']],carimbo:'CORVOS DE ODIN · BOSTON',
   dest:[['DEST.','Chase Maverick Duke'],['END.','Andar 19 · Hotel Valhala'],['REM.','Helgi · gerência do hotel']],
-  capa:['saga do einherji','Diário de Bordo'],emb:'valknut'}
+  capa:['diário de bordo','Diário do Einherji'],emb:'valknut'}
  :EG_ON?{cod:'BRK 2112',tag:['correspondência particular','correio de Thoth'],selos:[['ankh','selo'],['pena','']],carimbo:'CORREIO DE THOTH · BROOKLYN',
   dest:[['DEST.','Chase Maverick Duke'],['END.','Nomo 21 · Casa do Brooklyn'],['REM.','Amós Kane · Casa do Brooklyn']],
-  capa:['papiro do iniciado','Diário de Papiro'],emb:'ankh'}
+  capa:['diário de bordo','Diário do Iniciado'],emb:'ankh'}
  :{cod:'CMS 0712',tag:['correspondência particular','correio de Íris'],selos:[['sol','selo'],['arco','']],carimbo:'CORREIO DE ÍRIS · LONG ISLAND',
   dest:[['DEST.','Chase Maverick Duke'],['END.','Chalé 7 · Acampamento Meio-Sangue'],['REM.','Quíron · Casa Grande']],
-  capa:['diário do semideus','Caderno de Campo'],emb:'sol'};
+  capa:['diário de bordo','Diário do Semideus'],emb:'sol'};
 function evCarimbo(t){return '<svg viewBox="0 0 132 74" aria-hidden="true"><defs><path id="evArc" d="M14 37a23 23 0 1 1 46 0a23 23 0 1 1 -46 0"/></defs>'+
  '<circle cx="37" cy="37" r="31" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/><circle cx="37" cy="37" r="19" fill="none" stroke="currentColor" stroke-width="1.4"/>'+
  '<text font-family="Courier New,monospace" font-size="6.6" font-weight="700" letter-spacing="1" fill="currentColor"><textPath href="#evArc">'+t+'</textPath></text>'+
@@ -15374,22 +15457,26 @@ function postoClique(d){var s=String(d.sel||''),m=s.match(/^\[(data-[a-z0-9-]+)/
  var b=document.querySelector('#modo-op '+s)||document.querySelector('#rod-reg '+s);if(!b)return false;
  if(d.inp){if(!POSTO_SEL.test(String(d.inp)))return false;var i=document.querySelector('#modo-op '+d.inp);if(!i)return false;i.value=String(d.val||'').slice(0,300);i.dispatchEvent(new Event('input',{bubbles:true}));}
  b.click();setTimeout(function(){try{postoGrava(true);}catch(e){}},900);return true;}
-/* ======================= Central: as três telas do templo, o Manual e os seis painéis como abas =======================
-   Mural · Programação · Rastreio · Manual · Concurso · Instruções · Leitura · Enfermaria · Finanças · Projetos.
+/* ======================= Central: Manual e os seis painéis do Templo (abas laterais no 43) =======================
+   Manual · Concurso · Instruções · Leitura · Enfermaria · Finanças · Projetos.
    Cada aba tem nome base (igual em todos os temas) e, embaixo, o nome do tema quando houver.
    Os painéis continuam sendo os mesmos (mesmo código e mesmos campos). A moldura de todas as abas é o próprio
    templo do tema, e a barra fica na cornija do frontão: os dois são do 43 (ctMoldura). pdAbre/pdFecha (09) e
    euSoloAbre (33) chamam ctPinta, que marca o painel lateral como folha da central. */
-var CT_ABAS=[['mural','Mural',''],['prog','Programação',''],['rast','Rastreio',''],['manual','Manual',''],['conc','Concurso',''],['inst','Instruções',''],['ler','Leitura','Eumátheia'],['enf','Enfermaria',''],
+var CT_ABAS=[['manual','Manual',''],['conc','Concurso',''],['inst','Instruções',''],['ler','Leitura','Eumátheia'],['enf','Enfermaria',''],
  ['fin','Finanças',TV_ON?'Tesouro de Andvari':EG_ON?'Tesouro do Faraó':'Bolsa de Dracmas'],['b9','Projetos',TV_ON?'Forja de Nidavellir':EG_ON?'Oficina de Ptah':'Bunker 9']];
-var CT_PD=['conc','inst','ler','enf','fin','b9'],CT_TP=['mural','prog','rast'];
+var CT_PD=['conc','inst','ler','enf','fin','b9'],CT_TP=[],CT_NAVEGACAO=['mural','prog','rast'];
 function ctIcone(k){var eu=(typeof EU_BTS!=='undefined')?EU_BTS.filter(function(x){return x[0]===k;})[0]:null;if(eu)return eu[2];
  var p=k==='mural'?'<path d="M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/>':k==='prog'?'<rect x="3.5" y="5" width="17" height="15" rx="1.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 10v10M15 10v10"/>':k==='rast'?'<path d="M4 19V5M4 19h16"/><path d="M7 15l4-4 3 3 5-6"/>':k==='manual'?'<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8 12h8M8 15h8M8 18h5"/>':(typeof PD_ICON!=='undefined'&&PD_ICON[k])||'';
  return '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';}
 /* nome do tema embaixo (Mural e Programação pegam o nome das telas do templo, quando o tema troca) */
 function ctSub(a){var n=typeof ABAS_NOMES!=='undefined'?ABAS_NOMES:{};var t=a[0]==='mural'?n.vis:a[0]==='prog'?n.prog:a[2];return t&&t!==a[1]?t:'';}
-function ctAbasHTML(at){return CT_ABAS.map(function(a){var sb=ctSub(a);return '<button type="button" role="tab" data-ct="'+a[0]+'" aria-selected="'+(a[0]===at)+'">'+ctIcone(a[0])+
- '<span><b>'+esc(a[1])+'</b>'+(sb?'<small>'+esc(sb)+'</small>':'')+'</span></button>';}).join('');}
+var CT_NUM=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+function ctAbasHTML(at){return CT_ABAS.map(function(a,i){var sb=ctSub(a),on=a[0]===at;return '<button type="button" role="tab" id="ct-tab-'+a[0]+'" data-ct="'+a[0]+'" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'" title="'+esc(a[1]+(sb?' · '+sb:''))+'">'+
+ '<i class="ct-n" aria-hidden="true">'+CT_NUM[i]+'</i>'+ctIcone(a[0])+'<span><b>'+esc(a[1])+'</b>'+(sb?'<small>'+esc(sb)+'</small>':'')+'</span></button>';}).join('');}
+/* atalhos para o que mora no rodapé (Plano de Navegação, Programação, Rastreio): abrem a Clepsidra e fecham o templo (55) */
+var CT_DIA=[['mural','Plano de Navegação'],['prog','Programação'],['rast','Rastreio']];
+function ctDiaHTML(){return CT_DIA.map(function(a){return '<button type="button" data-ct="'+a[0]+'" title="'+esc(a[1])+' · abre no rodapé">'+ctIcone(a[0])+'<span><b>'+esc(a[1])+'</b></span></button>';}).join('');}
 /* aba ativa do painel lateral: os três de estudo moram no Laptop */
 function ctAtiva(){var pd=document.getElementById('painel-dir');if(!pd||!pd.classList.contains('on'))return null;
  var b=pd.querySelector('.pd-nb[aria-selected="true"]')||pd.querySelector('[data-pd][aria-selected="true"]'),k=b&&b.getAttribute('data-pd');
@@ -15399,7 +15486,6 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  if(b.getAttribute('aria-selected')==='true')return;ctVai(b.getAttribute('data-ct'));},true);
 /* abre uma aba da central (clique na barra ou endereço #central=chave) */
 function ctVai(k){var pd=document.getElementById('painel-dir');
- if(CT_TP.indexOf(k)>=0){try{pdFecha();}catch(z){}try{var cx0=document.getElementById('cx');if(cx0&&cx0.classList.contains('on'))cxFecha();}catch(z){}ctTemploAbre(k);return;}
  ctTemploFecha();
  if(k==='manual'){try{pdFecha();}catch(z){}mfAbre();try{ctMoldura();}catch(z){}return;}
  try{var cx=document.getElementById('cx');if(cx&&cx.classList.contains('on'))cxFecha();}catch(z){}
@@ -15407,78 +15493,116 @@ function ctVai(k){var pd=document.getElementById('painel-dir');
  if(k==='conc'||k==='inst'||k==='ler')euSoloAbre(k);else pdAbre(k);try{ctMoldura();}catch(z){}}
 /* aba própria do navegador: cada painel (menos Mural e Programação, que são o templo) tem endereço #central=chave.
    O ↗ da barra (43) abre esse endereço numa aba com nome fixo, então clicar de novo volta para a mesma aba. */
-var CT_FORA=['mural','prog'];
+var CT_FORA=[];
 function ctLink(k){return location.pathname+location.search+'#central='+k;}
-function ctHash(){var m=location.hash.match(/^#central=([a-z0-9]+)/);if(!m)return;var k=m[1];if(!CT_ABAS.some(function(a){return a[0]===k;}))return;
+function ctHash(){var m=location.hash.match(/^#central=([a-z0-9]+)/);if(!m)return;var k=m[1];if(!CT_ABAS.some(function(a){return a[0]===k;})&&CT_NAVEGACAO.indexOf(k)<0)return;
  var n=0;(function vai(){if(document.getElementById('hero-box')&&document.body.classList.contains('op-on')||++n>30){try{ctVai(k);}catch(e){}return;}setTimeout(vai,400);})();}
 window.addEventListener('hashchange',ctHash);setTimeout(ctHash,900);
-/* Templo: Mural, Programação e Rastreio abrem por cima do operacional (body.ct-templo; no Rastreio, também body.ct-rast).
-   Mural e Programação são as duas telas do templo (bnTelaSet, no 31); o Rastreio sai de baixo do templo e entra no miolo. */
-function ctTemploAbre(k){k=k||(BN_TELA==='prog'?'prog':'mural');var B=document.body;B.classList.toggle('ct-rast',k==='rast');
- if((BN_TELA==='prog')!==(k==='prog'))bnTelaSet(k==='prog'?'prog':'visao');
- B.classList.add('ct-templo');try{ctMoldura();}catch(e){}}
+/* O Templo completo abre no Manual. O rodapé recebe as antigas rotas de navegação. */
+function ctTemploAbre(){ctVai('manual');}
 function ctTemploFecha(){document.body.classList.remove('ct-templo','ct-rast');try{ctMoldura();}catch(e){}}
 /* fechar a central inteira (fundo escuro, ✕ e Esc): Templo, Manual e painel */
 function ctFecha(){ctTemploFecha();try{var cx=document.getElementById('cx');if(cx&&cx.classList.contains('on')&&cx.classList.contains('mf'))cxFecha();}catch(e){}
  try{var pd=document.getElementById('painel-dir');if(pd&&pd.classList.contains('central'))pdFecha();}catch(e){}try{ctMoldura();}catch(e){}}
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.body.classList.contains('ct-on')&&!document.querySelector('dialog[open]'))ctFecha();});
+/* Esc fecha só o templo: o aviso roda antes dos outros (captura na janela) e para aí, para o painel lateral (09) e a
+   Clepsidra (55) não fecharem junto. Um <dialog> aberto por cima tem prioridade e fecha sozinho. */
+window.addEventListener('keydown',function(e){if(e.key!=='Escape'||!document.body.classList.contains('ct-on')||document.querySelector('dialog[open]'))return;
+ e.preventDefault();e.stopImmediatePropagation();ctFecha();},true);
+/* foco do diálogo: entra na aba ativa ao abrir, fica preso entre o sumário e a folha, volta para quem abriu ao fechar.
+   Setas ↑/↓ (e Home/End) andam pelas abas do sumário. */
+var CT_FOCO={on:false,de:null};
+function ctCaixas(){var c=[document.getElementById('ct-barra')],pd=document.getElementById('painel-dir'),cx=document.getElementById('cx');
+ if(pd&&pd.classList.contains('on')&&pd.classList.contains('central'))c.push(pd.querySelector('.pd-corpo'));
+ if(cx&&cx.classList.contains('on')&&cx.classList.contains('mf'))c.push(cx.querySelector('.mf-bx')||cx);return c.filter(Boolean);}
+function ctFocaveis(){var q='a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])',L=[];
+ ctCaixas().forEach(function(c){Array.prototype.forEach.call(c.querySelectorAll(q),function(el){if(el.offsetParent!==null||getComputedStyle(el).position==='fixed')L.push(el);});});return L;}
+function ctFoco(on){if(on===CT_FOCO.on)return;CT_FOCO.on=on;
+ if(on){var a=document.activeElement;CT_FOCO.de=a&&a!==document.body&&!(a.closest&&a.closest('#ct-barra'))?a:null;
+  setTimeout(function(){var b=document.querySelector('#ct-barra .ct-abas [aria-selected="true"]');if(b&&!ctCaixas().some(function(c){return c.contains(document.activeElement);}))b.focus({preventScroll:true});},30);}
+ else{var d=CT_FOCO.de;CT_FOCO.de=null;if(d&&document.contains(d)&&d.offsetParent!==null)try{d.focus({preventScroll:true});}catch(e){}}}
+document.addEventListener('keydown',function(e){if(!document.body.classList.contains('ct-on')||document.querySelector('dialog[open]'))return;
+ var t=e.target,tab=t.closest&&t.closest('#ct-barra .ct-abas [role="tab"]');
+ if(tab&&/^(ArrowDown|ArrowUp|Home|End)$/.test(e.key)){var L=Array.prototype.slice.call(tab.parentNode.querySelectorAll('[role="tab"]')),i=L.indexOf(tab);
+  i=e.key==='Home'?0:e.key==='End'?L.length-1:(i+(e.key==='ArrowDown'?1:-1)+L.length)%L.length;e.preventDefault();L[i].focus();L[i].click();
+  setTimeout(function(){var n=document.querySelector('#ct-barra [data-ct="'+L[i].getAttribute('data-ct')+'"]');if(n)n.focus();},60);return;}
+ if(e.key!=='Tab')return;var F=ctFocaveis();if(!F.length)return;var p=F.indexOf(document.activeElement);
+ /* a ordem é a do diálogo (sumário, depois a folha), não a do documento: o sumário fica no fim do <body> */
+ e.preventDefault();F[p<0?0:(p+(e.shiftKey?-1:1)+F.length)%F.length].focus();});
 /* o botão "templo completo" do operacional abre o templo do mesmo jeito */
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#modo-op [data-opsair]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();ctTemploAbre();},true);
-/* ======================= Moldura da central: o próprio templo do tema =======================
-   A moldura de todas as abas da central é o templo de verdade (#hero-box): frontão, pilares e a faixa da base
-   com semana, mês e diário de bordo, todos funcionando. Nada é copiado.
-   body.ct-on     central aberta: fundo escuro (#ct-fundo) e a .wrap vira folha fixa e centralizada, com zoom
-                  para o templo caber inteiro na altura da tela.
-   body.ct-templo Mural, Programação ou Rastreio (o 42 marca qual). Só o #hero-box fica na .wrap; a grade da
-                  Programação (.wrap>.tb) entra no miolo pelo 31/32, e o Rastreio (.wrap>.rt com a base #rt-base) é
-                  posto no miolo daqui (--ct-rx/ry/rw/rh/rb, em medidas da .wrap).
-   body.ct-painel Manual ou um dos seis painéis: da .wrap fica só o #hero-box, e a folha da aba cobre o miolo
-                  entre os pilares, do frontão até a faixa da base (--ct-x/y/w/h, medidos aqui).
-   A barra de abas (#ct-barra) fica no lugar da placa de navegação do frontão (que some na central),
-   com as cores da placa do tema (--placa-*, no 32). Camadas: fundo 328 · templo 329 · folha 331 · barra 333. */
-function ctAba(){var B=document.body;if(B.classList.contains('ct-templo'))return B.classList.contains('ct-rast')?'rast':BN_TELA==='prog'?'prog':'mural';
- var cx=document.getElementById('cx');if(cx&&cx.classList.contains('on')&&cx.classList.contains('mf'))return 'manual';
+/* ======================= Moldura da central: o templo do tema com abas laterais =======================
+   A moldura de todas as abas da central é o templo de verdade (#hero-box): frontão e pilares do tema. Nada é copiado.
+   body.ct-on     central aberta: fundo do tema (#ct-fundo) e a .wrap vira folha fixa ocupando a tela inteira
+                  (12 px de margem), com zoom só quando a tela é baixa.
+   body.ct-painel Manual ou um dos seis painéis: da .wrap fica só o #hero-box. O miolo entre os pilares
+                  (do pé do frontão ao pé dos pilares, que esticam até o fim da tela) é dividido em duas colunas:
+                  à esquerda o sumário com as abas verticais (#ct-barra .ct-lado, --ct-s*), à direita a folha da aba
+                  (--ct-x/y/w/h). No celular o sumário vira um trilho só de ícones.
+   #ct-barra é o diálogo (role=dialog): o sumário, o ↗ e o ✕. O foco entra na aba ativa ao abrir, fica preso entre
+   o sumário e a folha enquanto a central está aberta e volta para quem abriu ao fechar (42).
+   Não há relógio: ctMoldura roda quando algo muda (abrir/fechar painel, Manual, tamanho da tela ou do templo).
+   Camadas: fundo 328 · templo 329 · folha 331 · barra 333. */
+function ctAba(){var cx=document.getElementById('cx');if(cx&&cx.classList.contains('on')&&cx.classList.contains('mf'))return 'manual';
  try{var k=ctAtiva();return k&&CT_PD.indexOf(k)>=0?k:'';}catch(e){return '';}}
-var CT_PLACA=30;
 function ctPx(el,p,v){var t=Math.round(v*100)/100+'px';if(el.style.getPropertyValue(p)!==t)el.style.setProperty(p,t,'important');}
+function ctVar(el,p,v){var t=Math.round(v)+'px';if(el.style.getPropertyValue(p)!==t)el.style.setProperty(p,t);}
+function ctCel(){return innerWidth<=760;}
+/* sumário: título do templo do tema (o letreiro esquerdo do frontão) */
+function ctTitulo(hb){var t=hb&&hb.querySelector('.nf-txt-l');t=t&&t.textContent.trim();return t||'Templo';}
+function ctBarraMonta(){var br=document.getElementById('ct-barra');if(br)return br;
+ br=document.createElement('div');br.id='ct-barra';br.setAttribute('data-notr','');br.setAttribute('role','dialog');br.setAttribute('aria-modal','true');br.setAttribute('aria-labelledby','ct-tit');
+ br.innerHTML='<aside class="ct-lado"><header class="ct-cab"><small>Sumário</small><b id="ct-tit"></b></header>'+
+  '<nav class="ct-abas" role="tablist" aria-orientation="vertical" aria-label="Abas do templo"></nav>'+
+  '<div class="ct-rota"><small>No rodapé</small><nav class="ct-dia" aria-label="Navegação do dia"></nav></div>'+
+  '<footer class="ct-pe"><a class="ct-ab" target="_blank" rel="noopener" title="abrir este painel numa aba própria do navegador"><span aria-hidden="true">↗</span><em>aba própria</em></a><span class="ct-esc">Esc fecha</span></footer></aside>'+
+  '<button type="button" class="ct-tx" aria-label="fechar o templo">✕</button>';
+ document.body.appendChild(br);br.querySelector('.ct-tx').addEventListener('click',ctFecha);return br;}
+/* o pé dos pilares estica até o fim da tela: a altura do .bn-slot é calculada (só com a central aberta) */
+function ctSlotSolta(hb){var s=hb&&hb.querySelector('.bn-slot');if(s&&s._ct){s._ct=0;['height','min-height','max-height'].forEach(function(p){s.style.removeProperty(p);});['min-height','height'].forEach(function(p){hb.style.removeProperty(p);});}}
 function ctMoldura(){var at=ctAba(),B=document.body,on=!!at,w=document.querySelector('.wrap'),hb=document.getElementById('hero-box');
  if(!w||!hb)on=false;
- B.classList.toggle('ct-on',on);B.classList.toggle('ct-painel',on&&CT_TP.indexOf(at)<0);
+ B.classList.toggle('ct-on',on);B.classList.toggle('ct-painel',on);
  var fd=document.getElementById('ct-fundo'),br=document.getElementById('ct-barra');
- if(!on){if(fd)fd.hidden=true;if(br)br.hidden=true;if(w&&w._ctz){w._ctz=0;['zoom','left','top','width','height'].forEach(function(p){w.style.removeProperty(p);});}return;}
- if(!fd){fd=document.createElement('div');fd.id='ct-fundo';document.body.appendChild(fd);fd.addEventListener('click',ctFecha);}
- if(!br){br=document.createElement('div');br.id='ct-barra';br.setAttribute('data-notr','');br.innerHTML='<nav class="ct-abas" role="tablist"></nav><a class="ct-ab" target="_blank" rel="noopener" title="abrir este painel numa aba própria do navegador" aria-label="abrir numa aba própria">↗</a><button type="button" class="ct-tx" aria-label="fechar">✕</button>';document.body.appendChild(br);
-  br.querySelector('.ct-tx').addEventListener('click',ctFecha);}
- fd.hidden=false;br.hidden=false;
+ try{ctFoco(on);}catch(e){}
+ if(!on){if(fd)fd.hidden=true;if(br)br.hidden=true;ctSlotSolta(hb);if(w&&w._ctz){w._ctz=0;['zoom','left','top','width','height'].forEach(function(p){w.style.removeProperty(p);});}return;}
+ if(!fd){fd=document.createElement('div');fd.id='ct-fundo';fd.innerHTML='<i class="ct-f1"></i><i class="ct-f2"></i><i class="ct-f3"></i>';document.body.appendChild(fd);fd.addEventListener('click',ctFecha);}
+ br=ctBarraMonta();fd.hidden=false;br.hidden=false;
  var nav=br.querySelector('.ct-abas'),h=ctAbasHTML(at);if(nav._h!==h){nav.innerHTML=h;nav._h=h;}
- /* ↗: o painel aberto numa aba própria (42, ctLink); Mural e Programação ficam no templo */
- var ab=br.querySelector('.ct-ab');if(ab){var fora=CT_FORA.indexOf(at)>=0;ab.hidden=fora;if(!fora){var u=ctLink(at);if(ab.getAttribute('href')!==u){ab.setAttribute('href',u);ab.setAttribute('target','astro-'+at);}}}
- /* folha: mesma largura de sempre; zoom para o #hero-box inteiro caber na altura (as medidas da .wrap vão divididas pelo zoom) */
- var L=Math.max(16,innerWidth/2-620),W=innerWidth-2*L,H=innerHeight-28;if(innerWidth<=760){L=0;W=innerWidth;H=innerHeight;}
- var z=w.currentCSSZoom||1,hh=hb.getBoundingClientRect().height/z,k=Math.min(1,Math.max(.55,Math.floor(H/hh*100)/100));
+ var dia=br.querySelector('.ct-dia'),hd=ctDiaHTML();if(dia._h!==hd){dia.innerHTML=hd;dia._h=hd;}
+ var tt=br.querySelector('#ct-tit'),tx=ctTitulo(hb);if(tt.textContent!==tx)tt.textContent=tx;
+ /* ↗: o painel aberto numa aba própria (42, ctLink) */
+ var ab=br.querySelector('.ct-ab');if(ab){var u=ctLink(at);if(ab.getAttribute('href')!==u){ab.setAttribute('href',u);ab.setAttribute('target','astro-'+at);}}
+ /* folha: a tela inteira; zoom só quando a tela é baixa (o frontão não come o miolo) */
+ var cel=ctCel(),M=cel?0:12,L=M,W=innerWidth-2*M,H=innerHeight-2*M;
+ var k=cel?1:Math.min(1,Math.max(.62,Math.floor(innerHeight/960*100)/100));
  if(Math.abs(k-(w._ctz||0))>.004){w._ctz=k;w.style.setProperty('zoom',String(k),'important');}
- /* papel do templo só do frontão para baixo: em volta do telhado aparece o fundo escuro */
- var fr=(hb.querySelector('.neo-frontao')||hb).getBoundingClientRect(),wr=w.getBoundingClientRect(),ft=Math.round((fr.bottom-wr.top)/k+w.scrollTop-4)+'px';
- /* o papel termina no pé da faixa da base */
- var rdb=hb.querySelector('.bn-rod'),fb=rdb&&rdb.offsetParent?Math.round((rdb.getBoundingClientRect().bottom-wr.top)/k+w.scrollTop)+'px':'100000px';
- if(w.style.getPropertyValue('--ct-fb')!==fb)w.style.setProperty('--ct-fb',fb);
+ ctPx(w,'left',L/k);ctPx(w,'top',M/k);ctPx(w,'width',W/k);ctPx(w,'height',H/k);
+ var z=w.currentCSSZoom||k,wr=w.getBoundingClientRect(),fr=(hb.querySelector('.neo-frontao')||hb).getBoundingClientRect();
+ /* pilares até o pé da tela */
+ var sl=hb.querySelector('.bn-slot');
+ if(sl){var sr=sl.getBoundingClientRect(),alvo=(wr.top+H-sr.top)/z-(cel?0:4),atual=sr.height/z;
+  if(alvo>120&&Math.abs(alvo-atual)>1){sl._ct=1;sl.style.setProperty('height',Math.round(alvo)+'px','important');sl.style.setProperty('min-height','0','important');sl.style.setProperty('max-height','none','important');
+   hb.style.setProperty('min-height','0','important');hb.style.setProperty('height','auto','important');}}
+ /* papel do templo só do frontão para baixo: em volta do telhado aparece o fundo do tema */
+ var ft=Math.round((fr.bottom-wr.top)/z+w.scrollTop-4)+'px';
  if(w.style.getPropertyValue('--ct-ft')!==ft)w.style.setProperty('--ct-ft',ft);
  if(!w._ctp){var bg=getComputedStyle(document.body).backgroundColor;w._ctp=(!bg||/rgba\(0, 0, 0, 0\)/.test(bg))?'#f4ead2':bg;w.style.setProperty('--ct-papel',w._ctp);}
- ctPx(w,'left',L/k);ctPx(w,'top',(innerWidth<=760?0:14)/k);ctPx(w,'width',W/k);ctPx(w,'height',H/k);
- /* a distância da placa ao pé do frontão fica guardada: com um painel aberto, a placa sai do frontão (vai para o topo do painel, no 30) */
- var pl=hb.querySelector('.nf2>.pd-pilula'),nr=nav.getBoundingClientRect(),zz=hb.currentCSSZoom||1;
- if(pl){var pr=pl.getBoundingClientRect();if(pr.height)CT_PLACA=(pr.top+pr.height/2-fr.bottom)/zz;}
- var cy=Math.max(fr.bottom+CT_PLACA*zz,(innerWidth<=760?6:14)+nr.height/2);
- br.style.setProperty('--ct-by',Math.round(cy)+'px');br.style.setProperty('--ct-L',L+'px');
- /* miolo entre os pilares: do pé da barra até o topo da faixa da base */
- var vx=hb.querySelector('.vx-hero')||hb,vr=vx.getBoundingClientRect(),rd=hb.querySelector('.bn-rod'),rr=rd&&rd.offsetParent?rd.getBoundingClientRect():null;
- var y=Math.max(vr.top,cy+nr.height/2+8),y2=rr?rr.top-8:vr.bottom,R=document.documentElement.style;
- R.setProperty('--ct-x',Math.round(vr.left)+'px');R.setProperty('--ct-w',Math.round(vr.width)+'px');R.setProperty('--ct-y',Math.round(y)+'px');R.setProperty('--ct-h',Math.max(120,Math.round(y2-y))+'px');
- /* Rastreio no miolo, com a base de hábito semanal (#rt-base) no pé; medidas na escala da .wrap */
- if(at==='rast'){var rb=document.getElementById('rt-base'),rbh=rb?rb.offsetHeight+10:0;
-  [['--ct-rx',(vr.left-wr.left)/k],['--ct-ry',(y-wr.top)/k],['--ct-rw',vr.width/k],['--ct-rh',(y2-y)/k-rbh],['--ct-rb',(y2-wr.top)/k-rbh+10]].forEach(function(v){var t=Math.round(v[1])+'px';if(w.style.getPropertyValue(v[0])!==t)w.style.setProperty(v[0],t);});}}
-setInterval(function(){try{ctMoldura();}catch(e){}},250);
-window.addEventListener('resize',function(){try{ctMoldura();}catch(e){}});
+ br.style.setProperty('--ct-L',L+'px');
+ /* miolo entre os pilares: do pé do frontão até o pé dos pilares; sumário à esquerda e folha à direita (no celular, por cima dos pilares) */
+ var vx=hb.querySelector('.vx-hero')||hb,vr=vx.getBoundingClientRect(),sr2=sl?sl.getBoundingClientRect():vr;
+ var gap=cel?6:12,x=cel?sr2.left+4:vr.left,xw=cel?sr2.width-8:vr.width,y=Math.max(fr.bottom+gap,sr2.top+gap),y2=Math.min(innerHeight-M,sr2.bottom)-gap;
+ var S=cel?52:Math.max(196,Math.min(248,Math.round(xw*.2))),R=document.documentElement;
+ ctVar(R,'--ct-sx',x);ctVar(R,'--ct-sy',y);ctVar(R,'--ct-sw',S);ctVar(R,'--ct-sh',Math.max(120,y2-y));
+ ctVar(R,'--ct-x',x+S+gap);ctVar(R,'--ct-w',xw-S-gap);ctVar(R,'--ct-y',y);ctVar(R,'--ct-h',Math.max(120,y2-y));
+ ctVar(R,'--ct-fy',fr.top);ctVar(R,'--ct-fr',Math.max(8,innerWidth-(wr.left+wr.width)+16));}
+/* repinta só quando algo muda (no lugar do antigo relógio de 250 ms) */
+var ctPend=0;function ctAgenda(){if(ctPend)return;ctPend=requestAnimationFrame(function(){ctPend=0;try{ctMoldura();}catch(e){}});}
+window.addEventListener('resize',ctAgenda);
+(function(){var obs=window.MutationObserver?new MutationObserver(ctAgenda):null,ro=window.ResizeObserver?new ResizeObserver(function(){if(document.body.classList.contains('ct-on'))ctAgenda();}):null,vistos=[];
+ function liga(){['cx','painel-dir','hero-box'].forEach(function(id){var el=document.getElementById(id);if(!el||vistos.indexOf(el)>=0)return;vistos.push(el);
+  if(obs&&id!=='hero-box')obs.observe(el,{attributes:true,attributeFilter:['class']});if(ro&&id==='hero-box')ro.observe(el);});}
+ if(window.MutationObserver)new MutationObserver(liga).observe(document.body,{childList:true});
+ liga();setTimeout(liga,1500);})();
 /* ======================= Posto: placar do campista no topo, Píthos sob chamada e NPC ao lado =======================
    Topo (opHudHTML, chamado pelo opTopR do 22): emblema do tema (abre o seletor de tema, tmMenu no 30, pelo [data-tmenu]
    do 31), nível e XP (gmXP/gmNivel, 06), dracmas (drSaldo, 20; abre a loja), sequência de dias e claro/escuro (#b-tema).
@@ -15982,7 +16106,7 @@ function clTemaBadge(k){
   return x;
  };
 })();
-function clMinPct(m){return Math.max(0,Math.min(100,((m-360)/1080)*100));}
+function clMinPct(m){return Math.max(0,Math.min(100,m/14.4));}
 function clHM(m){m=Math.max(0,Math.min(1440,Math.round(m)));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
 function clLane(items){
  var ends=[];
@@ -15991,13 +16115,13 @@ function clLane(items){
  return items;
 }
 function clBarHTML(x,kind){
- var a=Math.max(360,x.i),b=Math.min(1440,x.f);
+ var a=Math.max(0,x.i),b=Math.min(1440,x.f);
  if(b<=a)return '';
  var w=clMinPct(b)-clMinPct(a),top=5+(x.lane||0)*22;
- return '<span class="cl-bar cl-bar-'+kind+'" style="left:'+clMinPct(a)+'%;width:'+Math.max(.7,w)+'%;top:'+top+'px" title="'+esc(x.tip||x.t||'')+'">'+(w>13?'<b>'+esc(x.t||'')+'</b>':'')+'</span>';
+ return '<span class="cl-bar cl-bar-'+kind+'" style="left:'+clMinPct(a)+'%;width:'+Math.max(.7,w)+'%;top:'+top+'px" title="'+esc(x.tip||x.t||'')+'">'+(w>5?'<b>'+esc(x.t||'')+'</b>':'')+'</span>';
 }
 function clDotHTML(x){
- if(x.m<360||x.m>1440)return '';
+ if(x.m<0||x.m>1440)return '';
  return '<i class="cl-dot cl-dot-'+x.k+'" style="left:'+clMinPct(x.m)+'%" title="'+esc(x.h+' · '+x.t)+'"></i>';
 }
 function clAgendaHoje(){
@@ -16014,7 +16138,7 @@ function clAgendaHoje(){
 function clAgendaHTML(){
  var L=clAgendaHoje(),h='';
  if(!L.length)h='<p class="cl-empty">Nenhum compromisso, toque ou horário registrado para hoje.</p>';
- else h='<ol class="cl-ag-list">'+L.map(function(x){return '<li class="cl-ag-'+x.k+'"><time>'+esc(x.h)+'</time><span>'+esc(x.t)+'</span><small>'+esc(x.k==='agenda'?'agenda':x.k==='concha'?'toque':'grade')+'</small></li>';}).join('')+'</ol>';
+ else h='<ol class="cl-ag-list">'+L.map(function(x){return '<li class="cl-ag-'+x.k+'"><time>'+esc(x.h)+'</time><span>'+esc(x.t)+'</span><small>'+esc(x.k==='agenda'?'compromisso':x.k==='concha'?'toque':'bloco')+'</small></li>';}).join('')+'</ol>';
  var prox='';
  try{prox=typeof agListaHTML==='function'?agListaHTML(7):'';}catch(e){}
  return '<section class="cl-ag-section"><h4>Hoje · '+esc(new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'}))+'</h4>'+h+'</section>'+
@@ -16119,41 +16243,51 @@ function clAbreRegistros(){
  try{fcAbreDlg();}catch(e){CL_IR=null;return;}
  setTimeout(function(){if(CF.chave){var p=document.getElementById('cf-registros-dia');if(p)p.scrollIntoView({behavior:'smooth',block:'start'});}},180);
 }
+/* Períodos de fato registrados (Cheguei e áreas, 46): o que aconteceu, ao lado do que foi planejado. */
+function clReal(d){
+ var L=[];
+ try{
+  var A=arD(),a=+new Date(d+'T00:00:00'),b=a+864e5,seg=A.seg.slice();
+  if(A.at)seg.push({a:A.at.a,i:A.at.i,f:Math.floor(Date.now()/6e4)*6e4});/* arredonda ao minuto: a linha só muda uma vez por minuto */
+  seg.forEach(function(x){
+   var i=Math.max(a,x.i),f=Math.min(b,x.f);if(f<=i)return;
+   var ar=arArea(x.a),mi=(i-a)/6e4,mf=(f-a)/6e4;
+   L.push({i:mi,f:mf,t:ar[1],tip:clHM(mi)+'–'+clHM(mf)+' · '+ar[1]});
+  });
+ }catch(e){}
+ return L;
+}
 function clTimelineHTML(){
- var hj=hoje(),a=opMin(),B=[],E=[],D=[],tot=0;
- try{B=tbkDoDia(hj).map(function(x){var b={i:x.i,f:x.f,t:x.t||'Bloco',tip:clHM(x.i)+'–'+clHM(x.f)+' · '+x.t};tot+=Math.max(0,x.f-x.i);return b;});}catch(e){}
- try{agDoDia(hj).forEach(function(x){
-  var today=new Date(hj+'T12:00:00'),s=x.dia?360:x.ini.getHours()*60+x.ini.getMinutes(),f=x.dia?1440:x.fim.getHours()*60+x.fim.getMinutes();
-  if(x.ini.toDateString()!==today.toDateString())s=360;
-  if(x.fim.toDateString()!==today.toDateString())f=1440;
-  if(f<=s)f=Math.min(1440,s+30);
-  E.push({i:s,f:f,t:x.t||'Compromisso',tip:(x.dia?'dia todo':agHora(x))+' · '+x.t+(x.loc?' · '+x.loc:'')});
- });}catch(e){}
- B=clLane(B);E=clLane(E);
- var planHeight=Math.max(56,12+(B.length?Math.max.apply(null,B.map(function(x){return x.lane;}))+1:1)*22);
- var agHeight=Math.max(56,12+(E.length?Math.max.apply(null,E.map(function(x){return x.lane;}))+1:1)*22);
- var plan=B.map(function(x){return clBarHTML(x,'plano');}).join('');
- var agenda=E.map(function(x){return clBarHTML(x,'agenda');}).join('');
+ var hj=hoje(),a=opMin(),A=[],D=[],tot=0;
+ /* agenda única (67): blocos da Grade e compromissos do calendário numa faixa só */
+ try{A=agendaDoDia(hj);}catch(e){}
+ var B=A.filter(function(x){return x.origem==='bloco';}),E=A.filter(function(x){return x.origem==='compromisso';});
+ B.forEach(function(x){tot+=Math.max(0,x.f-x.i);});
+ var R=clLane(clReal(hj)),rtot=R.reduce(function(n,x){return n+Math.max(0,x.f-x.i);},0);
+ A=clLane(A);
+ var realHeight=Math.max(34,12+(R.length?Math.max.apply(null,R.map(function(x){return x.lane;}))+1:1)*22);
+ var real=R.map(function(x){return clBarHTML(x,'real');}).join('');
+ var agHeight=Math.max(34,12+(A.length?Math.max.apply(null,A.map(function(x){return x.lane;}))+1:1)*22);
+ var agenda=A.map(function(x){return clBarHTML(x,x.origem==='bloco'?'plano':'agenda');}).join('');
  try{rtD().toques.forEach(function(x){if(x.on)D.push({m:rtMin(x.h),h:x.h,t:x.n,k:'toque'});});}catch(e){}
- try{rtGradeHoje().forEach(function(x){D.push({m:x.m,h:x.h,t:x.t,k:'grade'});});}catch(e){}
- try{(S.log||[]).filter(function(x){return x&&x.dia===hj;}).slice(0,20).forEach(function(x){
+ try{(S.log||[]).filter(function(x){return x&&x.dia===hj&&!x.pz;}).slice(0,20).forEach(function(x){
   var m=String(x.t||'').match(/(\d{1,2}):(\d{2})/);if(m)D.push({m:+m[1]*60+(+m[2]),h:x.t,t:x.d||'Registro',k:'registro'});
  });}catch(e){}
  D.sort(function(x,y){return x.m-y.m;});
  var dots=D.map(clDotHTML).join('');
- var ticks=[360,540,720,900,1080,1260,1440].map(function(m){return '<span style="left:'+clMinPct(m)+'%">'+(m===1440?'24':clHM(m).slice(0,2))+'</span>';}).join('');
+ var ticks=[0,180,360,540,720,900,1080,1260,1440].map(function(m){return '<span style="left:'+clMinPct(m)+'%">'+(m===1440?'24':clHM(m).slice(0,2))+'</span>';}).join('');
  var mer='<div class="cl-overlay"><i class="cl-meridiano" style="left:'+clMinPct(a)+'%"><b>'+clHM(a)+'</b></i></div>';
  var evCount=E.length,blockCount=B.length,hours=(tot/60).toFixed(1).replace('.',',');
  var nowLabel=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
  var prox='';try{var p=rtProx();if(p)prox='próximo toque · '+p.h+' · '+p.n;}catch(e){}
  var icon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 3h10M11 29h10M12 3c0 6 4 7 4 13s-4 7-4 13M20 3c0 6-4 7-4 13s4 7 4 13" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12.5 9h7M12.5 23h7" stroke="currentColor" stroke-width="1.3"/><path d="M13 10c.5 3 2 3.5 3 6 1-2.5 2.5-3 3-6M13 22c.5-3 2-3.5 3-6 1 2.5 2.5 3 3 6" fill="currentColor" opacity=".22"/></svg>';
- return '<section class="cl-card"><header class="cl-head"><span class="cl-emblem">'+icon+'</span><div class="cl-title"><small>INSTRUMENTO DE BORDO</small><b>Clepsidra</b><span>Plano de Navegação · '+esc(nowLabel)+'</span></div><div class="cl-actions"><button type="button" data-cl-agenda>Agenda</button><button type="button" data-cl-open>Registros do Dia</button><button type="button" class="cl-casco" data-cl-quick>Casco · anotar</button></div></header>'+
-  '<div class="cl-stats"><span><b>'+blockCount+'</b> blocos planejados</span><span><b>'+hours+' h</b> de duração</span><span><b>'+evCount+'</b> compromissos</span><span><b>'+D.length+'</b> pontos registrados</span></div>'+
+ return '<section class="cl-card"><header class="cl-head"><span class="cl-emblem">'+icon+'</span><div class="cl-title"><small>INSTRUMENTO DE BORDO</small><b>Clepsidra</b><span>Plano de Navegação · '+esc(nowLabel)+'</span></div></header>'+
+  '<div class="cl-stats"><span><b>'+(blockCount+evCount)+'</b> na agenda</span><span><b>'+blockCount+'</b> blocos · '+hours+' h</span><span><b>'+evCount+'</b> compromissos</span><span><b>'+(rtot/60).toFixed(1).replace('.',',')+' h</b> registradas</span><span><b>'+D.length+'</b> pontos registrados</span></div>'+
   '<div class="cl-axis"><span></span><div class="cl-ticks">'+ticks+'</div></div>'+
-  '<div class="cl-tracks"><div class="cl-track"><span class="cl-track-label">NAVEGAÇÃO</span><div class="cl-trackbar cl-plan" style="height:'+planHeight+'px">'+(plan||'<em class="cl-track-empty">sem blocos planejados</em>')+'</div></div>'+
-  '<div class="cl-track"><span class="cl-track-label">AGENDA</span><div class="cl-trackbar cl-events" style="height:'+agHeight+'px">'+(agenda||'<em class="cl-track-empty">sem compromissos com duração</em>')+'</div></div>'+
+  '<div class="cl-tracks"><div class="cl-track cl-track-agenda"><span class="cl-track-label">AGENDA</span><div class="cl-trackbar cl-events cl-agenda-una" style="height:'+agHeight+'px">'+(agenda||'<em class="cl-track-empty">agenda livre: sem blocos nem compromissos</em>')+'</div></div>'+
+  '<div class="cl-track"><span class="cl-track-label">DIÁRIO</span><div class="cl-trackbar cl-real" style="height:'+realHeight+'px">'+(real||'<em class="cl-track-empty">nenhum período registrado no Cheguei</em>')+'</div></div>'+
   '<div class="cl-track"><span class="cl-track-label">PONTOS</span><div class="cl-trackbar cl-points">'+(dots||'<em class="cl-track-empty">sem pontos registrados</em>')+'</div></div>'+mer+'</div>'+
-  '<footer class="cl-foot"><span class="cl-now-label"><i></i> MERIDIANO · '+clHM(a)+'</span><span>'+(prox?esc(prox):'o tempo do dia, em uma só rota')+'</span><span class="cl-legend"><i class="pl"></i> plano <i class="ag"></i> agenda <i class="pt"></i> ponto</span></footer></section>';
+  '<footer class="cl-foot"><span class="cl-now-label"><i></i> MERIDIANO · '+clHM(a)+'</span><span>'+(prox?esc(prox):'o tempo do dia, em uma só rota')+'</span><span class="cl-legend"><i class="pl"></i> bloco <i class="ag"></i> compromisso <i class="rl"></i> diário <i class="pt"></i> ponto</span></footer></section>';
 }
 /* Substitui apenas a renderização da Clepsidra; os demais cartões e comandos do Posto permanecem iguais. */
 opLinhaHTML=function(){return clTimelineHTML();};
@@ -16202,7 +16336,7 @@ setTimeout(function(){try{clMountBordo();}catch(e){}},0);
 var FICHA_NOME='Ficha do Personagem';
 var FICHA_ROTULO={grego:'Ficha do Campista',nordico:'Registro do Einherji',egipcio:'Papiro do Iniciado'};
 /* páginas do livro que agora moram no verso da ficha (e por isso saem do livro) */
-var FI_VERSO_IDS=['profecia','dos-ficha','fi-ae'];
+var FI_VERSO_IDS=['profecia','fi-ae'];
 var FI_FACE='frente';try{if(localStorage.getItem('astro_fo_face')==='verso')FI_FACE='verso';}catch(e){}
 
 /* o Panteão ganha a linha da ficha, com o nome canônico no lugar do "Papel" */
@@ -16213,7 +16347,7 @@ var FI_FACE='frente';try{if(localStorage.getItem('astro_fo_face')==='verso')FI_F
 /* ---------- Alter ego nos três temas ----------
    Cada tema tem o seu alter ego escrito à parte (não é tradução palavra por palavra).
    O "faz · não faz" é a vida real e vale para os três. O bloco é data-notr: o tradutor
-   de termos do tema não mexe nele, para que dê para ler os outros dois como são. */
+   de termos do tema não mexe nele. Qual dos três aparece é o seletor de versão do folheto (51). */
 var FI_AE_FAZ=[['fecha um bloco de foco antes de abrir o celular','começa o dia respondendo aos outros'],['termina o expediente no horário','leva trabalho para a noite'],
  ['decide sozinho as pequenas coisas','pede opinião para validar o óbvio'],['para quando o corpo pede','queima até apagar'],['revisa a matéria no dia certo','acumula para a véspera']];
 var FI_AE=[
@@ -16233,17 +16367,15 @@ var FI_AE=[
   gat:['no amuleto do íbis','Neb-Medu escreve.'],
   vis:'Biblioteca do nomo ao nascer de Rá, poeira dourada no ar. Mão firme, cálamo molhado, respiração. O último hieróglifo fecha o cartucho, e o som da paleta se fechando vira uma porta se abrindo: o seu nome na lista de aprovados do TRF3.'}];
 var FI_AE_SEL=TV_ON?'valhala':EG_ON?'egito':'acampamento';
-function fiAeHTML(){var a=FI_AE.filter(function(x){return x.k===FI_AE_SEL;})[0]||FI_AE[0],tema=TV_ON?'valhala':EG_ON?'egito':'acampamento';
- return '<div class="fi-ae-tabs" role="tablist" aria-label="Alter ego em cada tema">'+FI_AE.map(function(x){return '<button type="button" role="tab" data-fiae="'+x.k+'" aria-selected="'+(x.k===a.k)+'" style="--c:'+x.cor+'">'+x.tab+(x.k===tema?'<small>seu tema</small>':'')+'</button>';}).join('')+'</div>'+
-  '<div class="fi-ae-c" style="--c:'+a.cor+'">'+(typeof ARTE_C!=='undefined'?'<img class="fi-ae-img" alt="Chase Maverick Duke com o arco" src="'+ARTE_C+'">':'')+
+function fiAeHTML(){var a=FI_AE.filter(function(x){return x.k===FI_AE_SEL;})[0]||FI_AE[0];
+ return   '<div class="fi-ae-c" style="--c:'+a.cor+'">'+(typeof ARTE_C!=='undefined'?'<img class="fi-ae-img" alt="Chase Maverick Duke com o arco" src="'+ARTE_C+'">':'')+
   '<span class="fi-ae-k">'+esc(a.sel)+'</span><h3>Chase Maverick Duke <i>'+esc(a.nome)+'</i></h3><p class="fi-ae-sub">'+esc(a.sub)+'</p>'+
   '<blockquote class="fi-ae-af">'+esc(a.af)+'</blockquote>'+
   '<div class="fi-ae-b"><b>Quem eu sou</b><ul>'+a.quem.map(function(q){return '<li>'+esc(q)+'</li>';}).join('')+'</ul></div>'+
   '<div class="fi-ae-b"><b>Faz · não faz</b><ul class="fi-ae-fz">'+FI_AE_FAZ.map(function(f){return '<li><span>'+esc(f[0])+'</span><s>'+esc(f[1])+'</s></li>';}).join('')+'</ul></div>'+
   '<div class="fi-ae-b"><b>Gatilho</b><p>Antes de cada bloco, toque '+esc(a.gat[0])+' e diga: <em>“'+esc(a.gat[1])+'”</em></p></div>'+
   '<div class="fi-ae-b"><b>Visualização · 2 min de manhã</b><p>'+esc(a.vis)+'</p></div></div>';}
-function fiAePinta(c){var w=c.querySelector('.fi-ae');if(!w){w=document.createElement('div');w.className='fi-ae';w.setAttribute('data-notr','');w.setAttribute('translate','no');c.appendChild(w);
-  w.addEventListener('click',function(e){var b=e.target.closest('[data-fiae]');if(!b)return;FI_AE_SEL=b.getAttribute('data-fiae');fiAePinta(c);});}
+function fiAePinta(c){var w=c.querySelector('.fi-ae');if(!w){w=document.createElement('div');w.className='fi-ae';w.setAttribute('data-notr','');w.setAttribute('translate','no');c.appendChild(w);}
  var h=fiAeHTML();if(w._h!==h){w._h=h;w.innerHTML=h;}}
 
 /* uma página de folheto montada aqui (o data-folha começa com "dos-" só no que vem do Dossiê,
@@ -16274,9 +16406,9 @@ function fiMonta(){var fo=document.getElementById('fo');if(!fo)return;
  var pr=document.querySelector('#lv .lv-folha[data-folha="profecia"]');if(pr)fiPoe(p5,pr);
  /* dobra 6 · como se chama: designações em vigor e escolha de títulos */
  var f6=fiFolha('dos-fi-desig','Designações e títulos');fiPoe(p6,f6);
- var hs=document.getElementById('h-sec'),cl=document.querySelector('table.classif'),pt=document.getElementById('prot'),dg=document.querySelector('.desigbox');
+ var cl=document.querySelector('table.classif'),pt=document.getElementById('prot'),dg=document.querySelector('.desigbox');
  if(pt){pt.dataset.vxHidden='false';fiPoe(fd.querySelector('.lv-corpo'),pt);}
- [hs,cl,dg].forEach(function(n){if(n){n.dataset.vxHidden='false';fiPoe(f6.querySelector('.lv-corpo'),n);}});
+ [cl,dg].forEach(function(n){if(n){n.dataset.vxHidden='false';fiPoe(f6.querySelector('.lv-corpo'),n);}});
  fiRotulos(cl);fiFace();}
 
 /* a tabela de designações vira linhas de ficha: cada célula leva o nome da coluna */
@@ -16300,4 +16432,3071 @@ lvEstado=(function(e0){return function(){var r=e0.apply(this,arguments);try{fiMo
 lvMonta=(function(m0){return function(){var r=m0.apply(this,arguments);try{fiMonta();}catch(e){console.error('ficha:',e);}return r;};})(lvMonta);
 /* a tabela é redesenhada pelo painel: os rótulos das colunas voltam a cada pintura */
 (function(){if(typeof pinta!=='function')return;var p0=pinta;pinta=function(){var r=p0.apply(this,arguments);try{fiRotulos(document.querySelector('#fo table.classif'));}catch(e){}return r;};})();
+/* ===== Folheto com abas: Ficha (com versão escolhível) e os três reinos =====
+   O folheto da Ficha do Personagem (#fo) ganha abas de papel no topo:
+     Ficha   · frente e verso; a versão (Campista, Einherji, Iniciado) é escolhível, não depende do tema.
+     Espelho · céu natal, números e vocação            (antes: reino Urðarbrunnr do Diário)
+     Névoa   · desembaraçar o que sente e o ikigai     (antes: reino Niflheim do Diário)
+     Visão   · visão, áreas da vida, metas e decisão   (antes: reino Asgard do Diário)
+   Os três reinos saem do Diário do Semideus. Os dados continuam os mesmos do AxisHub
+   (state.espelho, state.planners.therapy/ikigai/decision e state.asgard), lidos por AX.st()
+   e gravados por AX.save(); nada se perde na troca. Cada aba é um folheto de três dobras. */
+
+/* nomes por versão: o nome canônico é a chave; cada versão mostra o seu */
+var FI_VERSOES=[
+ {k:'acampamento',tab:'Campista',fc:function(){return FC_GR;},kk:'folheto do acampamento · chalé 7',t:'Ficha do Campista',reg:'Registro do campista'},
+ {k:'valhala',tab:'Einherji',fc:function(){return FC_TV;},kk:'folheto do hotel · andar 19',t:'Registro do Einherji',reg:'Registro do einherji'},
+ {k:'egito',tab:'Iniciado',fc:function(){return FC_EG;},kk:'folheto da casa · nomo 21',t:'Papiro do Iniciado',reg:'Registro do iniciado'}];
+var FI_ABAS=[
+ {k:'ficha',t:'Ficha',n:{acampamento:'Ficha do Campista',valhala:'Registro do Einherji',egito:'Papiro do Iniciado'}},
+ {k:'espelho',t:'Espelho',n:{acampamento:'Fonte Castália',valhala:'Poço de Urðr',egito:'Espelho de Hathor'},d:'mapa natal: posições, casas, eixos e aspectos'},
+ {k:'numerologia',t:'Numerologia',n:{acampamento:'Números de Hermes',valhala:'Runas do Destino',egito:'Números de Thoth'},d:'mapa numerológico Personare: números iniciais, lições e desafios'},
+ {k:'vocaçao',t:'Vocação',n:{acampamento:'Caminho de Apolo',valhala:'Caminho de Odin',egito:'Ofício de Thoth'},d:'mapa profissional Personare: carreira, aptidões e finanças'},
+ {k:'nevoa',t:'Névoa',n:{acampamento:'A Névoa',valhala:'Niflheim',egito:'Duat'},d:'desembaraçar o que sente e achar o seu ikigai'},
+ {k:'visao',t:'Visão',n:{acampamento:'Olimpo',valhala:'Asgard',egito:'Campo de Juncos'},d:'para onde vai: visão, áreas, metas e decisões'}];
+var FI_TEMA=TV_ON?'valhala':EG_ON?'egito':'acampamento';
+var FI_VER=FI_TEMA,FI_ABA='ficha';
+try{var _v=localStorage.getItem('astro_fi_versao');if(_v&&FI_VERSOES.some(function(x){return x.k===_v;}))FI_VER=_v;var _a=localStorage.getItem('astro_fi_aba');if(_a&&FI_ABAS.some(function(x){return x.k===_a;}))FI_ABA=_a;}catch(e){}
+FI_AE_SEL=FI_VER;
+var FI_VER_FC=FI_TEMA; /* versão que está montada agora nas dobras da frente */
+
+/* o Panteão ganha os três reinos, pelo nome canônico */
+(function(){if(typeof PANTEAO==='undefined'||!PANTEAO[0])return;var g=PANTEAO[0][1];
+ FI_ABAS.slice(1).forEach(function(a){if(g.some(function(r){return r[0]===a.t;}))return;
+  g.push([a.t,a.n.acampamento,a.n.valhala,a.n.egito,'aba do folheto da ficha · '+a.d]);});})();
+
+/* ---------- dados do AxisHub ---------- */
+function fiSt(){try{return (typeof AX!=='undefined'&&AX.st)?AX.st():null;}catch(e){return null;}}
+var FI_SALVA_T=0;
+function fiSalva(){clearTimeout(FI_SALVA_T);FI_SALVA_T=setTimeout(function(){try{AX.save();}catch(e){}var m=document.getElementById('fo-salvo');if(m){m.textContent='guardado';setTimeout(function(){if(m.textContent==='guardado')m.textContent='';},1600);}},500);}
+function fiPl(id){var st=fiSt();if(!st)return null;st.planners=st.planners||{};return (st.planners[id]=st.planners[id]||{});}
+
+/* pedaços de folheto */
+function fiE(t){return esc(t==null?'':t);}
+function fiCampo(rot,attr,v,ph){return '<label class="fr-c"><span>'+rot+'</span><input type="text" '+attr+' value="'+fiE(v)+'" placeholder="'+fiE(ph||'…')+'"></label>';}
+function fiTexto(rot,attr,v,ph,lin){return '<label class="fr-t"><span>'+rot+'</span><textarea '+attr+' rows="'+(lin||3)+'" placeholder="'+fiE(ph||'…')+'">'+fiE(v)+'</textarea></label>';}
+function fiSec(t,html){return '<section class="fr-sec"><h4>'+t+'</h4>'+html+'</section>';}
+function fiDobra(t,html){return '<div class="fo-p"><div class="lv-folha fr-folha"><header class="lv-cab"><span class="lv-t">'+t+'</span></header><div class="lv-corpo">'+html+'</div></div></div>';}
+/* escolhas: guardam a lista do que foi marcado; o que já estava guardado e saiu das opções continua aparecendo */
+function fiChips(rot,pl,key,ops){var D=fiPl(pl)||{},sel=Array.isArray(D[key])?D[key]:[],extra=sel.filter(function(x){return ops.indexOf(x)<0;});
+ return '<div class="fr-ch"><span>'+rot+'</span><div>'+ops.concat(extra).map(function(o){return '<button type="button" data-frchip="'+pl+'|'+key+'|'+fiE(o)+'" aria-pressed="'+(sel.indexOf(o)>=0)+'">'+fiE(o)+'</button>';}).join('')+'</div></div>';}
+/* listas numeradas (colunas antigas): mostra as linhas preenchidas e uma vazia, no mínimo n */
+function fiLista(rot,pl,key,n,max){var D=fiPl(pl)||{},arr=Array.isArray(D[key])?D[key]:[],ult=-1;arr.forEach(function(v,i){if(v)ult=i;});var q=Math.min(max||8,Math.max(n,ult+2)),h='';
+ for(var i=0;i<q;i++)h+='<input type="text" data-frcol="'+pl+'|'+key+'|'+i+'" value="'+fiE(arr[i]||'')+'" placeholder="'+(i+1)+'.">';
+ return '<div class="fr-l"><span>'+rot+'</span>'+h+'</div>';}
+function fiPlTx(rot,pl,key,ph,lin){var D=fiPl(pl)||{};return fiTexto(rot,'data-frpl="'+pl+'|'+key+'"',D[key],ph,lin);}
+function fiPlCampo(rot,pl,key,ph){var D=fiPl(pl)||{};return fiCampo(rot,'data-frpl="'+pl+'|'+key+'"',D[key],ph);}
+
+/* ---------- Espelho: exclusivamente o mapa natal ---------- */
+function fiFontePar(t){return '<p class="fr-copy">'+fiE(t)+'</p>';}
+var FI_MAPA_NATAL_DATA='data:image/webp;base64,UklGRpYYAABXRUJQVlA4IIoYAADwlgCdASpoAWgBPyWKvFguKSWjpnY6IcAkiWVu7mFUcASeQcBIA9pr02f5fdkc8J5yO+39Ff6x/+nyS30r3vMNWzZ7M/2zMIBxMllXRoDcVT9n/O3irE7zlEwEomAlEwEomAlEwEomAndIs5RMBKJgJRMBKYrqlYlf9lsJcthLlr9L5dK34QrSIN2hR5V2kg4BeD5rg4WbBSWxpS9/lsJcthO4ktaAWC+Uw/i9KGflp7T4wWM6wGqdWBpj5IGadK4YIPRFbC3vDkRQS5bCXiWU4Qn9vQtBJCHVe5Nf3XypDIWcWnzeSx/sWSJzXL4UonhZAygMSPBRMgu+v9O56IbONa3s49YgvVjfGRHmqZtl/itdC9lwMlxsa1zUjpP/GsFIm1O+aWb5YJy0ryusnvEXJQYyHYO3+kiP4999H7/Zc5w2Y9ftBtjtc0rUeQt6mMDoXvBJFtSfeLiF+l4F6M4DbQdtOWxFyh+BPXWnGv62nGZO/IVXq9YwGRqZGtMIG+TOantF7infa6LjCPwY00MH8VzyCXKCHCwZeOUTEcRchpvu8pzCeld8Nd+iionT7M+OvFlz8f/YegeOO60pBGDc2rhQMeupyeobJYAm1ib6J3NCQEeLDAwlbKxcgsvieinSUHbey+RhoGRqkOTIGXCCorc4YFBhPmBc2yFVGLS3PR8ypFygn4BNi+LajX5witVXhqFBUOzGbZEXslXaZxIRthW0ygmeUm/f56vIpAV3EtA6Z4n/hWJ2TMp6rYqj3BYaDHwn21S9lLSYjFaFJG8sBfvitV5dKqHhZszO7whjsjRhvZYMIIjKl6jcw5ehmMJEguqZLC3T3yKvkOVaN7jGLaajIdOdRvluPQCPeD8FnnL138OlXR3YQtvb/h88K0L5XJ2/dpJonHtCcrmEYDZzXbE6bNEnhqndA7Tu9oyOSmiMmVj0wGzobg5LuFJEUAy7CbfRHyCNqAM6jzF5K4qj5FlHI0xU8PuVSAAjO3NzKdb30X8n3UkRYHhinHI92IVue0eLvOf3KDCasJRHuberFGedwbPG+Vvi4V7au8rnyeerxKcz/2klnYhZdFyfJMb+JlnH7WpMf3N2MUXs6v41dvhnfKGnDdWv02V2KBi6SFp5I3QoLeW3L8io6sSKnGy2iRhxMB9kxZm8HPdlu0Cn7A1zXK8GejiPEUQDeFEx1yTy7BiHHuLqYXW15odnRHSwpgJdGaQZqAlL+57k8v6Spg03CkVYrNxl6GbPdiXwBAlkxpmbMnoSvWFoiw2Zlg3OYftL7VWhRU1ae79FGdjuq9r1ldJn9tHDv896rQAddw7AVcR1Y3yP9o4Qvh16pzbPO0BgBUng6TOELoS8YOGKySZ7qPGnI7cfexQ31tHYn+ZUxVDBeLg6SYGvDeVGCaOBiZ6Tl77lJC19k0dOrZalGU0XIfw8s+F49AoMFDSvV6Hr/yHROSXk0NTN9vmjupmVeCUS0v1oTH4OzqKJBNKozh+GjodPku/c3eAilaD1pVx/86hK7MefpxeWTCWfzR0QJFLdVBxT5S5d3OtDIv/3tn3qG8RkktY3x0kySKeCOAXNES5bCXLYS5jPkOeEnYCUTASiYCUTASiaFGNNYrgAAP75zyAAAb6GmQAF9ISmbO58bDJCtA4SepOJ3rFtS/Z89SWogVBbbhpZKFbSbmyDX3gF6l9BkmAqnPwgjCFcbc3Ww7YAl/zdw0LND6MvGIsKfuHcZHBdGCS8gQdi3Qw7ZysWu2VQKHrcwhlWdmH3AagbN4FISlC/DIh3m8uVnByocyzZWOh+EPHsRN31auIDvHWSSC+GSa8fhYAuo7XxgTcpUrK9Fr0wzigrZe2HkJedBoyfDumG00MKHcEs6/fdHaz1BnaDasDMvyOsdWjlkXh7+lHFZBjHXLUxXpOV4cyDZgRBrNrkQZ3ixZxAA38CJC20mtV31j8XzFl+TLXjvV6j40B+p9UBP1b0ZNXvJVT0ydvCdpa5bcbrcVhPupPt/6evnH4lgcUXVTKCcFwMdOiX3bgYWNs+BBLNJWHdc+PTNOdayhSmfdye1e4WuMmX87b6gebh9qUePjkXfxDSStUaKcsK/Fxt/S/cNmFImfTFfzsUyhLxt7o9EqRLtxVspqsMYtG7WCfaIy14WMtfQdSi0Pv9zXZMGLNYIEXjVLEMCUaZgzELpJZvdemHte0zifItiulB6xGkdE36LoMKeZGOAwM0TiPgZi2MP2XU8m+RdtIwC6ucmZMIwSQx1mEODpVyc/f5K/9hgsGNl8YU5St8ut1cs8sC48sli0tgUYpdrDRBAQqfcwU5vCj/RQ4EkOUxcx07ahVfFs8Wz3QYe2PPNk5csDRe7ZHci0NdSK/X4nJD/9ucmq+ZoxI4vLN46U19L+VFx43I9YyQVASvphsz3X91dUhIiqChz+X+d/WLujLXQ89q7fkV4Tsr+DoBjyfGf4g2zNVSAZStNKmx8+DFC9BX9pDkyCuTjRCp8CP8B5juP//yiH6bM+lIL4CvXbWEEIRdx92KHIBxUNiSXyBLR7gIvjsdAdU5gGE+74zqPqyV3UjE3wKd0ifh12U+PSzt+DlTQ/FidVbZA3rnMGc7tOCagkYtAMC/5plUnkCkDiwpKDhoHn8gEtViImdjJ4YKI/qI7Nfr/c00Su+gIqp334AMAS8jm7ULVxg/hgbePd5aK4oSh4y7aDBvvhHTd+NYy14728leP2LAJ1rBIESfYvNJCm0jBd7XTq/YRyt9WJm7kcmG+/ZIPrVzjFSsNz5VMKMGqoZn1aYS0Qi5bkKdR5Tr6+CPzqKSYgAVYIg2GLc0pLge+bG2uzB9kQIiomzFIiP3TibFUYwLIZuC1Bgvn+KSaoVC6YrIfBF+KGI/bSq76CJlFjECdgTMVj/rs/Q5GZU5f2JHH56jLl8nyd5lPfJ5B/95PO6GtAtJm55rG2w7WQyjuCIu0b++LG4gu0+aaXd84sXvtetKJoerLENMobIYOySJhHKUhyIyt8WTPK58/PHLFu2H6/Gr5sV1br6tvqKq6YBdiqiH+mkxzj6aQ10dB6MscWfQFs9gyZsNV9txyTXm0XVuD+WgHXKQCWWalm+ryUjyDiM+qUwH74+/MpD1YARfw5URm7lZybPnAXgErOZzljuut0Pvqu/IepnFvVdfevAVcRa0JwauRdeDtJ//ihNbwyn6HgfoWhDMyMslRpkG/1im+7SxY50Apb4wS036h4BOCI0n5SlKMVoZjcPqwzFzKxjJvX330kMBBxc+ip3t8vReC8D3JIWYvdQJT95sxkvzoUpqrXKKPvFNsA3hjHvSvsXZg23lCC310v/j39x5UAxC2FinKcaoH1wbQYJ8F5UcfEEiJ51yz7s0Rh6LfKGuFTdVY4stXZg/rhgDwBxMPhEJVHFF2+5wVZXorYJGBjVn5lZYlGiEfcWUoCPLKfLdB/VdXZeoUZle4bG3gpOT6yYd4vnwtDcZBF8HN22qa134GhNhAZnnkWe+r8nhPmcuzEU2eR/TD3aSeIjHyz1b7A25mw0kUqq2Z883fSMo/4IPMkkv4msMDgHvm4vsVVKusHnpIRUyHRm9/yJoSyJx1oKNu2GlzYxFmzh5Bj8UfLuACcTu4RYuDYuKjCYEYIEUnHyVR9EKtFoBlXpV+IpTkcFI3XqnPxFN4yOUvSZG1QdWD0o59d8ejOV8RN2jDIG7jnYWppbRh4rtuv8JSzMx3UWP9aEtSS7EaOGFrtqbckHGMe2hbVNBdari+l8N89Iwbf9Dk2y+HTesQIVZCtQAZo78czpN7vRtJP845TjbH1m6xsF9a43gWlwWnSsBJypOlrdXbMS6PiTX6hubAndgVbeITbTdF/KW/gKOkrLKonNjg6c8eymNV56bxfyd5LMTHWbm2xTFY0k4jMbOzPvXreJmQ3MuUK8YFr0AKizFu6mL6yh4sauAQ0ZseDwTA0NH2r0lw8CT6+VXxe8Xob7AwOBHmQD3mBYWiKU2kbELARm4K+rbnRA1IqZ1a9IypyXZ3w7ZtENFltej+JmPbgUNFkFbpkwDz2NOglR+65CTu2ZYzbi3UazKJfzm2oOoOhPMQpd5Hb2FXzz7o4wePhk5uQyQ3tdhNODEQCz/7NUFmzR9dvDoAKIJu6R7ecVG1Zk8aeiX1iuWrIzDCt/1CafKqwE2vO9P80rZUwxrYzXD0LywZQDr7mDuOceZ05LElReYwo74rCJYeCrjTgBdjlzmfj0an7ZYhtAufoOAWrOQMu6ZL9F5MqW2Kknoh4xglOp2ScdYtZMzu3vmfI9PRjXYXROlP637UAO3SlxDY5F+lP+Jxnv8+VFZmugn715nl//ehIp4bniorIqdiVQQChcJL8ZUyIUd8s/WfLT7ZZYSWJVulYiDlDPh4ZoEv577r4lv18gPZrztNNAPZc+nAXvb34KX3AGrLDQjJxzBe5YIpCtuPWteIFEWZDTswlE9LWL8P3kDvBB4JA+cqLk9L8IPsf3NbY170rscm5niYHA8v5lGTkBy84XU0D0+jx8VTV4vtY99154iWu6PRlf4bbE1Z+v110URu5sBLDir0juWyGfPvW+emoKVFRrDA+atj2tDmz+5eT7F+j3F4QOPrvethLd98VFD8PnTtEqdRPbcl0Xe+gO4J6RdhjY8ZX9WytofYE8m5ePZA+px9C/Rb/W8GxN7U55STpRkBWZerqKB+bC1wImR76jKFWzTHpPCGS0HoVM4sNQD4MWYW/7T7BDyVfrt7Puc8FvcA+sYgqTUcdO1uI6AK/9xEGmyjWub/aBO7gcwsMQ3B8QllS15vsFRu/2Qgf7Uir5LiUAGUUYqqWZddjPItt0f1Qe51xF+Q5hEp7avYGilAws7BUAMDBl4NvAE2sYkZ1t4y1ysgLcXzsbosqGx7evYv371Dq5BhV80xjKbLiR2ibOaAyDlE/Lip0vjXCGB+VAoa10ntlTjbXn+XbQj5rJXXvWVkrcrOfGuAchQlLRN1w28ObuttJbhQjYq33ZkW/swRiZQvYkGJQo/A4u28P/bxM7qy9ufwlQB9WTPGYezW92sIOuOj0/kXvPUwS1hCPN0w7vCDvIyxzBKTZAcfFhNpVs50ib4Zo8+sBTNmNyDmE3fJw0Lsq3yGlVoUOvW7df3UAWl1UPOjvq8F/yddSRdIuLR6eQyLAohsjJCagk9oIHn2HcmT77EJbmn435SpAJ2mO0cdUZQr7QJHX8GPQB2K4z6SZvympW7FkYkgpjbFqbo68CbhPEfdikKDTo7XBg4+sn8F1QJjLZPJ6w778/9EEbZlfjhas+fO+0nUENTcs2DXRo79IUC/1bh6MCl+evReOg1B9nhvtcLsgU8WFDGLhIuamNmuFl0Jz5ZVQSkeOSYQQp48mGsENHulbm9zkCRm34k9P/kxtQgdZdYoYJGgAA8Ms2Gy4ftNUaymGr3yJh288tQaDXCdtyXLtJ2onaOLgVCm5zTEE4VohGK0PbngghYFym5yVagaSYE8pyyv5nS3EImgfkADMgJB+I7ka2bDHv8dFCKd7XSrXx42FPmSXMta/NSDBVGcQSc9/wcuGhx8wgLo4LO8WpPEa8SXo0H6duImRI2xLj1VYssgysfTVBTD486FgasrDnPD+FqSFAe14w/jAxqiI0D0fwyVddmxF69SVcQM3kh4ZIiLvIGXJmR7dan4mJBBQII2YRL5fBqkP3DFdz6+A/YfTn9eMm/onzVCNR0gjLhEZOAactIL05z5lKyNghgkshtUYuu7OmUnUf+1h6Px1+wskj639wyW/AFRmf8WZcgEovgjb/MMRhDbOJuYU+H4DHodSfwGYIgDN6YE9bpgdEkepetKrqidrZFigU9O5Ah8qde0GbAG9xhlKSSUu+H7zCBtQglsuqpKJfV8yn4JGvDabUso1DQEIkt2uASod4zu05eQhjWuF4XpvccO4rzwES2VjJnibxLS0tT8gwOFtNbmowe0dW06EMXu2nkyNN3Y+YKqdZ9tk5D/8BWzCbmA5wdYcT3owhSutnp3Ev0yex8le4wWxDfjVhGsEee9RFnGTMERilegLYsqZTAkhpxevRZp+ZFyhEBeMlnmLM87huD09hDqT6w/s+K9pnnXOD20+Vh6Kum+QJxEOzBMAd0sbvR23JXmfMBWg6KEaev8PmAozDNkSQ7gYjWL+bHDnoQYh51MBupeCQOPeZjPWj8WlvgFCXnZc13Cb/F8uAOPsYkXRy/5ZHlRcXTzNaHbDiRikypwqybNPSqHTDPOgNZ31tRzSkgmuJuzkaxXzyxvLpxWWtUFZRSs+ROhXDP+HOa1C52ZJwtxjst7iAcAb5QRbcRuCsMKWjBKraXjEBaSlJoo/CvnpqMdGcGzLkaIhI8TIZMuYi/LL5Xw3fkeukqFfieSaEzykzbRR7QLRCjY5kD1i5BbD7vdMkj8UecMt0Oln3EzxvpkW1P+DUGdqoBw1dmcyMlh/l4/rJ4Rw5CpzxorW7pRSv+HKARaD5NeBl8iDcwjMQ1Qj8zaAVtCCIlYNWLFzJ2Pfesf5EgCvBtb0vwrLhomcx8cCWs+s+/rekVhO5yacpglP2Ma19DMfwh6k7355wAE5xDQF3qoCtnDkwhbDMaqdg1Zvdtczj3IST+jTvG5WBTq0JntfNpXNmhcJ5v1yMzZkZoYh3jZ5LlMR/8J1FM3k1XE+u5qDIyfFSDy8Xm3oAqPIU/3fcMTnYAF4azssQwcYQInSCTZTTbzi4bt5rU/WJQvAOkstLTVNgTCaDLHBteo9Mx8j41Jb/qHDSGb6qek6uTHOgRcI0lnhMYOgRqNTNryopSaD7PqV1zzSqopVy1fhN+aqIf60qpYurb9Ll828fXWluq+n2LGhNO1xozUpQ+2ez5Yx2Ro/WYtfMXiIjOYgi0PakhQqi/rRA3fpDd/TKJI1QQOlPPXotvOqSyAnrYVn4dPhBkx8bUE8lH4rAv1VIIJftEV5yXJftrzi28sNG49GSFT5eBl66fLYqi9W+d5sJX79lBjEBu+oasl5XbB4AEU06EHpaeSx4vEybJbWyOARqFzNkN+OYoO929xgnhI3HdtxHHlp/2LrpsiLLym8I6AAi3EZwKHGZYNErC/0VE6fFQ29YSmwOMqylpIhhFca67aS8t4FgxmE1wdxznbDWdZ+gAyDNXkQY5k6lLp0sZbvmlbt2EzR3U06Wk6ipTm6jICyR2HlQXSQk6r4lFVbGYqRcumh14WUfgBWMoiuHY+BHM/O15wrumFMEtxa6YqAggWAnfvENAS+QhKDWV0Wus/IcFM+fZnDAxe4VtGc43+5IKdfyQH0t2PmDLDqF1D+cBNoGyJQTNgtUIOs3IxKWzu6FK0Ryjl6Uog+g8CImsZo1AtCL9YycTUHrpQs01jQD8R3bI6PKr7Oe6gYugOM50NP32WbXnfG7YD7baO2GTufUwDz94SLnvOztkBWUPpVOtCCGv2xCHGtJ9RtXwcm01DerpfvhPlnYFqt7RtdaNwc/Za40QrekmLq8ScBQs8Ci6BppnyFJlUpTtaJDZogR6LejZzZ0qrd3GNljdCUYj8ZgyI1/ymgwLQ4uyHrAWYg0k96o/soZ8DQYiVlOQJEG+DhAb0ecnWlZmI/PAgCO0OfQlAXDnoiOu7IEgvxZQrOCPlggWEX9LKPODGQ9NhyPAAByVA9X9sJmMv3YM0UXLjTenjC3LlnzTFDx0lbl4+lRRUfgULjtCNoVg1nT6Wb+0OOxr4+t2zIjt+akHd33ii2zHAff3KE2UzIC7zSNGGCFy5D7xOBZQ0gIQ6hpyVTiHBjSOVi9oIDmVEKvZ+5iF6CSIinlmGChWjPSjJbWxt1IVKkqQHIJoHZfNl7k9Q3v4zFbnewCvKHLWyLhfJ3OTknjeFWz8jNrbLCie5U6I/Pi6jZlRgJhcHYgk11cfoMDqkBz6wkvThs4A1ZCqgKpV1tXRp7td7zooQQFKT0VwJg2B3yTOCHZhQm8BzZWlgs5D6ptXV6alhlEAM4wKccJMdJnXAbIOzkzbxvvDmIZUAoYFWWUjwfaG6CwaG3dSjavpR44seLw0fh53gmzS+azG3Yf70v4jyBI59elNXx9z8CU0/qLzQnl3G4O4NLvrhOlFxWDET0cWAxqKQB5diopTVbhz3zXHSUchhH1vpBkXstOKBNymSAYNe3i0RAkDy7yE0osA8byT/HXR/ejJUeg5kLnTkhTZCGW3sR4fKd332QkvcT1vFagzONpp08knH8iAdmOCNUv06rBRu6llKTOtNl+miLtSbaqjkGscrdp7R6C7uB1PMp4ErCafZkGFGbwA9X/0XCFj/O2wgojxOkF78GN9i40ZuNz8TUlkZivFeDJOUEslkAFW8MCfE0TDmAALI4AFYEAAAAA=';
+function fiFonteNota(t){return '<p class="fr-source-note">'+fiE(t)+'</p>';}
+function fiFonteCard(t,sub,txt){return '<article class="fr-fonte-card"><span>'+fiE(sub||'')+'</span><h5>'+fiE(t)+'</h5>'+fiFontePar(txt)+'</article>';}
+function fiEspelhoHTML(){var st=fiSt();if(!st)return null;var E=(st.espelho=st.espelho||{});
+ var v=function(k,d){return E[k]!=null&&E[k]!==''?E[k]:d;};
+ var c=function(rot,k,d){return fiCampo(rot,'data-fresp="'+k+'"',v(k,d));};
+ var t=function(rot,k,d,lin){return fiTexto(rot,'data-fresp="'+k+'"',v(k,d),'…',lin);};
+ var d1=fiSec('Identificação natal','<figure class="fr-mapa-natal"><img src="'+FI_MAPA_NATAL_DATA+'" alt="Mapa natal circular de Bruno"><figcaption>Mapa natal · carta circular original</figcaption></figure><div class="fr-linhas">'+
+  c('Nascimento','birth','20/12/2000')+c('Horário','birthTime','14h10')+c('Local','birthPlace','Colíder · Brasil')+
+  c('Sistema de referência','chartSource','Mapa natal circular enviado')+'</div>'+
+  fiFonteNota('Dados biográficos conforme o Mapa Profissional Personare; o desenho circular do mapa natal permanece como referência visual desta aba.'))+
+  fiSec('Eixos e luminares','<div class="fr-linhas">'+
+  c('☉ Sol','sun','Sagitário · Casa 9')+c('↑ Ascendente','asc','Áries')+c('☾ Lua','moon','Escorpião · Casa 7')+
+  c('☿ Mercúrio','merc','Sagitário · Casa 9')+c('♀ Vênus','venus','Aquário · Casa 10')+
+  c('♂ Marte','mars','Libra · Casa 7')+c('MC Meio do Céu','mc','Capricórnio')+'</div>')+
+  fiSec('Distribuição do mapa','<div class="fr-linhas">'+
+  c('Casas com concentração','houses','2 · 7 · 9 · 11')+
+  c('Signos com concentração','signClusters','Sagitário · Aquário')+
+  c('Posição do regente da Casa 2','house2Ruler','Casa 11 · Aquário')+
+  c('Ativam a Casa 2','house2Activators','Júpiter · Saturno')+
+  c('Ativa a Casa 10','house10Activator','Netuno')+'</div>')+
+  fiSec('Leitura do céu',t('Síntese astrológica','astralRead','O mapa reúne uma distribuição planetária ampla, com ênfase nas casas 2, 7, 9 e 11 e nos signos de Sagitário e Aquário. Os eixos de Áries e Capricórnio combinam iniciativa com construção gradual de responsabilidade. A leitura deve considerar os posicionamentos e aspectos do desenho natal em conjunto, sem reduzir o mapa a um único signo.',5))+
+  fiSec('Aspectos e observações',t('Notas do mapa','chartNotes','Registrar aqui os aspectos, conjunções, trígonos, quadraturas e demais relações identificadas no mapa circular.',4));
+ return fiDobra('Dados natais',d1)+fiDobra('Posicionamentos',d2)+fiDobra('Leitura do mapa',d3);
+}
+
+/* ---------- Numerologia: conteúdo do Mapa Numerológico Personare ---------- */
+function fiNumerologiaHTML(){if(!fiSt())return null;
+ var d1=fiSec('Números iniciais','<div class="fr-fonte-grid">'+
+  fiFonteCard('Motivação · 2','Número-mestre de origem 11','A Motivação 2 descreve o desejo de paz, tranquilidade, harmonia, união e companheirismo. O relatório associa esse número à diplomacia, à cordialidade, à escuta e à capacidade de aproximar pessoas e conciliar pontos de vista. A origem no número-mestre 11 acrescenta uma aspiração de justiça e união nas parcerias, com criatividade e dinamismo.')+
+  fiFonteCard('Impressão · 4','Como os outros percebem você','A Impressão 4 indica uma imagem de confiabilidade, dedicação, prudência, senso de justiça e compromisso com estabilidade familiar, material e profissional. O relatório também alerta para o risco de padrões excessivamente rígidos, perfeccionismo, autocobrança e controle; no polo oposto, a reação a essas exigências pode aparecer como desordem ou inércia.')+
+  '</div>')+
+  fiSec('Combinação 4 + 2',fiFontePar('O relatório descreve a necessidade de conciliar o lado diplomático e sensível da Motivação 2 com a imagem séria, discreta e detalhista da Impressão 4. O ponto de integração é exercer uma harmonia firme: acolher e conciliar sem abrir mão de limites, critérios e posicionamento.')+
+  fiFonteNota('A Motivação representa o que impulsiona e satisfaz; a Impressão, a imagem percebida e as expectativas que os outros projetam.'));
+ var d2=fiSec('Lições existenciais','<div class="fr-fonte-grid">'+
+  fiFonteCard('Expressão · 6','Habilidades e aptidões','A Expressão 6 aponta para habilidades de cuidado, responsabilidade, harmonia, senso estético e serviço. O relatório associa esse número à capacidade de construir ambientes acolhedores, assumir compromissos e contribuir para o bem-estar coletivo.')+
+  fiFonteCard('Potencial · 7','O que pode realizar','O Potencial 7 representa um percurso de aprofundamento interior, investigação, estudo e desenvolvimento de sabedoria. A lição central é confiar na própria capacidade de olhar para dentro e construir compreensão, evitando que a busca por respostas se converta em isolamento ou excesso de análise.')+
+  fiFonteCard('Aprendizado · 2','O que precisa aprender','O Aprendizado 2 enfatiza sensibilidade, percepção, escuta, cooperação e capacidade de lidar com relações. O desafio é desenvolver essas qualidades sem depender da aprovação alheia, sem se apagar e sem evitar conversas necessárias.')+
+  fiFonteCard('Compromisso · 4','O compromisso consigo','O Compromisso 4 propõe desenvolver estrutura interna e bases externas: organização, planejamento, constância e capacidade de transformar objetivos em realizações concretas. O relatório recomenda construir estabilidade sem converter prudência em rigidez.')+
+  '</div>')+
+  fiSec('Síntese das lições',fiFontePar('O conjunto combina cuidado e responsabilidade (6), profundidade e investigação (7), cooperação com limites (2) e estrutura prática (4). A aplicação equilibrada consiste em transformar sensibilidade e conhecimento em entregas consistentes.'));
+ var d3=fiSec('Desafios','<div class="fr-fonte-grid">'+
+  fiFonteCard('Autoafirmação · 1','Independência e iniciativa','Trabalhar a capacidade de assumir a própria individualidade, afirmar desejos, iniciar caminhos e sustentar decisões. O relatório apresenta esse campo como um talento que pode coexistir com medo de se expor e de assumir a própria força.')+
+  fiFonteCard('Abertura emocional · 2','Vulnerabilidade e vínculo','Desenvolver abertura afetiva, confiança e expressão dos sentimentos. O aprendizado não é apenas perceber o outro, mas permitir que o outro também conheça suas necessidades e limites.')+
+  fiFonteCard('Poder pessoal · 8','Autoridade e realização','Reconhecer e ocupar a própria capacidade de realização, liderança e gestão do poder material. O trabalho é exercer autoridade com consciência, sem receio de assumir responsabilidade nem necessidade de controlar tudo.')+
+  fiFonteCard('Sabedoria doadora · 9','Generosidade com discernimento','Transformar conhecimento e experiência em contribuição para outras pessoas, preservando o próprio centro. A generosidade deve ser consciente: apoiar sem assumir a vida alheia ou converter serviço em autossacrifício.')+
+  '</div>')+
+  fiSec('Aplicação prática',fiFontePar('A ferramenta de apoio do relatório propõe três movimentos: refletir sobre o Número de Motivação; definir um objetivo que possa trazer mais satisfação; e listar cinco atitudes concretas que aproximem desse objetivo.')+
+  fiFonteNota('Fonte: Personare · Mapa Numerológico · Bruno Dutra Maciel Silva · 20/12/2000. As interpretações foram organizadas em síntese, preservando os eixos e os números do documento.'));
+ return fiDobra('Números iniciais',d1)+fiDobra('Lições existenciais',d2)+fiDobra('Desafios e prática',d3);
+}
+
+/* ---------- Vocação: conteúdo do Mapa Profissional Personare ---------- */
+/* O relatório especifica o regente da Casa 2 na Casa 11 e em Aquário; não atribui aqui um planeta regente nominal. */
+function fiVocacaoHTML(){var st=fiSt();if(!st)return null;var V=(st.vocacao=st.vocacao||{});var vc=function(rot,k,d){return fiCampo(rot,'data-frvoc="'+k+'"',V[k]||d);};
+ var d1=fiSec('Dados do mapa profissional','<div class="fr-linhas">'+
+  vc('Nascimento','birth','20/12/2000')+
+  vc('Horário','time','14h10')+
+  vc('Local','place','Colíder · Brasil')+
+  vc('Sol / Ascendente','sunAsc','Sagitário / Áries')+
+  vc('Meio do Céu','mc','Capricórnio')+
+  vc('Posição do regente da Casa 2','r2','Casa 11 · Aquário')+
+  vc('Casas concentradas','houses','2 · 7 · 9 · 11')+
+  vc('Signos concentrados','signs','Sagitário · Aquário')+
+  vc('Ativadores da Casa 2','act2','Júpiter · Saturno')+
+  vc('Ativador da Casa 10','act10','Netuno')+'</div>')+
+  fiSec('Vocação e carreira',fiFonteCard('Diversidade de talentos','Configuração locomotiva','O relatório identifica uma configuração astrológica chamada “locomotiva”: os planetas se distribuem pelo mapa em vez de se concentrarem em um único setor. A leitura associa isso a diversidade de talentos, liberdade para explorar áreas diferentes e potencial pioneiro. O contraponto é a indecisão diante de muitas possibilidades; com o tempo, a experiência pode organizar essa variedade em uma direção própria.')+
+  fiFonteCard('Casa 7','Relações e orientação','A ênfase da Casa 7 é associada a inteligência social, capacidade de compreender o outro e aptidão para atividades relacionais, aconselhamento e mediação. O cuidado indicado é não resolver a vida alheia enquanto as próprias necessidades ficam sem atenção.')+
+  fiFonteCard('Casa 9','Conhecimento e transmissão','A concentração na Casa 9 é relacionada a ensino, orientação, filosofia, pesquisa acadêmica, idiomas, viagens e aplicação social do conhecimento. O relatório também menciona a aptidão para julgar com discernimento e atuar como guia, professor, consultor ou pesquisador.')+
+  fiFonteCard('Casa 11','Grupos e transformação','A Casa 11 é vinculada a causas coletivas, atividades em grupo, inovação e visão de futuro. O documento destaca potencial criativo e capacidade de antecipar tendências, inventar e participar de projetos que conectem pessoas em torno de objetivos comuns.'));
+ var d2=fiSec('Signos e direção profissional',fiFonteCard('Sagitário','Um aventureiro filosófico','O acúmulo em Sagitário favorece, segundo o relatório, atividades ligadas a linguística, idiomas, culturas estrangeiras, ensino, filosofia, religião, exploração e pesquisa. A busca por verdade e conhecimento pode se expressar em liderança intelectual, orientação e transmissão de saber.')+
+  fiFonteCard('Aquário','O gosto pelo que é inovador','Aquário é associado a tecnologia, informática, pesquisa científica, comunicação, mídia, telecomunicações, relações humanas e atividades voltadas ao futuro. O relatório ressalta originalidade e renovação de métodos, com atenção ao risco de rejeitar tarefas práticas ou rotineiras indispensáveis à execução.')+
+  fiFonteCard('Meio do Céu em Capricórnio','O chamado à responsabilidade','A carreira é associada à responsabilidade, respeitabilidade, consistência e aplicação prática do conhecimento. O relatório aponta que a maturidade tende a favorecer o reconhecimento e alerta para não assumir também as responsabilidades que cabem aos outros.')+
+  fiFonteCard('Netuno na Casa 10','Serviço e causas maiores','A posição é interpretada como inclinação a servir, trabalhar por causas humanas, ecológicas ou espirituais e usar intuição e sensibilidade psicológica ou artística na profissão. O cuidado é não se tornar bode expiatório nem assumir conflitos e erros alheios: dedicação não deve significar autodestruição.'));
+ var d3=fiSec('Finanças e realização material',fiFonteCard('Regente da Casa 2 na Casa 11','Investimentos em grupo','O relatório sugere que a prosperidade tende a ser favorecida por associações, redes, amizades e trabalho em equipe, em torno de objetivos comuns.')+
+  fiFonteCard('Regente da Casa 9 na Casa 2','Moeda estrangeira','Estudos superiores, atividades internacionais, idiomas e experiências no exterior são apontados como possíveis fontes de ganhos materiais.')+
+  fiFonteCard('Regente da Casa 10 na Casa 2','Sucesso profissional','O trabalho e o esforço profissional aparecem como caminho direto para a geração de renda, com resultados construídos de modo gradual e consistente.')+
+  fiFonteCard('Regente da Casa 11 na Casa 2','Bons parceiros','Amigos, redes e atividades coletivas podem abrir oportunidades de recursos e ganhos.')+
+  fiFonteCard('Regente da Casa 2 em Aquário','Criar, inovar e lucrar','A originalidade, a invenção e a criação de soluções novas são indicadas como caminhos para a realização material.')+
+  fiFonteCard('Júpiter na Casa 2','Expansão com prudência','O relatório associa Júpiter a oportunidades de ganho e expansão financeira, mas alerta para o risco de gastar com a mesma rapidez com que o dinheiro chega.')+
+  fiFonteCard('Saturno na Casa 2','Desenvolver senso de valor','Saturno pede construção gradual de autoestima profissional e maturidade material. A orientação é planejar, perseverar e agir com paciência, evitando tanto o medo do dinheiro quanto a avareza e a autossabotagem.')+
+  fiSec('Aptidões especiais',fiFonteCard('Aptidão publicitária','Comunicação e persuasão','O documento destaca uma aptidão publicitária: imaginação, rapidez, dinamismo e comunicação eficiente, com capacidade de envolver, fascinar e convencer pessoas por meio de ideias e narrativas.')+
+  fiFonteNota('Fonte: Personare · Mapa Profissional · texto elaborado por Alexey Dodsworth · dados natais de 20/12/2000, 14h10, Colíder · Brasil.')));
+ return fiDobra('Vocação e carreira',d1)+fiDobra('Signos e direção',d2)+fiDobra('Finanças e aptidões',d3);
+}
+
+/* ---------- Névoa: o que sente, de onde vem e o ikigai ---------- */
+function fiNevoaHTML(){if(!fiSt())return null;
+ var d1=fiSec('O que está acontecendo',fiPlTx('O drama do momento','therapy','drama','o que aconteceu, sem enfeite',4)+fiPlTx('Como eu me sinto sobre isso','therapy','feelingAbout','…',3))+
+  fiSec('O que eu sinto',fiChips('O que aparece por fora','therapy','feel1',['Raiva','Medo','Alegria','Tristeza','Cinismo','Impotência','Perseguição','Dormência'])+
+   fiChips('O que tem por baixo','therapy','feel2',['Alívio','Desânimo','Estresse','Solidão','Empolgação','Inveja','Vergonha','Cansaço']));
+ var d2=fiSec('De onde vem',fiChips('Isso provavelmente vem de','therapy','source',['Mãe','Pai','Parceria','Trabalho','Outras pessoas','Eu','Criança interior','Corpo e sono','Limites','Má sorte'])+
+   fiLista('Influências de agora','therapy','present',3,6)+fiLista('Questões antigas','therapy','past',3,6))+
+  fiSec('O que fazer com isso',fiPlTx('O que isso significa','therapy','meaning','…',3)+
+   fiChips('Saída','therapy','breakthrough',['Conversar com alguém','Levar para a terapia','Cuidar do corpo primeiro','Escrever e soltar','Já entendi, sigo em frente']));
+ var d3=fiSec('Os quatro círculos',fiPlTx('O que eu amo','ikigai','love','',2)+fiPlTx('No que sou bom','ikigai','goodAt','',2)+fiPlTx('O que o mundo precisa','ikigai','worldNeeds','',2)+fiPlTx('Pelo que posso ser pago','ikigai','paidFor','',2))+
+  fiSec('Onde eles se cruzam','<div class="fr-linhas">'+fiPlCampo('Paixão','ikigai','passion','amo + sou bom')+fiPlCampo('Missão','ikigai','mission','amo + o mundo precisa')+fiPlCampo('Profissão','ikigai','profession','sou bom + sou pago')+fiPlCampo('Vocação','ikigai','vocation','o mundo precisa + sou pago')+'</div>')+
+  fiSec('Caminhos possíveis',fiLista('Caminho 1','ikigai','alt1',2,4)+fiLista('Caminho 2','ikigai','alt2',2,4)+fiLista('Caminho 3','ikigai','alt3',2,4));
+ return fiDobra('Desembaraçar',d1)+fiDobra('A raiz',d2)+fiDobra('Ikigai',d3);}
+
+/* ---------- Visão: visão, áreas, metas e decisão ---------- */
+function fiVisaoHTML(){var st=fiSt();if(!st||!st.asgard)return null;var A=st.asgard,areas=A.areas||[],goals=A.goals||[];
+ var med=function(id){var gs=goals.filter(function(g){return g.area===id;});if(!gs.length)return null;return Math.round(gs.reduce(function(s,g){return s+(+g.progress||0);},0)/gs.length);};
+ var d1=fiSec('Minha visão',fiTexto('','data-frvisao',A.vision,'Quem eu quero ser, a vida que estou construindo, os princípios que me guiam…',6))+
+  fiSec('Áreas da vida','<ul class="fr-areas">'+areas.map(function(a){var m=med(a.id),n=goals.filter(function(g){return g.area===a.id;}).length;
+   return '<li style="--cc:'+fiE(a.color||'#8a5a1e')+'"><i>'+fiE(a.ic||'•')+'</i><input type="text" data-frarea="'+fiE(a.id)+'" value="'+fiE(a.name)+'" aria-label="Nome da área"><small>'+(n?n+(n===1?' meta':' metas')+' · '+m+'%':'sem meta')+'</small><b style="width:'+(m||0)+'%"></b></li>';}).join('')+'</ul>');
+ var op=function(sel){return areas.map(function(a){return '<option value="'+fiE(a.id)+'"'+(a.id===sel?' selected':'')+'>'+fiE((a.ic?a.ic+' ':'')+a.name)+'</option>';}).join('');};
+ var d2=fiSec('Onde quero chegar',goals.map(function(g){var ar=areas.filter(function(a){return a.id===g.area;})[0];
+   return '<div class="fr-meta" style="--cc:'+fiE(ar&&ar.color||'#8a5a1e')+'" data-frmeta="'+fiE(g.id)+'">'+
+    '<div class="fr-meta-top"><select data-frg="area" aria-label="Área">'+op(g.area)+'</select><button type="button" data-frgdel title="Excluir esta meta" aria-label="Excluir esta meta">×</button></div>'+
+    '<input type="text" class="fr-meta-t" data-frg="title" value="'+fiE(g.title)+'" placeholder="meta">'+
+    '<div class="fr-linhas">'+fiCampo('Alvo','data-frg="target"',g.target)+fiCampo('Horizonte','data-frg="horizon"',g.horizon,'ano')+'</div>'+
+    '<div class="fr-prog"><input type="range" min="0" max="100" step="5" data-frg="progress" value="'+(+g.progress||0)+'" aria-label="Progresso"><b>'+(+g.progress||0)+'%</b></div>'+
+    fiTexto('Por quê','data-frg="why"',g.why,'…',2)+'</div>';}).join('')+'<button type="button" class="fr-add" data-frgadd>+ nova meta</button>');
+ var d3=fiSec('O dilema','<div class="fr-linhas">'+(function(){var D=fiPl('decision')||{};var c=function(rot,k){var a=Array.isArray(D[k])?D[k]:[];return fiCampo(rot,'data-frcol="decision|'+k+'|0"',a[0]);};return c('Dilema','dilemma')+c('Data','date')+c('Decidir até','neededBy');})()+'</div>'+
+   fiChips('Peso','decision','importance',['Pequeno','Não é grave','Vale a pena','Pesado','Muda a vida'])+fiChips('Onde estou','decision','indecision',['Em dúvida','Dividido','Neutro','Inclinado','Decidido']))+
+  fiSec('Cenários',fiPlTx('Melhor cenário','decision','best','',2)+fiPlTx('Pior cenário','decision','worst','',2))+
+  fiSec('Pesar',fiLista('O que o corpo diz','decision','gut',2,7)+fiLista('Prós','decision','pros',3,7)+fiLista('Contras','decision','cons',3,7))+
+  fiSec('Decidir',fiPlTx('Conclusão intuitiva','decision','intuitive','',2)+fiPlTx('Conclusão racional','decision','rational','',2)+fiPlTx('Decisão','decision','decision','',2)+fiPlTx('Próximos passos','decision','next','',2));
+ return fiDobra('Visão e áreas',d1)+fiDobra('Metas',d2)+fiDobra('Decisão',d3);}
+
+/* ---------- montagem das abas e do seletor de versão ---------- */
+/* texto por innerHTML: o tradutor de termos do tema reescreve o que passa por textContent */
+function fiTx(el,t){if(el&&el._fiTx!==t){el._fiTx=t;el.innerHTML=esc(t);}}
+function fiVerNome(k){return (FI_VERSOES.filter(function(x){return x.k===k;})[0]||FI_VERSOES[0]);}
+function fiAbasMonta(fo){var cab=fo.querySelector('.fo-cab');if(!cab)return;
+ /* seletor de versão ao lado do título */
+ var vs=cab.querySelector('.fo-ver');
+ if(!vs){vs=document.createElement('div');vs.className='fo-ver';vs.setAttribute('role','radiogroup');vs.setAttribute('aria-label','Versão da ficha');
+  vs.innerHTML='<span>versão</span>'+FI_VERSOES.map(function(x){return '<button type="button" role="radio" data-fover="'+x.k+'">'+x.tab+'</button>';}).join('');
+  var tt=cab.firstElementChild;if(tt)tt.appendChild(vs);
+  vs.addEventListener('click',function(e){var b=e.target.closest('[data-fover]');if(b)fiVersao(b.getAttribute('data-fover'));});}
+ /* abas de papel entre o cabeçalho e as dobras */
+ var ab=fo.querySelector('.fo-abas');
+ if(!ab){ab=document.createElement('nav');ab.className='fo-abas';ab.setAttribute('role','tablist');ab.setAttribute('aria-label','Abas do folheto');
+  ab.innerHTML=FI_ABAS.map(function(a){return '<button type="button" role="tab" data-foaba="'+a.k+'"><b>'+a.t+'</b><small></small></button>';}).join('')+'<span class="fo-salvo" id="fo-salvo" aria-live="polite"></span>';
+  cab.parentNode.insertBefore(ab,cab.nextSibling);
+  ab.addEventListener('click',function(e){var b=e.target.closest('[data-foaba]');if(b)fiAba(b.getAttribute('data-foaba'));});}
+ var rp=fo.querySelector('.fo-reino');
+ if(!rp){rp=document.createElement('div');rp.className='fo-dobras fo-reino';rp.hidden=true;fo.appendChild(rp);fiReinoEventos(rp);}}
+
+function fiAbasPinta(){var fo=document.getElementById('fo');if(!fo)return;var V=fiVerNome(FI_VER);
+ Array.prototype.forEach.call(fo.querySelectorAll('[data-fover]'),function(b){var on=b.getAttribute('data-fover')===FI_VER;if(b.getAttribute('aria-checked')!==String(on))b.setAttribute('aria-checked',String(on));
+  b.title=(b.getAttribute('data-fover')===FI_TEMA?'a versão do seu tema · ':'')+fiVerNome(b.getAttribute('data-fover')).t;});
+ Array.prototype.forEach.call(fo.querySelectorAll('[data-foaba]'),function(b){var k=b.getAttribute('data-foaba'),a=FI_ABAS.filter(function(x){return x.k===k;})[0],on=k===FI_ABA;
+  if(b.getAttribute('aria-selected')!==String(on))b.setAttribute('aria-selected',String(on));fiTx(b.querySelector('small'),a.n[FI_VER]);if(a.d)b.title=a.d;});
+ var seletor=fo.querySelector('.fo-ver');if(seletor)seletor.hidden=FI_ABA!=='ficha';
+ var k=fo.querySelector('.fo-k'),t=fo.querySelector('.fo-cab b');fiTx(k,V.kk);fiTx(t,V.t);fiTx(fo.querySelector('.lv-folha[data-folha="registro"] .lv-t'),V.reg);
+ fo.setAttribute('data-ver',FI_VER);fo.setAttribute('data-aba',FI_ABA);
+ /* na aba Ficha valem frente e verso; nas outras, as dobras do reino */
+ var fr=fo.querySelector('.fo-frente'),ve=fo.querySelector('.fo-verso'),rp=fo.querySelector('.fo-reino'),fi=FI_ABA==='ficha';
+ if(!fi){if(fr&&!fr.hidden)fr.hidden=true;if(ve&&!ve.hidden)ve.hidden=true;}
+ if(rp&&rp.hidden!==fi)rp.hidden=fi;
+ var vb=fo.querySelector('[data-fovira]');if(vb&&vb.hidden!==!fi)vb.hidden=!fi;}
+
+function fiAba(k){FI_ABA=k;try{localStorage.setItem('astro_fi_aba',k);}catch(e){}
+ if(k==='ficha'){fiAbasPinta();try{fiFace();}catch(e){}return;}
+ fiReinoPinta(true);fiAbasPinta();}
+function fiReinoPinta(topo){var rp=document.querySelector('#fo .fo-reino');if(!rp||FI_ABA==='ficha')return;
+ var h=FI_ABA==='espelho'?fiEspelhoHTML():FI_ABA==='numerologia'?fiNumerologiaHTML():FI_ABA==='vocaçao'?fiVocacaoHTML():FI_ABA==='nevoa'?fiNevoaHTML():fiVisaoHTML();
+ if(h==null)h=fiDobra('Carregando','<p class="fr-vz">Os dados ainda estão chegando. Abra a aba de novo em alguns segundos.</p>')+'<div class="fo-p"></div><div class="fo-p"></div>';
+ rp.setAttribute('data-reino',FI_ABA);rp.innerHTML=h;if(topo)Array.prototype.forEach.call(rp.querySelectorAll('.fo-p'),function(p){p.scrollTop=0;});}
+
+/* edição dentro das abas dos reinos: grava no estado do AxisHub sem redesenhar (não perde o foco) */
+function fiReinoEventos(rp){
+ rp.addEventListener('input',function(e){var el=e.target,st=fiSt();if(!st)return;var a;
+  if((a=el.getAttribute('data-fresp'))!=null){(st.espelho=st.espelho||{})[a]=el.value;fiSalva();return;}
+  if((a=el.getAttribute('data-frvoc'))!=null){(st.vocacao=st.vocacao||{})[a]=el.value;fiSalva();return;}
+  if((a=el.getAttribute('data-frpl'))!=null){var p=a.split('|');fiPl(p[0])[p[1]]=el.value;fiSalva();return;}
+  if((a=el.getAttribute('data-frcol'))!=null){var q=a.split('|'),D=fiPl(q[0]);if(!Array.isArray(D[q[1]]))D[q[1]]=[];D[q[1]][+q[2]]=el.value;fiSalva();return;}
+  if(el.hasAttribute('data-frvisao')){st.asgard.vision=el.value;fiSalva();return;}
+  if((a=el.getAttribute('data-frarea'))!=null){var ar=st.asgard.areas.filter(function(x){return x.id===a;})[0];if(ar){ar.name=el.value;fiSalva();}return;}
+  if((a=el.getAttribute('data-frg'))!=null){var c=el.closest('[data-frmeta]'),g=c&&st.asgard.goals.filter(function(x){return x.id===c.getAttribute('data-frmeta');})[0];if(!g)return;
+   if(a==='progress'){g.progress=+el.value;var b=el.parentNode.querySelector('b');if(b)b.textContent=el.value+'%';}else g[a]=el.value;fiSalva();}});
+ rp.addEventListener('change',function(e){var el=e.target;if(el.getAttribute('data-frg')==='area'||el.getAttribute('data-frg')==='progress'){fiReinoPintaMantendo();}});
+ rp.addEventListener('click',function(e){var st=fiSt();if(!st)return;var b;
+  if((b=e.target.closest('[data-frchip]'))){var p=b.getAttribute('data-frchip').split('|'),D=fiPl(p[0]),k=p[1],o=p.slice(2).join('|');var arr=Array.isArray(D[k])?D[k]:(D[k]=[]);var i=arr.indexOf(o);
+   if(i>=0)arr.splice(i,1);else arr.push(o);b.setAttribute('aria-pressed',String(i<0));fiSalva();return;}
+  if(e.target.closest('[data-frgadd]')){var A=st.asgard;A.goals.push({id:(AX.uid?AX.uid():String(Date.now())),area:A.areas[0]&&A.areas[0].id,title:'',why:'',target:'',horizon:'',progress:0});fiSalva();fiReinoPintaMantendo(true);return;}
+  if((b=e.target.closest('[data-frgdel]'))){var c=b.closest('[data-frmeta]'),id=c&&c.getAttribute('data-frmeta'),g=st.asgard.goals.filter(function(x){return x.id===id;})[0];
+   if(!g)return;if((g.title||g.why||g.target)&&!window.confirm('Excluir a meta "'+(g.title||'sem título')+'"?'))return;
+   st.asgard.goals=st.asgard.goals.filter(function(x){return x.id!==id;});fiSalva();fiReinoPintaMantendo();}});}
+/* redesenha a aba guardando a rolagem de cada dobra; com "foco", vai para a meta nova */
+function fiReinoPintaMantendo(foco){var rp=document.querySelector('#fo .fo-reino');if(!rp)return;var sc=Array.prototype.map.call(rp.querySelectorAll('.fo-p'),function(p){return p.scrollTop;});
+ fiReinoPinta(false);Array.prototype.forEach.call(rp.querySelectorAll('.fo-p'),function(p,i){p.scrollTop=sc[i]||0;});
+ if(foco){var m=rp.querySelectorAll('[data-frmeta]'),u=m[m.length-1];if(u){var t=u.querySelector('.fr-meta-t');try{u.scrollIntoView({block:'nearest'});t.focus();}catch(e){}}}}
+
+/* troca a versão do folheto: título, frente da ficha, alter ego e nomes das abas */
+function fiVersao(k){if(!FI_VERSOES.some(function(x){return x.k===k;}))return;FI_VER=k;try{localStorage.setItem('astro_fi_versao',k);}catch(e){}
+ FI_AE_SEL=k;try{var ae=document.querySelector('#fo .fi-ae');if(ae)fiAePinta(ae.parentNode);}catch(e){}
+ fiFrente();fiAbasPinta();}
+function fiFrente(){if(FI_VER_FC===FI_VER)return;var f=document.getElementById('fc-ficha');if(!f||typeof lvCorpo!=='function')return;
+ var html=fiVerNome(FI_VER).fc();if(!html)return;FI_VER_FC=FI_VER;
+ ['atrib','dons','destino'].forEach(function(id){var c=lvCorpo(id);if(c)while(c.firstChild)c.removeChild(c.firstChild);});
+ f.innerHTML=html;delete f.dataset.lv;try{lvMonta();}catch(e){}try{acColar();}catch(e){}}
+
+/* o folheto é montado/atualizado junto com o resto da ficha */
+fiMonta=(function(m0){return function(){var r=m0.apply(this,arguments);var fo=document.getElementById('fo');if(!fo)return r;
+ fiAbasMonta(fo);if(FI_VER!==FI_VER_FC)fiFrente();
+ var rp=fo.querySelector('.fo-reino');if(rp&&FI_ABA!=='ficha'&&!rp.firstChild)fiReinoPinta(true);
+ fiAbasPinta();return r;};})(fiMonta);
+/* ver o verso só vale na aba Ficha */
+fiFace=(function(f0){return function(f){if(FI_ABA!=='ficha'){if(f){FI_ABA='ficha';try{localStorage.setItem('astro_fi_aba','ficha');}catch(e){}}else{fiAbasPinta();return;}}var r=f0.apply(this,arguments);fiAbasPinta();return r;};})(fiFace);
+
+/* os reinos saem do Diário do Semideus */
+lvFolhas=(function(f0){return function(){return f0.apply(this,arguments).filter(function(f){return f.id!=='reinos';});};})(lvFolhas);
+/* quem pedia a página dos reinos agora abre a aba Espelho do folheto */
+lvIrNo=(function(f0){return function(id){if(id==='reinos'){LV_MODO='ficha';fiAba('espelho');try{lvEstado();}catch(e){}return true;}return f0.apply(this,arguments);};})(lvIrNo);
+/* ======================= Paiol: o painel lateral do Posto (antes "Píthos") =======================
+   Nome canônico: "Paiol" (no código: PAIOL_NOME, prefixo pa-; a classe body.op-pithos e o botão [data-opith] continuam).
+   É o mesmo componente nos três temas; só o rótulo muda (PAIOL_ROTULO e a linha no Panteão):
+   Grego · Porão da Argo, Nórdico · Arca do Drakkar, Egípcio · Cofre da Barca de Rá.
+   Abre AO LADO do convés: o barco (convés e casco) encolhe pela direita, como já faz com o NPC (44 e 32),
+   e o mar do rodapé continua na largura toda. Fica aberto até o ✕ ou o Esc (com tela larga, clicar no barco
+   não fecha mais, porque o Paiol não cobre nada). Lembra se estava aberto e qual aba estava.
+   Abas (registros rápidos):
+   · Captura: o que o Píthos já tinha (despejo, saída, próximos de hoje, bandeira e flechas: opLadoHTML do 22 e do 24).
+   · Leitura: registro rápido da Eumátheia (S.ler, 19): livro, página em que parou, minutos e nota.
+     A página atualiza o livro; cada registro vai para S.lerReg, que aparece na aba Leitura do templo.
+   · Palavras: palavra nova, sentido, idioma (os idiomas do painel de línguas, 04, ou "geral") e o livro de onde veio.
+     Vai para o banco de vocabulário S.voc (com a revisão espaçada do 04). O Glossário geral, na aba Leitura do
+     templo, mostra todas as palavras, com filtro por idioma e busca. */
+var PAIOL_NOME='Paiol';
+var PAIOL_ROTULO={grego:'Porão da Argo',nordico:'Arca do Drakkar',egipcio:'Cofre da Barca de Rá'};
+function paRotulo(){return TV_ON?PAIOL_ROTULO.nordico:EG_ON?PAIOL_ROTULO.egipcio:PAIOL_ROTULO.grego;}
+var PA_ABAS=[['cap','Captura'],['ler','Leitura'],['pal','Palavras']];
+var PA_AB='cap';try{var pa0=localStorage.getItem('astro_paiol_aba');if(pa0&&PA_ABAS.some(function(a){return a[0]===pa0;}))PA_AB=pa0;}catch(e){}
+
+/* os registros de leitura passam a ser guardados com o resto */
+(function(){var n0=normaliza;normaliza=function(p){var b=n0(p);b.lerReg=(p&&Array.isArray(p.lerReg))?p.lerReg:[];return b;};})();
+/* o estado já foi lido (19) antes deste arquivo: recupera os registros que o normaliza antigo deixou de fora */
+(function(){try{var r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&Array.isArray(r.lerReg)&&!Array.isArray(S.lerReg))S.lerReg=r.lerReg;}catch(e){}})();
+function paReg(){return (S.lerReg=Array.isArray(S.lerReg)?S.lerReg:[]);}
+
+/* o Panteão ganha a linha do Paiol */
+(function(){if(typeof PANTEAO==='undefined'||!PANTEAO[2])return;var g=PANTEAO[2][1];
+ if(g.some(function(r){return r[0]===PAIOL_NOME;}))return;
+ g.unshift([PAIOL_NOME,PAIOL_ROTULO.grego,PAIOL_ROTULO.nordico,PAIOL_ROTULO.egipcio,'painel ao lado do convés · captura, registro de leitura e palavras novas']);})();
+
+/* "geral" é o idioma das palavras do glossário que não são de um idioma registrado */
+langNome=(function(f0){return function(id){return id==='geral'?'geral':f0(id);};})(langNome);
+function paOptIdi(sel){return (S.langs||[]).map(function(l){return '<option value="'+l.id+'"'+(l.id===sel?' selected':'')+'>'+esc(l.nome)+'</option>';}).join('')+
+ '<option value="geral"'+(sel==='geral'||!(S.langs||[]).length?' selected':'')+'>geral (glossário)</option>';}
+function paLivros(){var L=S.ler||[];return L.filter(function(x){return x.st==='lendo';}).concat(L.filter(function(x){return x.st==='pilha';}));}
+function paLivro(id){return (S.ler||[]).filter(function(x){return x.id===id;})[0]||null;}
+function paDia(d){if(!d)return '';var p=String(d).split('-');return p.length===3?p[2]+'/'+p[1]:d;}
+
+/* ---------- montagem: cabeçalho com o nome, abas e as três páginas ---------- */
+opLatMonta=function(o){if(o.querySelector(':scope>.op-lat-d'))return;
+ o.insertAdjacentHTML('beforeend','<section class="op-lat op-lat-d pa" aria-label="'+PAIOL_NOME+'">'+
+  '<header class="pa-cab"><span class="pa-k">'+PAIOL_NOME+'</span><b>'+esc(paRotulo())+'</b></header>'+
+  '<button type="button" class="ol-x" data-opith aria-label="fechar o '+PAIOL_NOME+'">✕</button>'+
+  '<nav class="pa-nav" role="tablist">'+PA_ABAS.map(function(a){return '<button type="button" role="tab" data-paab="'+a[0]+'">'+a[1]+'</button>';}).join('')+'</nav>'+
+  '<div class="ol-c">'+PA_ABAS.map(function(a){return '<div class="pa-pg" data-papg="'+a[0]+'"></div>';}).join('')+'</div></section>'+
+  '<aside class="op-npc" aria-live="polite" aria-label="NPC"><div class="on-c"></div></aside>');
+ paAba(PA_AB,true);};
+opLatPinta=function(set){var o=document.getElementById('modo-op');if(!o)return;opLatMonta(o);
+ var g=o.querySelector('.op-g'),t=g?Math.round(g.getBoundingClientRect().top):76,B=document.body.style;
+ if(t>0&&B.getPropertyValue('--ol-t')!==t+'px')B.setProperty('--ol-t',t+'px');
+ set('.op-lat-d [data-papg="cap"]',opLadoHTML());opNpcPinta(set);};
+function paAba(k,sem){var o=document.querySelector('#modo-op>.op-lat-d');if(!o)return;PA_AB=k;
+ try{localStorage.setItem('astro_paiol_aba',k);}catch(e){}
+ Array.prototype.forEach.call(o.querySelectorAll('[data-paab]'),function(b){b.setAttribute('aria-selected',String(b.getAttribute('data-paab')===k));});
+ Array.prototype.forEach.call(o.querySelectorAll('[data-papg]'),function(p){p.hidden=p.getAttribute('data-papg')!==k;});
+ if(k==='ler')paLerPinta();if(k==='pal')paPalPinta();
+ if(!sem){var f=o.querySelector('[data-papg="'+k+'"] input:not([type=number]),[data-papg="'+k+'"] select');if(f&&k!=='cap')setTimeout(function(){try{f.focus();}catch(z){}},0);}}
+
+/* ---------- aba Leitura ---------- */
+function paLerPinta(msg){var pg=document.querySelector('#modo-op [data-papg="ler"]');if(!pg)return;var Lv=paLivros(),R=paReg();
+ var h='<div class="op-grp"><span class="op-k">registro rápido de leitura · Eumátheia</span>';
+ if(!Lv.length)h+='<p class="pa-vz">Nenhum livro lendo ou na pilha. Cadastre na aba Leitura do templo.</p><button type="button" class="pa-lk" data-pavai="ler">abrir a Leitura ↗</button>';
+ else{var at=Lv[0];
+  h+='<form class="pa-f" data-paler><label class="pa-l"><small>livro</small><select name="liv">'+Lv.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.tit)+(x.st==='pilha'?' (na pilha)':'')+'</option>';}).join('')+'</select></label>'+
+   '<div class="pa-dup"><label class="pa-l"><small data-papgd>parei na página'+(at.pag?' (de '+at.pag+')':'')+'</small><input name="pg" type="number" min="0" inputmode="numeric" value="'+(at.at|0||'')+'" placeholder="'+(at.at|0)+'"></label>'+
+   '<label class="pa-l"><small>minutos</small><input name="min" type="number" min="0" inputmode="numeric" placeholder="opcional"></label></div>'+
+   '<label class="pa-l"><small>nota ou trecho</small><input name="nota" maxlength="200" placeholder="opcional"></label>'+
+   '<button type="submit">registrar</button></form>';}
+ if(msg)h+='<p class="pa-ok">'+esc(msg)+'</p>';
+ h+='</div><div class="op-grp"><span class="op-k">últimos registros</span><ul class="pa-ls">'+(R.slice(0,4).map(function(r){
+   return '<li><b>'+esc(paDia(r.d))+'</b><span>'+esc(r.tit)+' · pág. '+(r.pg|0)+(r.min?' · '+r.min+' min':'')+(r.nota?'<em>'+esc(r.nota)+'</em>':'')+'</span></li>';}).join('')||'<li class="op-vz">nenhum registro ainda</li>')+'</ul>'+
+  (R.length?'<button type="button" class="pa-lk" data-pavai="ler">ver tudo na Leitura do templo ↗</button>':'')+'</div>';
+ pg.innerHTML=h;}
+document.addEventListener('change',function(e){var s=e.target;if(!s.closest||!s.closest('#modo-op [data-paler]')||s.name!=='liv')return;
+ var x=paLivro(s.value),f=s.form;if(!x||!f)return;f.pg.value=x.at|0||'';f.pg.defaultValue=f.pg.value;f.pg.placeholder=x.at|0;var d=f.querySelector('[data-papgd]');if(d)d.textContent='parei na página'+(x.pag?' (de '+x.pag+')':'');});
+
+/* a Leitura do templo mudou um livro: o Paiol relê os livros, a não ser que você esteja digitando nele */
+function paRefresca(){var o=document.querySelector('#modo-op>.op-lat-d'),a=document.activeElement;if(!o)return;
+ ['ler','pal'].forEach(function(k){var pg=o.querySelector('[data-papg="'+k+'"]');if(!pg||pg.hidden||(a&&pg.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)))return;
+  try{if(k==='ler')paLerPinta();else paPalPinta();}catch(e){}});}
+/* ---------- aba Palavras ---------- */
+function paPalPinta(msg){var pg=document.querySelector('#modo-op [data-papg="pal"]');if(!pg)return;var V=S.voc||[],Lv=(S.ler||[]).filter(function(x){return x.st==='lendo';});
+ var h='<div class="op-grp"><span class="op-k">palavra nova · glossário e idiomas</span><form class="pa-f" data-papal>'+
+  '<div class="pa-dup"><label class="pa-l"><small>palavra</small><input name="t" maxlength="60" required autocomplete="off"></label>'+
+  '<label class="pa-l"><small>sentido</small><input name="d" maxlength="80" required autocomplete="off"></label></div>'+
+  '<div class="pa-dup"><label class="pa-l"><small>idioma</small><select name="lang">'+paOptIdi(PA_IDI)+'</select></label>'+
+  '<label class="pa-l"><small>de onde veio</small><select name="fonte"><option value="">—</option>'+Lv.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.tit)+'</option>';}).join('')+'</select></label></div>'+
+  '<label class="pa-l"><small>frase de exemplo</small><input name="ex" maxlength="120" placeholder="opcional" autocomplete="off"></label>'+
+  '<button type="submit">guardar palavra</button></form>'+(msg?'<p class="pa-ok">'+esc(msg)+'</p>':'')+'</div>'+
+  '<div class="op-grp"><span class="op-k">últimas palavras · '+V.length+' no glossário</span><ul class="pa-ls">'+(V.slice(-5).reverse().map(function(v){
+   return '<li><b>'+esc(v.t)+'</b><span>'+esc(v.d)+' · '+esc(langNome(v.lang))+'</span></li>';}).join('')||'<li class="op-vz">nenhuma palavra ainda</li>')+'</ul>'+
+  '<button type="button" class="pa-lk" data-pavai="gl">abrir o glossário ↗</button></div>';
+ pg.innerHTML=h;}
+var PA_IDI='';try{PA_IDI=localStorage.getItem('astro_paiol_idi')||'';}catch(e){}
+
+/* ---------- gravação ---------- */
+document.addEventListener('submit',function(e){var f=e.target;if(!f.matches)return;
+ if(f.matches('#modo-op [data-paler]')){e.preventDefault();var x=paLivro(f.liv.value);if(!x)return;
+  var pg=(f.pg.value===''||f.pg.value===f.pg.defaultValue)?(x.at|0):Math.max(0,+f.pg.value||0),mi=Math.max(0,+f.min.value||0),nota=f.nota.value.trim(),de=x.at|0,fim=false;
+  if(x.pag&&pg>x.pag)pg=x.pag;
+  x.at=pg;if(x.st!=='lendo'&&x.st!=='lido'){x.st='lendo';if(!x.ini)x.ini=hoje();}
+  if(x.pag&&pg>=x.pag&&x.st!=='lido'){x.st='lido';x.fim=hoje();fim=true;try{nvMove(0,2,'Leitura concluída: “'+euEsc(x.tit)+'”.',false,0,0,0);}catch(z){}}
+  paReg().unshift({id:'r'+Date.now(),d:hoje(),l:x.id,tit:x.tit,de:de,pg:pg,min:mi||0,nota:nota});
+  try{grava();}catch(z){}try{lerPinta();}catch(z){}
+  paLerPinta(fim?'Livro concluído. Parabéns!':'Registrado: pág. '+pg+(pg>de?' (+'+(pg-de)+')':'')+'.');return;}
+ if(f.matches('#modo-op [data-papal]')){e.preventDefault();var t=f.t.value.trim(),d=f.d.value.trim();if(!t||!d)return;
+  var lg=f.lang.value||'geral';PA_IDI=lg;try{localStorage.setItem('astro_paiol_idi',lg);}catch(z){}
+  var o={id:'v'+Date.now(),t:t,d:d,ex:f.ex.value.trim(),classe:'outro',lang:lg,lvl:0,next:null,dt:hoje()};if(f.fonte.value)o.fonte=f.fonte.value;
+  (S.voc=S.voc||[]).push(o);
+  try{grava();}catch(z){}try{pinta();}catch(z){}try{glPinta();}catch(z){}
+  paPalPinta('Guardada: '+t+'.');var n=document.querySelector('#modo-op [data-papal] [name=t]');if(n)n.focus();}});
+
+/* ---------- abas, atalhos e o abre/fecha ---------- */
+var PA_ALVO=null;
+document.addEventListener('click',function(e){PA_ALVO=e.target;var t=e.target.closest&&e.target.closest('#modo-op [data-paab],#modo-op [data-pavai]');if(!t)return;
+ if(t.hasAttribute('data-paab')){paAba(t.getAttribute('data-paab'));return;}
+ var k=t.getAttribute('data-pavai');try{ctVai('ler');}catch(z){}
+ if(k==='gl')setTimeout(function(){var g=document.getElementById('gl-box');if(g)g.scrollIntoView({block:'start',behavior:'smooth'});},250);},true);
+document.addEventListener('keydown',function(){PA_ALVO=null;},true);
+opPithos=(function(f0){return function(on){
+ /* com tela larga o Paiol fica ao lado: um clique fora (no barco) não fecha; só o ✕, o botão do topo ou o Esc */
+ if(!on&&PA_ALVO&&window.innerWidth>=1100&&!(PA_ALVO.closest&&PA_ALVO.closest('[data-opith]')))return;
+ f0(on);try{localStorage.setItem('astro_paiol_on',on?'1':'');}catch(e){}
+ if(on){paAba(PA_AB,true);setTimeout(function(){try{window.dispatchEvent(new Event('resize'));}catch(z){}},300);}};})(opPithos);
+(function(){var on='';try{on=localStorage.getItem('astro_paiol_on');}catch(e){}if(on&&window.innerWidth>=1100)document.body.classList.add('op-pithos');})();
+
+/* o botão do topo leva o nome do tema */
+opTopR=(function(f0){return function(){f0.apply(this,arguments);var b=document.querySelector('#modo-op .op-topr .op-pith');
+ if(b){var r=paRotulo();if(b.textContent!==r)b.textContent=r;b.title=PAIOL_NOME+' · captura, leitura e palavras';b.setAttribute('aria-expanded',String(document.body.classList.contains('op-pithos')));}};})(opTopR);
+
+/* ---------- na aba Leitura do templo: histórico dos registros e o Glossário geral ---------- */
+var GL_IDI='todos',GL_Q='';
+function glLista(){var V=(S.voc||[]).map(function(v,i){return {v:v,i:i};}),q=GL_Q.toLowerCase();
+ V=V.filter(function(o){return (GL_IDI==='todos'||(o.v.lang||'geral')===GL_IDI)&&(!q||(o.v.t+' '+o.v.d+' '+(o.v.ex||'')).toLowerCase().indexOf(q)>=0);});
+ V.sort(function(a,b){return String(a.v.t).localeCompare(String(b.v.t),'pt');});
+ return V.map(function(o){var v=o.v,lv=v.fonte?paLivro(v.fonte):null;
+  return '<li><b>'+euEsc(v.t)+'</b><span>'+euEsc(v.d)+(v.ex?'<em>'+euEsc(v.ex)+'</em>':'')+'</span><small>'+euEsc(langNome(v.lang||'geral'))+(lv?' · '+euEsc(lv.tit):'')+'</small></li>';}).join('')||'<li class="gl-vz">nenhuma palavra'+(q||GL_IDI!=='todos'?' com esse filtro':' ainda: guarde a primeira pelo Paiol')+'</li>';}
+function glPinta(){var b=document.getElementById('gl-box');if(!b)return;var l=b.querySelector('.gl-l');if(l)l.innerHTML=glLista();var n=b.querySelector('.gl-n');if(n)n.textContent=(S.voc||[]).length;}
+lerPinta=(function(f0){return function(){f0.apply(this,arguments);paRefresca();var pg=document.querySelector('[data-eupg="ler"]');if(!pg)return;var R=paReg();
+ var idi=[['todos','todos os idiomas']].concat((S.langs||[]).map(function(l){return [l.id,l.nome];})).concat([['geral','geral']]);
+ pg.insertAdjacentHTML('beforeend','<div class="eu-box pa-reg"><h3>Registros de leitura <small>pelo '+PAIOL_NOME+'</small></h3>'+(R.length?'<ul class="pa-hist">'+R.slice(0,20).map(function(r){
+   return '<li><b>'+euEsc(paDia(r.d))+'</b><span>'+euEsc(r.tit)+' · pág. '+(r.de|0)+' → '+(r.pg|0)+(r.min?' · '+r.min+' min':'')+(r.nota?'<em>'+euEsc(r.nota)+'</em>':'')+'</span></li>';}).join('')+'</ul>':'<p class="eu-mut">os registros rápidos feitos no '+PAIOL_NOME+' aparecem aqui</p>')+'</div>'+
+  '<div class="eu-box gl-box" id="gl-box"><h3>Glossário geral <small><span class="gl-n">'+(S.voc||[]).length+'</span> palavras · ligado aos idiomas das Instruções</small></h3>'+
+  '<div class="gl-fl"><select data-glidi aria-label="idioma">'+idi.map(function(x){return '<option value="'+euEsc(x[0])+'"'+(x[0]===GL_IDI?' selected':'')+'>'+euEsc(x[1])+'</option>';}).join('')+'</select>'+
+  '<input type="search" data-glq placeholder="buscar palavra ou sentido" value="'+euEsc(GL_Q)+'"></div><ul class="gl-l">'+glLista()+'</ul></div>');};})(lerPinta);
+document.addEventListener('input',function(e){var t=e.target;if(t.matches&&t.matches('[data-glq]')){GL_Q=t.value;glPinta();}});
+document.addEventListener('change',function(e){var t=e.target;if(t.matches&&t.matches('[data-glidi]')){GL_IDI=t.value;glPinta();}});
+/* ======================= Linha do mar: o dia inteiro (00–24h) sobre as ondas =======================
+   O mar do rodapé do Posto passa a ter oito fases de 3 h (Madrugada 00 e 03 + as seis faixas do dia).
+   Por cima das ondas corre uma linha única, de ponta a ponta, na mesma escala da Clepsidra (49):
+   · em cima, os blocos planejados (time blocking, 21);
+   · na linha, os compromissos da agenda;
+   · embaixo, os períodos de fato registrados no Cheguei (46);
+   · losangos nos minutos dos registros do dia e dos toques da concha;
+   · o meridiano marca o agora.
+   O botão de expandir/recolher fica no próprio mar (a Clepsidra é só navegação: sem vínculo com o Diário de Bordo) (o #rod-bar morava no #mt-enc,
+   que está oculto no Posto, e o rodapé não abria mais). Expandido, o rodapé mostra a Clepsidra completa
+   (clTimelineHTML, 49) logo acima das ondas, no mesmo azul: é o próprio mar que cresce para cima,
+   com a mesma escala e os mesmos dados da linha. Mar e Clepsidra são uma coisa só. */
+var LM_T=null;
+function lmTurnos(){return ['00','03'].concat(TD_H);}
+function lmNome(H){return +H<6?'Madrugada':tdFaixaNome(H);}
+function lmPct(m){return Math.max(0,Math.min(100,m/14.4)).toFixed(3);}
+function lmSeg(x,cls){var a=Math.max(0,x.i),b=Math.min(1440,x.f);if(b<=a)return '';
+ return '<b class="lm-s '+cls+'" style="left:'+lmPct(a)+'%;width:'+Math.max(.35,(b-a)/14.4).toFixed(3)+'%" data-lm="'+esc(x.tip||x.t||'')+'" title="'+esc(x.tip||x.t||'')+'"></b>';}
+function lmDados(){var hj=hoje(),P=[],E=[],R=[],D=[];
+ /* agenda única (67): blocos e compromissos na mesma faixa, cor pela origem */
+ try{agendaDoDia(hj).forEach(function(x){if(x.dia)return;(x.origem==='bloco'?P:E).push({i:x.i,f:x.f,tip:x.tip});});}catch(e){}
+ try{R=clReal(hj);}catch(e){}
+ try{rtD().toques.forEach(function(x){if(x.on)D.push({m:rtMin(x.h),k:'toque',tip:x.h+' · toque · '+x.n});});}catch(e){}
+ try{(S.log||[]).filter(function(x){return x&&x.dia===hj&&!x.pz;}).slice(0,40).forEach(function(x){var m=String(x.t||'').match(/(\d{1,2}):(\d{2})/);
+  if(m){var tx=String(x.d||'registro').replace(/<[^>]*>/g,'');D.push({m:+m[1]*60+(+m[2]),k:'registro',tip:x.t+' · '+tx});}});}catch(e){}
+ return {P:P,E:E,R:R,D:D};}
+function lmRail(){var a=opMin(),X=lmDados(),h='';
+ h+='<i class="lm-base"></i><i class="lm-feito" style="width:'+lmPct(a)+'%"></i>';
+ for(var m=180;m<1440;m+=180)h+='<i class="lm-tk" style="left:'+lmPct(m)+'%"></i>';
+ h+=X.P.map(function(x){return lmSeg(x,'lm-ag lm-plano');}).join('');
+ h+=X.E.map(function(x){return lmSeg(x,'lm-ag lm-agenda');}).join('');
+ h+=X.R.map(function(x){return lmSeg(x,'lm-real');}).join('');
+ h+=X.D.filter(function(x){return x.m>=0&&x.m<=1440;}).map(function(x){return '<b class="lm-pt lm-pt-'+x.k+'" style="left:'+lmPct(x.m)+'%" data-lm="'+esc(x.tip)+'" title="'+esc(x.tip)+'"></b>';}).join('');
+ var lbl=(X.P.length+X.E.length)+' na agenda ('+X.P.length+' blocos, '+X.E.length+' compromissos) · '+X.R.length+' períodos registrados · '+X.D.length+' pontos';
+ return '<div class="lm-rail" role="img" aria-label="Linha do dia: '+esc(lbl)+'">'+h+'</div><i class="lm-agora" style="left:'+lmPct(a)+'%"></i>';}
+function lmCtl(onde){var r=document.getElementById('rod-apps'),on=window.lmPainelAtivo?window.lmPainelAtivo():!!(r&&r.classList.contains('aberto'));
+ return '<div class="lm-ctl'+(onde?' lm-ctl-'+onde:'')+'">'+
+  '<button type="button" class="lm-ico" data-lm-exp aria-controls="ci-tabs" aria-expanded="'+on+'" aria-label="'+(on?'Recolher a Clepsidra':'Expandir a Clepsidra')+'" title="'+(on?'Recolher a Clepsidra':'Expandir a Clepsidra')+'">'+
+  '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+(on?'M6 9l6 6 6-6':'M6 15l6-6 6 6')+'"/></svg></button></div>';}
+/* Mesmo conteúdo do 30, com oito fases e a linha por cima */
+argoMarGR=function(){var hj=hoje(),tb=S.tb||{},a=opMin(),p=Math.max(0,Math.min(100,a/14.4));
+ var hm=clHM(a),barco=document.body.classList.contains('eg')?'a barca está aqui':document.body.classList.contains('tv')?'o drakkar está aqui':'a Argo está aqui';
+ var li=lmTurnos().map(function(H){var m0=+H*60,m1=m0+180,st=a>=m1?' passou':(a>=m0?' agora':''),nm=lmNome(H),tx=(tb[hj+'|'+H]||'').trim()||(+H<6?'sono':'livre');
+  return '<div class="rg-li'+st+'" title="'+esc(H+'–'+String(+H+3).padStart(2,'0')+'h · '+nm+' · '+tx)+'"><small>'+H+'h · '+esc(nm)+'</small><span>'+esc(tx)+'</span>'+(st===' agora'?'<i>'+barco+' · '+hm+'</i>':'')+'</div>';}).join('');
+ var px=null;try{px=clepProx();}catch(e){}
+ var q=px?Math.max(0,px.m-a):0,em=px?(q>=60?Math.floor(q/60)+'h'+String(q%60).padStart(2,'0'):q+' min'):'';
+ return '<div class="rg-box"><span class="rg-med"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 19c3-1 4-4 6-7s4-5 8-6"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="6" r="1.6"/></svg></span><span><b>Rota da travessia</b><small>'+Math.round(p)+'% do dia · resta '+Math.round(100-p)+'%</small></span></div>'+
+  '<div class="lm-sc"><div class="lm-in"><div class="rg-ol lm-ol">'+li+'</div>'+lmRail()+'</div></div>'+
+  '<div class="rg-box rg-vigia"><span><small>vigia de Linceu · próximo</small>'+(px?'<span class="rg-hora">'+esc(px.h)+'</span><b style="display:inline;font-variant:normal;font-size:13px">'+esc(px.t)+'</b> <em>em '+em+'</em>':'<b style="font-size:13px">nada mais hoje</b>')+'</span>'+lmCtl('vigia')+'</div>'+
+  lmCtl('cel');};
+/* Depois de repintar o mar, no celular a faixa rola até o agora */
+/* Só centraliza na primeira pintura; nas seguintes guarda a rolagem de quem está olhando a linha. */
+var LM_CENTROU=false;
+argoMarPinta=(function(f0){return function(){var m=document.getElementById('argo-mar'),h0=m&&m._h,s0=m&&m.querySelector('.lm-sc'),x0=s0?s0.scrollLeft:null;var r=f0.apply(this,arguments);
+ m=document.getElementById('argo-mar');if(m&&m._h!==h0){var sc=m.querySelector('.lm-sc');if(sc&&sc.scrollWidth>sc.clientWidth+4){
+  if(!LM_CENTROU||x0==null){sc.scrollLeft=Math.max(0,sc.scrollWidth*opMin()/1440-sc.clientWidth/2);LM_CENTROU=true;}else sc.scrollLeft=x0;}}
+ return r;};})(argoMarPinta);
+function lmTip(el){var w=el.closest('.lm-in');if(!w)return;var t=w.querySelector('.lm-tip');if(!t){t=document.createElement('span');t.className='lm-tip';w.appendChild(t);}
+ t.textContent=el.getAttribute('data-lm')||'';var W=w.getBoundingClientRect(),E=el.getBoundingClientRect();
+ t.style.left=Math.max(4,Math.min(W.width-4,E.left-W.left+E.width/2))+'px';t.classList.add('on');clearTimeout(LM_T);LM_T=setTimeout(function(){t.classList.remove('on');},3200);}
+document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;
+ if(t.closest('[data-lm-exp]')){e.preventDefault();if(window.lmAlternaPainel)window.lmAlternaPainel();return;}
+ if(t.closest('[data-lm-bordo]')){e.preventDefault();try{CL_IR=null;fcAbreDlg();clMountBordo();}catch(z){}return;}
+ var m=t.closest('#argo-mar [data-lm]');if(m){lmTip(m);}});
+/* ===== Ficha do Personagem e Diário de Bordo: dois diálogos, cada um com uma função =====
+   Ficha do Personagem (#fo): registro, atributos, dons, destino e identidade ampliada.
+     O antigo Dossiê deixa de existir como aba: seus conteúdos são distribuídos por assunto
+     nas páginas da Ficha. O Bestiário integra a página de missão e campo.
+   Diário de Bordo (#lv-livro): o que aconteceu. Só registros cifrados: hoje, semana, mês,
+     andamentos e folha livre. Abre pelo botão do diário no topo.
+   Os dois continuam no mesmo cofre (#fc-dlg, a mesma senha), mas um não aponta mais para o outro.
+   Nome canônico do diário: "Diário de Bordo"; cada tema só troca o rótulo. */
+var DIARIO_NOME='Diário de Bordo';
+var DIARIO_ROTULO={grego:'Diário do Semideus',nordico:'Diário do Einherji',egipcio:'Diário do Iniciado'};
+var FD_ROT=TV_ON?DIARIO_ROTULO.nordico:EG_ON?DIARIO_ROTULO.egipcio:DIARIO_ROTULO.grego;
+(function(){if(typeof PANTEAO==='undefined'||!PANTEAO[0])return;var g=PANTEAO[0][1];
+ if(g.some(function(r){return r[0]===DIARIO_NOME;}))return;var i=g.findIndex(function(r){return r[0]===FICHA_NOME;});
+ g.splice(i<0?1:i+1,0,[DIARIO_NOME,DIARIO_ROTULO.grego,DIARIO_ROTULO.nordico,DIARIO_ROTULO.egipcio,'livro cifrado só de registros · hoje, semana, mês, andamentos e folha livre']);})();
+
+/* ---------- o livro vira só diário: cada página ganha a sua fita ---------- */
+var FD_LIVRO={diario:['Hoje','Capítulo I'],'reg-sem':['Semana','Capítulo II'],'reg-mes':['Mês','Capítulo III'],andam:['Andamentos','Capítulo IV'],folha:['Folha livre','Capítulo V']};
+var FD_SECS=Object.keys(FD_LIVRO).map(function(k){return FD_LIVRO[k][0];});
+LV_FOLHAS.forEach(function(f){var x=FD_LIVRO[f.id];if(x){f.sec=x[0];f.cap=x[1];}});
+/* O Dossiê foi absorvido pela Ficha. Estes destinos preservam atalhos antigos do sumário. */
+var FD_LEGADO={
+ 'dos-id':{page:'registro',face:'frente',target:'fi-dossie-identidade'},
+ 'dos-ficha':{page:'dons',face:'frente',target:'h-sec'},
+ 'dos-painel':{page:'atrib',face:'frente',target:'h-painel'},
+ 'dos-lim':{page:'destino',face:'frente',target:'h-lim'},
+ 'dos-diag':{page:'dons',face:'frente',target:'h-diag'},
+ 'bestiario':{page:'destino',face:'frente',target:'fi-bestiario'}
+};
+var FD_DESTINO_PENDENTE=null;
+function fdEhDossie(id){return !!FD_LEGADO[String(id||'')];}
+function fdDossieRola(req){
+ if(!req)return;
+ var cfg=FD_LEGADO[req.id]||FD_LEGADO['dos-id'];
+ var el=req.elId?document.getElementById(req.elId):null;
+ if(!el&&cfg.target)el=document.getElementById(cfg.target);
+ if(!el)el=document.querySelector('#fo .lv-folha[data-folha="'+cfg.page+'"]');
+ if(!el)return;
+ var folha=el.closest('.lv-folha');
+ var detalhe=el.closest('details');if(detalhe)detalhe.open=true;
+ if(folha&&folha.closest('#fo')){
+  try{fiAba('ficha');fiFace(req.face||cfg.face||'frente');}catch(e){}
+  var panel=folha.closest('.fo-p');
+  if(panel){
+   var delta=el.getBoundingClientRect().top-panel.getBoundingClientRect().top;
+   panel.scrollTo({top:Math.max(0,panel.scrollTop+delta-12),behavior:'smooth'});
+  }else if(el.scrollIntoView)el.scrollIntoView({block:'start',behavior:'smooth'});
+ }else if(el.scrollIntoView)el.scrollIntoView({block:'start',behavior:'smooth'});
+}
+/* Links antigos do Dossiê continuam funcionando, mas agora levam à seção correspondente da Ficha. */
+function fdDossie(id,elId){
+ id=String(id||'dos-id');if(!FD_LEGADO[id])id='dos-id';
+ FD_DESTINO_PENDENTE={id:id,elId:elId||null};
+ FD_QUER='ficha';LV_MODO='ficha';
+ if(!CF.chave){fdAbre('ficha');return true;}
+ try{fiAba('ficha');fiFace(FD_LEGADO[id].face||'frente');}catch(e){}
+ try{lvEstado();}catch(e){}
+ return true;
+}
+
+/* ---------- qual dos dois o cofre mostra ---------- */
+var FD_QUER=null,FD_PROX=null;
+function fdAbre(modo){FD_PROX=modo;try{fcAbreDlg();}finally{FD_PROX=null;}}
+fcAbreDlg=(function(f0){return function(){var m=FD_PROX;
+ if(!m){m='ficha';try{if(CL_IR==='registros')m='diario';}catch(e){}}
+ FD_QUER=m;if(CF.chave){LV_MODO=m;if(m==='diario')LV.pg=0;}
+ var r=f0.apply(this,arguments);try{lvEstado();}catch(e){}
+ if(!CF.chave)setTimeout(function(){var s=document.getElementById('cf-s1');if(s)try{s.focus({preventScroll:true});}catch(e){}},80);
+ return r;};})(fcAbreDlg);
+lvEstado=(function(e0){return function(){
+ if(CF.chave&&FD_QUER){LV_MODO=FD_QUER;if(FD_QUER==='diario')LV.pg=0;FD_QUER=null;}
+ var r=e0.apply(this,arguments);
+ try{fdCapa();fdTopo();}catch(e){}
+ if(CF.chave&&FD_DESTINO_PENDENTE){var req=FD_DESTINO_PENDENTE;FD_DESTINO_PENDENTE=null;setTimeout(function(){fdDossieRola(req);},90);}
+ return r;};})(lvEstado);
+/* quem pedia o diário pela fita antiga cai em "Hoje"; quem pedia o Dossiê ou o Bestiário vai para a ficha */
+lvIrSec=(function(f0){return function(sec){
+ if(sec==='Dossiê')return fdDossie('dos-id');if(sec==='Bestiário')return fdDossie('bestiario');
+ if(sec==='Diário')sec=FD_SECS[0];
+ if(FD_SECS.indexOf(sec)>=0){if(CF.chave){if(LV_MODO!=='diario'){LV_MODO='diario';try{lvEstado();}catch(e){}}}else FD_QUER='diario';}
+ return f0.call(this,sec);};})(lvIrSec);
+lvIrNo=(function(f0){return function(id){if(fdEhDossie(id))return fdDossie(id);
+ if(FD_LIVRO[id]&&CF.chave&&LV_MODO!=='diario'){LV_MODO='diario';try{lvEstado();}catch(e){}}
+ return f0.apply(this,arguments);};})(lvIrNo);
+lvIrEl=(function(f0){return function(elId){
+ var el=document.getElementById(elId),s=el&&el.closest('.lv-folha');
+ if(el&&el.closest('#fo')){
+  var verso=!!(s&&s.closest('.fo-verso'));
+  FD_DESTINO_PENDENTE={id:'dos-id',elId:elId,face:verso?'verso':'frente'};FD_QUER='ficha';LV_MODO='ficha';
+  if(!CF.chave){fdAbre('ficha');return true;}
+  try{fiAba('ficha');fiFace(verso?'verso':'frente');lvEstado();}catch(e){}
+  return true;
+ }
+ if(s&&fdEhDossie(s.getAttribute('data-folha'))){fdDossie(s.getAttribute('data-folha'),elId);return true;}
+ return f0.apply(this,arguments);
+};})(lvIrEl);
+
+/* ---------- capa (cofre trancado): diz qual dos dois vai abrir ---------- */
+function fdCapa(){var capa=document.getElementById('lv-capa');if(!capa||capa.hidden)return;
+ var di=(FD_QUER||LV_MODO)==='diario',h=capa.querySelector('h2'),s=capa.querySelector('.lv-capa-s'),
+  t=di?FD_ROT:(typeof fiVerNome==='function'?fiVerNome(FI_TEMA).t:FO_CFG.t),
+  u=di?DIARIO_NOME+' · só registros, cifrados':FICHA_NOME+' · quem você é';
+ if(h&&h._fd!==t){h._fd=t;h.innerHTML=esc(t);}if(s&&s._fd!==u){s._fd=u;s.innerHTML=esc(u);}
+ capa.setAttribute('data-fdmodo',di?'diario':'ficha');}
+
+/* ---------- topo do livro: o nome do diário no lugar do atalho para a ficha ---------- */
+function fdTopo(){var tp=document.querySelector('#lv .lv-topo');if(!tp)return;var n=tp.querySelector('.lv-nome');
+ if(!n){n=document.createElement('div');n.className='lv-nome';n.setAttribute('data-notr','');n.setAttribute('translate','no');
+  n.innerHTML='<small>'+esc(DIARIO_NOME)+' · cifrado</small><b>'+esc(FD_ROT)+'</b>';tp.insertBefore(n,tp.firstChild);}
+ /* o livro pode ter sido montado antes deste arquivo: refaz as fitas e os capítulos do diário */
+ var nav=tp.querySelector('.lv-fitas');
+ if(nav&&!nav.querySelector('[data-lvsec="'+FD_SECS[0]+'"]')){nav.setAttribute('aria-label','Páginas do diário');
+  nav.innerHTML=FD_SECS.map(function(s,i){return '<button type="button" class="lv-fita f'+i+'" data-lvsec="'+esc(s)+'">'+esc(s)+'</button>';}).join('');}
+ Object.keys(FD_LIVRO).forEach(function(id){var c=document.querySelector('#lv-spread>.lv-folha[data-folha="'+id+'"] .lv-cap');if(c&&c._fd!==FD_LIVRO[id][1]){c._fd=FD_LIVRO[id][1];c.innerHTML=esc(FD_LIVRO[id][1]);}});}
+/* numeração das páginas: conta só as do diário */
+lvPinta=(function(f0){return function(){var r=f0.apply(this,arguments);try{lvFolhas().forEach(function(f,i){var p=document.querySelector('#lv-spread>.lv-folha[data-folha="'+f.id+'"]>.lv-num');
+  var t='— '+(i+1)+' —';if(p&&p._fd!==t){p._fd=t;p.innerHTML=t;}});}catch(e){}return r;};})(lvPinta);
+
+/* ---------- o botão do diário no topo abre o Diário de Bordo ---------- */
+window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#vx-diario');if(!b)return;
+ e.preventDefault();e.stopImmediatePropagation();fdAbre('diario');},true);
+setTimeout(function(){var b=document.getElementById('vx-diario');if(b){b.title=FD_ROT+' · '+DIARIO_NOME;b.setAttribute('aria-label','Abrir o '+DIARIO_NOME);}},1500);
+/* "fechar o diário" fecha o diálogo (antes voltava para a ficha) */
+window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#lv .lv-fecha');if(!b)return;
+ e.preventDefault();e.stopImmediatePropagation();var d=document.getElementById('fc-dlg');if(d&&d.open){try{d.close();}catch(z){d.removeAttribute('open');}}},true);
+/* ao abrir o diário (já destrancado ou logo depois da senha), a mesma animação da capa que o antigo botão do folheto mostrava */
+lvEstado=(function(e0){return function(){var era=FD_QUER==='diario'&&!!CF.chave;var r=e0.apply(this,arguments);if(era)setTimeout(function(){try{evLivro();evCapaAbre();}catch(e){}},30);return r;};})(lvEstado);
+
+/* verso do cartão-postal do banner: "abrir a ficha" abre a ficha (antes passava pelo botão do diário) e ganha "abrir o diário" ao lado */
+window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cpficha],[data-cpdiario]');if(!b)return;
+ e.preventDefault();e.stopImmediatePropagation();fdAbre(b.hasAttribute('data-cpdiario')?'diario':'ficha');},true);
+cpVerso=(function(f0){return function(){var r=f0.apply(this,arguments);try{var fi=document.querySelector('#hero-box .cp-postal .cp-verso [data-cpficha]');
+ if(fi&&!fi.parentNode.querySelector('[data-cpdiario]')){var d=document.createElement('button');d.type='button';d.className='cpv-fi cpv-di';d.setAttribute('data-cpdiario','');d.setAttribute('data-notr','');d.innerHTML='abrir o diário';fi.insertAdjacentElement('afterend',d);}}catch(e){}return r;};})(cpVerso);
+/* ======================= Painelzinho do Dia (antes Paiol, 52) =======================
+   O painel ao lado do convés reúne o mural inicial e os registros rápidos.
+   · Cabeçalho fixo, em todas as abas: título, campo "O que aconteceu?" e o botão Anotar.
+   · Inicial (padrão): o painel "Uma flecha de cada vez" do Mural (a .vx-hero da Casa Grande, com o
+     cartão-postal, o quadro Em andamento e os atalhos + nota, + lista e + foto). Enquanto o Posto está
+     aberto, a peça viva mora aqui; ao voltar ao templo, ela volta para o #hero-box. Os itens de
+     + nota, + lista e + foto continuam no mural (é o mesmo componente).
+   · A Agenda do Dia saiu daqui (2026-11-30): a programação do dia mora na aba Hoje da Ordem do Dia (69),
+     e o "próximo" virou a faixa minimizável no topo dela.
+   · Registros: as anotações feitas pelo Anotar (S.pzReg, com texto, dia e hora). Ao anotar, a aba abre.
+   · Soltos (2026-11-30, da prévia do Convés): o despejo sem data. O campo do cabeçalho tem dois modos, Anotar
+     (vai para Registros, com dia e hora) e Soltar (vai para Soltos, sem dia, com uma etiqueta: fazer, comprar,
+     lembrar, ideia, preocupação, pedido). Cada item fica até ser riscado ou ganhar destino: "fazer" vira tarefa
+     do Chalé, "lembrar" pode ganhar um dia. Guardado em S.soltos.
+   · Leitura e Palavras continuam como estavam no 52.
+   Sai a aba Captura (e com ela o bloco Tênis Alados · Trajeto). */
+PAIOL_NOME='Painelzinho do Dia';
+paRotulo=function(){return PAIOL_NOME;};
+PA_ABAS=[['ini','Inicial'],['reg','Registros'],['sol','Soltos'],['ler','Leitura'],['pal','Palavras']];
+if(!PA_ABAS.some(function(a){return a[0]===PA_AB;}))PA_AB='ini';
+var PZ_NOVO=null;
+
+/* as anotações ficam num registro próprio (o S.log guarda só as 40 últimas linhas de tudo) */
+(function(){var n0=normaliza;normaliza=function(p){var b=n0(p);b.pzReg=(p&&Array.isArray(p.pzReg))?p.pzReg:[];b.soltos=(p&&Array.isArray(p.soltos))?p.soltos:[];return b;};})();
+(function(){try{var r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&Array.isArray(r.pzReg)&&!Array.isArray(S.pzReg))S.pzReg=r.pzReg;if(r&&Array.isArray(r.soltos)&&!Array.isArray(S.soltos))S.soltos=r.soltos;}catch(e){}})();
+function pzSol(){return (S.soltos=Array.isArray(S.soltos)?S.soltos:[]);}
+var PZ_ETQ=[['fazer','fazer'],['comprar','comprar'],['lembrar','lembrar'],['ideia','ideia'],['preocupacao','preocupação'],['pedido','pedido']];
+var PZ_MODO='anotar',PZ_E='fazer',PZ_SF='';
+(function(){try{var m=localStorage.getItem('astro_pz_modo');if(m==='soltar')PZ_MODO=m;}catch(e){}})();
+function pzReg(){return (S.pzReg=Array.isArray(S.pzReg)?S.pzReg:[]);}
+
+/* o Panteão: a linha do Paiol passa a ter o nome novo */
+(function(){try{var g=PANTEAO[2][1];g.forEach(function(r){if(r[0]==='Paiol'||r[1]==='Porão da Argo'){r[0]=PAIOL_NOME;r[1]=r[2]=r[3]=PAIOL_NOME;r[4]='painel ao lado do convés · mural inicial e registros rápidos';}});}catch(e){}})();
+
+/* ---------- montagem ---------- */
+opLatMonta=function(o){var v=o.querySelector(':scope>.op-lat-d');if(v&&v.classList.contains('pz'))return;
+ if(v){pzDevolveHero();v.remove();}
+ var npc=o.querySelector(':scope>.op-npc');
+ o.insertAdjacentHTML('beforeend','<section class="op-lat op-lat-d pa pz" aria-label="'+PAIOL_NOME+'">'+
+  '<header class="pa-cab pz-cab"><b>'+PAIOL_NOME+'</b>'+
+  '<div class="pz-modo" role="group" aria-label="modo do campo"><button type="button" data-pzmodo="anotar">Anotar</button><button type="button" data-pzmodo="soltar">Soltar</button></div>'+
+  '<form class="pz-anota" data-pzanota><input name="t" maxlength="400" autocomplete="off" placeholder="O que aconteceu?" aria-label="O que aconteceu?"><button type="submit">Anotar</button></form>'+
+  '<div class="pz-etq" role="group" aria-label="etiqueta">'+PZ_ETQ.map(function(e){return '<button type="button" data-pzetq="'+e[0]+'">'+e[1]+'</button>';}).join('')+'</div></header>'+
+  '<button type="button" class="ol-x" data-opith aria-label="fechar o '+PAIOL_NOME+'">✕</button>'+
+  '<nav class="pa-nav" role="tablist">'+PA_ABAS.map(function(a){return '<button type="button" role="tab" data-paab="'+a[0]+'">'+a[1]+'</button>';}).join('')+'</nav>'+
+  '<div class="ol-c">'+PA_ABAS.map(function(a){return '<div class="pa-pg" data-papg="'+a[0]+'"'+(a[0]==='ini'?' id="pz-ini"':'')+'></div>';}).join('')+'</div></section>'+
+  (npc?'':'<aside class="op-npc" aria-live="polite" aria-label="NPC"><div class="on-c"></div></aside>'));
+ paAba(PA_AB,true);pzModo(PZ_MODO,true);};
+opLatPinta=function(set){var o=document.getElementById('modo-op');if(!o)return;opLatMonta(o);
+ var g=o.querySelector('.op-g'),t=g?Math.round(g.getBoundingClientRect().top):76,B=document.body.style;
+ if(t>0&&B.getPropertyValue('--ol-t')!==t+'px')B.setProperty('--ol-t',t+'px');
+ pzHero();opNpcPinta(set);};
+paAba=(function(f0){return function(k,sem){f0(k,sem);
+ if(k==='reg')pzRegPinta();if(k==='sol')pzSolPinta();if(k==='ini')pzHero();};})(paAba);
+
+/* ---------- Soltos ---------- */
+function pzModo(m,sem){PZ_MODO=m==='soltar'?'soltar':'anotar';try{localStorage.setItem('astro_pz_modo',PZ_MODO);}catch(e){}
+ var o=document.querySelector('#modo-op>.op-lat-d.pz');if(!o)return;var sol=PZ_MODO==='soltar',i=o.querySelector('.pz-anota input'),b=o.querySelector('.pz-anota button');
+ o.classList.toggle('pz-soltar',sol);
+ o.querySelectorAll('[data-pzmodo]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.pzmodo===PZ_MODO));});
+ o.querySelectorAll('[data-pzetq]').forEach(function(x){x.setAttribute('aria-pressed',String(x.dataset.pzetq===PZ_E));});
+ if(i){var ph=sol?'O que está na cabeça?':'O que aconteceu?';i.placeholder=ph;i.setAttribute('aria-label',ph);if(!sem)try{i.focus();}catch(e){}}
+ if(b)b.textContent=sol?'Soltar':'Anotar';
+ var t=o.querySelector('[data-paab="sol"]');if(t){var n=pzSol().filter(function(x){return !x.ok;}).length;t.textContent='Soltos'+(n?' ('+n+')':'');}}
+function pzEtqNome(k){var e=PZ_ETQ.filter(function(x){return x[0]===k;})[0];return e?e[1]:k;}
+function pzSolDestinos(x){var b=function(a,t,tt){return '<button type="button" data-pzsa="'+a+'" data-pzsid="'+esc(x.id)+'" title="'+esc(tt||t)+'">'+t+'</button>';};
+ if(x.ok)return b('volta','desfazer','voltar para a lista');
+ var h='';if(x.e==='fazer')h+=b('chale','→ Chalé','vira tarefa do Chalé (aparece na Ordem do Dia)');
+ if(x.e==='lembrar')h+='<input type="date" data-pzsd="'+esc(x.id)+'" value="'+esc(x.d||'')+'" aria-label="pôr um dia" title="pôr um dia">';
+ h+=b('ok',x.e==='comprar'?'✓ comprado':'✓','riscar');return h+b('x','×','apagar');}
+function pzSolPinta(){var pg=document.querySelector('#modo-op [data-papg="sol"]');if(!pg)return;var hj=hoje(),L=pzSol();
+ /* o que foi riscado some no dia seguinte */
+ var V=L.filter(function(x){return (!x.ok||x.ok===hj)&&(!PZ_SF||x.e===PZ_SF);});
+ var n=function(k){return L.filter(function(x){return !x.ok&&(!k||x.e===k);}).length;};
+ var f='<div class="pz-sf" role="group" aria-label="filtrar">'+[['','tudo']].concat(PZ_ETQ).map(function(e){return '<button type="button" data-pzsf="'+e[0]+'" aria-pressed="'+(PZ_SF===e[0])+'">'+e[1]+(n(e[0])?' '+n(e[0]):'')+'</button>';}).join('')+'</div>';
+ var li=V.map(function(x){var dd=x.d?(x.d===hj?'hoje':pzDiaTx(x.d)):'';return '<li class="pz-s'+(x.ok?' ok':'')+'"><span class="pz-tag pz-t-'+esc(x.e)+'">'+esc(pzEtqNome(x.e))+'</span><span class="pz-st">'+esc(x.t)+(dd?' <em>· '+esc(dd)+'</em>':'')+'</span><span class="pz-sd">'+pzSolDestinos(x)+'</span></li>';}).join('');
+ pg.innerHTML='<div class="op-grp"><span class="op-k">soltos · sem data · '+n('')+'</span>'+f+(li?'<ul class="pz-sol">'+li+'</ul>':'<p class="pa-vz">'+(PZ_SF?'Nada com essa etiqueta.':'Nada solto. Troque o campo para “Soltar” e jogue aqui o que está na cabeça.')+'</p>')+'<p class="pz-nt">fica aqui até você riscar ou dar um destino</p></div>';
+ pzModo(PZ_MODO,true);}
+function pzSolta(t){var x={id:'s'+Date.now().toString(36),t:t,e:PZ_E,cr:hoje()};pzSol().unshift(x);try{grava();}catch(e){}PZ_SF='';paAba('sol',true);pzSolPinta();}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#modo-op>.op-lat-d [data-pzmodo],#modo-op>.op-lat-d [data-pzetq],#modo-op>.op-lat-d [data-pzsf],#modo-op>.op-lat-d [data-pzsa]');if(!t)return;var d=t.dataset;
+ if(d.pzmodo){pzModo(d.pzmodo);return;}
+ if(d.pzetq){PZ_E=d.pzetq;pzModo(PZ_MODO);return;}
+ if(d.pzsf!=null){PZ_SF=d.pzsf;pzSolPinta();return;}
+ if(d.pzsa){var L=pzSol(),x=L.filter(function(y){return y.id===d.pzsid;})[0];if(!x)return;
+  if(d.pzsa==='ok')x.ok=hoje();else if(d.pzsa==='volta')delete x.ok;else if(d.pzsa==='x')S.soltos=L.filter(function(y){return y!==x;});
+  else if(d.pzsa==='chale'){try{var Q=mmD();Q.chale.push({id:mmId(),t:x.t.slice(0,80),ok:false});}catch(z){}x.ok=hoje();x.dest='chale';try{mmPinta();}catch(z){}try{opPinta();}catch(z){}try{dToast('Foi para o Chalé · aparece na Ordem do Dia');}catch(z){}}
+  try{grava();}catch(z){}pzSolPinta();}});
+document.addEventListener('change',function(e){var t=e.target;if(!t.matches||!t.matches('#modo-op>.op-lat-d [data-pzsd]'))return;var x=pzSol().filter(function(y){return y.id===t.dataset.pzsd;})[0];if(!x)return;if(t.value)x.d=t.value;else delete x.d;try{grava();}catch(z){}pzSolPinta();});
+
+/* ---------- Inicial: o painel do Mural ----------
+   Move o #hero-box inteiro (e não só a .vx-hero): as funções do banner procuram "#hero-box .vx-hero"
+   e os estilos são escritos para #hero-box, então tudo continua funcionando no painel.
+   Um marcador guarda o lugar de origem; latGradeTopo (21) também o devolve à .wrap quando roda. */
+var PZ_MARCA=null;
+function pzHero(){var pg=document.getElementById('pz-ini'),hb=document.getElementById('hero-box');if(!pg||!hb)return;
+ /* fora do Posto, ou com o Templo ou qualquer painel da central aberto (a moldura da central, 43, mede o #hero-box), a peça volta para o lugar de origem */
+ var B=document.body.classList;if(!B.contains('op-on')||B.contains('ct-templo')||B.contains('ct-on')||B.contains('ct-painel')){pzDevolveHero();return;}
+ if(hb.parentNode===pg)return;
+ if(!PZ_MARCA)PZ_MARCA=document.createComment('hero-box');
+ hb.parentNode.insertBefore(PZ_MARCA,hb);pg.appendChild(hb);}
+function pzDevolveHero(){var pg=document.getElementById('pz-ini'),hb=document.getElementById('hero-box');
+ if(!pg||!hb||hb.parentNode!==pg)return;
+ if(PZ_MARCA&&PZ_MARCA.parentNode)PZ_MARCA.parentNode.insertBefore(hb,PZ_MARCA);
+ else{var w=document.querySelector('.wrap');if(w)w.insertBefore(hb,w.firstChild);}}
+(function(){var l0=latGradeTopo;latGradeTopo=function(){var r=l0.apply(this,arguments);try{pzHero();}catch(e){}return r;};})();
+(function(){var ct=null;try{new MutationObserver(function(){var B=document.body.classList,on=[B.contains('ct-templo'),B.contains('ct-on'),B.contains('ct-painel'),B.contains('op-on')].join('|');if(on!==ct){ct=on;try{pzHero();}catch(e){}}}).observe(document.body,{attributes:true,attributeFilter:['class']});}catch(e){}})();
+opModo=(function(f0){return function(on){var r=f0.apply(this,arguments);try{if(document.body.classList.contains('op-on'))pzHero();else pzDevolveHero();}catch(e){}return r;};})(opModo);
+
+/* ---------- Registros ---------- */
+function pzDiaTx(d){if(d===hoje())return 'hoje';var p=String(d).split('-');return p.length===3?p[2]+'/'+p[1]:d;}
+function pzRegPinta(){var pg=document.querySelector('#modo-op [data-papg="reg"]');if(!pg)return;var R=pzReg(),h='',ult='';
+ if(!R.length)h='<p class="pa-vz">Nenhuma anotação ainda. Use o campo “O que aconteceu?” aqui em cima.</p>';
+ else{h='<ul class="pz-reg">';R.slice(0,60).forEach(function(r){
+   if(r.d!==ult){h+='<li class="pz-dia">'+esc(pzDiaTx(r.d))+'</li>';ult=r.d;}
+   h+='<li class="pz-it'+(r.id===PZ_NOVO?' pz-novo':'')+'"><time>'+esc(r.h)+'</time><span>'+esc(r.t)+'</span></li>';});h+='</ul>';}
+ pg.innerHTML='<div class="op-grp"><span class="op-k">registros rápidos · '+R.length+'</span>'+h+'</div>';}
+function pzAnota(f){var t=(f.t.value||'').trim();if(!t)return;
+ var r={id:'z'+Date.now(),d:hoje(),h:hora(),t:t};try{r.tema=clTemaAtual();}catch(e){}
+ pzReg().unshift(r);
+ try{anota(esc(t),0,false,true);var x=S.log&&S.log[0];if(x){x.man=true;x.pz=1;if(r.tema)x.tema=r.tema;}}catch(e){}
+ try{grava();}catch(e){}try{pintaRegDia();}catch(e){}try{clRenderDaily();}catch(e){}
+ f.t.value='';PZ_NOVO=r.id;paAba('reg',true);
+ setTimeout(function(){var n=document.querySelector('#modo-op .pz-novo');if(n)n.scrollIntoView({block:'nearest',behavior:'smooth'});},30);
+ setTimeout(function(){PZ_NOVO=null;var n=document.querySelector('#modo-op .pz-novo');if(n)n.classList.remove('pz-novo');},4000);
+ try{var m=document.getElementById('argo-mar');if(m)m._h=null;argoMarPinta();}catch(e){}}
+document.addEventListener('submit',function(e){var f=e.target;if(f.matches&&f.matches('#modo-op [data-pzanota]')){e.preventDefault();
+ if(PZ_MODO==='soltar'){var v=(f.t.value||'').trim();if(!v)return;f.t.value='';pzSolta(v.slice(0,200));return;}pzAnota(f);}});
+
+/* ---------- o botão do topo leva o nome novo ---------- */
+opTopR=(function(f0){return function(){f0.apply(this,arguments);var b=document.querySelector('#modo-op .op-topr .op-pith');
+ if(b){if(b.textContent!==PAIOL_NOME)b.textContent=PAIOL_NOME;b.title=PAIOL_NOME+' · mural e registros rápidos';}};})(opTopR);
+setTimeout(function(){try{var o=document.getElementById('modo-op');if(o)opLatMonta(o);pzHero();}catch(e){}},0);
+
+/* ---------- Header do Posto: lua (tema claro/escuro) e clima numa pill, na linha "posto de comando · chalé" ---------- */
+function pzCeuHTML(){var c=null,h='';try{c=JSON.parse(localStorage.getItem('astro_clima')||'null');}catch(e){}
+ var lua='<button type="button" class="pz-lua" data-pzlua aria-label="Alternar modo claro e escuro" title="Alternar modo claro e escuro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></button>';
+ var ic='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="9" r="3.2"/><path d="M9 2.5v1.6M2.5 9h1.6M4.4 4.4l1.1 1.1M13.6 4.4l-1.1 1.1"/><path d="M11 20.5h7.2a3 3 0 0 0 .2-6 4.3 4.3 0 0 0-8.2 1.2A2.4 2.4 0 0 0 11 20.5z"/></svg>';
+ if(c&&c.d&&c.d.current){var t=Math.round(c.d.current.temperature_2m),w='';try{w=LAT_WMO[c.d.current.weather_code]||'';}catch(e){}
+  h='<span class="pz-clima" title="Clima">'+ic+'<b>'+t+'°</b><small>'+esc(w)+'</small></span>';}
+ else h='<span class="pz-clima pz-sem" title="Clima">'+ic+'<small>sem conexão com o céu</small></span>';
+ return lua+'<i class="pz-sep" aria-hidden="true"></i>'+h;}
+function pzCeu(){var k=document.querySelector('#modo-op .op-top .op-k');if(!k)return;var p=k.querySelector('.pz-ceu')||document.querySelector('#modo-op .op-top .pz-ceu');
+ if(!p){p=document.createElement('span');p.className='pz-ceu';}
+ if(p.parentNode!==k||k.lastElementChild!==p)k.appendChild(p);
+ var h=pzCeuHTML();if(p._h!==h){p.innerHTML=h;p._h=h;}}
+(function(){var p0=opPinta;opPinta=function(){var r=p0.apply(this,arguments);try{pzCeu();}catch(e){}return r;};})();
+document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('[data-pzlua]'))return;e.preventDefault();var t=document.getElementById('tema-ic');if(t)t.click();});
+/* Integração da Clepsidra: reaproveita as estruturas vivas da aplicação. */
+/* Um relógio só para as abas do expandido: 56 e 57 registram aqui o que precisam repintar, e só rodam com o painel aberto. */
+var CI_TICK=[];
+(function(){
+var tab='plano',day=null,open=false,root=null,origin=null;
+/* o Plano de Navegação virou o Rastreio: Clepsidra de 24h + grade mensal e hábitos semanais (68 + css 64); a aba Rastreio antiga cai aqui */
+var tabs=[['plano','Rastreio'],['prog','Programação']];
+
+var allowed=function(k){return tabs.some(function(t){return t[0]===k;});};
+var originalVai=ctVai, originalAbre=ctTemploAbre;
+function dateShift(d,n){var x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
+function bounds(d){var a=new Date(d+'T00:00:00'),b=new Date(a);b.setDate(b.getDate()+1);return [+a,+b];}
+function minute(t,b){if(t<=b[0])return 0;if(t>=b[1])return 1440;var x=new Date(t);return x.getHours()*60+x.getMinutes()+x.getSeconds()/60;}
+function blocks(d){var A=arD(),b=bounds(d),L=A.seg.slice();if(A.at)L.push(Object.assign({},A.at,{f:Date.now(),active:true}));return L.map(function(x){return Object.assign({},x,{i:Math.max(b[0],x.i),f:Math.min(b[1],x.f)});}).filter(function(x){return x.f>x.i;}).sort(function(a,b){return a.i-b.i;});}
+function daily(){var A=arD(),d=hoje();A.d[d]=A.d[d]||{};var D=A.d[d];D.prioridades=Array.isArray(D.prioridades)?D.prioridades:[];while(D.prioridades.length<3)D.prioridades.push({t:'',min:60});return D;}
+
+function renderMission(){var box=document.getElementById('ci-mission'),panel=document.getElementById('ci-mission-panel');if(!box||!panel)return;var D=daily(),top=Array.isArray(D.top)?D.top:[],P=D.prioridades.slice(0,3);
+ var n=P.filter(function(p){return p&&p.t&&p.t.trim();}).length,feitas=P.filter(function(p,i){return p&&p.t&&top[i]&&top[i].ok;}).length;
+ var summary=panel.querySelector('[data-ci-mission-summary]');if(summary)summary.textContent=n?feitas+'/'+n+' feitas':'';
+ var h='<ol class="ci-m-prio">'+P.map(function(p,i){var t=p&&p.t&&p.t.trim();if(!t)return '<li class="vazio"><i>'+(i+1)+'</i><button type="button" class="ci-m-def" data-ci-programacao>definir prioridade</button></li>';var ok=!!(top[i]&&top[i].ok),m=+p.min||60;
+   return '<li class="'+(ok?'ok':'')+'"><button type="button" class="ci-m-ck" data-ci-prio="'+i+'" aria-pressed="'+ok+'" aria-label="'+(ok?'Desmarcar ':'Concluir ')+esc(t)+'">'+(ok?'✓':(i+1))+'</button><span title="'+esc(t)+'">'+esc(t)+'</span><small>'+(m>=60?Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):''):m+'min')+'</small></li>';}).join('')+'</ol>';
+ box.hidden=false;updateHTML(box,h);}
+function view(k){if(!allowed(k))k='plano';tab=k;open=true;try{ctFecha();}catch(e){}document.body.classList.add('ci-open');document.body.dataset.ciTab=k;try{pzHero();}catch(e){}
+try{bnTelaSet(k==='prog'?'prog':'visao');}catch(e){}
+try{if(k==='prog')tbkPinta();if(k==='rast'||k==='plano')pinta();}catch(e){}refresh();}
+function close(){open=false;document.body.classList.remove('ci-open');delete document.body.dataset.ciTab;try{pzHero();}catch(e){}try{bnTelaSet('visao');}catch(e){}refresh();}
+ctVai=function(k){if(k==='mural'||k==='rast')k='plano';if(allowed(k)){view(k);return;}if(open)close();return originalVai.apply(this,arguments);};
+ctTemploAbre=function(k){if(k==='mural'||k==='rast')k='plano';if(allowed(k))return view(k);return originalAbre.apply(this,arguments);};
+function areaHTML(){var A=arD(),d=hoje(),D=A.d[d]||{},a=A.at;return '<div class="ci-area-buttons"><button type="button" data-ci-arrive>'+esc(D.ch?'Chegada '+D.ch:'Cheguei ao Gabinete')+'</button>'+AREAS_V.map(function(x){return '<button type="button" data-ci-area="'+x[0]+'" aria-pressed="'+!!(a&&a.a===x[0])+'" style="--area:'+x[2]+'">'+esc(x[1])+(a&&a.a===x[0]?' · '+arRel(Date.now()-a.i):'')+'</button>';}).join('')+'</div>';}
+function history(d){var b=bounds(d),t=arSoma(b[0],b[1]);return '<div class="ci-date"><button type="button" data-ci-day="-1">‹</button><input type="date" data-ci-date max="'+hoje()+'" value="'+d+'"><button type="button" data-ci-day="1" '+(d>=hoje()?'disabled':'')+'>›</button></div><div class="ci-totals">'+AREAS_V.map(function(a){return '<span style="border-color:'+a[2]+'">'+esc(a[1])+' <b>'+arHM(t[a[0]]||0)+'</b></span>';}).join('')+'</div><div class="ci-history">'+blocks(d).map(function(x){return '<div>'+clHM(minute(x.i,b))+'–'+clHM(minute(x.f,b))+' · '+esc(arArea(x.a)[1])+' · '+arHM(x.f-x.i)+' '+clTemaBadge(x.tema||'legado')+'</div>';}).join('')+'</div>';}
+arPara=function(){var A=arD();if(!A.at)return;var f=Date.now();if(f>A.at.i)A.seg.push({a:A.at.a,i:A.at.i,f:f,tema:A.at.tema||'legado'});A.at=null;};
+arLiga=function(k){var A=arD(),same=A.at&&A.at.a===k;arPara();if(!same)A.at={a:k,i:Date.now(),tema:clTemaAtual()};grava();refresh();};
+function mountAreas(){var host=document.getElementById('cf-registros-dia');if(!host||host.hidden)return;var w=document.getElementById('ci-areas');if(!w){w=document.createElement('section');w.id='ci-areas';w.innerHTML='<h4>Áreas · tempo dedicado</h4><div class="ci-area"></div><div class="ci-hist"></div>';host.prepend(w);}
+var c=w.querySelector('.ci-area'),h=areaHTML();if(c._h!==h){c.innerHTML=h;c._h=h;}var l=w.querySelector('.ci-hist');if(!l.contains(document.activeElement)){h=history(day||hoje());if(l._h!==h){l.innerHTML=h;l._h=h;}}}
+function updateHTML(node,html){
+ if(node._h===html)return;
+ var focused=node.contains(document.activeElement)?document.activeElement:null;
+ if(focused&&focused.matches('input,textarea,select'))return;
+ var keys=focused&&focused.matches('button')?Object.keys(focused.dataset):[];
+ node.innerHTML=html;node._h=html;
+ if(keys.length){
+  var replacement=Array.from(node.querySelectorAll('button')).find(function(button){
+   return keys.every(function(key){return button.dataset[key]===focused.dataset[key];});
+  });
+  if(replacement)replacement.focus({preventScroll:true});
+ }
+}
+function renderPlan(panel){
+ var R=rtD(),enabled=R.toques.filter(function(t){return t.on;}).sort(function(x,y){return rtMin(x.h)-rtMin(y.h);});
+ var next=rtProx();
+ updateHTML(panel.querySelector('.ci-toques'),enabled.map(function(t){
+  var current=next&&next.h===t.h&&next.n===t.n;
+  return '<span'+(current?' class="ci-next" aria-current="time"':'')+'><time>'+esc(t.h)+'</time><b>'+esc(t.n)+'</b></span>';
+ }).join('')||'<span>Nenhum toque ligado</span>');
+ panel.querySelector('.ci-proximo').textContent=next?'Próximo · '+next.h+' · '+next.n:'Nenhum próximo toque';
+ updateHTML(panel.querySelector('#ci-hoje'),hojeHTML());
+ var editor=panel.querySelector('.ci-editor-toques');
+ if(!editor.hidden)updateHTML(editor,R.toques.map(function(t,i){
+  return '<label><input type="time" data-ci-hora="'+i+'" value="'+esc(t.h)+'" aria-label="Horário de '+esc(t.n)+'"><span>'+esc(t.n)+'</span></label>';
+ }).join(''));
+ var count=pzReg().filter(function(r){return r.d===hoje();}).length;
+ panel.querySelector('[data-ci-registros]').textContent=count?'Registros ('+count+')':'Registros';
+ updateHTML(panel.querySelector('.ci-linha-detalhe'),ciVertHTML());
+}
+function refresh(){try{
+var rod=document.getElementById('rod-apps');
+var wr=document.querySelector('.wrap');if(wr&&rod){
+ if(!root){
+  root=document.createElement('nav');root.id='ci-tabs';root.setAttribute('aria-label','Painéis da Clepsidra');
+  root.innerHTML='<div class="ci-pane-tabs" role="tablist"></div>';
+  rod.prepend(root);
+ }
+ if(open&&!origin){
+  origin=document.createComment('posição dos painéis da Clepsidra');
+  wr.before(origin);
+  var casco=rod.querySelector(':scope > .rod-top');
+  if(casco)casco.after(root);
+  root.after(wr);
+ }else if(!open&&origin){
+  origin.replaceWith(wr);
+  origin=null;
+ }
+ var nav=tabs.map(function(t){return '<button type="button" role="tab" data-ci-tab="'+t[0]+'" aria-selected="'+(tab===t[0])+'">'+t[1]+'</button>';}).join('');
+ if(root._h!==nav){root.querySelector('.ci-pane-tabs').innerHTML=nav;root._h=nav;}
+var planPanel=document.getElementById('lm-clep');
+if(!planPanel){
+ planPanel=document.createElement('section');
+ planPanel.id='lm-clep';
+ planPanel.innerHTML='<section class="ci-linha-detalhe"></section>'+
+  '<section id="ci-rotina" aria-label="Marcos e toques do dia"><div class="ci-toques"></div><div class="ci-toque-bar"><span class="ci-proximo"></span><button type="button" data-ci-toques aria-expanded="false">Ajustar marcos</button></div><div class="ci-editor-toques" hidden></div><div id="ci-hoje" class="hj-grade"></div></section>'+
+  '<aside id="ci-mission-panel" class="ci-mission-panel"><header class="ci-mission-toggle"><b>Prioridades do dia</b><em data-ci-mission-summary></em><button type="button" class="ci-m-edit" data-ci-programacao aria-label="Editar missão e prioridades" title="Editar missão e prioridades">✎</button></header><div id="ci-mission"></div></aside>'+
+  '<section id="ci-habitos-dia" class="ci-habitos-dia" aria-label="Checklist de hábitos diários e semanais"></section>'+
+  '<div id="ci-periodos"><div class="ci-registro-bar"><button type="button" data-brg="sem">Semana</button><button type="button" data-brg="mes">Mês</button><form data-ci-registro><input name="t" maxlength="400" required placeholder="O que aconteceu agora?" aria-label="Anotação rápida"><button type="submit">Registrar</button></form><button type="button" data-ci-registros>Registros</button><span class="ci-status" role="status"></span></div></div>';
+ wr.prepend(planPanel);
+}
+if(open&&tab==='plano'){renderPlan(planPanel);renderMission();}
+}mountAreas();if(open)CI_TICK.forEach(function(f){try{f();}catch(z){}});}catch(e){console.warn('Clepsidra:',e);}}
+window.lmPainelAtivo=function(){return open;};
+window.lmAlternaPainel=function(){if(open)close();else view(tab);argoMarPinta();};
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ci-tab],[data-ci-area],[data-ci-day],[data-ci-arrive]');if(!b||b===document.body)return;e.preventDefault();if(b.dataset.ciTab)view(b.dataset.ciTab);else if(b.dataset.ciArea)arLiga(b.dataset.ciArea);else if(b.hasAttribute('data-ci-arrive')){var A=arD(),D=A.d[hoje()]||(A.d[hoje()]={});if(!D.ch){D.ch=arAgoraHM();try{cxDiario('Cheguei no gabinete às '+D.ch+'.');}catch(z){}}if(!A.at||A.at.a!=='gab'){arPara();A.at={a:'gab',i:Date.now(),tema:clTemaAtual()};}grava();refresh();}else{day=dateShift(day||hoje(),+b.dataset.ciDay);refresh();}},true);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ci-prio]');if(!b)return;e.preventDefault();var D=daily(),i=+b.getAttribute('data-ci-prio');D.top=Array.isArray(D.top)?D.top:[];while(D.top.length<3)D.top.push({t:'',ok:false});D.top[i]=D.top[i]||{t:'',ok:false};D.top[i].t=(D.prioridades[i]||{}).t||'';D.top[i].ok=!D.top[i].ok;grava();renderMission();});
+document.addEventListener('click',function(e){
+ var b=e.target.closest('[data-ci-toques],[data-ci-registros]');if(!b)return;
+ if(b.hasAttribute('data-ci-registros')){close();argoMarPinta();opPithos(true);paAba('reg',true);return;}
+ var editor=document.querySelector('.ci-editor-toques');
+ editor.hidden=!editor.hidden;b.setAttribute('aria-expanded',String(!editor.hidden));refresh();
+});
+document.addEventListener('change',function(e){
+ var i=e.target.dataset.ciHora;if(i==null||!e.target.value)return;
+ var toque=rtD().toques[+i];if(toque){toque.h=e.target.value;hojeRepinta();refresh();argoMarPinta();}
+});
+document.addEventListener('submit',function(e){
+ var f=e.target;if(!f.matches('[data-ci-registro]'))return;
+ e.preventDefault();if(!f.elements.t.value.trim())return;
+ pzAnota(f);f.closest('#ci-periodos').querySelector('.ci-status').textContent='Registro salvo no Painelzinho do Dia.';
+ refresh();
+});
+document.addEventListener('change',function(e){if(e.target.matches('[data-ci-date]')){day=e.target.value||hoje();e.target.blur();refresh();}});
+document.addEventListener('keydown',function(e){if(open&&e.key==='Escape'&&!document.querySelector('dialog[open]'))window.lmAlternaPainel();});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refresh,{once:true});setInterval(refresh,1000);
+})();
+/* Clepsidra · operação diária integrada
+   Programação por data + checklist diário usando os registros já existentes. */
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s);};
+var hojeISO=function(){return typeof hoje==='function'?hoje():new Date().toISOString().slice(0,10);};
+var dataAtiva=hojeISO();
+var escx=function(s){return typeof esc==='function'?esc(String(s==null?'':s)):String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+function ensureUI(){
+ var host=$('#lm-clep'),form;
+ form=document.getElementById('ci-programacao-dia');
+ if(!form){
+  form=document.createElement('section');form.id='ci-programacao-dia';form.className='ci-programacao-dia';
+  form.setAttribute('role','dialog');form.setAttribute('aria-modal','true');form.setAttribute('aria-labelledby','ci-pd-title');form.hidden=true;form.innerHTML='<div class="ci-pd-card"><header class="ci-pd-head"><div><small>PROGRAMAÇÃO ANTECIPADA</small><h2 id="ci-pd-title">Missões e prioridades</h2><p>Planeje o dia selecionado na Grade semanal.</p></div><label>Dia de planejamento<input type="date" id="ci-pd-date"></label><button type="button" class="ci-pd-close" data-ci-pd-close aria-label="Fechar">×</button></header><form id="ci-pd-form"><label class="ci-pd-mission">Missão do dia<input name="mission" maxlength="140" placeholder="Qual é o principal objetivo deste dia?"></label>'+
+   '<div class="ci-pd-priorities">'+[1,2,3].map(function(n){return '<label><span>PRIORIDADE 0'+n+'</span><input name="p'+n+'" maxlength="140" placeholder="Defina a prioridade '+n+'"><small>Duração estimada</small><select name="m'+n+'"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>1 hora</option><option value="90">1h30</option><option value="120">2 horas</option><option value="180">3 horas</option></select></label>';}).join('')+'</div>'+
+   '<footer><output id="ci-pd-status" aria-live="polite"></output><div><button type="submit" class="ci-pd-save">Guardar programação</button><button type="button" id="ci-pd-generate">Gerar blocos na Grade</button></div></footer></form></div>';
+  document.body.appendChild(form);
+  $('#ci-pd-date',form).value=dataAtiva;
+  $('#ci-pd-date',form).addEventListener('change',function(){dataAtiva=this.value||hojeISO();loadDay();});
+  $('#ci-pd-form',form).addEventListener('submit',function(e){e.preventDefault();saveDay();});
+  $('#ci-pd-generate',form).addEventListener('click',generateBlocks);
+ }
+ if(host){var habits=$('#ci-habitos-dia',host);
+  if(!habits){habits=document.createElement('section');habits.id='ci-habitos-dia';habits.className='ci-habitos-dia';host.appendChild(habits);}}
+}
+function getDay(d){
+ var A=arD(),D=A.d[d]||(A.d[d]={});
+ D.prioridades=Array.isArray(D.prioridades)?D.prioridades:[];
+ while(D.prioridades.length<3)D.prioridades.push({t:'',min:60});
+ return D;
+}
+function loadDay(){
+ var f=$('#ci-pd-form');if(!f)return;
+ var D=getDay(dataAtiva);
+ f.elements.mission.value=D.m||'';
+ [1,2,3].forEach(function(n){var p=D.prioridades[n-1]||{};f.elements['p'+n].value=p.t||'';f.elements['m'+n].value=String(+p.min||60);});
+ var out=$('#ci-pd-status');if(out)out.textContent=dataAtiva===hojeISO()?'Planejando o dia de hoje.':'Planejamento de '+new Date(dataAtiva+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})+'.';
+}
+function saveDay(){
+ var f=$('#ci-pd-form');if(!f)return;
+ var D=getDay(dataAtiva);D.m=f.elements.mission.value.trim();
+ D.prioridades=[1,2,3].map(function(n){return {t:f.elements['p'+n].value.trim(),min:Math.max(15,Math.min(240,+f.elements['m'+n].value||60))};});
+ D.top=D.prioridades.map(function(p,i){return {t:p.t,ok:!!(D.top&&D.top[i]&&D.top[i].ok)};});
+ try{grava();}catch(e){}
+ var out=$('#ci-pd-status');if(out)out.textContent='Programação guardada para '+new Date(dataAtiva+'T12:00:00').toLocaleDateString('pt-BR')+'.';
+}
+function generateBlocks(){
+ saveDay();
+ var d=dataAtiva,D=getDay(d),B=tbkD(),L=B[d]||(B[d]=[]);
+ if(typeof tbkTr==='function'&&tbkTr(d)){setStatus('Esta data está bloqueada na Grade. Desbloqueie-a antes de gerar blocos.');return;}
+ var busy=L.map(function(x){return [x.i,x.f];});
+ try{agDoDia(d).forEach(function(x){if(x.dia)return;busy.push([x.ini.getHours()*60+x.ini.getMinutes(),x.fim.getHours()*60+x.fim.getMinutes()]);});}catch(e){}
+ var start=d===hojeISO()?Math.max(360,Math.ceil((new Date().getHours()*60+new Date().getMinutes())/15)*15):360;
+ var made=0,miss=[];
+ D.prioridades.forEach(function(p,i){
+  if(!p.t)return;
+  if(L.some(function(x){return x.ciPriority===i+1;})){miss.push('P'+(i+1)+' já gerada');return;}
+  var dur=Math.max(15,Math.min(240,+p.min||60)),t=start,guard=0;
+  while(t+dur<=1440&&guard++<100&&busy.some(function(x){return t<x[1]&&t+dur>x[0];}))t+=15;
+  if(t+dur>1440){miss.push('P'+(i+1)+' sem espaço');return;}
+  var bl={id:typeof tbkId==='function'?tbkId():'ci'+Date.now()+i,i:t,f:t+dur,t:p.t,ciPriority:i+1};try{if(typeof clTemaAtual==='function')bl.tema=clTemaAtual();}catch(z){}L.push(bl);
+  busy.push([t,t+dur]);made++;
+ });
+ if(made&&typeof tbkSalva==='function')tbkSalva([d]);
+ try{if(typeof pintaTb==='function')pintaTb();}catch(e){}
+ setStatus(made+' bloco(s) criado(s) na Grade.'+(miss.length?' '+miss.join(' · '):''));
+}
+function setStatus(t){var o=$('#ci-pd-status');if(o)o.textContent=t;}
+function habitColor(h,i){var palette=['#d6a14b','#5d9d91','#8294c8','#b57a9e','#bd7658','#8c9c5b','#5793b5','#b0a06a'];if(h&&!h.cor)h.cor=palette[i%palette.length];return h&&h.cor||palette[i%palette.length];}
+function renderHabitChecklist(){
+ var host=$('#ci-habitos-dia');if(!host)return;
+ var list=Array.isArray(S.hab)?S.hab:[],changed=false,d=hojeISO();
+ list.forEach(function(h,i){if(!h.cor){h.cor=habitColor(h,i);changed=true;}});
+ if(changed){try{grava();}catch(e){}}
+ var html='<section id="ci-habitos-casco" class="ci-habitos-casco"><header><div><small>HÁBITOS DO DIA</small><b>Checklist pessoal</b><span>'+list.filter(function(h){return (h.hist||[]).indexOf(d)>=0;}).length+'/'+list.length+' concluídos</span></div><label class="ci-habit-add"><input id="ci-habit-new" maxlength="34" placeholder="Adicionar hábito diário"><button type="button" data-ci-habit-add>Incluir</button></label></header><div class="ci-habit-list">'+
+ (list.map(function(h,i){var done=(h.hist||[]).indexOf(d)>=0,streak=typeof jan7==='function'?jan7(h.hist):0;return '<article class="ci-habit-item'+(done?' done':'')+'" style="--habit-color:'+habitColor(h,i)+'"><button type="button" class="ci-habit-check" data-ci-habit-toggle="'+i+'" aria-pressed="'+done+'" aria-label="'+(done?'Desmarcar ':'Concluir ')+escx(h.nome)+'">'+(done?'✓':'')+'</button><span class="ci-habit-name">'+escx(h.nome)+'</span><small>'+streak+'/7</small><button type="button" class="ci-habit-remove" data-ci-habit-remove="'+i+'" aria-label="Remover '+escx(h.nome)+'">×</button></article>';}).join('')||
+ '<p class="ci-habit-empty">Nenhum hábito cadastrado. Adicione aqui os hábitos que deseja acompanhar diariamente.</p>')+'</div></section>';
+ var node=document.getElementById('ci-habitos-casco');
+ if(!node){var tmp=document.createElement('div');tmp.innerHTML=html;var fresh=tmp.firstElementChild,anchor=host.querySelector(':scope > .hj-mis')||host.querySelector(':scope > #ws-box');if(anchor)host.insertBefore(fresh,anchor);else host.appendChild(fresh);node=fresh;}
+ else if(node._html!==html){
+  var active=node.contains(document.activeElement)?document.activeElement:null;
+  if(active&&active.matches('input,textarea,select'))return;
+  var focusType=active&&active.getAttribute('data-ci-habit-toggle')!=null?'toggle':active&&active.hasAttribute('data-ci-habit-add')?'add':null;
+  var focusIndex=focusType==='toggle'?active.getAttribute('data-ci-habit-toggle'):null;
+  node.innerHTML=html;node._html=html;
+  var next=focusType==='toggle'?node.querySelector('[data-ci-habit-toggle="'+focusIndex+'"]'):focusType==='add'?node.querySelector('[data-ci-habit-add]'):null;
+  if(!next&&active)next=node.querySelector('[data-ci-habit-add]');
+  if(next)next.focus({preventScroll:true});
+ }
+ if(node)node._html=html;
+}
+function handleHabitAction(e){
+ var add=e.target.closest&&e.target.closest('[data-ci-habit-add]');
+ if(add){var inp=document.getElementById('ci-habit-new'),v=inp&&inp.value.trim();if(!v)return true;S.hab=S.hab||[];S.hab.push({id:'h'+Date.now(),nome:v.slice(0,34),hist:[],cor:habitColor(null,S.hab.length)});try{grava();}catch(z){}renderChecklist();renderHabitChecklist();return true;}
+ var rem=e.target.closest&&e.target.closest('[data-ci-habit-remove]');
+ if(rem){var ri=+rem.getAttribute('data-ci-habit-remove');if(S.hab&&S.hab[ri])S.hab.splice(ri,1);try{grava();}catch(z){}renderChecklist();renderHabitChecklist();try{pintaRastro();}catch(z){}return true;}
+ var toggle=e.target.closest&&e.target.closest('[data-ci-habit-toggle]');
+ if(toggle){var i=+toggle.getAttribute('data-ci-habit-toggle'),h=S.hab&&S.hab[i];if(!h)return true;h.hist=h.hist||[];var d=hojeISO(),at=h.hist.indexOf(d);
+  if(at>=0){h.hist.splice(at,1);try{grava();}catch(z){}}
+  else{h.hist.push(d);var streak=typeof jan7==='function'?jan7(h.hist):0,bonus=typeof habBonus==='function'?habBonus(h,streak):0;try{move(0,3+bonus,'Hábito: '+escx(h.nome)+' — '+streak+' de 7 dias'+(bonus?', semana cumprida.':'.'),false,0,0,0);}catch(z){try{grava();}catch(q){}}}
+  renderChecklist();renderHabitChecklist();try{pintaRastro();}catch(z){}return true;
+ }
+ return false;
+}
+function checklistHTML(){
+ if(typeof hojeHTML!=='function')return '<p class="ci-hab-empty">Checklist diário indisponível.</p>';
+ var tmp=document.createElement('div');tmp.innerHTML=hojeHTML();
+ var source=$('.hj-mis',tmp);
+ return source?source.outerHTML:'<p class="ci-hab-empty">Nenhum hábito diário configurado.</p>';
+}
+function renderChecklist(){
+ var host=$('#ci-habitos-dia');if(!host)return;
+ var h=checklistHTML(),tmp=document.createElement('div');tmp.innerHTML=h;var fresh=tmp.firstElementChild;
+ var old=host.querySelector(':scope > .hj-mis');
+ if(fresh&&(!old||old.outerHTML!==fresh.outerHTML)){if(old)old.replaceWith(fresh);else{var casco=document.getElementById('ci-habitos-casco');if(casco&&casco.parentNode===host)casco.after(fresh);else host.prepend(fresh);}}
+}
+function toggleChecklist(btn){
+ var d=hojeISO(),P,Q;
+ if(btn.hasAttribute('data-hjtop')){
+  P=plDia(d);var i=+btn.getAttribute('data-hjtop');if(P.top&&P.top[i])P.top[i].ok=!P.top[i].ok;
+ }else if(btn.hasAttribute('data-hjq')){
+  Q=mmD();Q.feitas=Q.feitas||{};var a=Q.feitas[d]||(Q.feitas[d]=[]),id=btn.getAttribute('data-hjq'),ix=a.indexOf(id);if(ix>=0)a.splice(ix,1);else a.push(id);
+ }else if(btn.hasAttribute('data-hjch')){
+  Q=mmD();var id2=btn.getAttribute('data-hjch'),c=(Q.chale||[]).find(function(x){return x.id===id2;});if(c)c.ok=c.ok===d?false:d;
+ }else return false;
+ try{grava();}catch(e){}
+ renderChecklist();return true;
+}
+document.addEventListener('click',function(e){if(handleHabitAction(e)){e.preventDefault();return;}});
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('#ci-habitos-dia [data-hjtop],#ci-habitos-dia [data-hjq],#ci-habitos-dia [data-hjch]');
+ if(b){e.preventDefault();toggleChecklist(b);}
+});
+function abreProgramacao(d){ensureUI();var box=document.getElementById('ci-programacao-dia'),date=document.getElementById('ci-pd-date');if(!box)return;if(box.parentNode!==document.body)document.body.appendChild(box);dataAtiva=d||hojeISO();if(date)date.value=dataAtiva;loadDay();box.hidden=false;box.setAttribute('data-open','1');var first=box.querySelector('[name="mission"]');if(first)first.focus();}
+function fechaProgramacao(){var box=document.getElementById('ci-programacao-dia');if(box){box.hidden=true;box.removeAttribute('data-open');}}
+document.addEventListener('click',function(e){var open=e.target.closest&&e.target.closest('[data-ci-programacao]');if(open){e.preventDefault();abreProgramacao(hojeISO());return;}if(e.target.closest&&e.target.closest('[data-ci-pd-close]')){e.preventDefault();fechaProgramacao();return;}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){var box=document.getElementById('ci-programacao-dia');if(box&&!box.hidden)fechaProgramacao();}});
+function update(){
+ ensureUI();
+ var dialog=document.getElementById('ci-programacao-dia');
+ if(!dialog)return;
+ var tab=document.body.dataset.ciTab||'plano';
+ if(tab==='prog'){
+  var date=$('#ci-pd-date');if(date&&date.value!==dataAtiva&&!document.getElementById('ci-programacao-dia').hidden){dataAtiva=date.value||hojeISO();loadDay();}
+ }
+ if(tab==='plano'){renderChecklist();renderHabitChecklist();}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',update,{once:true});
+CI_TICK.push(update);
+})();
+/* Clepsidra · os hábitos semanais moram no Rastreio, logo abaixo da grade mensal do Rastreador de hábitos.
+   Antes ficavam no Plano de Navegação, junto do checklist diário; o Plano passa a ser o lugar do dia
+   e o Rastreio o lugar do acompanhamento de semanas e meses.
+   Mantém o nó #ws-box e seus listeners originais (20); apenas muda o lugar e os rótulos. */
+(function(){
+ 'use strict';
+ function rtHost(){return document.querySelector('.wrap > div.rt');}
+ function integrar(){
+  var host=rtHost(),box=document.getElementById('ws-box');if(!host||!box)return;
+  if(box.parentNode!==host)host.appendChild(box);
+  box.classList.add('ws-no-rast');
+  box.setAttribute('aria-label','Hábitos semanais');
+  var card=box.querySelector('.ws-hab');
+  if(card){
+   card.setAttribute('aria-label','Hábitos realizados uma vez por semana');
+   var label=card.querySelector(':scope > .k9');
+   if(label)label.textContent='Hábitos semanais';
+   var add=card.querySelector('.ws-add');
+   if(add){var input=add.querySelector('[data-ws-in]');if(input)input.placeholder='Adicionar hábito semanal…';var button=add.querySelector('[data-ws-add]');if(button)button.textContent='Adicionar';}
+   var empty=card.querySelector('.lat-n');
+   if(empty)empty.textContent='Nenhum hábito semanal cadastrado. Adicione um hábito para acompanhar sua realização.';
+  }
+ }
+ /* o wsPinta (20) põe a caixa no #ci-habitos-dia quando ele existe: depois dele, ela volta para o Rastreio */
+ if(typeof wsPinta==='function')wsPinta=(function(f0){return function(){var r=f0.apply(this,arguments);try{integrar();}catch(e){}return r;};})(wsPinta);
+ function observar(){
+  try{wsPinta();}catch(e){}
+  integrar();
+  var h=document.getElementById('ci-habitos-dia');if(h)h.setAttribute('aria-label','Checklist de hábitos diários');
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',observar,{once:true});else observar();
+ CI_TICK.push(observar);
+})();
+/* ======================= Frontão e base encaixados nos cartões do Convés (temas grego e egípcio) =======================
+   Antes, o frontão e a base de cada cartão eram imagens de fundo de 280 de largura e proporção fixa: num cartão de
+   ~400px o desenho ficava com ~223px, solto no meio, e por dentro da moldura (borda, anel creme e cantos redondos).
+   Agora cada desenho é refeito na largura exata do cartão:
+     · as linhas de estrutura (frontão, cornija, faixas, base) esticam de ponta a ponta;
+     · os enfeites que se repetem (gregas, folhas, lótus, riscos) são redistribuídos no mesmo passo, sem deformar;
+     · os enfeites soltos (medalhão, flechas, escaravelho) mantêm o tamanho e acompanham o centro ou a ponta;
+     · o recorte do cartão (clip-path) segue o contorno do frontão e da base, então o topo do cartão é o frontão.
+   O nórdico (body.tv) tem outro desenho (topo, tecido e base) e não muda. O CSS fica em src/css/45-*. */
+var FB_TXT={},FB_URI={};
+function fbSrc(v){var m=/url\(\s*["']?([^"')]+)["']?\s*\)/.exec(v||'');return m?m[1]:'';}
+function fbTexto(src){if(Object.prototype.hasOwnProperty.call(FB_TXT,src))return FB_TXT[src];FB_TXT[src]=null;
+ fetch(src).then(function(r){return r.ok?r.text():'';}).then(function(t){FB_TXT[src]=t||'';fbAgenda();}).catch(function(){FB_TXT[src]='';});return null;}
+/* mapa horizontal: as margens (até 20 de cada lado) ficam presas à sua ponta; o meio estica */
+function fbMx(x,D){return x<=20?x:x>=260?x+D:x+D*(x-20)/240;}
+var FB_PAR={M:2,L:2,T:2,H:1,V:1,C:6,S:4,Q:4,A:7,Z:0};
+var FB_XI={M:[0],L:[0],T:[0],H:[0],V:[],C:[0,2,4],S:[0,2],Q:[0,2],A:[5],Z:[]};
+function fbTok(d){return d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e[-+]?\d+)?/g)||[];}
+/* x absolutos de um caminho (para medir a largura e para esticar) */
+function fbPath(d,fn){var t=fbTok(d),o=[],i=0,c='',xs=[];
+ while(i<t.length){if(/[a-zA-Z]/.test(t[i])){c=t[i];o.push(c);i++;if(c==='Z'||c==='z')continue;}
+  var C=c.toUpperCase(),n=FB_PAR[C];if(!n){o.push(t[i]);i++;continue;}
+  var grp=t.slice(i,i+n).map(Number),abs=c===C;
+  if(abs)FB_XI[C].forEach(function(k){xs.push(grp[k]);if(fn)grp[k]=+fn(grp[k]).toFixed(2);});
+  o.push(grp.join(' '));i+=n;if(C==='M')c=abs?'L':'l';}
+ return {d:o.join(' ').replace(/ ([a-zA-Z])/g,'$1'),xs:xs};}
+/* x de referência de um elemento solto: translate do grupo, início do caminho, x do retângulo ou centro do círculo */
+function fbRef(el){var tg=el.tagName.toLowerCase(),m;
+ if(tg==='g'&&(m=/translate\(\s*(-?[\d.]+)/.exec(el.getAttribute('transform')||'')))return +m[1];
+ if(tg==='path'&&(m=/^\s*M\s*(-?[\d.]+)/.exec(el.getAttribute('d')||'')))return +m[1];
+ if(tg==='rect')return +(el.getAttribute('x')||0)+(+(el.getAttribute('width')||0))/2;
+ if(tg==='circle')return +(el.getAttribute('cx')||0);return null;}
+function fbAssin(el){var h=el.outerHTML;return h.replace(/translate\(\s*-?[\d.]+/,'translate(#').replace(/d="\s*M\s*-?[\d.]+/,'d="M#');}
+function fbLarg(el){var tg=el.tagName.toLowerCase();
+ if(tg==='rect')return +(el.getAttribute('width')||0);
+ if(tg==='path'){var xs=fbPath(el.getAttribute('d')||'').xs;return xs.length?Math.max.apply(null,xs)-Math.min.apply(null,xs):0;}return 0;}
+function fbMove(doc,el,dx){if(Math.abs(dx)<0.01)return el;var g=doc.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('transform','translate('+dx.toFixed(2)+' 0)');
+ el.parentNode.insertBefore(g,el);g.appendChild(el);return g;}
+/* refaz o SVG na largura W (em unidades do desenho original, de 280) */
+function fbRefaz(txt,W,tit){var doc=new DOMParser().parseFromString(txt,'image/svg+xml'),sv=doc.documentElement;if(!sv||sv.tagName.toLowerCase()!=='svg')return '';
+ var vb=(sv.getAttribute('viewBox')||'0 0 280 88').split(/[\s,]+/).map(Number),W0=vb[2]||280,H=vb[3];if(W0!==280)return '';
+ var D=W-280,C=140+D/2,kids=[].slice.call(sv.children),usado=[];
+ /* 1. estrutura: esticar */
+ kids.forEach(function(el,i){var tg=el.tagName.toLowerCase();if(fbLarg(el)<150)return;usado[i]=1;
+  if(tg==='rect'){var x=+el.getAttribute('x'),w=+el.getAttribute('width'),x2=fbMx(x+w,D);x=fbMx(x,D);el.setAttribute('x',x.toFixed(2));el.setAttribute('width',(x2-x).toFixed(2));}
+  else el.setAttribute('d',fbPath(el.getAttribute('d'),function(x){return fbMx(x,D);}).d);});
+ /* 2. enfeites repetidos: por assinatura, em sequências de passo constante */
+ var por={};kids.forEach(function(el,i){if(usado[i])return;var r=fbRef(el);if(r==null)return;var a=fbAssin(el);(por[a]=por[a]||[]).push({el:el,x:r,i:i});});
+ Object.keys(por).forEach(function(a){var L=por[a].sort(function(p,q){return p.x-q.x;}),runs=[],cur=[L[0]];
+  for(var j=1;j<L.length;j++){var s=cur.length>1?cur[1].x-cur[0].x:null,dx=L[j].x-cur[cur.length-1].x;
+   if(s==null?dx<60:Math.abs(dx-s)<=1.6)cur.push(L[j]);else{runs.push(cur);cur=[L[j]];}}runs.push(cur);
+  runs.forEach(function(R){if(R.length<3)return;var x0=R[0].x,xn=R[R.length-1].x,s=(xn-x0)/(R.length-1),a0,a1,atr=x0<110&&xn>170;
+   if(tit&&!atr&&R[0].el.tagName.toLowerCase()==='g'){R.forEach(function(p){usado[p.i]=1;p.el.parentNode.removeChild(p.el);});return;} /* com o título no frontão, os enfeites dos lados saem para dar lugar ao texto */
+   if(atr){a0=x0;a1=W-(280-xn);}            /* atravessa o meio: ocupa a largura toda */
+   else if(xn<140){a0=x0;a1=C-(140-xn);}                          /* lado esquerdo: vai da ponta até perto do centro */
+   else if(x0>140){a0=C+(x0-140);a1=W-(280-xn);}                  /* lado direito */
+   else return;
+   var n=Math.max(1,Math.floor((a1-a0)/s+1e-6)+1),ini=a0+((a1-a0)-(n-1)*s)/2,base=R[0].el,par=base.parentNode,ref=base;
+   for(var k=0;k<n;k++){var cl=base.cloneNode(true);par.insertBefore(cl,ref);fbMove(doc,cl,ini+k*s-x0);}
+   R.forEach(function(p){usado[p.i]=1;p.el.parentNode.removeChild(p.el);});});});
+ /* 3. enfeites soltos: acompanham o centro ou a ponta mais próxima */
+ kids.forEach(function(el,i){if(usado[i]||!el.parentNode)return;var r=fbRef(el);if(r==null)return;
+  if(tit&&el.tagName.toLowerCase()==='g'&&Math.abs(r-140)>30){el.parentNode.removeChild(el);return;}
+  var dx=Math.abs(r-140)<=62?D/2:r<140?0:D;fbMove(doc,el,dx);});
+ sv.setAttribute('viewBox',vb[0]+' '+vb[1]+' '+W.toFixed(2)+' '+H);sv.removeAttribute('width');sv.removeAttribute('height');
+ return new XMLSerializer().serializeToString(sv);}
+function fbUri(src,txt,W,tit){var k=src+'|'+W.toFixed(1)+(tit?'|t':'');if(!FB_URI[k]){var s=fbRefaz(txt,W,tit);FB_URI[k]=s?'url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)+'")':'';}return FB_URI[k];}
+/* contorno do recorte, em unidades do desenho (x de 0 a 280, y do próprio SVG); só para os desenhos conhecidos */
+var FB_TOPO=[[/argo-vela-[a-z]+-orn/,88,[[0,66],[5,66],[5,64.5],[6,64.5],[6,42],[73.5,25.8],[140,5.6],[206.5,25.8],[274,42],[274,64.5],[275,64.5],[275,66],[280,66]],37],
+ [/ra-vela-[a-z]+-topo/,82,[[0,76.5],[15.5,76.5],[7.2,27.4],[11.4,27.4],[1.8,11.2],[278.2,11.2],[268.6,27.4],[272.8,27.4],[264.5,76.5],[280,76.5]],37]];
+var FB_BASE=[[/argo-vela-[a-z]+-rod/,44,[[280,0],[277.6,0],[277.6,40.6],[2.4,40.6],[2.4,0],[0,0]]],
+ [/ra-vela-[a-z]+-base/,40,[[280,0],[274.8,0],[274.8,35.8],[5.2,35.8],[5.2,0],[0,0]]]];
+function fbForma(L,src){for(var i=0;i<L.length;i++)if(L[i][0].test(src))return L[i];return null;}
+function fbUm(el){var cs=getComputedStyle(el),sc=fbSrc(cs.getPropertyValue('--a-cab')),sr=fbSrc(cs.getPropertyValue('--a-rod')),
+ ah=parseFloat(cs.getPropertyValue('--ah'))||70,af=parseFloat(cs.getPropertyValue('--af'))||35,Wp=el.offsetWidth,Hp=el.offsetHeight;
+ if(!sc||!sr||!Wp)return;var tc=fbTexto(sc),tr=fbTexto(sr);if(tc==null||tr==null)return;
+ var fc=fbForma(FB_TOPO,sc),fr=fbForma(FB_BASE,sr);if(!tc||!tr||!fc||!fr){fbTira(el);return;}
+ var cab=[].filter.call(el.querySelectorAll('.op-cab'),function(c){return c.offsetParent!==null;})[0],kc=ah/fc[1],kr=af/fr[1],Wc=Wp/kc,Wr=Wp/kr,uc=fbUri(sc,tc,Wc,!!cab),ur=fbUri(sr,tr,Wr);if(!uc||!ur){fbTira(el);return;}
+ var px=function(n){return n.toFixed(1)+'px';},pts=[];
+ fc[2].forEach(function(p){pts.push(px(fbMx(p[0],Wc-280)*kc)+' '+px(p[1]*kc));});
+ fr[2].forEach(function(p){pts.push(px(fbMx(p[0],Wr-280)*kr)+' '+px(Hp-af+p[1]*kr));});
+ el.style.setProperty('--fb-cab',uc);el.style.setProperty('--fb-rod',ur);el.style.setProperty('clip-path','polygon('+pts.join(',')+')');el.classList.add('fb-ok');if(cab)fbCab(el,cab,fc[3]*kc);}
+/* o cabeçalho vira o próprio frontão: um elemento preso (sticky) no alto do cartão, com o frontão de fundo e o título
+   (título, subtítulo e contador) no tímpano. Ocupa zero no fluxo (margem negativa) e fica por cima do conteúdo, então o
+   que rola passa por baixo do frontão em vez de por cima. No Escudo ele nasce dentro do .op-foco, que rola sozinho e
+   cortaria o frontão; por isso passa a ser filho direto do cartão. */
+function fbCab(el,cab,y){if(cab.parentNode!==el)el.insertBefore(cab,el.firstChild);
+ var cs=getComputedStyle(el),pt=parseFloat(cs.paddingTop)+parseFloat(cs.borderTopWidth),pl=parseFloat(cs.paddingLeft),pr=parseFloat(cs.paddingRight);
+ cab.style.setProperty('top','0px','important');cab.style.setProperty('transform','translateY(-'+pt.toFixed(1)+'px)','important');
+ cab.style.setProperty('margin-left','-'+pl+'px','important');cab.style.setProperty('margin-right','-'+pr+'px','important');
+ cab.style.setProperty('--fb-ty',y.toFixed(1)+'px');}
+function fbTira(el){if(!el.classList.contains('fb-ok'))return;el.classList.remove('fb-ok');['--fb-cab','--fb-rod','clip-path'].forEach(function(p){el.style.removeProperty(p);});
+ [].forEach.call(el.querySelectorAll('.op-cab'),function(cab){['top','transform','margin-left','margin-right','--fb-ty'].forEach(function(p){cab.style.removeProperty(p);});});}
+var FB_RO=typeof ResizeObserver==='function'?new ResizeObserver(function(){fbAgenda();}):null,FB_VISTOS=typeof WeakSet==='function'?new WeakSet():null,FB_RAF=0;
+function fbTudo(){FB_RAF=0;var B=document.body,ok=B.classList.contains('op-on')&&!B.classList.contains('tv');
+ [].forEach.call(document.querySelectorAll('#modo-op .op-g>.op-templo'),function(el){
+  if(FB_RO&&FB_VISTOS&&!FB_VISTOS.has(el)){FB_VISTOS.add(el);FB_RO.observe(el);}
+  var gr=el.closest('#modo-op.op-grego');if(!ok||!gr){fbTira(el);return;}try{fbUm(el);}catch(e){fbTira(el);}});}
+function fbAgenda(){if(!FB_RAF)FB_RAF=requestAnimationFrame(fbTudo);}
+(function(){var p0=opPinta;opPinta=function(){var r=p0.apply(this,arguments);fbAgenda();return r;};})();
+(function(){var m0=opModo;opModo=function(){var r=m0.apply(this,arguments);fbAgenda();return r;};})();
+window.addEventListener('resize',fbAgenda);setTimeout(fbAgenda,300);setTimeout(fbAgenda,1500);
+/* virar o Escudo troca o cabeçalho visível (frente ou verso) */
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.op-vira'))setTimeout(fbAgenda,30);});
+/* ---------- desviei junto do cronômetro: minutos fora do alvo saem da sessão ----------
+   O "desviei" sai do verso do Escudo e fica na frente, logo abaixo dos botões do cronômetro.
+   Com uma sessão de foco rodando, tocar em "desviei" (ou Alt+D) abre uma linha curta:
+   "quantos minutos fora?" com atalhos (1, 2, 5, 10, 15) e um campo livre. Ao confirmar:
+   - o tracinho da Cila é anotado como antes (contador do dia, mapa "onde a atenção escapa", fala do guardião);
+   - os minutos somam em foco.desv e, quando a sessão é encerrada, saem dos minutos registrados
+     (sessão do dia em vxData e o "real" da tarefa do planner, se houver).
+   Sem sessão rodando, o toque só anota o tracinho, como sempre foi.
+   O "−" tira o último tracinho de hoje e, se ele era desta sessão, devolve os minutos.
+   Os minutos de cada tracinho ficam em S.cila.mn[dia] (lista paralela a S.cila.dia[dia]). */
+var DSV={aberto:false,v:''};
+function dsvFoco(){var f=tdD().foco;return f&&!f.pausaModo?f:null;}
+function dsvMnD(hj){var c=ciD();c.mn=c.mn||{};Object.keys(c.mn).forEach(function(k){if(!c.dia[k])delete c.mn[k];});return (c.mn[hj]=c.mn[hj]||[]);}
+var dsvMarcaBase=ciMarca;
+ciMarca=function(el){
+ if(dsvFoco()&&document.body.classList.contains('op-on')&&document.querySelector('#modo-op .op-dsv')){
+  DSV.aberto=true;DSV.v='';try{opPinta();}catch(e){}
+  setTimeout(function(){var i=document.querySelector('#modo-op [data-dsvin]');if(i)i.focus();},30);return;}
+ return dsvAnota(0,el);};
+function dsvAnota(min,el){var hj=dHoje(),f=dsvFoco();
+ var r=dsvMarcaBase(el);
+ var L=dsvMnD(hj),n=(ciD().dia[hj]||[]).length;while(L.length<n-1)L.push(null);
+ L.push(min>0?{m:min,f:f?f.id:null}:null);
+ if(min>0&&f){f.desv=Math.round(((f.desv||0)+min)*10)/10;try{tdSalva();}catch(e){}}
+ try{grava();}catch(e){}DSV.aberto=false;DSV.v='';dsvSolta();try{opPinta();}catch(e){}return r;}
+function dsvSolta(){try{var a=document.activeElement;if(a&&a.matches&&a.matches('#modo-op [data-dsvin]'))a.blur();}catch(e){}}
+var dsvMenosBase=ciMenos;
+ciMenos=function(){var hj=dHoje(),L=(ciD().mn||{})[hj],u=L&&L.length===(ciD().dia[hj]||[]).length?L.pop():null,f=tdD().foco;
+ if(u&&f&&u.f===f.id){f.desv=Math.max(0,Math.round(((f.desv||0)-u.m)*10)/10);try{tdSalva();}catch(e){}}
+ if(L&&!L.length)delete ciD().mn[hj];
+ return dsvMenosBase.apply(this,arguments);};
+tdFocoFim=(function(f0){return function(reg){var f=tdD().foco,id=f&&f.id,d=f&&f.desv||0,pi=f?f.pi:-1;var r=f0.apply(this,arguments);
+ if(reg&&d>0&&id){var h=hoje();
+  try{var v=vxData(),s=(v.sessions||[]).filter(function(x){return x.id==='tdf'+id;})[0];if(s){var era=+s.minutes||0;s.minutes=Math.max(0,Math.round((era-d)*100)/100);s.desv=d;vxSave();
+    if(pi>=0){try{var t=plDia(h).top[pi];if(t)t.real=Math.max(0,Math.round(((t.real||0)-Math.min(d,era))*10)/10);}catch(e){}}
+    try{dToast(d+' min de desvio descontados da sessão.');}catch(e){}}}catch(e){}
+  try{grava();vxRender();}catch(e){}}
+ DSV.aberto=false;return r;};})(tdFocoFim);
+function dsvHTML(){var n=0;try{n=ciHoje();}catch(e){}var f=dsvFoco();
+ var h='<div class="op-dsv"><button type="button" class="op-cila" data-cila title="'+(f?'Saí do alvo: dizer quantos minutos e descontar da sessão':'Anotar um tracinho de desvio')+' (Alt+D)">desviei <em>'+n+'</em></button>'+
+  (n?'<button type="button" class="op-cila-menos" data-cilamenos title="tirar o último tracinho de hoje" aria-label="tirar o último tracinho de hoje">−</button>':'')+
+  (f&&f.desv?'<span class="op-dsv-t">−'+String(f.desv).replace('.',',')+' min nesta sessão</span>':'')+'</div>';
+ if(f&&DSV.aberto)h+='<div class="op-dsv-p" role="group" aria-label="minutos de desvio"><span>quantos minutos fora?</span><div>'+
+  [1,2,5,10,15].map(function(m){return '<button type="button" data-dsv="'+m+'">'+m+'</button>';}).join('')+
+  '<input data-dsvin type="number" min="1" max="'+Math.ceil(f.dur/60000)+'" inputmode="numeric" placeholder="min" value="'+esc(DSV.v)+'"><button type="button" class="op-pri" data-dsvok>descontar</button><button type="button" data-dsvx aria-label="cancelar">×</button></div></div>';
+ return h;}
+opFocoHTML=(function(f0){return function(){var h=f0.apply(this,arguments),x=dsvHTML(),i=h.indexOf('<p class="op-hj">');return i>=0?h.slice(0,i)+x+h.slice(i):h+x;};})(opFocoHTML);
+/* o verso fica com travei, tarefa chata e ronda */
+opVersoHTML=(function(f0){return function(){return f0.apply(this,arguments).replace(/<button type="button" class="op-cila" data-cila[\s\S]*?<\/button>(<button type="button" class="op-cila-menos"[\s\S]*?<\/button>)?/,'');};})(opVersoHTML);
+DZ_ACOES.unshift(['[data-dsv],[data-dsvok]','Desvio anotado']);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-dsv],[data-dsvok],[data-dsvx]');if(!b)return;e.preventDefault();
+ if(b.hasAttribute('data-dsvx')){DSV.aberto=false;DSV.v='';dsvSolta();try{opPinta();}catch(z){}return;}
+ var m=b.hasAttribute('data-dsv')?+b.getAttribute('data-dsv'):+(((document.querySelector('#modo-op [data-dsvin]')||{}).value)||0);
+ if(!(m>0)){var i=document.querySelector('#modo-op [data-dsvin]');if(i){i.focus();i.classList.add('op-falta-v');}return;}
+ dsvAnota(Math.min(m,600),b);});
+document.addEventListener('input',function(e){if(e.target.matches&&e.target.matches('#modo-op [data-dsvin]'))DSV.v=e.target.value;});
+document.addEventListener('keydown',function(e){if(!(e.target.matches&&e.target.matches('#modo-op [data-dsvin]')))return;
+ if(e.key==='Enter'){e.preventDefault();var ok=document.querySelector('#modo-op [data-dsvok]');if(ok)ok.click();}
+ else if(e.key==='Escape'){DSV.aberto=false;DSV.v='';e.target.blur();try{opPinta();}catch(z){}}});
+/* ======================= Instrumento de Bordo na vertical (Plano de Navegação, 55) =======================
+   O dia corre de cima (00h) para baixo (24h). Duas faixas lado a lado (Agenda = blocos da Grade e
+   compromissos, numa só, pela agenda única do 67; Diário = períodos do Cheguei) e, atravessando tudo, os marcos do dia
+   (toques da concha) com o nome ao lado: a "faixinha de marcos" vira parte do instrumento.
+   O meridiano vermelho marca o agora. Mesmos dados da Clepsidra horizontal (49) e da linha do mar (53). */
+function ciVertPct(m){return Math.max(0,Math.min(100,m/14.4)).toFixed(3);}
+/* blocos e compromissos na mesma faixa; quando se sobrepõem, dividem a largura (raias) */
+function civAgenda(B,E){var L=B.map(function(x){return {x:x,c:'p'};}).concat(E.map(function(x){return {x:x,c:'e'};})).sort(function(a,b){return a.x.i-b.x.i||a.x.f-b.x.f;});
+ if(!L.length)return '<em class="civ-vazio">agenda livre</em>';
+ var fim=[],grp=[],g=null,gf=-1;L.forEach(function(o){var r=0;while(fim[r]!=null&&fim[r]>o.x.i)r++;fim[r]=o.x.f;o.r=r;
+  if(!g||o.x.i>=gf){g={n:0};grp.push(g);gf=o.x.f;}else gf=Math.max(gf,o.x.f);o.g=g;g.n=Math.max(g.n,r+1);});
+ return L.map(function(o){var x=o.x,h=Math.max(.6,(x.f-x.i)/14.4),n=o.g.n,w=100/n,tip=clHM(x.i)+'–'+clHM(x.f)+' · '+x.t+(x.loc?' · '+x.loc:'')+(o.c==='p'?' · bloco':' · compromisso');
+  return '<b class="civ-s '+o.c+(h<2.2?' civ-curto':'')+'" style="top:'+ciVertPct(x.i)+'%;height:'+h.toFixed(3)+'%;left:calc('+(o.r*w).toFixed(2)+'% + 2px);width:calc('+w.toFixed(2)+'% - 4px)" title="'+esc(tip)+'"><span>'+esc(x.t)+'</span></b>';}).join('');}
+/* pontos do diário: anotações do Painelzinho (S.pzReg, com hora) e flagras do toque de recolher.
+   R.flagrasH[dia da ronda]=[minutos do relógio]; a ronda que passa da meia-noite fica no dia anterior,
+   então os minutos antes das 05h vêm do dia de ontem. */
+function civPontos(hj){var P=[],mm=function(h){var m=/(\d{1,2}):(\d{2})/.exec(String(h||''));return m?+m[1]*60+(+m[2]):-1;};
+ try{(S.pzReg||[]).forEach(function(r){if(r&&r.d===hj){var m=mm(r.h);if(m>=0)P.push({m:m,k:'reg',tip:r.h+' · '+r.t});}});}catch(e){}
+ try{var F=rtD().flagrasH||{},on=new Date(hj+'T12:00:00');on.setDate(on.getDate()-1);
+  var ontem=on.getFullYear()+'-'+String(on.getMonth()+1).padStart(2,'0')+'-'+String(on.getDate()).padStart(2,'0');
+  (F[hj]||[]).forEach(function(m){if(m>=300)P.push({m:m,k:'flagra',tip:clHM(m)+' · flagra depois do recolher'});});
+  (F[ontem]||[]).forEach(function(m){if(m<300)P.push({m:m,k:'flagra',tip:clHM(m)+' · flagra depois do recolher'});});}catch(e){}
+ return P.filter(function(x){return x.m>=0&&x.m<=1440;}).map(function(x){return '<i class="civ-pt civ-pt-'+x.k+'" style="top:'+ciVertPct(x.m)+'%" title="'+esc(x.tip)+'"></i>';}).join('');}
+/* cronômetro das áreas (46), que saiu do cabeçalho: fica junto da faixa DIÁRIO, que é o que ele preenche */
+function civAreasHTML(){var A,at,T={},tot=0;try{A=arD();at=A.at;var d0=new Date();d0.setHours(0,0,0,0);T=arSoma(d0.getTime(),Date.now());}catch(e){return '';}
+ AREAS_V.forEach(function(x){tot+=T[x[0]]||0;});
+ var bts=AREAS_V.map(function(x){var on=at&&at.a===x[0],v=T[x[0]]||0;
+  return '<button type="button" class="civ-ar'+(on?' on':'')+'" data-civ-ar="'+x[0]+'" style="--ar:'+x[2]+'" title="'+esc(x[1]+(on?' · ligada desde '+clHM((at.i-d0ms())/6e4)+' (toque para desligar)':' (toque para ligar)')+(v?' · hoje '+arHM(v):''))+'"><i></i><span>'+esc(x[1].split(' ')[0])+'</span>'+(on?'<b>'+arRel(Date.now()-at.i)+'</b>':'')+'</button>';}).join('');
+ var bar=tot?AREAS_V.map(function(x){var v=T[x[0]]||0;return v?'<i style="flex:'+v+';background:'+x[2]+'" title="'+esc(x[1]+' · '+arHM(v))+'"></i>':'';}).join(''):'<i class="vz"></i>';
+ return '<div class="civ-areas" aria-label="Áreas: cronômetro do dia"><div class="civ-ar-bts">'+bts+'</div><div class="civ-ar-dia" title="hoje'+(tot?' · '+arHM(tot):'')+'">'+bar+'</div></div>';}
+function d0ms(){var d=new Date();d.setHours(0,0,0,0);return d.getTime();}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-civ-ar]');if(!b)return;e.preventDefault();try{arLiga(b.getAttribute('data-civ-ar'));}catch(z){}
+ var c=b.closest('.civ-areas');if(c)c.outerHTML=civAreasHTML();});
+function ciVertHTML(){
+ var hj=hoje(),a=opMin(),B=[],E=[],R=[],T=[],tot=0,nx=null;
+ try{agendaDoDia(hj).forEach(function(x){if(x.dia)return;if(x.origem==='bloco'){B.push(x);tot+=Math.max(0,x.f-x.i);}else E.push(x);});}catch(e){}
+ try{R=clReal(hj);}catch(e){}
+ try{T=rtD().toques.filter(function(x){return x.on;}).map(function(x){return {m:rtMin(x.h),h:x.h,n:x.n};}).sort(function(x,y){return x.m-y.m;});}catch(e){}
+ try{nx=rtProx();}catch(e){}
+ var real=R.reduce(function(s,x){return s+(x.f-x.i);},0);
+ var seg=function(x,cls){var h=Math.max(.6,(x.f-x.i)/14.4),tip=clHM(x.i)+'–'+clHM(x.f)+' · '+x.t;
+  return '<b class="civ-s '+cls+(h<2.2?' civ-curto':'')+'" style="top:'+ciVertPct(x.i)+'%;height:'+h.toFixed(3)+'%" title="'+esc(tip)+'"><span>'+esc(x.t)+'</span></b>';};
+ var horas='';for(var m=0;m<=1440;m+=180)horas+='<i class="civ-h" style="top:'+ciVertPct(m)+'%"><span>'+String(m/60).padStart(2,'0')+'</span></i>';
+ var marcos=T.map(function(x){var at=nx&&nx.h===x.h&&nx.n===x.n;
+  return '<i class="civ-m'+(x.m<a?' passou':'')+(at?' prox':'')+'" style="top:'+ciVertPct(x.m)+'%"><span><time>'+esc(x.h)+'</time> '+esc(x.n)+'</span></i>';}).join('');
+ var vazio=function(L,t){return L.length?'':'<em class="civ-vazio">'+t+'</em>';};
+ return '<section class="civ" aria-label="Instrumento de bordo: o dia de 00h a 24h">'+
+  '<header class="civ-cab"><span class="cl-emblem" aria-hidden="true">⌛</span><div><small>INSTRUMENTO DE BORDO</small><b>Clepsidra</b></div>'+
+   '<p><span><b>'+(B.length+E.length)+'</b> na agenda · '+(tot/60).toFixed(1).replace('.',',')+' h planejadas</span><span><b>'+(real/60).toFixed(1).replace('.',',')+' h</b> registradas</span></p></header>'+
+  civAreasHTML()+
+  '<div class="civ-cols" aria-hidden="true"><span></span><span>agenda</span><span>diário</span><span>marcos</span></div>'+
+  '<div class="civ-corpo">'+horas+
+   '<div class="civ-f civ-agenda">'+civAgenda(B,E)+'</div>'+
+   '<div class="civ-f civ-real">'+R.map(function(x){return seg(x,'r');}).join('')+civPontos(hj)+vazio(R,'nada no Cheguei')+'</div>'+
+   '<div class="civ-marcos">'+marcos+'</div>'+
+   '<i class="civ-agora" style="top:'+ciVertPct(a)+'%"><span>'+clHM(a)+'</span></i>'+
+  '</div></section>';}
+/* ---------- a base do cartão fica por cima do que rola ----------
+   No 58 a base (--fb-rod) era só uma camada de fundo do cartão. Como o cartão rola (overflow:auto), o conteúdo mais
+   comprido (ex.: Escudo com sessão rodando: botões do cronômetro, desviei, "só 5 minutos") passava por cima do
+   desenho da base. Agora cada cartão encaixado ganha um rodapé preso (sticky) com a base de fundo, como o frontão:
+   ocupa zero no fluxo (margem negativa) e o que rola passa por baixo dele. */
+function fbRodape(el){var r=el.querySelector(':scope>.fb-rodape');
+ if(!el.classList.contains('fb-ok')){if(r)r.remove();return;}
+ if(!r){r=document.createElement('i');r.className='fb-rodape';r.setAttribute('aria-hidden','true');}
+ if(r!==el.lastElementChild)el.appendChild(r);
+ var cs=getComputedStyle(el),pb=parseFloat(cs.paddingBottom)+parseFloat(cs.borderBottomWidth),pl=parseFloat(cs.paddingLeft),pr=parseFloat(cs.paddingRight);
+ r.style.setProperty('transform','translateY('+pb.toFixed(1)+'px)');r.style.setProperty('margin-left','-'+pl+'px');r.style.setProperty('margin-right','-'+pr+'px');}
+fbUm=(function(f0){return function(el){var x=f0.apply(this,arguments);try{fbRodape(el);}catch(e){}return x;};})(fbUm);
+fbTira=(function(f0){return function(el){var x=f0.apply(this,arguments);try{var r=el.querySelector(':scope>.fb-rodape');if(r)r.remove();}catch(e){}return x;};})(fbTira);
+/* o opPinta troca o miolo do Arena (innerHTML) e leva o rodapé junto: devolve depois de cada pintura */
+opPinta=(function(f0){return function(){var x=f0.apply(this,arguments);try{[].forEach.call(document.querySelectorAll('#modo-op .op-g>.op-templo.fb-ok'),fbRodape);}catch(e){}return x;};})(opPinta);
+/* ---------- conselho no Arena: tocar na linha abre os processos ali mesmo ----------
+   Antes, tocar numa linha do "conselho" (corrigir/minutar de uma sessão) saía do Posto e abria o painel antigo do
+   Sully inteiro (ficha, tracinhos, corvo, designações). Agora a linha abre e fecha, no próprio cartão, a lista dos
+   processos ainda em aberto daquela sessão e papel (número, classe, assunto, pendências), com "copiar" e o link
+   para o Ex Officio. O andamento continua vindo do Ex Officio ("fecham sozinhas"). O botão do Sully no topo e o
+   "ver quests" do aviso continuam abrindo o painel dele. */
+var GL_ABERTO={};
+function glChave(r){return r.s.date+'|'+r.p;}
+function glListaHTML(r){var L=r.abertos||[];
+ return '<li class="op-gl-proc"><ul>'+(L.length?L.map(function(i){return '<li><span class="sat-n">'+esc(String(i.n||''))+'</span><div><b>'+esc(i.cnj||'')+'</b><small>'+
+   esc(String(i.cl||'').replace(/APELAÇÃO CÍVEL/,'ApCiv').replace(/AGRAVO DE INSTRUMENTO/,'AI').replace(/REMESSA NECESSÁRIA CÍVEL/,'RemNec'))+(i.as?' · '+esc(i.as):'')+
+   (i.pend?' · '+i.pend+' pendência'+(i.pend>1?'s':''):'')+'</small></div><button type="button" class="sat-cp" data-satcp="'+esc(i.cnj||'')+'" title="copiar o número">copiar</button></li>';}).join(''):
+  '<li class="op-vz">tudo entregue nesta sessão</li>')+'</ul><a href="https://gabinete-cmt.com/office" target="_blank" rel="noopener">abrir no Ex Officio ↗</a></li>';}
+satOpGrupo=(function(f0){return function(){var h=f0.apply(this,arguments);if(!h)return h;
+ var R=gabResumo().filter(function(r){return r.rest||r.fh;}).slice(0,3),i=0;
+ return h.replace(/<li class="op-gl([^"]*)" data-satir="1">([\s\S]*?)<\/li>/g,function(m,cls,corpo){var r=R[i++];if(!r)return m;var k=glChave(r),ab=!!GL_ABERTO[k];
+  return '<li class="op-gl'+cls+(ab?' aberto':'')+'" data-glk="'+esc(k)+'" role="button" tabindex="0" aria-expanded="'+ab+'" title="ver os processos desta sessão">'+corpo+'</li>'+(ab?glListaHTML(r):'');});};})(satOpGrupo);
+function glToca(li){var k=li.getAttribute('data-glk');GL_ABERTO[k]=!GL_ABERTO[k];try{opPinta();}catch(e){}}
+document.addEventListener('click',function(e){var li=e.target.closest&&e.target.closest('#modo-op li[data-glk]');if(!li)return;e.preventDefault();e.stopPropagation();glToca(li);},true);
+document.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;var li=e.target.closest&&e.target.closest('#modo-op li[data-glk]');if(!li)return;e.preventDefault();glToca(li);});
+/* ---------- "só 5 minutos" no Posto começa na hora ----------
+   No Posto, o botão do Escudo chamava tdSo5, que abre o aviso do Toby ("qual é o menor primeiro passo?" com
+   começar / agora não) e só começava depois do segundo toque. No Posto o toque já é a decisão: começa os 5 minutos
+   direto, com o nome da primeira tarefa aberta do dia, se houver. Fora do Posto o aviso continua igual. */
+tdSo5=(function(f0){return function(){if(!document.body.classList.contains('op-on'))return f0.apply(this,arguments);
+ var i=-1,alvo='';try{var x=plDia(hoje());i=x.top.findIndex(function(t){return (t.t||'').trim()&&!t.ok;});alvo=i>=0?x.top[i].t:'';}catch(e){}
+ tdFocoIni(5,alvo?'5 min · '+alvo:'só 5 minutos',i);try{opPinta();}catch(e){}};})(tdSo5);
+/* ---------- tema nórdico: o título do painel vai para a faixa da vela ----------
+   No drakkar, cada cartão tem a vela de cima (--v-topo) e, logo abaixo, uma barra de cabeçalho à parte (medalhão
+   redondo, título, subtítulo, uma faixa de "foto" e o contador), que gastava ~50px e repetia o medalhão da vela.
+   Agora, como no frontão grego e egípcio (58), o cabeçalho vira um elemento preso (sticky) no alto do cartão com a
+   vela de fundo, e o título e o subtítulo ficam na faixa colorida, à esquerda do medalhão; o contador vai à direita.
+   Embaixo, a vela de baixo (--v-base) vira um rodapé preso, e o que rola passa por baixo dela em vez de por cima. */
+function tvUm(el){var cs=getComputedStyle(el),vt=parseFloat(cs.paddingTop)-2;if(!(vt>40))return;
+ var cab=[].filter.call(el.querySelectorAll('.op-cab'),function(c){return c.offsetParent!==null||c.parentNode===el;})[0];
+ el.classList.add('tv-ok');el.style.setProperty('--tv-vt',vt.toFixed(1)+'px');
+ if(cab){fbCab(el,cab,Math.max(8,vt*.6));}
+ var r=el.querySelector(':scope>.tv-rodape');if(!r){r=document.createElement('i');r.className='tv-rodape';r.setAttribute('aria-hidden','true');}
+ if(r!==el.lastElementChild)el.appendChild(r);
+ var pb=parseFloat(cs.paddingBottom),pl=parseFloat(cs.paddingLeft),pr=parseFloat(cs.paddingRight);
+ r.style.setProperty('transform','translateY('+pb.toFixed(1)+'px)');r.style.setProperty('margin-left','-'+pl+'px');r.style.setProperty('margin-right','-'+pr+'px');
+ /* recorte pelo contorno das velas: o que rola por baixo não aparece nas partes transparentes (acima da verga de cima,
+    abaixo da verga de baixo). Verga de cima em y≈7/92 da vela; de baixo, a curva Q(7,49)-(160,78)-(313,49) em 72. */
+ var W=el.offsetWidth,H=el.offsetHeight,vb=r.offsetHeight||parseFloat(cs.getPropertyValue('--vb'))||60,P=[],px=function(n){return n.toFixed(1)+'px';},y0=vt*7/92;
+ P.push('0 '+px(y0),px(W)+' '+px(y0));
+ for(var i=0;i<=16;i++){var t=1-i/16,a=(1-t)*(1-t),b=2*(1-t)*t,c=t*t,x=(a*7+b*160+c*313)/320*W,y=H-vb+(a*49+b*78+c*49)/72*vb;
+  if(i===0)P.push(px(W)+' '+px(y));P.push(px(x)+' '+px(y));if(i===16)P.push('0 '+px(y));}
+ el.style.setProperty('clip-path','polygon('+P.join(',')+')');}
+function tvTira(el){if(!el.classList.contains('tv-ok'))return;el.classList.remove('tv-ok');el.style.removeProperty('--tv-vt');el.style.removeProperty('clip-path');
+ var r=el.querySelector(':scope>.tv-rodape');if(r)r.remove();
+ [].forEach.call(el.querySelectorAll('.op-cab'),function(cab){['top','transform','margin-left','margin-right','--fb-ty'].forEach(function(p){cab.style.removeProperty(p);});});}
+fbTudo=(function(f0){return function(){var r=f0.apply(this,arguments),B=document.body,tv=B.classList.contains('op-on')&&B.classList.contains('tv');
+ [].forEach.call(document.querySelectorAll('#modo-op .op-g>.op-templo'),function(el){try{if(tv)tvUm(el);else tvTira(el);}catch(e){}});return r;};})(fbTudo);
+/* ======================= Agenda única: os blocos da Programação são itens da agenda =======================
+   Uma fonte só para o dia: os blocos da Grade (21, editáveis e arrastáveis) e os compromissos do
+   calendário (.ics, 20, só leitura) numa lista em ordem de início, cada item com a sua origem.
+   Quem desenha o dia (Clepsidra 49, linha do mar 53, Instrumento de Bordo 60) lê daqui e mostra
+   uma faixa só, AGENDA: bloco em dourado, compromisso em azul.
+   Item: {i,f (minutos do dia, 0–1440), t, loc, dia (dia todo), origem:'bloco'|'compromisso', tip}.
+   Fica espaço para outras origens (ex.: 'feito', sessões do cronômetro) sem mudar quem lê. */
+function agendaDoDia(d){var hj=d||hoje(),L=[];
+ try{tbkDoDia(hj).forEach(function(x){var i=Math.max(0,x.i),f=Math.min(1440,x.f);if(f<=i)return;
+  L.push({i:i,f:f,t:x.t||'Bloco',loc:'',dia:false,origem:'bloco',tip:clHM(i)+'–'+clHM(f)+' · '+(x.t||'Bloco')+' · bloco'});});}catch(e){}
+ try{var d0=new Date(hj+'T00:00:00');agDoDia(hj).forEach(function(x){
+  var i=x.dia?0:Math.max(0,Math.round((x.ini-d0)/6e4)),f=x.dia?1440:Math.min(1440,Math.round((x.fim-d0)/6e4));if(f<=i)f=Math.min(1440,i+30);
+  L.push({i:i,f:f,t:x.t||'Compromisso',loc:x.loc||'',dia:!!x.dia,origem:'compromisso',tip:(x.dia?'dia todo':agHora(x))+' · '+(x.t||'Compromisso')+(x.loc?' · '+x.loc:'')+' · compromisso'});});}catch(e){}
+ L.sort(function(a,b){return a.i-b.i||a.f-b.f;});return L;}
+/* ======================= Templo com abas laterais: Finanças no novo formato =======================
+   O AxisHub das Finanças (#ax-hub, 14) vive num shadow root, então o CSS do app não chega lá. Com a central aberta,
+   o host ganha a classe .ct e um <style> próprio arruma a aba Mês para a folha larga:
+   Balanço e Regra 50·30·20 lado a lado, os quatro números do Balanço em duas colunas, a planilha na largura toda
+   e sem os vãos de cima e de baixo. O visual vem do papel do templo (o mesmo do Manual): painéis creme com borda fina,
+   títulos em Georgia, a cor da placa do tema (--placa-k, que atravessa o shadow root) no lugar do verde-escuro do
+   AxisHub, e as faixas de categoria da planilha em tons claros com a cor da categoria só na borda. Fora do templo nada muda. */
+var CT_AX_CSS=':host(.ct) main{padding-top:4px!important}'+
+ ':host(.ct) .axhtml,:host(.ct) .axbody,:host(.ct) .wrap,:host(.ct) #flipzone,:host(.ct) main{background:transparent!important;font-family:Archivo,system-ui,sans-serif!important;color:#2a2116}'+
+ ':host(.ct) .balance,:host(.ct) .sec{background:#fbf3df!important;border:1px solid rgba(150,115,60,.35)!important;border-radius:14px!important;box-shadow:none!important;color:#2a2116!important}'+
+ ':host(.ct) .balance .lbl,:host(.ct) .ledgerbar .lbt{color:var(--placa-k,#8a5a14)!important}'+
+ ':host(.ct) .balance .big{color:#2a2116!important;font-family:Georgia,serif!important}'+
+ ':host(.ct) .balance .brk,:host(.ct) .balance .brk span{color:#6b5a44!important}:host(.ct) .balance .brk b{color:#2a2116!important}'+
+ ':host(.ct) .rule503{background:#fffdf6!important;border:1px solid rgba(150,115,60,.3)!important;border-radius:10px!important;box-shadow:none!important}'+
+ ':host(.ct) .rule503 .rt{font-family:Georgia,serif!important}'+
+ ':host(.ct) .vedit{background:#fffdf6!important;color:var(--placa-k,#8a5a14)!important;border:1px solid rgba(150,115,60,.4)!important}'+
+ ':host(.ct) .ctbl{border-radius:10px;overflow:hidden;border:1px solid rgba(150,115,60,.3)!important;background:#fffdf6!important}'+
+ ':host(.ct) .ctbl thead th{background:color-mix(in srgb,var(--placa-k,#8a5a14) 16%,#fffdf6)!important;color:#2a2116!important;border-color:rgba(150,115,60,.3)!important}'+
+ ':host(.ct) .ctbl tr.ctot td{background:#f1e6cc!important;color:#2a2116!important;border-color:rgba(150,115,60,.3)!important;font-weight:600}'+
+ ':host(.ct) .ctbl tr.ctot td.num{color:#2a2116!important}'+
+ ':host(.ct) .ctbl tr.gband td{background:transparent!important;padding:6px 0 2px!important;border:0!important}'+
+ ':host(.ct) .ctbl tr.gband .gbandinner{background:color-mix(in srgb,var(--secc,#8a5a14) 13%,#fffdf6)!important;color:color-mix(in srgb,var(--secc,#8a5a14) 70%,#1a140c)!important;border-left:5px solid var(--secc,#8a5a14)!important;border-radius:6px!important;box-shadow:none!important;text-shadow:none!important}'+
+ ':host(.ct) .ctbl tr.gband .gbandinner *{color:inherit!important}'+
+ ':host(.ct) .ctbl tbody tr:last-child td{background:color-mix(in srgb,var(--placa-k,#8a5a14) 85%,#1a140c)!important;color:#fffaf0!important}'+
+ ':host(.ct) .wrap{padding-bottom:24px!important}'+
+ ':host(.ct) #mesNormal{display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)!important;gap:12px!important;align-items:stretch}'+
+ ':host(.ct) #mesNormal>*{grid-column:1/-1;margin:0!important;min-width:0}'+
+ ':host(.ct) #mesNormal>.balance{grid-column:1!important}:host(.ct) #mesNormal>#secCategorias{grid-column:2!important;display:flex!important;flex-direction:column}'+
+ ':host(.ct) #mesNormal>#secCategorias>*{flex:1}'+
+ ':host(.ct) #mesNormal>.balance .brk{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}'+
+ ':host(.ct) #mesNormal>.balance .brk>*{min-width:0;margin:0!important}'+
+ '@media (max-width:1100px){:host(.ct) #mesNormal>.balance,:host(.ct) #mesNormal>#secCategorias{grid-column:1/-1!important}:host(.ct) #mesNormal>.balance .brk{grid-template-columns:repeat(2,minmax(0,1fr))}}'+
+ '@media (max-width:760px){:host(.ct) #mesNormal{grid-template-columns:minmax(0,1fr)!important}:host(.ct) main{padding-left:0!important;padding-right:0!important}}';
+function ctFinInst(){var on=document.body.classList.contains('ct-on'),h=document.getElementById('ax-hub');
+ document.documentElement.style.setProperty('--ct-papel',(document.querySelector('.wrap')||{})._ctp||'#f4ead2');
+ if(!h||!h.shadowRoot)return;h.classList.toggle('ct',on);
+ if(on&&!h.shadowRoot.getElementById('ct-ax')){var s=document.createElement('style');s.id='ct-ax';s.textContent=CT_AX_CSS;h.shadowRoot.appendChild(s);}}
+(function(){var m0=ctMoldura;ctMoldura=function(){var r=m0.apply(this,arguments);try{ctFinInst();}catch(e){}return r;};})();
+/* ======================= Ordem do Dia no Posto (cartão do meio, que era a Arena) =======================
+   De cima para baixo, como na prévia do Convés:
+   · cabeçalho: título, botão da Fogueira e contador do dia; a Fogueira (op2FogHTML, 24) abre logo abaixo dele;
+   · sub-cabeçalho preso: as 3 prioridades do dia (as mesmas da Programação: arD().d[dia].prioridades, com o
+     "feito" em .top[i].ok) e, ao lado, o arcano e a runa do dia (um sorteio por dia, muda à meia-noite);
+   · abas: Hoje (a programação do dia, com ‹ › para outros dias: blocos da Programação, compromissos,
+     toques e o feito de verdade; em hoje, também a bússola e as tarefas com filtros) e Registros (tudo o que foi anotado hoje: Diário de Bordo, leituras e palavras);
+   · rodapé preso: os hábitos do dia (S.hab), que saem do Plano de Navegação. */
+var OD={aba:'hoje',f:'',rf:'',fogo:false,ora:''};
+(function(){try{var o=JSON.parse(localStorage.getItem('astro_od')||'{}');if(o.aba)OD.aba=o.aba;if(o.f!=null)OD.f=o.f;if(o.rf!=null)OD.rf=o.rf;if(o.fogoX)OD.fogoX=o.fogoX;OD.px=!!o.px;}catch(e){}})();
+function odSalva(){try{localStorage.setItem('astro_od',JSON.stringify({aba:OD.aba,f:OD.f,rf:OD.rf,fogoX:OD.fogoX||'',px:OD.px?1:0}));}catch(e){}}
+/* a runa do dia fica guardada com o resto do estado (o normaliza joga fora o que não conhece) */
+(function(){var n0=normaliza;normaliza=function(p){var b=n0(p);if(p&&p.runaDia&&typeof p.runaDia==='object')b.runaDia=p.runaDia;return b;};})();
+(function(){try{var r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.runaDia&&!S.runaDia)S.runaDia=r.runaDia;}catch(e){}})();
+var OD_RUNAS=[['ᚠ','Fehu','o que você já tem rende se for usado hoje'],['ᚢ','Uruz','força bruta: comece pelo mais pesado'],['ᚦ','Thurisaz','um espinho no caminho: contorne, não brigue'],
+ ['ᚨ','Ansuz','a palavra certa abre a porta: escreva, pergunte'],['ᚱ','Raido','a viagem é o método: siga a rota marcada'],['ᚲ','Kenaz','a tocha acende: estude o que estava escuro'],
+ ['ᚷ','Gebo','troca justa: peça ajuda e ofereça'],['ᚹ','Wunjo','alegria de tarefa feita: feche uma pendência'],['ᚺ','Hagalaz','granizo passa: aguente o dia ruim sem decidir nada grande'],
+ ['ᚾ','Naudiz','a necessidade ensina: faça só o essencial'],['ᛁ','Isaz','gelo: pare o que está girando à toa'],['ᛃ','Jera','colheita: o esforço de antes paga hoje'],
+ ['ᛇ','Eihwaz','o teixo resiste: persistência, não pressa'],['ᛈ','Perthro','o copo dos dados: deixe espaço para o imprevisto'],['ᛉ','Algiz','proteção: guarde os limites do seu tempo'],
+ ['ᛊ','Sowilo','o sol guia: vá direto ao alvo'],['ᛏ','Tiwaz','Tyr: cumpra o combinado, mesmo custando'],['ᛒ','Berkano','crescimento lento: cuide do começo'],
+ ['ᛖ','Ehwaz','cavalo e cavaleiro: confie na parceria'],['ᛗ','Mannaz','você entre os outros: alinhe com a equipe'],['ᛚ','Laguz','a água segue: vá com o fluxo, não contra'],
+ ['ᛜ','Ingwaz','semente guardada: termine antes de começar outra'],['ᛞ','Dagaz','amanhecer: a virada começa num passo'],['ᛟ','Othala','a casa: arrume o que é seu']];
+function odRunaIdx(d){var h=7,s=d+'|runa|'+((typeof acCampista==='function'&&acCampista().nome)||'');for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h%OD_RUNAS.length;}
+function odHM(ms){var x=new Date(ms);return String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0');}
+function odMin(n){n=Math.round(n||0);return n>=60?Math.floor(n/60)+'h'+(n%60?' '+String(n%60).padStart(2,'0')+'min':''):n+' min';}
+function odDia(){var A=arD(),d=hoje();A.d[d]=A.d[d]||{};var D=A.d[d];D.prioridades=Array.isArray(D.prioridades)?D.prioridades:[];while(D.prioridades.length<3)D.prioridades.push({t:'',min:60});D.top=Array.isArray(D.top)?D.top:[];return D;}
+
+/* ---------- sub-cabeçalho: prioridades + arcano e runa ---------- */
+function odPrioHTML(){var D=odDia();
+ return '<div class="od-prio"><span class="op-k">3 prioridades</span><ol>'+[0,1,2].map(function(i){var p=D.prioridades[i]||{},t=(p.t||'').trim(),ok=!!(D.top[i]&&D.top[i].ok);
+  if(!t)return '<li class="od-vz"><i>'+(i+1)+'</i><button type="button" class="od-def" data-ci-programacao title="definir a prioridade '+(i+1)+' na Programação">a definir</button></li>';
+  return '<li class="'+(ok?'ok':'')+'"><i>'+(i+1)+'</i><button type="button" class="op-ck" data-odp="'+i+'" aria-pressed="'+ok+'" aria-label="'+(ok?'desmarcar ':'concluir ')+esc(t)+'">'+(ok?'✓':'')+'</button>'+
+   '<span title="'+esc(t)+'">'+esc(t)+'</span>'+(ok?'':'<button type="button" class="od-mira" data-odmira="'+i+'" title="começar um foco com esta prioridade no Escudo" aria-label="começar um foco com '+esc(t)+'">→◎</button>')+'</li>';}).join('')+'</ol></div>';}
+function odOra(){var hj=hoje(),T=S.tarot||{},R=S.runaDia||{},c=T.dia===hj&&AC_ARCANOS[T.i],r=R.dia===hj&&OD_RUNAS[R.i];return {c:c||null,r:r||null};}
+function odOraHTML(){var O=odOra(),bt=function(k,x,ic,lab,nome,tit){return '<button type="button" class="od-ora'+(x?' vira':'')+(OD.ora===k?' on':'')+'" data-odora="'+k+'" aria-pressed="'+(OD.ora===k)+'" title="'+esc(tit)+'"><i>'+ic+'</i><span><small>'+lab+'</small><b>'+nome+'</b></span></button>';};
+ return '<div class="od-oraculo">'+bt('arc',O.c,O.c?esc(O.c[2]):'✦','arcano',O.c?esc(O.c[1]):'tirar',O.c?O.c[1]+' · '+O.c[3]:'arcano do dia · tira uma vez, muda à meia-noite')+
+  bt('run',O.r,O.r?O.r[0]:'ᚱ','runa',O.r?esc(O.r[1]):'tirar',O.r?O.r[1]+' · '+O.r[2]:'runa do dia · tira uma vez, muda à meia-noite')+
+  (OD.px?'<button type="button" class="od-ora od-px-ab" data-odpx title="mostrar o próximo" aria-label="mostrar o próximo"><i>»</i></button>':'')+'</div>';}
+/* faixa "próximo" (veio da Agenda do Dia do Painelzinho): o que vem a seguir hoje; minimizável */
+function odProx(){var hj=hoje(),a=opMin(),L=[],ag=null,nx=null;try{L=odProg(hj);}catch(e){}
+ L.forEach(function(x){if(x.k==='feito'||x.i<0)return;if(!ag&&x.k!=='toque'&&x.i<=a&&x.f>a)ag=x;if(!nx&&x.i>a)nx=x;});return {ag:ag,nx:nx};}
+function odProxHTML(){if(OD.px)return '';var P=odProx(),a=opMin(),K={bloco:'bloco',compromisso:'agenda',toque:'toque'},h='';
+ if(P.nx)h+='<span class="od-px-k">próximo · em '+esc(pzEmOD(P.nx.i-a))+'</span><b><time>'+odHM2(P.nx.i)+'</time> <span title="'+esc(P.nx.t)+'">'+esc(P.nx.t)+'</span></b><small>'+K[P.nx.k]+'</small>';
+ else h+='<span class="od-px-k">próximo</span><b><span>nada mais por hoje</span></b>';
+ if(P.ag)h+='<em title="'+esc(P.ag.t)+'">agora: '+esc(P.ag.t)+' · até '+odHM2(P.ag.f)+'</em>';
+ return '<div class="od-px">'+h+'<button type="button" class="od-px-x" data-odpx title="minimizar o próximo" aria-label="minimizar o próximo">–</button></div>';}
+function pzEmOD(q){return q>=60?Math.floor(q/60)+'h'+String(q%60).padStart(2,'0'):q+' min';}
+function odOraMsg(){var O=odOra();if(OD.ora==='arc'&&O.c)return '<p class="od-ora-msg"><b>'+esc(O.c[1])+' ('+esc(O.c[0])+')</b> '+esc(O.c[3])+'</p>';
+ if(OD.ora==='run'&&O.r)return '<p class="od-ora-msg"><b>'+O.r[0]+' '+esc(O.r[1])+'</b> '+esc(O.r[2])+'</p>';return '';}
+
+/* ---------- aba Hoje: a programação do dia ----------
+   Uma linha do tempo só, por dia (‹ ›): os blocos da Programação e os compromissos do calendário (agendaDoDia, 67),
+   os toques da concha e o que foi feito de verdade (sessões do cronômetro e registros à mão). Dá para programar um
+   bloco ali mesmo (vai para a Grade, S.blk, como na Programação) e tirar um bloco. Dia trancado ou passado: só leitura.
+   Em hoje, depois da linha do tempo, vem a bússola e as tarefas (gabinete, chalé, diárias, profecia) com filtros. */
+var OD_FILTROS=[['','tudo'],['gab','gabinete'],['ch','chalé'],['q','diárias'],['pf','profecia']];
+function odGrupoK(t){t=(t||'').toLowerCase();return /chal/.test(t)?'ch':/diári/.test(t)?'q':/profecia/.test(t)?'pf':'gab';}
+function odDiaSel(){var d=OD.dia||hoje();return d;}
+function odDiaRot(d){var hj=hoje(),n=Math.round((new Date(d+'T12:00:00')-new Date(hj+'T12:00:00'))/864e5),x=new Date(d+'T12:00:00');
+ var nome=n===0?'hoje':n===1?'amanhã':n===-1?'ontem':x.toLocaleDateString('pt-BR',{weekday:'long'});
+ return {nome:nome,data:x.toLocaleDateString('pt-BR',{weekday:n>=-1&&n<=1?'long':undefined,day:'2-digit',month:'2-digit'}).replace(/^./,function(c){return c.toUpperCase();}),n:n};}
+function odFeitos(d){var hj=d||hoje(),F=[];
+ try{vxData().sessions.forEach(function(s){if(s.day!==hj)return;var m=+s.minutes||0;if(m<1)return;var ts=+((String(s.id).match(/(\d{12,})/)||[])[1]||0),ini=s.ini||(ts||0);
+  var mi=ini?new Date(ini).getHours()*60+new Date(ini).getMinutes():-1;F.push({i:mi,f:mi>=0?mi+m:-1,t:(s.result||s.task||'foco').replace(/<[^>]*>/g,''),min:m,man:/^odm/.test(String(s.id))});});}catch(e){}
+ return F;}
+function odHM2(m){m=Math.max(0,Math.min(1440,Math.round(m)));return String(Math.floor(m/60)%24===0&&m===1440?24:Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+/* traz para S.blk o que o dia já tinha em S.tb (a Grade só sincroniza a semana atual) */
+function odSinc(d){try{if(tbkSincroniza([d]))grava();}catch(e){}}
+function odProg(d){odSinc(d);var L=[];
+ try{agendaDoDia(d).forEach(function(x){L.push({i:x.dia?-1:x.i,f:x.dia?-1:x.f,t:x.t+(x.loc?' · '+x.loc:''),k:x.origem==='bloco'?'bloco':'compromisso',id:x.id,dia:x.dia});});}catch(e){}
+ /* agendaDoDia não devolve o id do bloco: casa pelo início, fim e título */
+ try{var B=tbkDoDia(d);L.forEach(function(x){if(x.k!=='bloco')return;var b=B.filter(function(y){return Math.max(0,y.i)===x.i&&Math.min(1440,y.f)===x.f&&(y.t||'Bloco')===x.t&&!y._usado;})[0];if(b){b._usado=1;x.id=b.id;}});B.forEach(function(y){delete y._usado;});}catch(e){}
+ try{(rtD().toques||[]).forEach(function(x){if(x.on){var m=rtMin(x.h);L.push({i:m,f:m,t:x.n,k:'toque'});}});}catch(e){}
+ odFeitos(d).forEach(function(f){L.push({i:f.i,f:f.f,t:f.t,k:'feito',min:f.min,man:f.man});});
+ L.sort(function(a,b){return a.i-b.i||(a.k==='feito')-(b.k==='feito')||a.f-b.f;});return L;}
+function odProgHTML(){var d=odDiaSel(),hj=hoje(),R=odDiaRot(d),eh=d===hj,a=eh?opMin():(d<hj?1441:-1),tr=false;try{tr=tbkTr(d);}catch(e){}
+ var L=odProg(d),pl=0,fe=0,nx=-1,K={bloco:'bloco',compromisso:'agenda',toque:'toque',feito:'feito'};
+ L.forEach(function(x,i){if((x.k==='bloco'||x.k==='compromisso')&&x.i>=0&&x.f>x.i)pl+=x.f-x.i;if(x.k==='feito')fe+=x.min;if(eh&&nx<0&&x.k!=='feito'&&x.i>=0&&x.f>=a&&!(x.k==='toque'&&x.i<a))nx=i;});
+ var h='<div class="od-dnav"><button type="button" data-oddia="-1" aria-label="dia anterior">‹</button><div class="od-dnav-t"><b>'+esc(R.nome)+'</b><small>'+esc(R.data)+(tr&&d>=hj?' · trancado':'')+'</small><small class="od-dnav-r">'+odMin(pl)+' programadas · <span class="od-feito-p">feito <b>'+odMin(fe)+'</b></span></small></div>'+
+  (eh?'':'<button type="button" class="od-dnav-h" data-oddia="0">hoje</button>')+'<button type="button" class="od-grade" data-odgrade title="abrir a Programação (grade da semana)">grade ↗</button><button type="button" data-oddia="1" aria-label="dia seguinte">›</button></div>';
+ var nAntes=0,nAntes0=-1;if(eh)L.forEach(function(x,i){if(x.k!=='feito'&&x.i>=0&&(x.f>x.i?x.f:x.i+1)<=a){nAntes++;if(nAntes0<0)nAntes0=i;}});if(nAntes<2)nAntes0=-1;
+ h+=L.length?'<ol class="od-ag">'+L.map(function(x,i){
+   var hr=x.i<0?'dia':x.k==='toque'||x.f<=x.i?odHM2(x.i):odHM2(x.i)+'<i>–'+odHM2(x.f)+'</i>';
+   var c='od-k-'+x.k+(i===nx&&eh?' od-agora':(x.k!=='feito'&&x.i>=0&&(x.f>x.i?x.f:x.i+1)<=a?' od-foi':''));
+   var ac='';if(x.k==='bloco'&&x.id){if(eh&&x.f>a)ac+='<button type="button" class="od-bt" data-odbf="'+esc(x.id)+'" title="começar um foco com este bloco">→◎</button>';if(!tr)ac+='<button type="button" class="od-bt od-bx" data-odbx="'+esc(x.id)+'" title="tirar este bloco" aria-label="tirar '+esc(x.t)+'">×</button>';}
+   if(c.indexOf('od-foi')>=0&&eh&&!OD.antes&&nAntes0>=0)c+=' od-esc';
+   return (eh&&i===nAntes0?'<li class="od-antes"><button type="button" data-odantes>'+(OD.antes?'▾ esconder o que já passou':'▸ '+nAntes+' '+(nAntes===1?'item':'itens')+' antes de agora')+'</button></li>':'')+'<li class="'+c+'"><time>'+hr+'</time><span>'+esc(x.t)+(x.k==='feito'?'<em>'+odMin(x.min)+(x.man?' · à mão':' · cronômetro')+'</em>':'')+'</span><small>'+K[x.k]+'</small>'+(ac?'<span class="od-ac">'+ac+'</span>':'')+'</li>';}).join('')+'</ol>'
+  :'<p class="op-vz">Nada programado para '+esc(R.nome)+'.</p>';
+ /* programar um bloco aqui mesmo */
+ if(!tr){var ult=L.filter(function(x){return x.k==='bloco';}).reduce(function(m,x){return Math.max(m,x.f);},0),ini=eh?Math.max(Math.ceil(a/15)*15,ult):(ult||8*60);ini=Math.max(TBK.ini,Math.min(ini,1380));
+  h+='<details class="od-man od-nb"'+(OD.nb?' open':'')+'><summary data-odnb>+ programar bloco'+(eh?'':' para '+esc(R.nome))+'</summary><div class="od-man-c"><input data-odb-t maxlength="80" placeholder="o que vai fazer"><div class="od-man-h"><input type="time" data-odb-i min="'+odHM2(TBK.ini)+'" value="'+odHM2(ini)+'" aria-label="início"><span>até</span><input type="time" data-odb-f value="'+odHM2(Math.min(1440,ini+60)%1440)+'" aria-label="fim"><button type="button" class="op-pri" data-odb-ok>programar</button></div></div></details>';}
+ else if(d>=hj)h+='<p class="od-nota">Dia trancado: para mudar, replaneje na <button type="button" class="od-lk" data-odgrade>Programação</button>.</p>';
+ if(eh){var hh=odHM(Date.now()-30*60000),ag2=odHM(Date.now());
+  h+='<details class="od-man"'+(OD.man?' open':'')+'><summary data-odman>✎ registrar feito à mão</summary><div class="od-man-c"><input data-odman-t maxlength="120" placeholder="o que fez"><div class="od-man-h"><input type="time" data-odman-i value="'+hh+'" aria-label="início"><span>até</span><input type="time" data-odman-f value="'+ag2+'" aria-label="fim"><button type="button" class="op-pri" data-odman-ok>registrar</button></div></div></details>';}
+ return '<section class="od-prog">'+h+'</section>';}
+function odBlocoNovo(){var o=document.getElementById('modo-op'),q=function(s){return o&&o.querySelector(s);},t=q('[data-odb-t]'),i=q('[data-odb-i]'),f=q('[data-odb-f]');if(!t||!i||!f)return;
+ var v=t.value.trim();if(!v){t.focus();return;}var a=tbkMin(i.value),b=tbkMin(f.value);if(b===0)b=1440;if(a==null||b==null||b<=a){f.focus();return;}
+ if(a<TBK.ini){try{op2XP(0,null,'a grade da Programação começa às '+odHM2(TBK.ini));}catch(e){}i.focus();return;}
+ var d=odDiaSel();if(tbkTr(d))return;odSinc(d);var B=tbkD();(B[d]=B[d]||[]).push({id:tbkId(),i:a,f:b,t:v.slice(0,80)});OD.nb=false;t.value='';try{tbkSalva([d]);}catch(e){try{grava();}catch(z){}}
+ try{op2XP(0,null,'bloco programado · '+odHM2(a)+'–'+odHM2(b));}catch(e){}odRepinta();}
+function odBlocoTira(id){var d=odDiaSel();if(tbkTr(d))return;odSinc(d);var B=tbkD();if(!B[d])return;B[d]=B[d].filter(function(b){return b.id!==id;});if(!B[d].length)delete B[d];try{tbkSalva([d]);}catch(e){try{grava();}catch(z){}}odRepinta();}
+function odHojeHTML(arena){var prog=odProgHTML();if(odDiaSel()!==hoje())return prog;
+ var i=arena.indexOf('<div class="op-tudo-c">'),grupos=arena,topo='';
+ if(i>=0){var j=arena.lastIndexOf('</div></details>');grupos=arena.slice(i+23,j>i?j:arena.length);var k=arena.indexOf('<details class="op-tudo"');var ig=arena.indexOf('<div class="op-bus'),ifo=arena.indexOf('<div class="op-fog');var a0=Math.min.apply(null,[ig,ifo].filter(function(x){return x>=0&&x<k;}).concat([k]));topo=arena.slice(a0,k);}
+ if(/class="op-fog"/.test(topo))topo='';
+ var tmp=document.createElement('div');tmp.innerHTML=grupos;
+ Array.prototype.forEach.call(tmp.querySelectorAll(':scope>.op-grp,:scope>*>.op-grp'),function(g){var k=odGrupoK((g.querySelector('.op-k')||{}).textContent);g.setAttribute('data-odg',k);if(OD.f&&OD.f!==k)g.hidden=true;});
+ return prog+topo+'<div class="od-afazer"><span class="op-k od-sec">a fazer hoje</span><div class="od-filtros" role="group" aria-label="filtrar a lista">'+OD_FILTROS.map(function(f){return '<button type="button" class="od-chip'+(OD.f===f[0]?' on':'')+'" data-odf="'+f[0]+'" aria-pressed="'+(OD.f===f[0])+'">'+f[1]+'</button>';}).join('')+'</div>'+
+  tmp.innerHTML+'<div class="op-add"><input data-opadd placeholder="+ tarefa do Chalé" maxlength="80"></div></div>';}
+function odManual(){var o=document.getElementById('modo-op'),q=function(s){return o&&o.querySelector(s);},t=q('[data-odman-t]'),i=q('[data-odman-i]'),f=q('[data-odman-f]');if(!t||!i||!f)return;
+ var v=t.value.trim();if(!v){t.focus();return;}var a=(i.value||'').split(':'),b=(f.value||'').split(':'),m=(+b[0]*60+ +b[1])-(+a[0]*60+ +a[1]);if(!(m>0)){f.focus();return;}
+ var d=new Date();d.setHours(+a[0],+a[1],0,0);var ini=d.getTime();
+ vxData().sessions.push({id:'odm'+ini,day:hoje(),task:null,minutes:m,result:v.slice(0,120),ini:ini});try{vxSave();}catch(e){grava();}
+ OD.man=false;t.value='';try{op2XP(0,null,'feito registrado · '+odMin(m));}catch(e){}odRepinta();}
+
+/* ---------- aba Registros: tudo o que foi anotado hoje ---------- */
+var OD_TIPOS=['acontecimento','vitória','ideia','pendência'];
+function odRegs(){var hj=hoje(),R=[];
+ /* anotações manuais moram em S.pzReg (S.log é um registro rotativo de 40 itens); as cópias no log (pz) não se repetem */
+ try{pzReg().forEach(function(r){if(r&&r.d===hj)R.push({k:'diario',h:r.h||'',t:r.t||'',tipo:r.tipo||'registro'});});}catch(e){}
+ (S.log||[]).forEach(function(x){if(!x||x.dia!==hj||x.pz)return;R.push({k:'diario',h:x.t||'',t:String(x.d||'').replace(/<[^>]*>/g,''),tipo:x.tipo||(x.man?'registro':'automático'),neg:!!x.bad});});
+ try{paReg().forEach(function(r){if(r.d!==hj)return;var ts=+((String(r.id).match(/(\d{12,})/)||[])[1]||0);R.push({k:'leitura',h:ts?odHM(ts):'',t:(r.tit||'leitura')+(r.pg?' · p. '+(r.de?r.de+'–':'')+r.pg:''),sub:(r.min?r.min+' min':'')+(r.nota?(r.min?' · ':'')+r.nota:''),tipo:'leitura'});});}catch(e){}
+ (S.voc||[]).forEach(function(v){var ts=+((String(v.id).match(/(\d{12,})/)||[])[1]||0);if(!ts||diaStr(Math.floor((ts-new Date(ts).getTimezoneOffset()*60000)/864e5))!==hj)return;R.push({k:'palavra',h:odHM(ts),t:v.t,sub:v.d,tipo:'palavra'});});
+ R.sort(function(a,b){return (b.h||'').localeCompare(a.h||'');});return R;}
+function odRegHTML(){var R=odRegs(),F=[['','tudo'],['diario','diário'],['leitura','leituras'],['palavra','palavras']],n=function(k){return R.filter(function(r){return !k||r.k===k;}).length;};
+ var h='<div class="od-reg-in"><select data-odreg-tipo aria-label="tipo de registro">'+OD_TIPOS.map(function(t){return '<option>'+t+'</option>';}).join('')+'</select><input data-odreg-t maxlength="400" placeholder="o que aconteceu?"><button type="button" class="op-pri" data-odreg-ok>guardar</button></div>';
+ h+='<div class="od-filtros" role="group" aria-label="filtrar registros">'+F.map(function(f){return '<button type="button" class="od-chip'+(OD.rf===f[0]?' on':'')+'" data-odrf="'+f[0]+'" aria-pressed="'+(OD.rf===f[0])+'">'+f[1]+' <b>'+n(f[0])+'</b></button>';}).join('')+'</div>';
+ var L=R.filter(function(r){return !OD.rf||r.k===OD.rf;});
+ h+=L.length?'<ol class="od-reg">'+L.map(function(r){var c=r.k!=='diario'?'od-r-'+r.k:(/vit/.test(r.tipo)?'od-r-vit':/pend/.test(r.tipo)?'od-r-pen':/ideia/.test(r.tipo)?'od-r-ide':r.neg?'od-r-neg':'');
+   return '<li class="'+c+'"><time>'+esc(r.h||'—')+'</time><span>'+esc(r.t)+(r.sub?'<em>'+esc(r.sub)+'</em>':'')+'</span><small>'+esc(r.tipo)+'</small></li>';}).join('')+'</ol>'
+  :'<p class="op-vz">Nada anotado hoje'+(OD.rf?' neste filtro':'')+'.</p>';
+ return h+'<p class="od-nota">Diário de Bordo, leituras e palavras do Painelzinho, num lugar só</p>';}
+function odRegGuarda(){var o=document.getElementById('modo-op'),i=o&&o.querySelector('[data-odreg-t]'),s=o&&o.querySelector('[data-odreg-tipo]');if(!i)return;var t=i.value.trim();if(!t){i.focus();return;}
+ var tp=s?s.value:'acontecimento',rz={id:'z'+Date.now(),d:hoje(),h:hora(),t:t,tipo:tp};try{rz.tema=clTemaAtual();}catch(z){}pzReg().unshift(rz);
+ try{anota(esc(t),0,false,true);var x=S.log&&S.log[0];if(x){x.man=true;x.pz=1;x.tipo=tp;if(rz.tema)x.tema=rz.tema;}}catch(e){}
+ try{grava();}catch(e){}try{pintaRegDia();}catch(e){}try{clRenderDaily();}catch(e){}i.value='';odRepinta();setTimeout(function(){var n=o.querySelector('[data-odreg-t]');if(n)n.focus();},30);}
+
+/* ---------- rodapé: hábitos do dia ---------- */
+/* hábitos de contagem (da prévia): a Água é a mesma do casco (S.agua, meta 8); um hábito com meta (ex.: "Questões 20")
+   sobe a cada toque, em h.cnt[dia], e só fica feito (h.hist) quando chega na meta. Clique direito tira 1. */
+function odHabMeta(h){return (h&&+h.meta>1)?+h.meta:0;}
+/* a marcação no Rastreio (h.hist) manda: feito lá conta como meta; desmarcado lá não passa de meta-1 */
+function odHabCnt(h,d){var m=odHabMeta(h),c=((h.cnt||{})[d])|0,on=(h.hist||[]).indexOf(d)>=0;return on?m:Math.min(c,m-1);}
+function odHabHTML(){var L=Array.isArray(S.hab)?S.hab:[],d=hoje(),n=L.filter(function(h){return (h.hist||[]).indexOf(d)>=0;}).length,ag=(S.agua&&S.agua[d])||0;
+ var agua='<button type="button" class="od-hb od-hc'+(ag>=8?' on':'')+'" data-odagua title="água · toque soma 1 copo (clique direito tira 1) · a mesma do casco" style="--hb:#3d7fa6">💧 <span>Água</span> <b>'+ag+'/8</b></button>';
+ return '<div class="od-hab"><div class="od-hab-cab"><span class="op-k">hábitos de hoje</span><b>'+n+'/'+L.length+'</b></div><div class="od-hab-l">'+agua+
+  (L.length?L.map(function(h,i){var on=(h.hist||[]).indexOf(d)>=0,m=odHabMeta(h);
+   if(m){var c=odHabCnt(h,d);return '<button type="button" class="od-hb od-hc'+(on?' on':'')+'" data-odhc="'+i+'" title="'+esc(h.nome)+' · toque soma 1 (clique direito tira 1)" style="--hb:'+esc(h.cor||'#b98d3b')+'">'+(on?'✓ ':'')+'<span>'+esc(h.nome)+'</span> <b>'+c+'/'+m+'</b></button>';}
+   return '<button type="button" class="od-hb'+(on?' on':'')+'" data-ci-habit-toggle="'+i+'" aria-pressed="'+on+'" style="--hb:'+esc(h.cor||'#b98d3b')+'">'+(on?'✓ ':'○ ')+'<span>'+esc(h.nome)+'</span></button>';}).join(''):'')+
+  '<label class="od-hab-add"><input data-odhab-in maxlength="40" placeholder="+ hábito" title="um número no fim vira meta de contagem (ex.: Questões 20)"><button type="button" data-odhab-add aria-label="incluir hábito">+</button></label></div></div>';}
+function odHabConta(i,dl){var h=(S.hab||[])[i],m=odHabMeta(h);if(!m)return;var d=hoje();h.cnt=h.cnt&&typeof h.cnt==='object'?h.cnt:{};
+ var c=Math.max(0,Math.min(m,odHabCnt(h,d)+dl));h.cnt[d]=c;Object.keys(h.cnt).forEach(function(k){if(k<gabMaisOD(d,-60))delete h.cnt[k];});
+ h.hist=Array.isArray(h.hist)?h.hist:[];var k=h.hist.indexOf(d);if(c>=m&&k<0){h.hist.push(d);try{op2XP(5);}catch(z){}}else if(c<m&&k>=0)h.hist.splice(k,1);
+ grava();try{pintaRastro();}catch(z){}odRepinta();}
+function gabMaisOD(d,n){var x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10);}
+function odAgua(dl){var d=hoje(),a=(S.agua&&S.agua[d])||0;try{agDef(a+dl);}catch(z){S.agua=S.agua||{};S.agua[d]=Math.max(0,Math.min(12,a+dl));grava();}try{opPinta();}catch(z){}odRepinta();}
+document.addEventListener('contextmenu',function(e){var t=e.target.closest&&e.target.closest('#modo-op [data-odhc],#modo-op [data-odagua]');if(!t)return;e.preventDefault();if(t.hasAttribute('data-odagua'))odAgua(-1);else odHabConta(+t.dataset.odhc,-1);});
+
+/* ---------- o cartão inteiro ---------- */
+var OD_ABAS=[['hoje','Hoje'],['reg','Registros']];
+/* a Fogueira abre sozinha às 21h (op2FogModo), mas quem a recolhe manda: OD.fogoX guarda o dia em que foi recolhida */
+function odFogAberto(){return !!OD.fogo||(op2FogModo()&&OD.fogoX!==hoje());}
+function odHTML(arena){var o=opx(),hj=hoje(),fogOn=odFogAberto(),apagada=!!o.fog[hj],D=odDia();
+ var P=D.prioridades.filter(function(p){return (p.t||'').trim();}).length,pf=D.prioridades.filter(function(p,i){return (p.t||'').trim()&&D.top[i]&&D.top[i].ok;}).length;
+ var extra='<span class="od-cab-x"><button type="button" class="od-fg-bt'+(fogOn?' on':'')+(apagada?' apagada':'')+'" data-odfogo aria-expanded="'+fogOn+'" title="Fogueira · fechar o dia">'+(apagada?'🔥 apagada ✓':'🔥 Fogueira')+'</button>'+
+  '<span class="op-cont" title="prioridades feitas hoje">'+(P?pf+'/'+P:'—')+'</span></span>';
+ var fogo='';if(fogOn){fogo=apagada?'<div class="od-fogo"><div class="op-fog"><span class="op-k">fogueira · apagada às '+odHM(o.fog[hj].em||Date.now())+'</span><b class="op-bus-t">Flecha de amanhã: '+esc(o.fog[hj].f||'')+'</b><div class="op-bus-bt"><button type="button" data-odfogo>recolher</button></div></div></div>'
+  :'<div class="od-fogo">'+op2FogHTML()+'</div>';}
+ if(OD.aba!=='reg')OD.aba='hoje';var corpo=OD.aba==='reg'?odRegHTML():odHojeHTML(arena);
+ return opCab('balanca','Ordem do Dia','prioridades · tarefas · hábitos',extra)+fogo+
+  '<div class="od-sub">'+odPrioHTML()+odOraHTML()+odProxHTML()+odOraMsg()+'</div>'+
+  '<div class="od-abas" role="tablist">'+OD_ABAS.map(function(a){return '<button type="button" role="tab" data-odaba="'+a[0]+'" aria-selected="'+(OD.aba===a[0])+'"'+(OD.aba===a[0]?' class="on"':'')+'>'+a[1]+'</button>';}).join('')+'</div>'+
+  '<div class="od-corpo od-a-'+OD.aba+'">'+corpo+'</div>'+odHabHTML();}
+opFazerHTML=(function(f0){return function(){var h=f0.apply(this,arguments);try{return odHTML(h.replace(/^\s*<header class="op-cab"[\s\S]*?<\/header>/,''));}catch(e){console.error('Ordem do Dia:',e);return h;}};})(opFazerHTML);
+/* o cartão do meio ganha a classe da Ordem do Dia (para o CSS) */
+opPinta=(function(f0){return function(){var r=f0.apply(this,arguments);var c=document.querySelector('#modo-op .op-fazer');if(c&&!c.classList.contains('op-ordem'))c.classList.add('op-ordem');var t=c&&c.closest('.op-templo');if(t)t.classList.add('od-templo');odEncaixa(c);return r;};})(opPinta);
+/* ao repintar, o cabeçalho novo nasce fora do frontão/vela até o próximo quadro; encaixa já, para não aparecer em dobro */
+function odEncaixa(c){if(!c)return;try{var cab=c.querySelector(':scope>.op-cab');if(cab&&(c.classList.contains('fb-ok')||c.classList.contains('tv-ok'))&&!cab.style.transform)fbTudo();}catch(e){}try{odPrende(c);}catch(e){}
+ if(typeof MutationObserver==='function'&&!c._odMO){c._odMO=new MutationObserver(function(){odEncaixa(c);});c._odMO.observe(c,{childList:true});}}
+/* o sub-cabeçalho e as abas grudam logo abaixo do cabeçalho do cartão; os hábitos, logo acima da base */
+function odPrende(c){if(!c)return;var cab=c.querySelector(':scope>.op-cab'),sub=c.querySelector(':scope>.od-sub'),rod=c.querySelector(':scope>:is(.fb-rodape,.tv-rodape)');if(!sub)return;
+ /* cartão baixo ou estreito (zoom 100% em telas comuns, com o Painelzinho aberto): compacta; muito baixo: só as abas grudam */
+ var ch=c.clientHeight,cw=c.clientWidth,tg=function(k,on){if(c.classList.contains(k)!==on)c.classList.toggle(k,on);};
+ tg('od-h1',ch<760);tg('od-h2',ch<470);tg('od-estreito',cw<340);
+ var cr=c.getBoundingClientRect(),st=getComputedStyle(cab||c),top=0;
+ var cs=getComputedStyle(c),bt=parseFloat(cs.borderTopWidth)||0,pt=parseFloat(cs.paddingTop)||0,bb=parseFloat(cs.borderBottomWidth)||0,pb=parseFloat(cs.paddingBottom)||0;
+ /* o "top" de um sticky conta a partir da borda do conteúdo (dentro do padding) do cartão que rola */
+ if(cab&&st.position==='sticky'){var hr=cab.getBoundingClientRect();top=hr.bottom-(cr.top+bt+pt);}
+ var bot=0;if(rod){var rr=rod.getBoundingClientRect();bot=(cr.bottom-bb-pb)-rr.top;}
+ top=Math.max(-pt,top);bot=Math.max(-pb,bot);
+ var v=function(k,n){var s=n.toFixed(0)+'px';if(c.style.getPropertyValue(k)!==s)c.style.setProperty(k,s);};
+ v('--od-top',top);v('--od-top2',c.classList.contains('od-h2')?top:top+sub.offsetHeight);v('--od-bot',bot);}
+window.addEventListener('resize',function(){try{odPrende(document.querySelector('#modo-op .op-fazer'));}catch(e){}});
+
+/* ---------- cliques e teclas ---------- */
+/* o opPinta não mexe num cartão com campo de texto em foco; depois de guardar algo, solta o foco para o cartão repintar */
+function odRepinta(){var c=document.querySelector('#modo-op .op-fazer'),a=document.activeElement;if(c){c._h=null;if(a&&c.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))a.blur();}opPinta();}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#modo-op [data-odp],#modo-op [data-odpx],#modo-op [data-odhc],#modo-op [data-odagua],#modo-op [data-odmira],#modo-op [data-odora],#modo-op [data-odaba],#modo-op [data-odf],#modo-op [data-odrf],#modo-op [data-odfogo],#modo-op [data-odman],#modo-op [data-odman-ok],#modo-op [data-odreg-ok],#modo-op [data-odhab-add],#modo-op [data-oddia],#modo-op [data-odgrade],#modo-op [data-odantes],#modo-op [data-odnb],#modo-op [data-odb-ok],#modo-op [data-odbx],#modo-op [data-odbf],#modo-op .op-fazer [data-ci-habit-toggle],#modo-op .op-fazer [data-ci-programacao]');if(!t)return;
+ var d=t.dataset,hj=hoje();
+ if(d.odhc!=null){odHabConta(+d.odhc,1);return;}
+ if(t.hasAttribute('data-odagua')){odAgua(1);return;}
+ if(d.odpx!=null){OD.px=!OD.px;odSalva();odRepinta();return;}
+ if(d.odp!=null){var D=odDia(),i=+d.odp;D.top[i]=D.top[i]||{t:'',ok:false};D.top[i].t=(D.prioridades[i]||{}).t||'';D.top[i].ok=!D.top[i].ok;grava();if(D.top[i].ok)try{op2XP(5,e);}catch(z){}odRepinta();return;}
+ if(d.odmira!=null){var D2=odDia(),p=D2.prioridades[+d.odmira]||{};if(!(p.t||'').trim())return;if(tdD().foco){try{op2XP(0,e,'já há um foco no Escudo');}catch(z){}return;}var dur=25;try{dur=op2Dur()||25;}catch(z){}tdFocoIni(dur,p.t,-1);try{tdDisco(true);}catch(z){}odRepinta();return;}
+ if(d.odora){var k=d.odora;if(k==='arc'&&(S.tarot||{}).dia!==hj){S.tarot={dia:hj,i:acCartaIdx(hj)};grava();var c=AC_ARCANOS[S.tarot.i];try{acLouros(c[0]+' · '+c[1],'a carta de hoje');}catch(z){}OD.ora='arc';}
+  else if(k==='run'&&(S.runaDia||{}).dia!==hj){S.runaDia={dia:hj,i:odRunaIdx(hj)};grava();OD.ora='run';}
+  else OD.ora=OD.ora===k?'':k;odRepinta();return;}
+ if(d.odaba){OD.aba=d.odaba;odSalva();odRepinta();var c2=document.querySelector('#modo-op .op-fazer .od-corpo');if(c2)c2.scrollTop=0;return;}
+ if(d.odf!=null){OD.f=OD.f===d.odf?'':d.odf;odSalva();odRepinta();return;}
+ if(d.odrf!=null){OD.rf=OD.rf===d.odrf?'':d.odrf;odSalva();odRepinta();return;}
+ if(d.odfogo!=null){var o=opx();if(odFogAberto()){OD.fogo=false;OD.fogoX=hj;if(o.fogAberta===hj){o.fogAberta=null;try{op2Salva();}catch(z){}}}else{OD.fogo=true;OD.fogoX='';}odSalva();odRepinta();return;}
+ if(d.odman!=null){e.preventDefault();OD.man=!OD.man;odRepinta();if(OD.man)setTimeout(function(){var n=document.querySelector('#modo-op [data-odman-t]');if(n)n.focus();},30);return;}
+ if(d.odmanOk!=null){odManual();return;}
+ if(d.oddia!=null){var n=+d.oddia;OD.dia=n===0?'':gabMais(odDiaSel(),n);if(OD.dia===hj)OD.dia='';OD.aba='hoje';odRepinta();return;}
+ if(d.odnb!=null){e.preventDefault();OD.nb=!OD.nb;odRepinta();if(OD.nb)setTimeout(function(){var n2=document.querySelector('#modo-op [data-odb-t]');if(n2)n2.focus();},30);return;}
+ if(d.odbOk!=null){odBlocoNovo();return;}
+ /* a grade da semana mora na aba Programação do painel expandido */
+ if(d.odgrade!=null){try{ctVai('prog');}catch(z){}return;}
+ if(d.odantes!=null){OD.antes=!OD.antes;odRepinta();return;}
+ if(d.odbx!=null){odBlocoTira(d.odbx);return;}
+ if(d.odbf!=null){var bb=(tbkDoDia(hj).filter(function(x){return x.id===d.odbf;})[0]);if(!bb)return;if(tdD().foco){try{op2XP(0,e,'já há um foco no Escudo');}catch(z){}return;}var du=Math.max(5,Math.min(90,bb.f-Math.max(bb.i,opMin())));tdFocoIni(du,bb.t,-1);try{tdDisco(true);}catch(z){}odRepinta();return;}
+ if(d.odregOk!=null){odRegGuarda();return;}
+ if(d.odhabAdd!=null){var inp=document.querySelector('#modo-op [data-odhab-in]'),v=inp&&inp.value.trim();if(!v){if(inp)inp.focus();return;}S.hab=S.hab||[];var mm=v.match(/^(.*?)\s*\/?\s*(\d{1,3})$/),hn={id:'h'+Date.now(),nome:(mm&&+mm[2]>1&&mm[1].trim()?mm[1].trim():v).slice(0,34),hist:[]};if(mm&&+mm[2]>1&&mm[1].trim())hn.meta=+mm[2];S.hab.push(hn);grava();try{pintaRastro();}catch(z){}odRepinta();return;}
+ /* hábitos e "definir prioridade" usam os tratadores da Clepsidra (56); depois, só repinta o cartão */
+ setTimeout(odRepinta,0);},false);
+document.addEventListener('keydown',function(e){if(e.key!=='Enter'||!e.target.closest||!e.target.closest('#modo-op .op-fazer'))return;var t=e.target;
+ if(t.hasAttribute('data-odreg-t')){e.preventDefault();odRegGuarda();}
+ else if(t.hasAttribute('data-odman-t')){e.preventDefault();odManual();}
+ else if(t.hasAttribute('data-odb-t')){e.preventDefault();odBlocoNovo();}
+ else if(t.hasAttribute('data-odhab-in')){e.preventDefault();var b=document.querySelector('#modo-op [data-odhab-add]');if(b)b.click();}});
+/* o "ver tudo" antigo da Arena deixa de existir: a lista da aba Hoje já é a lista completa */
+
+/* ---------- flagras do toque de recolher com hora (para a Clepsidra de 24h do Rastreio, 60) ----------
+   R.flagras[dia] continua só contando; R.flagrasH[dia] guarda os minutos do relógio (0 a 1439) de cada flagra.
+   O dia é o da ronda (rtDiaRonda): a madrugada conta para a noite anterior. */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#rt-harpia [data-rt-h="mais"]');if(!b)return;
+ try{var R=rtD(),d=rtDiaRonda(),n=new Date();R.flagrasH=R.flagrasH&&typeof R.flagrasH==='object'?R.flagrasH:{};(R.flagrasH[d]=R.flagrasH[d]||[]).push(n.getHours()*60+n.getMinutes());}catch(z){}},true);
+/* ======================= Painel 3 dedicado: abas Profecia e Gabinete (2026-11-30) =======================
+   Combinado na prévia do Convés (o terceiro painel com duas abas) e ainda não levado ao app.
+   · Profecia: o Campo de arquearia de antes (concurso, ciclo, revisões, registros, leitura) e as etapas da
+     Grande Profecia (S.quests.prof), que dá para marcar e acrescentar ali mesmo.
+   · Gabinete: meta de hoje do conselho, designações (as linhas abrem os processos, parte 64), chegada ao
+     gabinete, leitura do Ex Officio e o calendário da Turma (parte 47) com os próximos prazos.
+   A aba fica guardada em astro_p3. */
+var P3={aba:'pf'};
+(function(){try{var a=localStorage.getItem('astro_p3');if(a==='gab'||a==='pf')P3.aba=a;}catch(e){}})();
+var P3_ABAS=[['pf','Profecia'],['gab','Gabinete']];
+function p3GabNome(){return TV_ON?'Thing de Forseti':EG_ON?'Salão de Maat':'Arena de Têmis';}
+function p3DM(d){return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');}
+function p3Em(d){var a=new Date(hoje()+'T12:00:00'),b=new Date(d);b.setHours(12,0,0,0);var n=Math.round((b-a)/864e5);return n===0?'hoje':n===1?'amanhã':'em '+n+' dias';}
+
+/* ---------- Profecia ---------- */
+function p3ProfHTML(){var Q={prof:[]};try{Q=mmD();}catch(e){}
+ var L=(Q.prof||[]).filter(function(p){return !p.ok;});
+ if(!L.length)return '<div class="op-grp p3-pf"><span class="op-k">grande profecia</span><p class="op-vz">nenhuma profecia lançada · lance no Mural de Missões</p></div>';
+ return L.map(function(p){var P=p.passos||[],f=P.filter(function(s){return s.ok;}).length,dd=null;try{dd=p.prazo?mmDias(p.prazo):null;}catch(e){}
+  return '<div class="op-grp p3-pf"><span class="op-k">grande profecia · etapas '+f+'/'+P.length+'</span><b class="p3-pf-t">'+esc(p.t)+'</b>'+
+   '<small class="p3-pf-pz">'+(dd==null?'sem prazo':dd>0?'faltam '+dd+' dias':dd===0?'é hoje':'prazo passou')+' · +10 XP por etapa</small>'+
+   '<span class="op-bar"><i style="width:'+(P.length?Math.round(f/P.length*100):0)+'%"></i></span>'+
+   '<ul class="p3-et">'+(P.map(function(s,i){return '<li class="'+(s.ok?'ok':'')+'"><button type="button" class="op-ck" data-p3pp="'+esc(p.id)+':'+i+'" aria-pressed="'+!!s.ok+'" aria-label="'+(s.ok?'desmarcar ':'concluir ')+esc(s.t)+'">'+(s.ok?'✓':'')+'</button><span>'+esc(s.t)+'</span></li>';}).join('')||'<li class="op-vz">sem etapas ainda</li>')+'</ul>'+
+   '<input class="p3-in" data-p3pa="'+esc(p.id)+'" placeholder="+ etapa" maxlength="80" aria-label="nova etapa de '+esc(p.t)+'"></div>';}).join('');}
+
+/* ---------- Gabinete ---------- */
+function p3Meta(){var R=[],meta=0,fh=0;try{R=gabResumo();R.forEach(function(r){meta+=r.meta;fh+=Math.min(r.fh,r.meta);});}catch(e){}return {meta:meta,fh:fh};}
+function p3CalHTML(){var de=new Date();de.setHours(0,0,0,0);var ate=new Date(de),E=[];ate.setDate(ate.getDate()+30);
+ try{E=trgEventos(de,ate).filter(function(e){return !/^Vigília|^Inteligência/.test(e.t);});}catch(e){}
+ try{(GAB.agenda||[]).forEach(function(a){var d=new Date(a.d+'T12:00:00');if(d>=de&&d<=ate)E.push({t:a.t+(a.h?' · '+a.h:''),ini:d});});}catch(e){}
+ E.sort(function(a,b){return a.ini-b.ini;});
+ var li=E.slice(0,7).map(function(e){var hj=p3Em(e.ini)==='hoje';return '<li class="'+(hj?'p3-hj':'')+'"><b>'+p3DM(e.ini)+'</b><span title="'+esc(e.t)+'">'+esc(e.t)+'</span><em>'+p3Em(e.ini)+'</em></li>';}).join('');
+ return '<div class="op-grp p3-cal"><span class="op-k">calendário da turma · próximos 30 dias</span><ol class="p3-marcos">'+(li||'<li class="op-vz">nada marcado</li>')+'</ol>'+
+  '<div class="p3-fixos"><span>seg e qui 11h · Vigília</span><span>ter 14h · Inteligência</span><span>dia 5 · EGP</span></div></div>';}
+function p3GabHTML(){var A={d:{}},hj=hoje(),ch='';try{A=arD();ch=(A.d[hj]||{}).ch||'';}catch(e){}
+ var M=p3Meta(),mi=((A.d&&A.d[hj])||{}).m||'',lido=GAB.em?odHM(GAB.em):'';
+ var h='<div class="p3-gst"><span>'+(ch?'no gabinete desde <b>'+esc(ch)+'</b>':'ainda não marcou "cheguei"')+'</span>'+
+  '<span class="p3-ex">'+(GAB.carregando?'lendo o Ex Officio…':lido?'Ex Officio lido às '+lido:'Ex Officio ainda não lido')+
+  ' <button type="button" class="p3-mini" data-p3gb>atualizar</button> <a class="p3-mini" href="https://gabinete-cmt.com/office" target="_blank" rel="noopener">abrir ↗</a></span></div>';
+ if(mi)h+='<p class="p3-mis"><span class="op-k">missão do dia</span> '+esc(mi)+'</p>';
+ h+='<div class="op-grp p3-meta"><span class="op-k">meta de hoje · conselho</span><b class="p3-mt">'+(M.meta?M.fh+'/'+M.meta:'—')+'</b>'+(M.meta?'<span class="op-bar"><i style="width:'+Math.round(M.fh/M.meta*100)+'%"></i></span>':'')+'</div>';
+ var g='';try{g=satOpGrupo();}catch(e){}
+ h+=g||'<div class="op-grp"><span class="op-k">conselho</span><p class="op-vz">nada com o seu nome · atualize o Ex Officio</p></div>';
+ return h+p3CalHTML();}
+
+/* ---------- o cartão ---------- */
+opEstudoHTML=(function(f0){return function(){var h=f0.apply(this,arguments),m=h.match(/^\s*<header class="op-cab"[\s\S]*?<\/header>/),cab=m?m[0]:'',corpo=m?h.slice(m[0].length):h;
+ var tabs='<div class="p3-abas" role="tablist">'+P3_ABAS.map(function(a){return '<button type="button" role="tab" data-p3aba="'+a[0]+'" aria-selected="'+(P3.aba===a[0])+'"'+(P3.aba===a[0]?' class="on"':'')+'>'+a[1]+'</button>';}).join('')+'</div>';
+ if(P3.aba==='gab'){var M=p3Meta();cab=opCab('balanca',p3GabNome(),'gabinete · conselho · calendário','<span class="op-cont" title="meta do conselho hoje">'+(M.meta?M.fh+'/'+M.meta:'—')+'</span>');corpo=p3GabHTML();}
+ else corpo=p3ProfHTML()+corpo;
+ return cab+tabs+'<div class="p3-corpo p3-a-'+P3.aba+'">'+corpo+'</div>';};})(opEstudoHTML);
+/* ao trocar o cabeçalho, ele nasce fora do frontão/vela até o próximo quadro: encaixa já */
+function p3Encaixa(){var c=document.querySelector('#modo-op .op-estudo');if(!c)return;c.classList.add('p3');
+ try{var cab=c.querySelector(':scope>.op-cab');if(cab&&(c.classList.contains('fb-ok')||c.classList.contains('tv-ok'))&&!cab.style.transform)fbTudo();}catch(e){}}
+opPinta=(function(f0){return function(){var r=f0.apply(this,arguments);try{p3Encaixa();}catch(e){}return r;};})(opPinta);
+function p3Repinta(){var c=document.querySelector('#modo-op .op-estudo'),a=document.activeElement;if(c){c._h=null;if(a&&c.contains(a)&&a.tagName==='INPUT')a.blur();}opPinta();}
+
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#modo-op .op-estudo [data-p3aba],#modo-op .op-estudo [data-p3pp],#modo-op .op-estudo [data-p3gb]');if(!t)return;var d=t.dataset;
+ if(d.p3aba){P3.aba=d.p3aba;try{localStorage.setItem('astro_p3',P3.aba);}catch(z){}p3Repinta();return;}
+ if(d.p3pp){var k=d.p3pp.split(':'),Q=mmD(),p=Q.prof.filter(function(x){return x.id===k[0];})[0],s=p&&p.passos[+k[1]];if(!s)return;s.ok=!s.ok;grava();if(s.ok)try{op2XP(10,e);}catch(z){}try{mmPinta();}catch(z){}p3Repinta();return;}
+ if(d.p3gb!=null){try{gabBusca(true);}catch(z){}p3Repinta();setTimeout(p3Repinta,2500);return;}});
+document.addEventListener('keydown',function(e){var t=e.target;if(e.key!=='Enter'||!t.matches||!t.matches('#modo-op .op-estudo [data-p3pa]'))return;e.preventDefault();
+ var v=(t.value||'').trim();if(!v)return;var Q=mmD(),p=Q.prof.filter(function(x){return x.id===t.dataset.p3pa;})[0];if(!p)return;p.passos=p.passos||[];p.passos.push({t:v.slice(0,80),ok:false});grava();try{mmPinta();}catch(z){}t.value='';p3Repinta();});
+/* ======================= Nomes do painel Foco (decididos em 2026-11-29, 22h) =======================
+   O cartão do cronômetro passa a se chamar Harpe (grego), Gungnir (nórdico) e Ureu (egípcio),
+   no lugar de Escudo de Aquiles, Escudo de Odin e Olho de Hórus. Só o título do cartão muda. */
+function focoNome(){return TV_ON?'Gungnir':EG_ON?'Ureu':'Harpe';}
+function focoRenomeia(){var o=document.getElementById('modo-op');if(!o)return;var n=focoNome();
+ o.querySelectorAll('.op-col1>.op-cab .op-cabt>b, .op-foco>.op-cab .op-cabt>b').forEach(function(b){if(b.textContent!==n)b.textContent=n;});}
+opPinta=(function(f0){return function(){var r=f0.apply(this,arguments);try{focoRenomeia();}catch(e){}return r;};})(opPinta);
+(function(){var m0=opMonta;opMonta=function(){var x=m0.apply(this,arguments);try{focoRenomeia();}catch(e){}return x;};})();
+/* ======================= Programação como mesa do dia e foco sempre vinculado =======================
+   Pedido de 2026-11-30:
+   · Tudo do dia mora dentro da Grade da Programação: a coluna de cada dia é a agenda (blocos, compromissos e
+     tarefas com hora), o cabeçalho do dia guarda as tarefas sem hora (diárias e chalé) e o eixo das horas recebe os
+     marcos (toques da Concha). Clique no vazio da coluna cria bloco, compromisso ou tarefa; clique no eixo cria marco.
+   · Na Ordem do Dia (69) o "a fazer hoje" e a bússola com a bateria saem; ficam só as diárias, marcáveis no fim do Hoje.
+   · A energia deixa de ser "do dia": é um indicador do cartão do Foco (S.opx.cfg.en) e muda a ordem das sugestões.
+   · Todo cronômetro fica ligado a alguma coisa: lista com prioridades (sempre no topo), ciclos de estudo que faltam,
+     diárias, chalé e profecia, ou um nome personalizado (S.opx.cfg.vk / vt).
+   · "Só 5 minutos" fica na linha dos tempos. Se passar dos 5, o tempo continua contando, avisa aos 5, aos 10 e depois
+     de 10 em 10, e entra inteiro no registro quando encerrar. Ao encerrar, pergunta se a coisa ligada ficou feita.
+   · Toda coisa da Programação tem uma área (seção 4).
+   Dados: mmD(), arD() (prioridades), S.blk (tbk), rtD().toques e S.opx (ev, cfg, arT). */
+
+/* ---------- estado da interface ---------- */
+function pgO(){var o=opx();if(!Array.isArray(o.ev))o.ev=[];return o;}
+function pgHM(m){return clHM(m);}
+
+/* ======================= 1 · Foco: energia, vínculo e tempos ======================= */
+var FV_EN=[[1,'baixa','tarefas leves primeiro · 5 ou 15 min'],[2,'média','diárias e ciclo · 25 min'],[3,'alta','estudo e profecia primeiro · 45 a 90 min']];
+function fvEn(){return +opx().cfg.en||0;}
+/* a bateria antiga (por dia) passa a ser a energia do Foco: quem ainda lê op2Bat/op2Dur lê o indicador */
+op2Bat=function(){return fvEn();};
+
+function fvPrio(){var P=[];try{var D=odDia();D.prioridades.forEach(function(p,i){var t=(p.t||'').trim();if(t&&!(D.top[i]&&D.top[i].ok))P.push({k:'pl:'+i,t:t,tag:'prioridade '+(i+1),tipo:'pr',i:i});});}catch(e){}return P;}
+function fvOpcoes(){var hj=hoje(),Q=mmD(),fe=Q.feitas[hj]||[],a=opMin(),C=[],Pf=[];
+ try{var nm=tdBlocoCiclo();if(nm)C.push({k:'cic:agora',t:'Tática · '+nm,tag:'ciclo de agora',tipo:'cic'});}catch(e){}
+ try{tbkDoDia(hj).forEach(function(b){if(b.f<=a||!/estud|ciclo|revis|quest|t[aá]tica|flashcard/i.test(b.t||''))return;C.push({k:'blk:'+b.id,t:b.t,tag:pgHM(b.i),tipo:'cic'});});}catch(e){}
+ var Dq=Q.dia.filter(function(q){return fe.indexOf(q.id)<0;}).map(function(q){return {k:'q:'+q.id,t:q.t,tipo:'q',id:q.id};});
+ var Ch=Q.chale.filter(function(c){return !c.ok;}).map(function(c){return {k:'ch:'+c.id,t:c.t,tipo:'ch',id:c.id};});
+ Q.prof.filter(function(p){return !p.ok;}).forEach(function(p){var i=(p.passos||[]).findIndex(function(s){return !s.ok;});if(i>=0)Pf.push({k:'pf:'+p.id+':'+i,t:p.passos[i].t,tipo:'pf',id:p.id,i:i});});
+ var G={pr:['prioridades do dia',fvPrio()],cic:['ciclos de estudo que faltam',C],q:['diárias que faltam',Dq],ch:['chalé · tarefas da casa',Ch],pf:['profecia · próxima etapa',Pf]};
+ var e=fvEn(),ord=e===1?['ch','q','cic','pf']:e===3?['cic','pf','q','ch']:['q','cic','ch','pf'];
+ return ['pr'].concat(ord).map(function(k){return {k:k,n:G[k][0],L:G[k][1]};}).filter(function(g){return g.L.length;});}
+function fvItem(k){var r=null;if(!k)return r;fvOpcoes().forEach(function(g){g.L.forEach(function(x){if(x.k===k)r=x;});});return r;}
+function fvAtual(){var c=opx().cfg;if(c.vk==='__p')return (c.vt||'').trim()?{k:'__p',t:c.vt.trim(),tipo:'p'}:null;
+ var it=fvItem(c.vk);if(it)return it;var G=fvOpcoes();return G.length?G[0].L[0]:null;}
+
+function fvEnHTML(){var e=fvEn();
+ return '<div class="fv-en" role="group" aria-label="energia agora"><span class="op-k">energia</span>'+FV_EN.map(function(x){var on=e===x[0];
+  return '<button type="button" data-fven="'+x[0]+'" class="'+(on?'on':'')+'" aria-pressed="'+on+'" title="energia '+esc(x[1]+': '+x[2])+'" aria-label="energia '+x[1]+'"><em class="op-bi">'+'<i></i>'.repeat(x[0])+'</em>'+(on?'<span>'+x[1]+'</span>':'')+'</button>';}).join('')+'</div>';}
+function fvSelHTML(){var c=opx().cfg,G=fvOpcoes(),at=fvAtual(),sel=(c.vk==='__p'||!G.length)?'__p':(at?at.k:'');
+ var h='<div class="fv-lin"><span class="op-k">o tempo vai para</span>'+fvEnHTML()+'</div><label class="fv-vin"><select data-fvsel aria-label="a que o cronômetro fica ligado">'+
+  G.map(function(g){return '<optgroup label="'+esc(g.n)+'">'+g.L.map(function(x){return '<option value="'+esc(x.k)+'"'+(x.k===sel?' selected':'')+'>'+esc((g.k==='cic'&&x.tag?x.tag+' · ':'')+x.t)+'</option>';}).join('')+'</optgroup>';}).join('')+
+  '<option value="__p"'+(sel==='__p'?' selected':'')+'>personalizado: dar um nome…</option></select></label>';
+ if(sel==='__p')h+='<input class="fv-nome" data-fvnome maxlength="80" placeholder="nome do que vai ser feito" value="'+esc(c.vt||'')+'">';
+ return h;}
+function fvTemposHTML(){var e=fvEn(),sug=e===1?[5,10,15]:e===2?[10,25]:e===3?[45,90]:[];
+ return '<div class="op-ch fv-ch">'+[5,10,15,25,45,90].map(function(m){var so=m===5||m===10,t=m===5?'só 5 minutos: se passar, o tempo continua contando e entra no registro':m===10?'só 10 minutos: para a tarefa que você está empurrando; no fim, seguir ou parar com honra':m+' minutos';
+  return '<button type="button" data-fvmin="'+m+'" class="'+(so?'fv-5':'')+(sug.indexOf(m)>=0?' fv-sug':'')+'" title="'+t+'" aria-label="'+t+'">'+(so?'<small>só</small>'+m:m)+'</button>';}).join('')+'</div>';}
+function fvSo5El(f){return f.pausa!=null?f.dur-f.pausa:Date.now()-f.ini;}
+
+opFocoHTML=(function(f0){return function(){var h=f0.apply(this,arguments),f=tdD().foco;
+ if(!f){h=h.replace(/<div class="op-ch">[\s\S]*?<\/div>/,'').replace(/<div class="op-bt">[\s\S]*?<\/div>/,'');
+  var bloco='<div class="fv-box">'+fvSelHTML()+fvTemposHTML()+fvFerrHTML()+'</div>',i=h.indexOf('<div class="op-dsv'),j=h.indexOf('<p class="op-hj">'),k=i>=0?i:j;
+  return k>=0?h.slice(0,k)+bloco+h.slice(k):h+bloco;}
+ var x='';/* no só 5, o disco já mostra o tempo corrido e "além dos 5"; os avisos explicam a regra */
+ var i2=h.indexOf('<div class="op-bt');return (i2>=0?h.slice(0,i2)+x+h.slice(i2):h+x);};})(opFocoHTML);
+
+opEscudo=(function(f0){return function(){var f=tdD().foco;if(f&&f.so5){var el=fvSo5El(f),B=fvBase(f);
+ if(el>=B*60000)return tdEscudo(1,f.pausa!=null?'pausado':'rodando',tdMMSS(el),f.pausa!=null?'pausado':'além dos '+B);}return f0.apply(this,arguments);};})(opEscudo);
+
+/* qualquer começo genérico (disco flutuante, atalhos antigos) leva o vínculo escolhido; 5 minutos ganha a regra do "só 5" */
+tdFocoIni=(function(f0){return function(min,rot,pi){var gen=!rot||/^(bloco de \d+ min|só 5 minutos|foco|bloco do ciclo)$/.test(rot),it=gen?fvAtual():null;
+ /* cronômetro genérico (ex.: o disco flutuante) sem nada ligado não começa: pede um nome no cartão do Foco */
+ if(gen&&!it&&!FV_K){try{tdAvisa('Dê um nome ao que vai fazer','No cartão do Foco, escolha a que este tempo vai ou escreva um nome.',null,false);}catch(e){}
+  var n=document.querySelector('#modo-op [data-fvnome]')||document.querySelector('#modo-op [data-fvsel]');if(n){n.classList.add('fv-falta');try{n.focus();}catch(e){}}return;}
+ if(it)rot=(min===5?'só 5 · ':min===10?'só 10 · ':'')+it.t;var r=f0.call(this,min,rot,pi),f=tdD().foco;
+ if(f){if(it)f.vk=it.k;else if(FV_K){f.vk=FV_K.k;}if((min===5||min===10)&&!/^(pausa|recarga)/i.test(rot||'')){f.so5=1;f.so5b=min;f.avisou=1;f.so5n=0;}tdSalva();}FV_K=null;return r;};})(tdFocoIni);
+var FV_K=null;
+function fvComeca(m,ev){if(tdD().foco){try{op2XP(0,ev,'já há um foco rodando');}catch(z){}return;}
+ var it=fvAtual();if(!it){var n=document.querySelector('#modo-op [data-fvnome]')||document.querySelector('#modo-op [data-fvsel]');if(n){n.classList.add('fv-falta');n.focus();}
+  try{op2XP(0,ev,'dê um nome ao que vai fazer');}catch(z){}return;}
+ FV_K=it;if(m!==5&&m!==10)tdPref().ult=m;tdFocoIni(m,(m===5?'só 5 · ':m===10?'só 10 · ':'')+it.t,-1);try{tdDisco(true);}catch(z){}opPinta();}
+
+/* só 5: depois dos 5 minutos o relógio não para; avisa aos 5, 10, 20, 30… e o registro leva o tempo todo */
+var FV_MARCOS=[5,10,20,30,40,50,60,90,120];
+function fvBase(f){return (f&&+f.so5b)||5;}
+function fvTick(){var f=tdD().foco;if(!f||!f.so5||f.pausaModo||f.pausa!=null)return;var el=Date.now()-f.ini,B=fvBase(f),BM=B*60000;
+ if(el>=BM&&f.dur-el<2*60000){f.dur=el+5*60000;f.avisou=1;tdSalva();}
+ var M=FV_MARCOS.filter(function(x){return x>=B;}),n=f.so5n||0,min=Math.floor(el/60000);if(n<M.length&&min>=M[n]){var mm=M[n];while(n<M.length&&min>=M[n])n++;f.so5n=n;tdSalva();
+  var pri=mm===B,dez=B===10&&pri;
+  tdAvisa(dez?'Dez minutos feitos':pri?'Passaram os 5 minutos':'Já são '+mm+' minutos',dez?'Começar era a parte difícil, e ela já foi. Seguir ou parar com honra? O tempo continua contando até você decidir.':pri?'Pode seguir: o tempo continua contando e vai inteiro para o registro quando você encerrar.':'Continua contando. Encerre quando quiser: o registro leva o tempo todo.',
+   [['seguir',null],[dez?'parar com honra':'encerrar e registrar',function(){tdFocoFim(true);try{opPinta();}catch(e){}}]],pri);}}
+setInterval(function(){try{fvTick();}catch(e){}},1000);
+/* o disco flutuante também mostra o tempo corrido no "só 5" */
+tdDisco=(function(f0){return function(){var r=f0.apply(this,arguments);try{var f=tdD().foco,d=document.getElementById('td-disco');if(f&&f.so5&&d){var el=fvSo5El(f),BM=fvBase(f)*60000,t=d.querySelector('.td-t');if(t&&el>=BM)t.textContent='+'+tdMMSS(el-BM);}}catch(e){}return r;};})(tdDisco);
+
+/* pós-sessão leve: registrou, pergunta se a coisa ligada ficou feita (um toque, sem tela) */
+function fvFeito(k){var Q=mmD(),hj=hoje(),p=String(k||'').split(':');
+ if(p[0]==='pl'){var D=odDia(),i=+p[1];while(D.top.length<=i)D.top.push({t:'',ok:false});D.top[i]=D.top[i]||{t:'',ok:false};D.top[i].t=(D.prioridades[i]||{}).t||'';D.top[i].ok=true;try{grava();}catch(e){}return true;}
+ if(p[0]==='q'){var fe=Q.feitas[hj]=Q.feitas[hj]||[];if(fe.indexOf(p[1])<0)fe.push(p[1]);mmSalva();return true;}
+ if(p[0]==='ch'){var c=Q.chale.filter(function(x){return x.id===p[1];})[0];if(c){c.ok=hj;mmSalva();return true;}}
+ if(p[0]==='pf'){var pf=Q.prof.filter(function(x){return x.id===p[1];})[0];if(pf&&pf.passos[+p[2]]){pf.passos[+p[2]].ok=true;mmSalva();return true;}}
+ return false;}
+tdFocoFim=(function(f0){return function(registrar){var f=tdD().foco,k=f&&f.vk,el=f?Math.round(fvSo5El(f)/60000):0,nome=f&&(f.rot||'').replace(/^só 5 · /,'');
+ /* o registro do original corta em f.dur: no só 5, o tempo corrido inteiro vale mesmo que o relógio tenha ficado parado (aba em segundo plano) */
+ if(f&&f.so5&&!f.pausaModo&&f.pausa==null){var el0=Date.now()-f.ini;if(el0>f.dur)f.dur=el0;}
+ var r=f0.apply(this,arguments);
+ if(registrar&&f&&!f.pausaModo&&k&&/^(pl|q|ch|pf):/.test(k))tdAvisa('Registrado: '+(el>=1?el+' min':'menos de 1 min')+' · '+nome,'Ficou feito?',[['feito ✓',function(){if(fvFeito(k)){try{op2XP(5,null);}catch(e){}}try{opPinta();}catch(e){}}],['ainda não',null]],false);
+ return r;};})(tdFocoFim);
+
+/* cliques e escolhas no cartão do Foco (antes do ouvinte do 22) */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#modo-op [data-fven],#modo-op [data-fvmin]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ if(b.dataset.fven){var c=opx().cfg,n=+b.dataset.fven;c.en=c.en===n?0:n;if(c.vk&&c.vk!=='__p')c.vk='';op2Salva();opPinta();return;}
+ fvComeca(+b.dataset.fvmin,e);},true);
+document.addEventListener('change',function(e){var s=e.target;if(!s.matches)return;
+ if(s.matches('#modo-op [data-fvsel]')){opx().cfg.vk=s.value;op2Salva();s.blur();opPinta();if(s.value==='__p')setTimeout(function(){var n=document.querySelector('#modo-op [data-fvnome]');if(n)n.focus();},40);}},true);
+document.addEventListener('input',function(e){var s=e.target;if(s.matches&&s.matches('#modo-op [data-fvnome]')){var c=opx().cfg;c.vt=s.value.trim().slice(0,80);c.vk='__p';s.classList.remove('fv-falta');op2Salva();}},true);
+document.addEventListener('keydown',function(e){var s=e.target;if(e.key==='Enter'&&s.matches&&s.matches('#modo-op [data-fvnome]')){e.preventDefault();s.blur();}},true);
+/* com a lista aberta, o Posto não redesenha o cartão (fecharia a lista); a classe op-bat1 escondia os tempos */
+opPinta=(function(f0){return function(){var a=document.activeElement;if(a&&a.tagName==='SELECT'&&a.closest&&a.closest('#modo-op'))return;var r=f0.apply(this,arguments);
+ var o=document.getElementById('modo-op');if(o)o.classList.remove('op-bat1');return r;};})(opPinta);
+
+/* ======================= 2 · Ordem do Dia: só as diárias, marcáveis no fim do Hoje ======================= */
+function fvDiariasHTML(){var Q=mmD(),hj=hoje(),fe=Q.feitas[hj]||[],n=Q.dia.filter(function(q){return fe.indexOf(q.id)>=0;}).length;
+ var li=Q.dia.map(function(q){var ok=fe.indexOf(q.id)>=0;return '<li class="'+(ok?'ok':'')+'"><button type="button" class="op-ck" data-opq="'+esc(q.id)+'" aria-pressed="'+ok+'" aria-label="'+(ok?'desmarcar ':'marcar ')+esc(q.t)+'">'+(ok?'✓':'')+'</button><span>'+esc(q.t)+'</span></li>';}).join('');
+ return '<div class="od-afazer fv-diarias"><div class="fv-dh"><span class="op-k od-sec">diárias · '+n+'/'+Q.dia.length+'</span><button type="button" class="op-lk" data-pgir="tarefas">tarefas na Programação ↗</button></div>'+
+  '<div class="op-grp"><ul>'+(li||'<li class="op-vz">nenhuma diária · crie na Programação</li>')+'</ul></div></div>';}
+odHojeHTML=(function(f0){return function(arena){var prog=odProgHTML();if(odDiaSel()!==hoje())return prog;return prog+fvDiariasHTML();};})(odHojeHTML);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pgir]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();pgAbre(b.getAttribute('data-pgir'));},true);
+
+function pgAbre(){var t=document.querySelector('[data-ci-tab="prog"]');
+ if(!(document.body.classList.contains('ci-open')&&document.body.dataset.ciTab==='prog')){if(t)t.click();else try{ctVai('prog');}catch(e){}}}
+
+/* ======================= 3 · Tudo dentro da Grade da Programação =======================
+   A coluna de cada dia é a agenda do dia: blocos, compromissos (do .ics e os criados aqui) e tarefas com hora.
+   O cabeçalho do dia guarda as tarefas sem hora (diárias e chalé). O eixo das horas recebe os marcos (toques da
+   Concha), com uma linha pontilhada atravessando a semana. Clique no vazio da coluna: o editor do bloco pergunta se é
+   bloco, compromisso ou tarefa. Clique no eixo: novo marco naquela hora.
+   Dados: compromisso criado aqui = S.opx.ev {id,d,i,f,t,a}; tarefa do chalé com dia/hora = mmD().chale[] {d,h,a}. */
+/* compromissos criados aqui entram na agenda única (AG.ev) junto com os do .ics */
+function pgAgSync(){try{var L=AG.ev.filter(function(x){return !x.pgl;});pgO().ev.forEach(function(e){var a=new Date(e.d+'T00:00:00');
+  L.push({ini:new Date(a.getTime()+e.i*6e4),fim:new Date(a.getTime()+e.f*6e4),t:e.t,loc:'',dia:false,pgl:e.id});});
+ L.sort(function(p,q){return p.ini-q.ini;});AG.ev=L;AG._pg=L;}catch(e){}}
+setInterval(function(){if(AG.ev!==AG._pg){pgAgSync();try{agPintaTudo();}catch(e){}}},1500);
+function pgRepinta(){try{tbkPinta();}catch(e){}try{pgGrade(true);}catch(e){}}
+function pgToques(){try{rtD().toques.sort(function(a,b){return a.h<b.h?-1:a.h>b.h?1:0;});}catch(e){}try{grava();}catch(e){}try{hojeRepinta();}catch(e){}try{argoMarPinta();}catch(e){}try{pgGrade(true);}catch(e){}}
+function pgDiaRot(d){var x=new Date(d+'T12:00:00');return (d===hoje()?'hoje · ':'')+x.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});}
+
+/* tarefas do chalé de um dia: com dia marcado nele; sem dia, ficam em hoje até serem feitas (e no dia em que foram feitas) */
+function pgChDia(d,comHora){var hj=hoje();return mmD().chale.filter(function(c){var dd=c.d||(c.ok&&c.ok!==true?c.ok:hj);if(!c.d&&c.ok&&c.ok!==d)return false;if(!c.d&&!c.ok&&d!==hj)return false;
+ return dd===d&&(comHora?c.h!=null:c.h==null);});}
+
+/* ---------- desenho por cima da grade (o 21 refaz a grade inteira; aqui só se acrescenta) ---------- */
+function pgGrade(forca){var g=document.getElementById('tb-g'),corpo=g&&g.querySelector('.tbk-corpo');if(!corpo)return;if(!forca&&corpo.querySelector('.pg-deco'))return;
+ [].forEach.call(g.querySelectorAll('.pg-deco'),function(n){n.remove();});
+ var px=TBK.px,H0=TBK.ini,H1=TBK.fim,y=function(m){return Math.round((m-H0)/60*px);},eixo=corpo.querySelector('.tbk-eixo'),Q=mmD(),hj=hoje();
+ var mk=function(tag,cls,html,st){var n=document.createElement(tag);n.className='pg-deco '+cls;if(html)n.innerHTML=html;if(st)n.setAttribute('style',st);return n;};
+ corpo.appendChild(mk('i','pg-mark','',''));
+ /* marcos no eixo */
+ var T=[];try{T=rtD().toques;}catch(e){}
+ T.forEach(function(t,i){var m=rtMin(t.h);if(m<H0||m>=H1)return;
+  var b=mk('button','pg-tq'+(t.on?'':' off'),'<i aria-hidden="true"></i><b>'+esc(t.h)+'</b><em>'+esc(t.n||'')+'</em>','top:'+y(m)+'px');b.type='button';b.setAttribute('data-pgtq',i);b.title=(t.on?'':'(desligado) ')+t.h+' · '+(t.n||'')+' · tocar para ajustar';eixo.appendChild(b);
+  corpo.appendChild(mk('i','pg-tq-l'+(t.on?'':' off'),'','top:'+y(m)+'px'));});
+ /* colunas: tarefas com hora e compromissos criados aqui */
+ var E={};pgO().ev.forEach(function(e){(E[e.d]=E[e.d]||[]).push(e);});
+ [].forEach.call(corpo.querySelectorAll('.tbk-col[data-tbkdia]'),function(col){var d=col.getAttribute('data-tbkdia');
+  pgChDia(d,true).forEach(function(c){var m=Math.max(H0,Math.min(H1-15,c.h)),cor=pgArCor(c.a||pgArInfere(c.t)),ok=!!c.ok;
+   var n=mk('div','pg-tf'+(ok?' ok':''),'<button type="button" class="pg-ck" data-pgtfck="'+esc(c.id)+'" aria-pressed="'+ok+'" aria-label="'+(ok?'desmarcar ':'marcar ')+esc(c.t)+'">'+(ok?'✓':'')+'</button><span data-pgtf="'+esc(c.id)+'" title="'+esc(pgHM(c.h)+' · '+c.t+' · tarefa')+'">'+esc(pgHM(c.h)+' '+c.t)+'</span>','top:'+y(m)+'px;--pg-ar:'+(cor||'#b9ab92'));col.appendChild(n);});
+  (E[d]||[]).forEach(function(e){var alvo=pgHM(e.i)+' '+e.t;[].forEach.call(col.querySelectorAll('.tbk-ag'),function(a){if(a.dataset.pgev)return;var sp=a.querySelector('span');if(sp&&sp.textContent===alvo){a.dataset.pgev=e.id;a.classList.add('pg-loc');a.title=a.title+' · tocar para ajustar';}});});
+  [].forEach.call(col.querySelectorAll('.tbk-ag:not(.pg-loc):not(.pg-ics)'),function(a){var tt=(a.getAttribute('title')||'').replace(/^[^·]*·\s*/,'').trim();if(!tt||a.dataset.pgev)return;a.classList.add('pg-ics');a.dataset.pgics=tt;a.title=a.getAttribute('title')+' · agenda Google · tocar para escolher a área';});});
+ /* cabeçalho de cada dia: as tarefas sem hora */
+ var cols=[].map.call(corpo.querySelectorAll('.tbk-col[data-tbkdia]'),function(c){return c.getAttribute('data-tbkdia');}),hs=g.querySelectorAll('.tbk-cab>.tbk-dh');
+ [].forEach.call(hs,function(h,i){var d=cols[i];if(!d)return;var fe=Q.feitas[d]||[],L=pgChDia(d,false),nq=Q.dia.filter(function(q){return fe.indexOf(q.id)>=0;}).length,nc=L.filter(function(c){return c.ok;}).length,tot=Q.dia.length+L.length,feito=nq+nc;
+  var b=mk('button','pg-tray'+(tot&&feito===tot?' tudo':''),(tot?'<i aria-hidden="true"></i>'+feito+'/'+tot+' tarefas <b>＋</b>':'<b>＋</b> incluir'),'');b.type='button';b.setAttribute('data-pgtray',d);b.title='tarefas sem hora de '+pgDiaRot(d)+' · incluir tarefa, compromisso ou bloco';h.appendChild(b);});
+ try{pgArGrade();}catch(e){}}
+setInterval(function(){if(document.body.classList.contains('ci-open')&&document.body.dataset.ciTab==='prog')try{pgGrade(false);}catch(e){}},400);
+
+/* ---------- janelinha (popover) ---------- */
+var PGP=null;
+function pgPop(anc,kind,arg){var p=document.getElementById('pg-pop');if(!p){p=document.createElement('div');p.id='pg-pop';p.setAttribute('role','dialog');document.body.appendChild(p);}
+ PGP={anc:anc,kind:kind,arg:arg};p.innerHTML=pgPopHTML();p.hidden=false;var r=anc.getBoundingClientRect(),w=Math.min(340,innerWidth-16);p.style.width=w+'px';
+ var left=Math.max(8,Math.min(innerWidth-w-8,r.left)),top=r.bottom+6;p.style.left=left+'px';p.style.top=top+'px';
+ var ph=p.offsetHeight;if(top+ph>innerHeight-8)p.style.top=Math.max(8,r.top-ph-6)+'px';
+ var f=p.querySelector('[data-pgfoco]');if(f)setTimeout(function(){f.focus();},20);}
+function pgPopFecha(){var p=document.getElementById('pg-pop');if(p)p.hidden=true;PGP=null;}
+function pgPopRe(){if(!PGP)return;var p=document.getElementById('pg-pop');if(p)p.innerHTML=pgPopHTML();}
+function pgAreaSelect(cur,titulo){var ef=cur||pgArInfere(titulo);return '<select data-pgp-ar class="pg-ar'+(!cur&&ef?' pg-ar-inf':'')+'" style="--ar:'+(pgArCor(ef)||'#b9ab92')+'" aria-label="área">'+(ef?'':'<option value="">área?</option>')+
+ pgAreas().map(function(a){return '<option value="'+a[0]+'"'+(a[0]===ef?' selected':'')+'>'+esc(a[1])+'</option>';}).join('')+'</select>';}
+function pgPopHTML(){var P=PGP,Q=mmD(),x=function(attr){return '<button type="button" class="pg-x" '+attr+'>tirar</button>';};if(!P)return '';
+ if(P.kind==='tray'){var d=P.arg,fe=Q.feitas[d]||[],L=pgChDia(d,false);
+  var lq=Q.dia.map(function(q){var ok=fe.indexOf(q.id)>=0;return '<li class="'+(ok?'ok':'')+'"><button type="button" class="pg-ck" data-pgq="'+esc(q.id)+'" aria-pressed="'+ok+'">'+(ok?'✓':'')+'</button><span>'+esc(q.t)+'</span><i class="pg-dot" style="--ar:'+(pgArCor(q.a||pgArInfere(q.t))||'#b9ab92')+'"></i>'+pgStarBt('q:'+q.id,d)+pgPlayBt('q:'+q.id)+'<button type="button" class="pg-x" data-pgq-x="'+esc(q.id)+'" aria-label="tirar a diária">×</button></li>';}).join('');
+  var lc=L.map(function(c){var ok=!!c.ok;return '<li class="'+(ok?'ok':'')+'"><button type="button" class="pg-ck" data-pgch="'+esc(c.id)+'" aria-pressed="'+ok+'">'+(ok?'✓':'')+'</button><span>'+esc(c.t)+'</span><i class="pg-dot" style="--ar:'+(pgArCor(c.a||pgArInfere(c.t))||'#b9ab92')+'"></i>'+pgStarBt('ch:'+c.id,d)+pgPlayBt('ch:'+c.id)+'<button type="button" class="pg-x" data-pgch-x="'+esc(c.id)+'" aria-label="tirar a tarefa">×</button></li>';}).join('');
+  var tp=P.tipo||'tarefa',V=P.val||{};
+  return '<header><b>Dia</b><small>'+esc(pgDiaRot(d))+' · ★ prioridade · ▶ foco</small><button type="button" class="pg-fx" data-pgp-fecha aria-label="fechar">×</button></header>'+
+   '<span class="pg-k">diárias · todo dia</span><ul>'+(lq||'<li class="pg-vz">nenhuma</li>')+'</ul>'+
+   '<span class="pg-k">chalé · tarefas da casa</span><ul>'+(lc||'<li class="pg-vz">nada sem hora neste dia</li>')+'</ul>'+
+   '<div class="pg-nova"><div class="pg-tipos" role="group" aria-label="incluir">'+[['tarefa','tarefa'],['comp','compromisso'],['bloco','bloco']].map(function(x){return '<button type="button" data-pgp-tipo="'+x[0]+'" aria-pressed="'+(tp===x[0])+'" class="'+(tp===x[0]?'on':'')+'">'+x[1]+'</button>';}).join('')+'</div>'+
+   '<input data-pgp-t data-pgfoco maxlength="80" value="'+esc(V.t||'')+'" placeholder="'+(tp==='tarefa'?'nova tarefa':tp==='comp'?'consulta, reunião, aniversário…':'o que ocupa este bloco')+'">'+
+   '<input type="time" data-pgp-h value="'+esc(V.h||'')+'" aria-label="'+(tp==='tarefa'?'hora (opcional)':'início')+'" title="'+(tp==='tarefa'?'com hora, ela vai para a coluna do dia':'início')+'">'+
+   (tp==='tarefa'?'':'<input type="time" data-pgp-f value="'+esc(V.f||'')+'" aria-label="fim" title="fim">')+pgAreaSelect(V.a||'',V.t||'')+
+   (tp==='tarefa'?'<button type="button" class="pg-rep" data-pgp-rep aria-pressed="false" title="vira diária: aparece todo dia">↻ todo dia</button>':'')+'<button type="button" class="pg-ok" data-pgp-add>incluir</button></div>';}
+ if(P.kind==='tq'||P.kind==='tqnovo'){var t=P.kind==='tq'?rtD().toques[P.arg]:{h:P.arg,n:'',on:true};if(!t)return '';
+  return '<header><b>'+(P.kind==='tq'?'Marco':'Novo marco')+'</b><small>toque da Concha</small><button type="button" class="pg-fx" data-pgp-fecha aria-label="fechar">×</button></header>'+
+   '<div class="pg-lin"><input type="time" data-pgp-h value="'+esc(t.h)+'" aria-label="hora"><input data-pgp-t data-pgfoco maxlength="60" value="'+esc(t.n||'')+'" placeholder="nome do marco"></div>'+
+   (P.kind==='tq'?'<button type="button" class="pg-rep" data-pgp-on aria-pressed="'+!!t.on+'" title="desligado, o marco fica guardado mas não toca">♪ tocar</button>':'')+
+   '<div class="pg-bts">'+(P.kind==='tq'?x('data-pgp-tqx'):'')+'<button type="button" class="pg-ok" data-pgp-tqok>'+(P.kind==='tq'?'pronto':'incluir')+'</button></div>';}
+ if(P.kind==='tf'){var c=Q.chale.filter(function(z){return z.id===P.arg;})[0];if(!c)return '';
+  return '<header><b>Tarefa</b><small>'+esc(pgDiaRot(c.d||hoje()))+'</small><button type="button" class="pg-fx" data-pgp-fecha aria-label="fechar">×</button></header>'+
+   '<div class="pg-lin"><input type="time" data-pgp-h value="'+(c.h!=null?pgHM(c.h):'')+'" aria-label="hora"><input data-pgp-t data-pgfoco maxlength="80" value="'+esc(c.t)+'"></div>'+
+   '<div class="pg-lin">'+pgAreaSelect(c.a,c.t)+'<input type="date" data-pgp-d value="'+esc(c.d||hoje())+'" aria-label="dia"></div>'+
+   '<div class="pg-bts">'+x('data-pgp-tfx')+'<button type="button" class="pg-lk" data-pgp-tfsem>sem hora</button><button type="button" class="pg-ok" data-pgp-tfok>pronto</button></div>';}
+ if(P.kind==='ev'){var e=pgO().ev.filter(function(z){return z.id===P.arg;})[0];if(!e)return '';
+  return '<header><b>Compromisso</b><small>'+esc(pgDiaRot(e.d))+'</small><button type="button" class="pg-fx" data-pgp-fecha aria-label="fechar">×</button></header>'+
+   '<input class="pg-larga" data-pgp-t data-pgfoco maxlength="80" value="'+esc(e.t)+'">'+
+   '<div class="pg-lin"><input type="time" data-pgp-i value="'+pgHM(e.i)+'" aria-label="início"><input type="time" data-pgp-f value="'+pgHM(e.f%1440)+'" aria-label="fim">'+pgAreaSelect(e.a,e.t)+'</div>'+
+   '<div class="pg-bts">'+x('data-pgp-evx')+'<button type="button" class="pg-ok" data-pgp-evok>pronto</button></div>';}
+ if(P.kind==='ics'){var T=pgArT();
+  return '<header><b>Compromisso</b><small>agenda Google · só a área muda aqui</small><button type="button" class="pg-fx" data-pgp-fecha aria-label="fechar">×</button></header>'+
+   '<p class="pg-ics-t">'+esc(P.arg)+'</p><div class="pg-bts">'+pgAreaSelect(T[P.arg]||'',P.arg)+'<button type="button" class="pg-ok" data-pgp-icsok>pronto</button></div>';}
+ return '';}
+function pgPopVal(s){var p=document.getElementById('pg-pop'),n=p&&p.querySelector(s);return n?(n.tagName==='BUTTON'?n.getAttribute('aria-pressed')==='true':n.value):'';}
+function pgPopAdd(){var d=PGP.arg,tp=PGP.tipo||'tarefa',t=String(pgPopVal('[data-pgp-t]')).trim();if(!t){var n=document.querySelector('#pg-pop [data-pgp-t]');if(n)n.focus();return;}
+ var a=pgPopVal('[data-pgp-ar]')||pgArInfere(t),h=tbkMin(pgPopVal('[data-pgp-h]')),Q=mmD();
+ if(!a){var s=document.querySelector('#pg-pop [data-pgp-ar]');if(s){s.classList.add('fv-falta');s.focus();}return;}
+ if(tp==='bloco'){var tr=false;try{tr=tbkTr(d);}catch(z){}if(tr){try{tdAvisa(d<hoje()?'Dia que já passou':'Dia trancado',d<hoje()?'Blocos de dias passados não mudam.':'Para mudar os blocos, abra o cadeado (replanejar).',null,false);}catch(z){}return;}}
+ if(tp!=='tarefa'){var f=tbkMin(pgPopVal('[data-pgp-f]'));if(f===0)f=1440;if(h==null||f==null||f<=h){var fi=document.querySelector('#pg-pop '+(h==null?'[data-pgp-h]':'[data-pgp-f]'));if(fi){fi.classList.add('fv-falta');fi.focus();}return;}
+  if(tp==='comp'){pgO().ev.push({id:'pe'+Date.now().toString(36),d:d,i:h,f:f,t:t.slice(0,80),a:a});op2Salva();pgAgSync();try{agPintaTudo();}catch(z){}}
+  else{var B=tbkD();(B[d]=B[d]||[]).push({id:tbkId(),i:h,f:f,t:t.slice(0,60),a:a});try{tbkSalva([d]);}catch(z){try{grava();}catch(y){}}}
+  PGP.val={};pgRepinta();pgPopRe();var n3=document.querySelector('#pg-pop [data-pgp-t]');if(n3)n3.focus();return;}
+ if(pgPopVal('[data-pgp-rep]'))Q.dia.push({id:mmId(),t:t.slice(0,80),a:a});else Q.chale.push({id:mmId(),t:t.slice(0,80),ok:false,d:d,h:h,a:a});
+ mmSalva();pgGrade(true);pgPopRe();var n2=document.querySelector('#pg-pop [data-pgp-t]');if(n2)n2.focus();}
+
+/* cliques: marcos no eixo, bandeja do dia, tarefa e compromisso na coluna, botões da janelinha */
+document.addEventListener('pointerdown',function(e){var t=e.target;if(t.closest&&t.closest('[data-pgst],[data-pgplay],#tbk-ed .pg-bt-box'))e.stopPropagation();if(t.closest&&t.closest('#tb-g .pg-tf,#tb-g .tbk-ag.pg-loc,#tb-g .tbk-ag.pg-ics'))e.stopPropagation();
+ var p=document.getElementById('pg-pop');if(p&&!p.hidden&&!p.contains(t)&&!(t.closest&&t.closest('[data-pgtray],[data-pgtq],.pg-tf,.tbk-ag.pg-loc,.tbk-ag.pg-ics,.tbk-eixo')))pgPopFecha();},true);
+/* outro módulo pode refazer a grade no meio do clique: o alvo sai do DOM. Por isso se acha a peça pelo atributo,
+   sem exigir que ela ainda esteja dentro de #tb-g, e a janelinha se ancora na peça nova equivalente. */
+function pgVivo(b,attr){if(b.isConnected)return b;var v=b.getAttribute(attr),g=document.getElementById('tb-g');return (g&&v!=null&&g.querySelector('['+attr+'="'+v+'"]'))||b;}
+document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var b;
+ if((b=t.closest('[data-pgst]'))){e.preventDefault();e.stopPropagation();pgPrToggle(b.dataset.pgst,b.dataset.pgsd);return;}
+ if((b=t.closest('[data-pgplay]'))){e.preventDefault();e.stopPropagation();pgPlay(b.dataset.pgplay);return;}
+ if((b=t.closest('.pg-deco[data-pgtray]'))){e.preventDefault();e.stopPropagation();pgPop(pgVivo(b,'data-pgtray'),'tray',b.getAttribute('data-pgtray'));return;}
+ if((b=t.closest('.pg-deco[data-pgtq]'))){e.preventDefault();e.stopPropagation();pgPop(pgVivo(b,'data-pgtq'),'tq',+b.getAttribute('data-pgtq'));return;}
+ if((b=t.closest('.pg-tf [data-pgtfck]'))){e.preventDefault();e.stopPropagation();var c=mmD().chale.filter(function(z){return z.id===b.getAttribute('data-pgtfck');})[0];if(c){c.ok=c.ok?false:(c.d||hoje());pgPrDeTarefas(c.d||hoje());mmSalva();pgGrade(true);}return;}
+ if((b=t.closest('.pg-tf'))){e.preventDefault();e.stopPropagation();var sp=b.querySelector('[data-pgtf]');if(sp){var sv=pgVivo(sp,'data-pgtf');pgPop(sv.closest('.pg-tf')||sv,'tf',sp.getAttribute('data-pgtf'));}return;}
+ if((b=t.closest('.tbk-ag.pg-ics'))){e.preventDefault();e.stopPropagation();pgPop(pgVivo(b,'data-pgics'),'ics',b.dataset.pgics);return;}
+ if((b=t.closest('.tbk-ag.pg-loc'))){e.preventDefault();e.stopPropagation();pgPop(pgVivo(b,'data-pgev'),'ev',b.dataset.pgev);return;}
+ if((b=t.closest('.tbk-eixo'))&&!t.closest('.pg-tq')&&(b.isConnected?b.closest('#tb-g'):document.body.classList.contains('ci-open'))){if(!b.isConnected)b=document.querySelector('#tb-g .tbk-eixo')||b;var r=b.getBoundingClientRect(),m=TBK.ini+Math.round((e.clientY-r.top)/TBK.px*60/15)*15;m=Math.max(TBK.ini,Math.min(TBK.fim-15,m));
+  var tmp=document.createElement('i');tmp.style.cssText='position:fixed;left:'+r.right+'px;top:'+e.clientY+'px;width:1px;height:1px';document.body.appendChild(tmp);pgPop(tmp,'tqnovo',pgHM(m));tmp.remove();return;}
+ var p=document.getElementById('pg-pop');if(!p||p.hidden||!p.contains(t)||!(b=t.closest('button')))return;var d=b.dataset,Q=mmD(),P=PGP;if(!P)return;
+ if(d.pgpFecha!=null){pgPopFecha();return;}
+ if(d.pgpRep!=null||d.pgpOn!=null){b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));return;}
+ if(d.pgpTipo){P.val={t:pgPopVal('[data-pgp-t]'),h:pgPopVal('[data-pgp-h]'),f:pgPopVal('[data-pgp-f]'),a:pgPopVal('[data-pgp-ar]')};P.tipo=d.pgpTipo;pgPopRe();var nt=document.querySelector('#pg-pop [data-pgp-t]');if(nt)nt.focus();return;}
+ if(d.pgq){var day=P.arg,fe=Q.feitas[day]=Q.feitas[day]||[],i=fe.indexOf(d.pgq);if(i>=0)fe.splice(i,1);else fe.push(d.pgq);pgPrDeTarefas(day);mmSalva();pgGrade(true);pgPopRe();return;}
+ if(d.pgch){var c2=Q.chale.filter(function(z){return z.id===d.pgch;})[0];if(c2){c2.ok=c2.ok?false:(c2.d||P.arg);pgPrDeTarefas(c2.d||P.arg);mmSalva();pgGrade(true);pgPopRe();}return;}
+ if(d.pgqX||d.pgchX){if(!b.classList.contains('pg-certo')){b.classList.add('pg-certo');b.textContent='tirar?';return;}
+  if(d.pgqX)Q.dia=Q.dia.filter(function(z){return z.id!==d.pgqX;});else Q.chale=Q.chale.filter(function(z){return z.id!==d.pgchX;});mmSalva();pgGrade(true);pgPopRe();return;}
+ if(d.pgpAdd!=null){pgPopAdd();return;}
+ if(d.pgpTqok!=null){var h=pgPopVal('[data-pgp-h]'),n=String(pgPopVal('[data-pgp-t]')).trim();if(!/^\d{2}:\d{2}$/.test(h)||!n){var f=document.querySelector('#pg-pop '+(!n?'[data-pgp-t]':'[data-pgp-h]'));if(f)f.focus();return;}
+  if(P.kind==='tq'){var tq=rtD().toques[P.arg];if(tq){tq.h=h;tq.n=n.slice(0,60);tq.on=!!pgPopVal('[data-pgp-on]');}}else rtD().toques.push({h:h,n:n.slice(0,60),on:true});pgPopFecha();pgToques();return;}
+ if(d.pgpTqx!=null){if(!b.classList.contains('pg-certo')){b.classList.add('pg-certo');b.textContent='tirar mesmo?';return;}rtD().toques.splice(P.arg,1);pgPopFecha();pgToques();return;}
+ if(d.pgpTfok!=null||d.pgpTfsem!=null){var c3=Q.chale.filter(function(z){return z.id===P.arg;})[0];if(!c3)return;var nt=String(pgPopVal('[data-pgp-t]')).trim();if(nt)c3.t=nt.slice(0,80);
+  c3.a=pgPopVal('[data-pgp-ar]')||c3.a;c3.d=pgPopVal('[data-pgp-d]')||c3.d;c3.h=d.pgpTfsem!=null?null:tbkMin(pgPopVal('[data-pgp-h]'));mmSalva();pgPopFecha();pgGrade(true);return;}
+ if(d.pgpTfx!=null){if(!b.classList.contains('pg-certo')){b.classList.add('pg-certo');b.textContent='tirar mesmo?';return;}Q.chale=Q.chale.filter(function(z){return z.id!==P.arg;});mmSalva();pgPopFecha();pgGrade(true);return;}
+ if(d.pgpEvok!=null){var ev=pgO().ev.filter(function(z){return z.id===P.arg;})[0];if(!ev)return;var i2=tbkMin(pgPopVal('[data-pgp-i]')),f2=tbkMin(pgPopVal('[data-pgp-f]'));if(f2===0)f2=1440;
+  if(i2==null||f2==null||f2<=i2){var fi=document.querySelector('#pg-pop [data-pgp-f]');if(fi)fi.focus();return;}var te=String(pgPopVal('[data-pgp-t]')).trim();if(te)ev.t=te.slice(0,80);ev.i=i2;ev.f=f2;ev.a=pgPopVal('[data-pgp-ar]')||ev.a;
+  op2Salva();pgAgSync();pgPopFecha();try{agPintaTudo();}catch(z){}pgRepinta();return;}
+ if(d.pgpIcsok!=null){var k=pgPopVal('[data-pgp-ar]');if(k){pgArT()[P.arg]=k;op2Salva();}pgPopFecha();[].forEach.call(document.querySelectorAll('#tb-g .tbk-ag'),function(n){delete n.dataset.pgar;});try{pgArGrade();}catch(z){}return;}
+ if(d.pgpEvx!=null){if(!b.classList.contains('pg-certo')){b.classList.add('pg-certo');b.textContent='tirar mesmo?';return;}var o=pgO();o.ev=o.ev.filter(function(z){return z.id!==P.arg;});op2Salva();pgAgSync();pgPopFecha();try{agPintaTudo();}catch(z){}pgRepinta();return;}},true);
+document.addEventListener('change',function(e){var s=e.target;if(s.matches&&s.matches('#pg-pop [data-pgp-ar]')){s.classList.remove('pg-ar-inf','fv-falta');s.style.setProperty('--ar',pgArCor(s.value)||'#b9ab92');}});
+document.addEventListener('keydown',function(e){var p=document.getElementById('pg-pop');if(!p||p.hidden)return;
+ if(e.key==='Escape'){e.preventDefault();e.stopPropagation();pgPopFecha();return;}
+ if(e.key==='Enter'&&p.contains(e.target)&&e.target.tagName==='INPUT'){e.preventDefault();var ok=p.querySelector('[data-pgp-add],[data-pgp-tqok],[data-pgp-tfok],[data-pgp-evok],[data-pgp-icsok]');if(ok)ok.click();}},true);
+
+/* o editor do bloco (21) pergunta o que é: bloco, compromisso ou tarefa; ao fechar, converte */
+function pgTipoHTML(){return '<div class="pg-tipos" role="group" aria-label="o que é">'+[['bloco','bloco'],['comp','compromisso'],['tarefa','tarefa']].map(function(t,i){
+ return '<button type="button" data-pgtipo="'+t[0]+'" class="'+(i?'':'on')+'" aria-pressed="'+(!i)+'">'+t[1]+'</button>';}).join('')+'</div>';}
+tbkEdita=(function(f0){return function(id){var a0=tbkAcha(id),novo=a0&&!a0.b.t,r=f0.apply(this,arguments),p=document.getElementById('tbk-ed');
+ if(p&&novo){p.dataset.pgtipo='bloco';var w=document.createElement('div');w.innerHTML=pgTipoHTML();p.insertBefore(w.firstChild,p.firstChild);}return r;};})(tbkEdita);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#tbk-ed [data-pgtipo]');if(!b)return;e.preventDefault();e.stopPropagation();var p=b.closest('#tbk-ed');p.dataset.pgtipo=b.dataset.pgtipo;
+ [].forEach.call(p.querySelectorAll('[data-pgtipo]'),function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on));});
+ var t=p.querySelector('.tbk-t');if(t){t.placeholder=b.dataset.pgtipo==='comp'?'consulta, reunião, aniversário…':b.dataset.pgtipo==='tarefa'?'lavar louça, pagar boleto…':'o que ocupa este bloco';t.focus();}
+ var rep=p.querySelector('[data-tbkrep]');if(rep)rep.hidden=b.dataset.pgtipo!=='bloco';},true);
+tbkFechaEd=(function(f0){return function(salvar){var p=document.getElementById('tbk-ed'),tipo=p&&p.dataset.pgtipo,id=p&&p.getAttribute('data-tbkid'),r=f0.apply(this,arguments);
+ if(salvar===false||!tipo||tipo==='bloco')return r;var a=tbkAcha(id);if(!a||!a.b.t)return r;var b=a.b,B=tbkD(),k=b.a||pgArInfere(b.t);
+ B[a.d]=(B[a.d]||[]).filter(function(x){return x.id!==id;});if(!B[a.d].length)delete B[a.d];
+ if(tipo==='comp'){pgO().ev.push({id:'pe'+Date.now().toString(36),d:a.d,i:b.i,f:b.f,t:b.t,a:k});op2Salva();pgAgSync();}
+ else{mmD().chale.push({id:mmId(),t:b.t,ok:false,d:a.d,h:b.i,a:k});}
+ try{tbkSalva([a.d]);}catch(e){try{grava();}catch(z){}}try{mmSalva();}catch(e){}try{agPintaTudo();}catch(e){}pgRepinta();return r;};})(tbkFechaEd);
+
+
+/* ======================= 4 · Toda coisa da Programação tem uma área =======================
+   As áreas são as do Cheguei (AREAS_V, 46): Gabinete, Tática, Oficina, Família, Corpo e descanso.
+   Bloco: b.a · compromisso criado aqui: e.a · tarefa do chalé e diária: .a · compromisso do .ics (só leitura):
+   S.opx.arT[título]. Sem escolha, a área é deduzida do nome (aparece apagada até alguém confirmar). */
+var PG_AR_RX=[['tat',/estud|ciclo|revis|quest|t[aá]tica|flashcard|concurso|simulad|edital|portugu|tribut|penal|constituc|administrativ/i],
+ ['cor',/treino|academia|corrid|caminh|banho|dorm|deitar|sono|almo[cç]|jantar|caf[eé]|lanche|refei|descans|nata[cç]|alvorada|desacelerar|m[eé]dic|dentist|parque|[aá]gua|recolher/i],
+ ['gab',/gabinete|vig[ií]lia|sess[aã]o|minuta|processo|pauta|trf|conselho|despacho|monocr|intelig[eê]ncia|julgamento|expediente/i],
+ ['fam',/fam[ií]lia|m[aã]e\b|pai\b|filh|anivers|visita|amig|tribo|escala|passeio|espiritual/i],
+ ['ofi',/projeto|oficina|escrev|escrita|leitura|hq|curso|c[oó]digo|app|finan|receita|fogueira|organiz|prepara|tarefa [uú]til|rlm|casa|lou[cç]a|limp|compra|boleto/i]];
+function pgAreas(){try{return AREAS_V;}catch(e){return [];}}
+function pgArInfere(t){for(var i=0;i<PG_AR_RX.length;i++)if(PG_AR_RX[i][1].test(t||''))return PG_AR_RX[i][0];return '';}
+function pgArCor(k){var a=pgAreas().filter(function(x){return x[0]===k;})[0];return a?a[2]:'';}
+function pgArT(){var o=opx();if(!o.arT||typeof o.arT!=='object')o.arT={};return o.arT;}
+function pgArSel(attr,id,cur,titulo){var ef=cur||pgArInfere(titulo),inf=!cur&&!!ef,c=pgArCor(ef);
+ return '<select class="pg-ar'+(inf?' pg-ar-inf':'')+(ef?'':' pg-ar-vz')+'" '+attr+'="'+esc(id)+'" style="--ar:'+(c||'#b9ab92')+'" aria-label="área" title="'+(inf?'área deduzida pelo nome · escolha para confirmar':'área')+'">'+
+  (ef?'':'<option value="" selected>área?</option>')+pgAreas().map(function(a){return '<option value="'+a[0]+'"'+(a[0]===ef?' selected':'')+'>'+esc(a[1])+'</option>';}).join('')+'</select>';}
+/* na Grade: cada bloco (e compromisso do .ics) ganha a faixa da cor da área; no editor do bloco, as áreas para escolher */
+function pgArGrade(){var g=document.getElementById('tb-g');if(!g)return;var B=tbkD(),idx={};Object.keys(B).forEach(function(d){(B[d]||[]).forEach(function(b){idx[b.id]=b;});});
+ [].forEach.call(g.querySelectorAll('.tbk-b[data-tbkb]'),function(n){var b=idx[n.getAttribute('data-tbkb')];if(!b)return;var k=b.a||pgArInfere(b.t),c=pgArCor(k);
+  if(n.dataset.pgar!==k){n.dataset.pgar=k;n.classList.toggle('pg-ar-on',!!c);if(c)n.style.setProperty('--pg-ar',c);else n.style.removeProperty('--pg-ar');n.classList.toggle('pg-ar-inf',!b.a&&!!k);}});
+ var T=pgArT();[].forEach.call(g.querySelectorAll('.tbk-ag,.ag-ev'),function(n){var t=(n.getAttribute('title')||n.textContent||'').trim(),k=null;if(n.dataset.pgev){var ev=pgO().ev.filter(function(z){return z.id===n.dataset.pgev;})[0];k=ev&&ev.a||null;}if(!k)Object.keys(T).some(function(x){if(t.indexOf(x)>=0){k=T[x];return true;}});k=k||pgArInfere(t);var c=pgArCor(k);
+  if(n.dataset.pgar!==k){n.dataset.pgar=k;n.classList.toggle('pg-ar-on',!!c);if(c)n.style.setProperty('--pg-ar',c);}});}
+setInterval(function(){if(document.body.classList.contains('ci-open'))try{pgArGrade();}catch(e){}},900);
+tbkEdita=(function(f0){return function(id){var r=f0.apply(this,arguments),p=document.getElementById('tbk-ed'),a=tbkAcha(id);if(!p||!a)return r;var k=a.b.a||pgArInfere(a.b.t);
+ var w=document.createElement('div');w.className='pg-ars pg-ars-ed';w.innerHTML=pgAreas().map(function(x){return '<button type="button" data-tbkar="'+x[0]+'" class="'+(k===x[0]?'on':'')+'" style="--ar:'+x[2]+'" title="'+esc(x[1])+'"><i></i>'+esc(x[1])+'</button>';}).join('');
+ var bt=p.querySelector('.tbk-bt');p.insertBefore(w,bt||null);return r;};})(tbkEdita);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#tbk-ed [data-tbkar]');if(!b)return;e.preventDefault();e.stopPropagation();var p=b.closest('#tbk-ed'),a=tbkAcha(p.getAttribute('data-tbkid'));if(!a)return;
+ a.b.a=b.dataset.tbkar;try{grava();}catch(z){}[].forEach.call(p.querySelectorAll('[data-tbkar]'),function(x){x.classList.toggle('on',x===b);});try{pgArGrade();}catch(z){}},true);
+
+/* ======================= 5 · Começar um bloco liga a área dele =======================
+   Combinado com a thread do rodapé (cronômetro das áreas no Instrumento de Bordo, 46/60): quando a hora entra num
+   bloco de hoje que tem área escolhida (b.a), a área dele passa a contar sozinha, uma vez por bloco. Se a pessoa trocar
+   a área à mão no meio do bloco, não se volta a mexer. */
+function pgArAuto(){try{var hj=hoje(),n=new Date(),m=n.getHours()*60+n.getMinutes(),B=(tbkD()[hj]||[]).filter(function(b){return b.a&&b.i<=m&&m<b.f;});if(!B.length)return;
+ var b=B.sort(function(p,q){return q.i-p.i;})[0],c=opx().cfg,ch=hj+':'+b.id;if(c.arAuto===ch)return;c.arAuto=ch;
+ var A=arD();if(!(A.at&&A.at.a===b.a))arLiga(b.a);else{try{grava();}catch(e){}}}catch(e){}}
+setInterval(pgArAuto,30000);setTimeout(pgArAuto,4000);
+
+/* ======================= 6 · Prioridades viram estrelas; tarefa liga o foco; tarefas dentro de blocos =======================
+   Pedido de 2026-11-30 (madrugada):
+   · Qualquer item da coluna do dia (bloco, compromisso, tarefa, diária) ganha uma estrela ★: marcada, ele vira uma das 3
+     prioridades do dia. O formato antigo continua: arD().d[dia].prioridades/top, e S.opx.prf[dia][i] guarda de qual item
+     veio cada uma ('b:id', 'ev:id', 'ag:título', 'ch:id', 'q:id'). Tarefa feita = prioridade feita, e vice-versa.
+   · A janela "Missões e prioridades" fica só com a missão; "definir prioridade" leva para a Grade.
+   · Tarefa tem ▶: começa o foco ligado a ela (e liga a área dela, ou a do bloco onde ela está).
+   · Bloco vira contêiner: tarefas do chalé com c.b = id do bloco. No editor do bloco dá para incluir, marcar e tirar.
+     Durante o bloco, o Foco mostra primeiro as tarefas dele; a área do bloco segue contando ao trocar de tarefa. */
+function pgPrLe(d){var o=opx().prf,R=o&&o[d],A=arD().d[d];return (R&&A&&Array.isArray(A.prioridades))?{D:A,R:R}:null;}
+function pgPrD(d){var A=arD(),D=A.d[d]||(A.d[d]={});D.prioridades=Array.isArray(D.prioridades)?D.prioridades:[];while(D.prioridades.length<3)D.prioridades.push({t:'',min:60});
+ D.top=Array.isArray(D.top)?D.top:[];var o=opx();if(!o.prf||typeof o.prf!=='object')o.prf={};var R=o.prf[d]=Array.isArray(o.prf[d])?o.prf[d]:[];return {D:D,R:R};}
+function pgPrIdx(d,ref){var x=pgPrLe(d);if(!x)return -1;for(var i=0;i<x.D.prioridades.length;i++)if(x.R[i]===ref&&((x.D.prioridades[i]||{}).t||'').trim())return i;return -1;}
+function pgPrInfo(ref,d){var k=String(ref).split(':')[0],id=String(ref).slice(k.length+1),Q=mmD();
+ if(k==='b'){var b=(tbkD()[d]||[]).filter(function(x){return x.id===id;})[0];return b&&{t:b.t,min:b.f-b.i,ok:false};}
+ if(k==='ev'){var e=pgO().ev.filter(function(x){return x.id===id;})[0];return e&&{t:e.t,min:e.f-e.i,ok:false};}
+ if(k==='ag')return {t:id,min:60,ok:false};
+ if(k==='ch'){var c=Q.chale.filter(function(x){return x.id===id;})[0];return c&&{t:c.t,min:30,ok:!!c.ok};}
+ if(k==='q'){var q=Q.dia.filter(function(x){return x.id===id;})[0];return q&&{t:q.t,min:30,ok:(Q.feitas[d]||[]).indexOf(id)>=0};}
+ return null;}
+function pgPrPinta(){try{pgGrade(true);}catch(e){}try{pgPopRe();}catch(e){}try{pgBlTarRe();}catch(e){}try{odRepinta();}catch(e){try{opPinta();}catch(z){}}}
+function pgPrToggle(ref,d){try{pgPrTitulos(d);}catch(e){}var x=pgPrD(d),i=pgPrIdx(d,ref);
+ if(i>=0){x.D.prioridades[i]={t:'',min:60};x.D.top[i]={t:'',ok:false};x.R[i]=null;}
+ else{var inf=pgPrInfo(ref,d);if(!inf||!inf.t)return;var j=-1;for(var n=0;n<3;n++)if(!((x.D.prioridades[n]||{}).t||'').trim()){j=n;break;}
+  if(j<0){var sv=-1;for(var m=0;m<3;m++){if(!x.R[m]){sv=m;break;}}
+   if(sv<0){try{tdAvisa('Já há 3 prioridades neste dia','Tire a estrela de uma para marcar outra.',null,false);}catch(e){}return;}
+   /* prioridade antiga, sem item na grade: oferece trocar (senão ela ocuparia a vaga para sempre) */
+   var vt=String((x.D.prioridades[sv]||{}).t||'').slice(0,60);
+   try{tdAvisa('Já há 3 prioridades neste dia','"'+vt+'" não está ligada a nenhum item da grade. Trocar por "'+String(inf.t).slice(0,60)+'"?',[['trocar',function(){x.D.prioridades[sv]={t:'',min:60};x.D.top[sv]={t:'',ok:false};x.R[sv]=null;pgPrToggle(ref,d);}],['deixar',null]],false);}catch(e){}return;}
+  x.D.prioridades[j]={t:String(inf.t).slice(0,140),min:Math.max(15,Math.min(240,inf.min||60))};while(x.D.top.length<=j)x.D.top.push({t:'',ok:false});
+  x.D.top[j]={t:x.D.prioridades[j].t,ok:!!inf.ok};x.R[j]=ref;}
+ try{grava();}catch(e){}pgPrPinta();}
+/* tarefa → prioridade (quando se marca a tarefa) e prioridade → tarefa (quando se marca a prioridade) */
+function pgPrDeTarefas(d){var x=pgPrLe(d);if(!x)return;var mud=false;x.R.forEach(function(ref,i){if(!ref||!/^(ch|q):/.test(ref)||!(x.D.prioridades[i]||{}).t)return;var inf=pgPrInfo(ref,d);if(!inf)return;
+ x.D.top[i]=x.D.top[i]||{t:x.D.prioridades[i].t,ok:false};if(!!x.D.top[i].ok!==inf.ok){x.D.top[i].ok=inf.ok;mud=true;}});if(mud){try{grava();}catch(e){}}}
+function pgPrParaTarefas(d){var x=pgPrLe(d);if(!x)return;var Q=mmD(),mud=false;x.R.forEach(function(ref,i){if(!ref||!(x.D.prioridades[i]||{}).t)return;var ok=!!(x.D.top[i]&&x.D.top[i].ok),k=ref.split(':')[0],id=ref.slice(k.length+1);
+ if(k==='ch'){var c=Q.chale.filter(function(z){return z.id===id;})[0];if(c&&!!c.ok!==ok){c.ok=ok?(c.d||d):false;mud=true;}}
+ if(k==='q'){var fe=Q.feitas[d]=Q.feitas[d]||[],p=fe.indexOf(id);if(ok&&p<0){fe.push(id);mud=true;}if(!ok&&p>=0){fe.splice(p,1);mud=true;}}});if(mud)mmSalva();}
+/* se o item mudou de nome, a prioridade acompanha */
+function pgPrTitulos(d){var x=pgPrLe(d);if(!x)return;var mud=false;x.R.forEach(function(ref,i){var P=x.D.prioridades[i];if(!ref||!P||!P.t)return;var inf=pgPrInfo(ref,d);
+ /* o item foi apagado: a vaga volta a ficar livre */
+ if(!inf){x.D.prioridades[i]={t:'',min:60};if(x.D.top[i])x.D.top[i]={t:'',ok:false};x.R[i]=null;mud=true;return;}
+ if(inf&&inf.t&&inf.t!==P.t){P.t=String(inf.t).slice(0,140);if(x.D.top[i])x.D.top[i].t=P.t;mud=true;}});if(mud){try{grava();}catch(e){}}}
+fvFeito=(function(f0){return function(k){var r=f0.apply(this,arguments);try{if(/^pl:/.test(k))pgPrParaTarefas(hoje());else pgPrDeTarefas(hoje());}catch(e){}return r;};})(fvFeito);
+document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
+ if(t.closest('#modo-op [data-odp]'))setTimeout(function(){pgPrParaTarefas(hoje());},0);
+ else if(t.closest('#modo-op [data-opq]'))setTimeout(function(){pgPrDeTarefas(hoje());},0);
+ /* "definir prioridade" (Ordem do Dia, painel da missão) agora leva para a Grade, onde se marca a estrela */
+ var b=t.closest('.od-def[data-ci-programacao],.ci-m-def[data-ci-programacao],.ci-m-edit[data-ci-programacao]');
+ if(b){e.preventDefault();e.stopImmediatePropagation();pgAbre();setTimeout(function(){try{tdAvisa('Prioridades do dia','Marque a estrela ☆ em até 3 itens da coluna do dia.',null,false);}catch(z){}},300);}},true);
+
+function pgStarBt(ref,d){var on=pgPrIdx(d,ref)>=0;return '<button type="button" class="pg-st'+(on?' on':'')+'" data-pgst="'+esc(ref)+'" data-pgsd="'+esc(d)+'" aria-pressed="'+on+'" title="'+(on?'tirar das prioridades do dia':'marcar como prioridade do dia')+'" aria-label="'+(on?'tirar das prioridades':'marcar como prioridade')+'">'+(on?'★':'☆')+'</button>';}
+function pgPlayBt(ref){return '<button type="button" class="pg-pl" data-pgplay="'+esc(ref)+'" title="começar o foco nesta tarefa" aria-label="começar o foco nesta tarefa">▶</button>';}
+
+/* ---------- tarefas dentro de blocos ---------- */
+function pgBlAcha(id){var B=tbkD(),r=null;Object.keys(B).some(function(d){var b=(B[d]||[]).filter(function(x){return x.id===id;})[0];if(b){r={d:d,b:b};return true;}});return r;}
+function pgBlTar(bid){var a=pgBlAcha(bid);return mmD().chale.filter(function(c){if(c.b!==bid)return false;
+ /* o bloco pode ter sido arrastado para outro dia: a tarefa vai junto */
+ if(a&&c.d!==a.d){c.d=a.d;if(c.ok&&c.ok!==a.d)c.ok=a.d;}return true;});}
+pgChDia=(function(f0){return function(d,comHora){var L=f0.apply(this,arguments);return comHora?L:L.filter(function(c){return !(c.b&&pgBlAcha(c.b));});};})(pgChDia);
+function pgBlTarHTML(bid,d){var L=pgBlTar(bid);
+ return '<span class="pg-k">tarefas do bloco</span><ul class="pg-btl">'+L.map(function(c){var ok=!!c.ok;return '<li class="'+(ok?'ok':'')+'"><button type="button" class="pg-ck" data-pgbck="'+esc(c.id)+'" aria-pressed="'+ok+'">'+(ok?'✓':'')+'</button><span>'+esc(c.t)+'</span>'+
+  pgStarBt('ch:'+c.id,d)+pgPlayBt('ch:'+c.id)+'<button type="button" class="pg-x" data-pgbx="'+esc(c.id)+'" aria-label="tirar a tarefa">×</button></li>';}).join('')+'</ul>'+
+  '<div class="pg-btadd"><input data-pgbt-n maxlength="80" placeholder="incluir tarefa neste bloco"><button type="button" data-pgbt-add aria-label="incluir">+</button></div>';}
+function pgBlTarRe(){var p=document.getElementById('tbk-ed'),w=p&&p.querySelector('.pg-bt-box');if(!w)return;var id=p.getAttribute('data-tbkid'),a=pgBlAcha(id);if(a)w.innerHTML=pgBlTarHTML(id,a.d);}
+tbkEdita=(function(f0){return function(id){var r=f0.apply(this,arguments),p=document.getElementById('tbk-ed'),a=pgBlAcha(id);if(!p||!a)return r;
+ var w=document.createElement('div');w.className='pg-bt-box';w.innerHTML=pgBlTarHTML(id,a.d);var bt=p.querySelector('.tbk-bt');p.insertBefore(w,bt||null);return r;};})(tbkEdita);
+function pgBlTarAdd(){var p=document.getElementById('tbk-ed'),n=p&&p.querySelector('[data-pgbt-n]');if(!n)return;var t=n.value.trim();if(!t){n.focus();return;}
+ var id=p.getAttribute('data-tbkid'),a=pgBlAcha(id);if(!a)return;mmD().chale.push({id:mmId(),t:t.slice(0,80),ok:false,d:a.d,h:null,b:id,a:a.b.a||pgArInfere(a.b.t)||pgArInfere(t)});mmSalva();
+ pgBlTarRe();var n2=document.querySelector('#tbk-ed [data-pgbt-n]');if(n2)n2.focus();}
+/* nos cliques do editor do bloco: o 21 trata os próprios botões; aqui só os da lista de tarefas */
+document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var b=t.closest('#tbk-ed [data-pgbck],#tbk-ed [data-pgbx],#tbk-ed [data-pgbt-add]');if(!b)return;e.preventDefault();e.stopPropagation();var Q=mmD();
+ if(b.dataset.pgbck){var c=Q.chale.filter(function(z){return z.id===b.dataset.pgbck;})[0];if(c){var ab=c.b&&pgBlAcha(c.b);if(ab)c.d=ab.d;c.ok=c.ok?false:(c.d||hoje());pgPrDeTarefas(c.d||hoje());mmSalva();pgBlTarRe();}return;}
+ if(b.dataset.pgbx){if(!b.classList.contains('pg-certo')){b.classList.add('pg-certo');b.textContent='tirar?';return;}Q.chale=Q.chale.filter(function(z){return z.id!==b.dataset.pgbx;});mmSalva();pgBlTarRe();return;}
+ pgBlTarAdd();},true);
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches&&e.target.matches('#tbk-ed [data-pgbt-n]')){e.preventDefault();e.stopPropagation();pgBlTarAdd();}},true);
+
+/* ---------- ▶ numa tarefa: foco ligado a ela, com a área dela (ou a do bloco onde ela está) ---------- */
+function pgPlay(ref){if(tdD().foco){try{tdAvisa('Já há um foco rodando','Encerre o atual para começar outro.',null,false);}catch(e){}return;}
+ var k=ref.split(':')[0],id=ref.slice(k.length+1),Q=mmD(),c=opx().cfg,ar='';
+ if(k==='ch'||k==='q'){var it=k==='ch'?Q.chale.filter(function(z){return z.id===id;})[0]:Q.dia.filter(function(z){return z.id===id;})[0];if(!it)return;
+  c.vk=ref;if(!fvItem(ref)){c.vk='__p';c.vt=it.t;}var bl=it.b&&pgBlAcha(it.b);ar=(bl&&bl.b.a)||it.a||pgArInfere(it.t);}
+ else{var inf=pgPrInfo(ref,hoje());if(!inf||!inf.t)return;c.vk='__p';c.vt=String(inf.t).slice(0,80);
+  if(k==='b'){var bb=pgBlAcha(id);ar=bb&&(bb.b.a||pgArInfere(bb.b.t));}else if(k==='ev'){var ev=pgO().ev.filter(function(z){return z.id===id;})[0];ar=ev&&(ev.a||pgArInfere(ev.t));}else ar=pgArT()[id]||pgArInfere(id);}
+ try{var A=arD();if(ar&&!(A.at&&A.at.a===ar))arLiga(ar);}catch(e){}
+ var m=25;try{m=+tdPref().ult||25;}catch(e){}pgPopFecha();fvComeca(m,null);}
+
+/* durante um bloco, o Foco mostra primeiro as tarefas dele */
+fvOpcoes=(function(f0){return function(){var G=f0.apply(this,arguments);try{var hj=hoje(),n=new Date(),m=n.getHours()*60+n.getMinutes(),b=(tbkD()[hj]||[]).filter(function(x){return x.i<=m&&m<x.f;}).sort(function(p,q){return q.i-p.i;})[0];
+ if(!b)return G;var L=pgBlTar(b.id).filter(function(c){return !c.ok;}).map(function(c){return {k:'ch:'+c.id,t:c.t,tipo:'ch',id:c.id};});if(!L.length)return G;
+ var ks=L.map(function(x){return x.k;});G=G.map(function(g){return {k:g.k,n:g.n,L:g.L.filter(function(x){return ks.indexOf(x.k)<0;})};}).filter(function(g){return g.L.length;});
+ G.unshift({k:'blk',n:'neste bloco · '+(b.t||''),L:L});}catch(e){}return G;};})(fvOpcoes);
+
+/* ---------- na Grade: estrelas, ▶ e contagem de tarefas do bloco; janela da missão sem os campos de prioridade ---------- */
+pgGrade=(function(f0){return function(forca){var g=document.getElementById('tb-g'),corpo=g&&g.querySelector('.tbk-corpo');if(!corpo)return;var ja=!!corpo.querySelector('.pg-deco');f0.apply(this,arguments);if(ja&&!forca)return;
+ var mk=function(html){var w=document.createElement('div');w.innerHTML=html;var n=w.firstChild;n.classList.add('pg-deco');return n;};
+ [].forEach.call(corpo.querySelectorAll('.tbk-col[data-tbkdia]'),function(col){var d=col.getAttribute('data-tbkdia');try{pgPrTitulos(d);}catch(e){}
+  [].forEach.call(col.querySelectorAll('.tbk-b[data-tbkb]'),function(n){var id=n.getAttribute('data-tbkb'),L=pgBlTar(id),sm=n.querySelector('small');(sm||n).appendChild(mk(pgStarBt('b:'+id,d)));
+   if(L.length){var f=L.filter(function(c){return c.ok;}).length;var c=mk('<i class="pg-btn'+(f===L.length?' tudo':'')+'" title="tarefas do bloco">✓ '+f+'/'+L.length+'</i>');n.appendChild(c);}});
+  [].forEach.call(col.querySelectorAll('.pg-tf'),function(n){var sp=n.querySelector('[data-pgtf]');if(!sp)return;var r='ch:'+sp.getAttribute('data-pgtf');n.appendChild(mk(pgStarBt(r,d)));if(!n.classList.contains('ok'))n.appendChild(mk(pgPlayBt(r)));});
+  [].forEach.call(col.querySelectorAll('.tbk-ag.pg-loc,.tbk-ag.pg-ics'),function(n){var r=n.dataset.pgev?'ev:'+n.dataset.pgev:'ag:'+n.dataset.pgics;n.appendChild(mk(pgStarBt(r,d)));});});
+ var tb=g.querySelector('.tbk-toolbar [data-ci-programacao]');if(tb&&tb.textContent!=='Missão do dia'){tb.textContent='Missão do dia';tb.title='a missão do dia; as prioridades são as estrelas ☆ nos itens da Grade';}
+ var dl=document.getElementById('ci-programacao-dia');if(dl&&!dl.dataset.pgm){dl.dataset.pgm='1';var h2=dl.querySelector('#ci-pd-title'),pp=dl.querySelector('.ci-pd-head p');if(h2)h2.textContent='Missão do dia';if(pp)pp.textContent='As prioridades agora são as estrelas ☆ nos itens da Grade (até 3 por dia).';}};})(pgGrade);
+
+/* ======================= 7 · Aba Hoje da Ordem do Dia: o que importa no dia, com ★ e ▶ =======================
+   Pedido de 2026-11-30: a lista do Hoje foca em tarefas e compromissos (Gabinete, concurso, casa, diárias), cada um
+   com o cronômetro a um toque. Em cima, as tarefas sem hora (diárias e chalé, as com ★ primeiro); embaixo, a agenda com
+   hora: compromissos, blocos (com as tarefas de dentro) e tarefas com hora. O que já passou fica recolhido. Os toques da
+   Concha saem desta lista (estão no mar e no eixo da Grade). A navegação de dias, "+ programar bloco" e "registrar feito
+   à mão" do 69 continuam. */
+var PGOD={antes:false};
+function pgOdHM(m){return pgHM(Math.max(0,Math.min(1439,m)));}
+function pgOdAgenda(d){var L=[];
+ try{agendaDoDia(d).forEach(function(x){if(x.origem==='bloco')return;var loc=pgO().ev.filter(function(e){return e.d===d&&e.i===x.i&&e.t===x.t;})[0];
+  L.push({k:'comp',i:x.dia?-1:x.i,f:x.dia?-1:x.f,t:x.t+(x.loc?' · '+x.loc:''),ref:loc?'ev:'+loc.id:'ag:'+x.t,a:loc&&loc.a||pgArT()[x.t]||pgArInfere(x.t)});});}catch(e){}
+ try{tbkDoDia(d).forEach(function(b){L.push({k:'bloco',i:b.i,f:b.f,t:b.t||'Bloco',ref:'b:'+b.id,a:b.a||pgArInfere(b.t),sub:pgBlTar(b.id)});});}catch(e){}
+ pgChDia(d,true).forEach(function(c){L.push({k:'tarefa',i:c.h,f:c.h,t:c.t,ref:'ch:'+c.id,a:c.a||pgArInfere(c.t),ok:!!c.ok});});
+ L.sort(function(p,q){return p.i-q.i||p.f-q.f;});return L;}
+function pgOdTarefas(d){var Q=mmD(),fe=Q.feitas[d]||[],L=[];
+ Q.dia.forEach(function(q){L.push({k:'q',t:q.t,ref:'q:'+q.id,a:q.a||pgArInfere(q.t),ok:fe.indexOf(q.id)>=0,tag:'diária'});});
+ pgChDia(d,false).forEach(function(c){L.push({k:'ch',t:c.t,ref:'ch:'+c.id,a:c.a||pgArInfere(c.t),ok:!!c.ok,tag:''});});
+ L.forEach(function(x){x.pr=pgPrIdx(d,x.ref)>=0;});L.sort(function(p,q){return (p.ok-q.ok)||(q.pr-p.pr);});return L;}
+function pgOdLi(x,d,eh,cls){var tarefa=/^(ch|q):/.test(x.ref),pr=pgPrIdx(d,x.ref)>=0,cor=pgArCor(x.a)||'#b9ab92',ar=(pgAreas().filter(function(z){return z[0]===x.a;})[0]||[])[1]||'';
+ var hr=x.i==null?'':x.i<0?'<time>dia</time>':'<time>'+pgOdHM(x.i)+(x.f>x.i?'<i>–'+pgOdHM(x.f)+'</i>':'')+'</time>';
+ return '<li class="pg-od-li pg-od-'+x.k+(x.ok?' ok':'')+(pr?' pr':'')+(cls||'')+'" style="--ar:'+cor+'">'+hr+
+  (tarefa?'<button type="button" class="pg-ck" data-pgodck="'+esc(x.ref)+'" data-pgodd="'+esc(d)+'" aria-pressed="'+!!x.ok+'" aria-label="'+(x.ok?'desmarcar ':'marcar ')+esc(x.t)+'">'+(x.ok?'✓':'')+'</button>':'<i class="pg-od-dot" aria-hidden="true"></i>')+
+  '<span title="'+esc(x.t+(ar?' · '+ar:''))+'">'+esc(x.t)+(x.tag?'<em>'+esc(x.tag)+'</em>':'')+'</span>'+pgStarBt(x.ref,d)+(eh&&!x.ok?pgPlayBt(x.ref):'<i class="pg-od-vz"></i>')+'</li>';}
+function pgOdHTML(d){var hj=hoje(),eh=d===hj,a=eh?opMin():(d<hj?1441:-1),T=pgOdTarefas(d),A=pgOdAgenda(d),nf=T.filter(function(x){return x.ok;}).length;
+ var h='<div class="pg-od"><div class="pg-od-k"><b>tarefas</b><small>'+nf+'/'+T.length+' feitas · ★ prioridade · ▶ foco</small><button type="button" class="od-lk" data-pgir="tarefas" title="incluir na Grade da Programação">＋ incluir</button></div>'+
+  (T.length?'<ol class="pg-od-l">'+T.map(function(x){return pgOdLi(x,d,eh);}).join('')+'</ol>':'<p class="op-vz">Nenhuma tarefa sem hora neste dia.</p>');
+ var foi=function(x){return x.i>=0&&(x.f>x.i?x.f:x.i+1)<=a&&!(x.k==='tarefa'&&!x.ok);},np=A.filter(foi).length,lis=[];
+ A.forEach(function(x){var pas=foi(x),c=pas?' foi'+(np>=2&&!PGOD.antes?' pg-od-esc':''):'';lis.push(pgOdLi(x,d,eh&&!pas,c));
+  (x.sub||[]).forEach(function(t){lis.push(pgOdLi({k:'sub',t:t.t,ref:'ch:'+t.id,a:t.a||x.a,ok:!!t.ok},d,eh,' pg-od-in'+c));});});
+ h+='<div class="pg-od-k"><b>agenda</b><small>compromissos, blocos e tarefas com hora</small></div>'+(np>=2?'<button type="button" class="pg-od-antes" data-pgodantes>'+(PGOD.antes?'▾ esconder o que já passou':'▸ '+np+' '+(np===1?'item':'itens')+' antes de agora')+'</button>':'')+
+  (A.length?'<ol class="pg-od-l">'+lis.join('')+'</ol>':'<p class="op-vz">Nada com hora neste dia.</p>');
+ return h+'</div>';}
+odHojeHTML=function(arena){var prog=odProgHTML(),d=odDiaSel(),meu=pgOdHTML(d);
+ var r=prog.replace(/<li class="od-antes">[\s\S]*?<\/li>/,'').replace(/<ol class="od-ag">[\s\S]*?<\/ol>|<p class="op-vz">Nada programado[^<]*<\/p>/,function(){return meu;});return r===prog?prog+meu:r;};
+document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var b=t.closest('#modo-op [data-pgodck],#modo-op [data-pgodantes]');if(!b)return;e.preventDefault();e.stopPropagation();
+ if(b.hasAttribute('data-pgodantes')){PGOD.antes=!PGOD.antes;try{odRepinta();}catch(z){}return;}
+ var ref=b.dataset.pgodck,d=b.dataset.pgodd||hoje(),k=ref.split(':')[0],id=ref.slice(k.length+1),Q=mmD();
+ if(k==='q'){var fe=Q.feitas[d]=Q.feitas[d]||[],i=fe.indexOf(id);if(i>=0)fe.splice(i,1);else fe.push(id);}
+ else{var c=Q.chale.filter(function(z){return z.id===id;})[0];if(!c)return;c.ok=c.ok?false:(c.d||d);}
+ pgPrDeTarefas(d);mmSalva();try{odRepinta();}catch(z){}},true);
+
+/* ======================= 8 · Ferramentas do caderno TDAH dentro do Foco =======================
+   Pedido de 2026-11-30: o cartão do Foco usa as ferramentas do caderno TDAH (36/37) sem precisar abrir o caderno.
+   · Fôlego de foco: começa um bloco do tamanho do fôlego medido (m3Fol, mediana das últimas medidas); sem medida, leva
+     o caderno na página de medir.
+   · Só 10 minutos: fica na linha dos tempos, ao lado do só 5, com a mesma regra (passa e continua contando); aos 10,
+     pergunta se segue ou para com honra.
+   · Carta / Óstraco / Runa de missão (M3_CARTAS): sorteia uma missão pequena que cabe na energia de agora; ▶ começa o
+     foco com ela; ao encerrar, conta como missão do dia no caderno (m3().cartas[hoje]).
+   · Energia: o indicador do Foco também marca a Energia do momento do caderno (mfDia().en).
+   · "?" explica quando usar pausar, movimento e desviei (dispersão). Nada muda no caderno: só se lê e grava nos mesmos lugares. */
+var FVC={id:'',ab:false},FV_AJ=false;
+function fvCartaNome(){var n=String(typeof M3_DK!=='undefined'?M3_DK:'Cartas de missão').split(' ')[0].toLowerCase();return n.replace(/s$/,'');}
+function fvFol(){try{return m3Fol();}catch(e){return 0;}}
+function fvCartaSorteia(){var e=fvEn(),lim=e===1?5:e===2?10:99,hj=[];try{hj=m3().cartas[hoje()]||[];}catch(z){}
+ var F=M3_CARTAS.filter(function(x){return x.min<=lim&&x.id!==FVC.id;}),F2=F.filter(function(x){return hj.indexOf(x.id)<0;}),P=F2.length?F2:F;FVC.id=P.length?P[Math.floor(Math.random()*P.length)].id:'';FVC.ab=true;}
+function fvCarta(){return FVC.id?M3_CARTAS.filter(function(x){return x.id===FVC.id;})[0]:null;}
+function fvFerrHTML(){var fol=fvFol(),cn=fvCartaNome(),C=FVC.ab?fvCarta():null;
+ var h='<div class="fv-ferr">'+(fol?'<button type="button" data-fvfol title="Fôlego de foco: um bloco do tamanho que você aguenta antes de a cabeça sair (mediana das suas medidas). Toda semana, tente 1 ou 2 minutos a mais.">fôlego <b>'+fol+'′</b></button>'
+  :'<button type="button" data-fvfolmed title="Fôlego de foco: medir quanto tempo você aguenta numa tarefa chata (abre o caderno TDAH)">medir fôlego</button>')+
+  '<button type="button" data-fvcarta class="'+(C?'on':'')+'" title="'+esc(M3_DK)+': uma missão pequena que cabe na energia de agora">✦ '+esc(cn)+'</button>'+
+  '<button type="button" class="fv-aj" data-fvajuda aria-expanded="'+FV_AJ+'" title="quando usar pausa, movimento e desviei">?</button></div>';
+ if(C)h+='<div class="fv-carta"><span>'+esc(C.t)+'</span><small>'+C.min+' min</small><button type="button" class="fv-cgo" data-fvcgo title="começar o foco com esta missão">▶</button><button type="button" data-fvcout title="sortear outra">↻</button><button type="button" data-fvcx aria-label="fechar">×</button></div>';
+ return h;}
+function fvAjudaHTML(){return '<div class="fv-ajuda" role="note"><button type="button" class="fv-ajx" data-fvajuda aria-label="fechar">×</button>'+
+ '<p><b>Pausar</b> é para quando algo de fora tira você da mesa (telefone, porta, alguém chamando): o tempo congela e espera. Descanso não é pausa no meio: é a pausa curta entre um bloco e outro.</p>'+
+ '<p><b>Movimento</b> vem no fim do bloco, de 2 a 5 minutos: água, alongar, 10 agachamentos, andar até a janela. Mãos inquietas no meio do bloco (bolinha, rabiscar, girar a caneta) não param o tempo.</p>'+
+ '<p><b>Desviei</b> é a dispersão: a cabeça saiu? Toque (Alt+D), diga quantos minutos ficou fora e volte. Se acontecer três vezes no mesmo bloco, o bloco está maior que o seu fôlego: encurte.</p></div>';}
+/* o "?" também no cartão rodando (na linha do "hoje"), e a dica aparece por cima do cartão */
+opFocoHTML=(function(f0){return function(){var h=f0.apply(this,arguments),f=tdD().foco;
+ if(f){var q=' <button type="button" class="fv-aj fv-aj-r" data-fvajuda aria-expanded="'+FV_AJ+'" title="quando usar pausar, movimento e desviei">?</button>',i=h.lastIndexOf('</p>');h=i>=0&&h.indexOf('<p class="op-hj">')>=0?h.slice(0,i)+q+h.slice(i):h+q;}
+ return FV_AJ?h+fvAjudaHTML():h;};})(opFocoHTML);
+/* ao encerrar um foco que veio de uma carta, ela conta como missão do dia no caderno */
+tdFocoFim=(function(f0){return function(registrar){var f=tdD().foco,cid=f&&f.carta;var r=f0.apply(this,arguments);
+ if(f&&f.cprev){var c=opx().cfg;c.vk=f.cprev[0];c.vt=f.cprev[1];}
+ if(cid&&registrar!==false){try{var m=m3();m.cartas[hoje()]=m.cartas[hoje()]||[];if(m.cartas[hoje()].indexOf(cid)<0)m.cartas[hoje()].push(cid);grava();}catch(e){}}return r;};})(tdFocoFim);
+function fvRe(){try{var c=document.querySelector('#modo-op .op-foco');if(c)c._h=null;}catch(e){}try{opPinta();}catch(e){}}
+window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#modo-op [data-fven]');if(b){var k={1:'baixa',2:'media',3:'alta'}[b.getAttribute('data-fven')];try{if(k){mfDia().en=k;}}catch(z){}}},true);
+document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var b=t.closest('#modo-op [data-fvfol],#modo-op [data-fvfolmed],#modo-op [data-fvcarta],#modo-op [data-fvcgo],#modo-op [data-fvcout],#modo-op [data-fvcx],#modo-op [data-fvajuda]');if(!b)return;
+ e.preventDefault();e.stopImmediatePropagation();var d=b.dataset;
+ if(d.fvajuda!=null){FV_AJ=!FV_AJ;fvRe();return;}
+ if(d.fvfolmed!=null){try{cxAbre('mf','foco',{});}catch(z){try{mfAbre('foco');}catch(y){}}return;}
+ if(d.fvfol!=null){var fol=fvFol();if(fol)fvComeca(fol,e);return;}
+ if(d.fvcarta!=null||d.fvcout!=null){fvCartaSorteia();fvRe();return;}
+ if(d.fvcx!=null){FVC.ab=false;fvRe();return;}
+ if(d.fvcgo!=null){var C=fvCarta();if(!C)return;var c=opx().cfg,pv=[c.vk,c.vt];c.vk='__p';c.vt=C.t.slice(0,80);FVC.ab=false;fvComeca(Math.max(2,C.min),e);var f=tdD().foco;if(f){f.carta=C.id;f.cprev=pv;tdSalva();}else{c.vk=pv[0];c.vt=pv[1];}return;}},true);
+/* ======================= Mural no painel 3, Leitura e Palavras no casco (2026-11-30) =======================
+   Pedido do usuário:
+   · o Mural (a .vx-hero do #hero-box, "uma flecha de cada vez": cartão-postal, em andamento, + nota, + lista, + foto)
+     sai do Painelzinho e vira a primeira aba do painel 3 (Mural · Profecia · Gabinete), aberta por padrão;
+   · os registradores rápidos de Leitura e de Palavras (52) saem do Painelzinho e vão para o casco, como dois
+     mostradores a mais na barra de registros do dia (CR_K, 21), com o mesmo formulário num balão;
+   · o Painelzinho fica com os registros de acontecimentos: Dia, Semana e Mês (S.pzReg), mais os Soltos.
+   O #hero-box continua sendo o mesmo nó: o host no painel 3 tem o id "pz-ini" (os estilos do 40 valem como antes)
+   e, antes de o painel 3 ser repintado, o nó é devolvido ao lugar de origem para não sumir junto com o innerHTML. */
+
+/* ---------- painel 3: aba Mural ---------- */
+P3_ABAS=[['mural','Mural']].concat(P3_ABAS.filter(function(a){return a[0]!=='mural';}));
+(function(){var a=null;try{a=localStorage.getItem('astro_p3');}catch(e){}P3.aba=(a==='pf'||a==='gab'||a==='mural')?a:'mural';})();
+var P3_HB=null;
+function p3HB(){return P3_HB||(P3_HB=document.getElementById('hero-box'));}
+opEstudoHTML=(function(f0){return function(){
+ if(P3.aba!=='mural')return f0.apply(this,arguments);
+ var tabs='<div class="p3-abas" role="tablist">'+P3_ABAS.map(function(a){return '<button type="button" role="tab" data-p3aba="'+a[0]+'" aria-selected="'+(P3.aba===a[0])+'"'+(P3.aba===a[0]?' class="on"':'')+'>'+a[1]+'</button>';}).join('')+'</div>';
+ return opCab('arco','Mural','uma flecha de cada vez · notas · listas · fotos')+tabs+'<div class="p3-corpo p3-a-mural"><div class="pa-pg p3-mural" id="pz-ini"></div></div>';};})(opEstudoHTML);
+
+/* o host agora está no painel 3: as funções do 54 passam a usar a referência guardada do #hero-box */
+pzHero=function(){var pg=document.getElementById('pz-ini'),hb=p3HB();if(!hb)return;
+ var B=document.body.classList;if(!pg||!B.contains('op-on')||B.contains('ct-templo')||B.contains('ct-on')||B.contains('ct-painel')){pzDevolveHero();return;}
+ if(hb.parentNode===pg)return;
+ if(!PZ_MARCA)PZ_MARCA=document.createComment('hero-box');
+ if(hb.isConnected&&hb.parentNode&&!PZ_MARCA.parentNode)hb.parentNode.insertBefore(PZ_MARCA,hb);
+ pg.appendChild(hb);};
+pzDevolveHero=function(){var hb=p3HB();if(!hb)return;var pg=document.getElementById('pz-ini');
+ if(hb.isConnected&&!(pg&&hb.parentNode===pg)&&!(hb.parentNode&&hb.parentNode.id==='pz-ini'))return;
+ if(PZ_MARCA&&PZ_MARCA.parentNode)PZ_MARCA.parentNode.insertBefore(hb,PZ_MARCA);
+ else{var w=document.querySelector('.wrap');if(w)w.insertBefore(hb,w.firstChild);}};
+/* antes de repintar: se o painel 3 vai trocar o innerHTML, o mural sai dele; depois volta */
+opPinta=(function(f0){return function(){var c=document.querySelector('#modo-op .op-estudo'),hb=p3HB();
+ if(c&&hb&&c.contains(hb)){var h=null;try{h=opEstudoHTML();}catch(e){}if(h!==c._h)pzDevolveHero();}
+ var r=f0.apply(this,arguments);try{pzHero();}catch(e){}return r;};})(opPinta);
+p3Repinta=function(){var c=document.querySelector('#modo-op .op-estudo'),a=document.activeElement;if(c){pzDevolveHero();c._h=null;if(a&&c.contains(a)&&a.tagName==='INPUT')a.blur();}opPinta();};
+
+/* ---------- casco: mostradores de Leitura e Palavras ---------- */
+CR_IC.ler='<svg viewBox="0 0 24 24"><path d="M3 6c3-1.5 6-1.5 9 0v13c-3-1.5-6-1.5-9 0zM21 6c-3-1.5-6-1.5-9 0v13c3-1.5 6-1.5 9 0z"/></svg>';
+CR_IC.pal='<svg viewBox="0 0 24 24"><path d="M5 19l4.5-13h1L15 19M7 14h7M16.5 9.5h4M18.5 7.5v4"/></svg>';
+(function(){var i=-1;CR_K.forEach(function(k,j){if(k[0]==='hab')i=j;});var nv=[['ler','Leitura'],['pal','Palavras']].filter(function(n){return !CR_K.some(function(k){return k[0]===n[0];});});
+ if(i<0)CR_K.push.apply(CR_K,nv);else CR_K.splice.apply(CR_K,[i,0].concat(nv));})();
+function crLerHoje(){var hj=hoje(),n=0;paReg().forEach(function(r){if(r.d===hj)n+=Math.max(0,(r.pg|0)-(r.de|0));});return n;}
+function crPalHoje(){var hj=hoje();return (S.voc||[]).filter(function(v){return v.dt===hj;}).length;}
+crVal=(function(f0){return function(k){if(k==='ler'){var n=crLerHoje();return n?'+'+n:'—';}if(k==='pal'){var p=crPalHoje();return p?'+'+p:'—';}return f0.apply(this,arguments);};})(crVal);
+function crLerForm(msg){var Lv=paLivros(),R=paReg();
+ if(!Lv.length)return '<p>Nenhum livro lendo ou na pilha.</p><div class="cr-row"><button type="button" class="cr-t" data-pavai="ler">abrir a Leitura ↗</button></div>';
+ var at=Lv[0],u=R[0];
+ return '<p>Registro rápido de leitura'+(crLerHoje()?' · hoje +'+crLerHoje()+' pág.':'')+'</p>'+
+  '<form class="cr-f" data-crler><select name="liv" aria-label="livro">'+Lv.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.tit)+(x.st==='pilha'?' (pilha)':'')+'</option>';}).join('')+'</select>'+
+  '<div class="cr-row"><input name="pg" type="number" min="0" inputmode="numeric" value="'+(at.at|0||'')+'" placeholder="página'+(at.pag?' (de '+at.pag+')':'')+'" aria-label="parei na página">'+
+  '<input name="min" type="number" min="0" inputmode="numeric" placeholder="min" aria-label="minutos"></div>'+
+  '<input name="nota" maxlength="200" placeholder="nota ou trecho (opcional)" aria-label="nota ou trecho">'+
+  '<button type="submit" class="cr-t">registrar</button></form>'+
+  (msg?'<p class="cr-ok">'+esc(msg)+'</p>':u?'<p class="cr-ult">último: '+esc(paDia(u.d))+' · '+esc(u.tit)+' · pág. '+(u.pg|0)+'</p>':'');}
+function crPalForm(msg){var V=S.voc||[],Lv=(S.ler||[]).filter(function(x){return x.st==='lendo';});
+ return '<p>Palavra nova · '+V.length+' no glossário</p>'+
+  '<form class="cr-f" data-crpal><div class="cr-row"><input name="t" maxlength="60" required autocomplete="off" placeholder="palavra" aria-label="palavra">'+
+  '<input name="d" maxlength="80" required autocomplete="off" placeholder="sentido" aria-label="sentido"></div>'+
+  '<div class="cr-row"><select name="lang" aria-label="idioma">'+paOptIdi(PA_IDI)+'</select>'+
+  '<select name="fonte" aria-label="de onde veio"><option value="">de onde veio</option>'+Lv.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.tit)+'</option>';}).join('')+'</select></div>'+
+  '<input name="ex" maxlength="120" placeholder="frase de exemplo (opcional)" autocomplete="off" aria-label="frase de exemplo">'+
+  '<button type="submit" class="cr-t">guardar palavra</button></form>'+
+  (msg?'<p class="cr-ok">'+esc(msg)+'</p>':'')+'<div class="cr-row"><button type="button" class="cr-t" data-pavai="gl">glossário ↗</button></div>';}
+crCtl=(function(f0){return function(k){if(k==='ler')return crLerForm(crCtl.msg);if(k==='pal')return crPalForm(crCtl.msg);return f0.apply(this,arguments);};})(crCtl);
+function crRepinta(msg,foco){crCtl.msg=msg||'';try{latRegPinta();}catch(e){}crCtl.msg='';
+ if(foco)setTimeout(function(){var n=document.querySelector('.cp-reg .cr-pop '+foco);if(n)try{n.focus();}catch(e){}},0);}
+document.addEventListener('change',function(e){var s=e.target;if(!s.closest||!s.closest('.cp-reg [data-crler]')||s.name!=='liv')return;
+ var x=paLivro(s.value),f=s.form;if(!x||!f)return;f.pg.value=x.at|0||'';f.pg.placeholder='página'+(x.pag?' (de '+x.pag+')':'');});
+document.addEventListener('submit',function(e){var f=e.target;if(!f.matches)return;
+ if(f.matches('.cp-reg [data-crler]')){e.preventDefault();var x=paLivro(f.liv.value);if(!x)return;
+  var de=x.at|0,pg=f.pg.value===''?de:Math.max(0,+f.pg.value||0),mi=Math.max(0,+f.min.value||0),nota=f.nota.value.trim(),fim=false;
+  if(x.pag&&pg>x.pag)pg=x.pag;
+  x.at=pg;if(x.st!=='lendo'&&x.st!=='lido'){x.st='lendo';if(!x.ini)x.ini=hoje();}
+  if(x.pag&&pg>=x.pag&&x.st!=='lido'){x.st='lido';x.fim=hoje();fim=true;try{nvMove(0,2,'Leitura concluída: “'+euEsc(x.tit)+'”.',false,0,0,0);}catch(z){}}
+  paReg().unshift({id:'r'+Date.now(),d:hoje(),l:x.id,tit:x.tit,de:de,pg:pg,min:mi||0,nota:nota});
+  try{grava();}catch(z){}try{lerPinta();}catch(z){}
+  if(document.activeElement)try{document.activeElement.blur();}catch(z){}
+  crRepinta(fim?'Livro concluído. Parabéns!':'Registrado: pág. '+pg+(pg>de?' (+'+(pg-de)+')':'')+'.');return;}
+ if(f.matches('.cp-reg [data-crpal]')){e.preventDefault();var t=f.t.value.trim(),d=f.d.value.trim();if(!t||!d)return;
+  var lg=f.lang.value||'geral';PA_IDI=lg;try{localStorage.setItem('astro_paiol_idi',lg);}catch(z){}
+  var o={id:'v'+Date.now(),t:t,d:d,ex:f.ex.value.trim(),classe:'outro',lang:lg,lvl:0,next:null,dt:hoje()};if(f.fonte.value)o.fonte=f.fonte.value;
+  (S.voc=S.voc||[]).push(o);
+  try{grava();}catch(z){}try{pinta();}catch(z){}try{glPinta();}catch(z){}
+  if(document.activeElement)try{document.activeElement.blur();}catch(z){}
+  crRepinta('Guardada: '+t+'.','[name=t]');}});
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.cp-reg [data-pavai]');if(!t)return;var k=t.getAttribute('data-pavai');
+ latRegHTML.aberto='';try{latRegPinta();}catch(z){}try{ctVai('ler');}catch(z){}
+ if(k==='gl')setTimeout(function(){var g=document.getElementById('gl-box');if(g)g.scrollIntoView({block:'start',behavior:'smooth'});},250);});
+
+/* ---------- Painelzinho: só registros (Dia, Semana, Mês) e Soltos ---------- */
+PA_ABAS=[['dia','Dia'],['sem','Semana'],['mes','Mês'],['sol','Soltos']];
+if(!PA_ABAS.some(function(a){return a[0]===PA_AB;}))PA_AB=PA_AB==='reg'?'dia':'dia';
+var PZ_DIA=null;
+function pzDataMais(d,n){var x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
+function pzSemIni(d){var x=new Date(d+'T12:00:00');return pzDataMais(d,-((x.getDay()+6)%7));}
+var PZ_DS=['dom','seg','ter','qua','qui','sex','sáb'],PZ_MS=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function pzDiaLongo(d){var x=new Date(d+'T12:00:00');return PZ_DS[x.getDay()]+', '+x.getDate()+'/'+String(x.getMonth()+1).padStart(2,'0');}
+function pzItHTML(r){return '<li class="pz-it'+(r.id===PZ_NOVO?' pz-novo':'')+'"><time>'+esc(r.h||'')+'</time><span>'+(r.tipo?'<em class="pz-tp">'+esc(r.tipo)+'</em> ':'')+esc(r.t)+'</span></li>';}
+function pzGrupoHTML(R,vz){if(!R.length)return '<p class="pa-vz">'+vz+'</p>';var h='<ul class="pz-reg">',ult='';
+ R.forEach(function(r){if(r.d!==ult){h+='<li class="pz-dia">'+esc(r.d===hoje()?'hoje':pzDiaLongo(r.d))+'</li>';ult=r.d;}h+=pzItHTML(r);});return h+'</ul>';}
+function pzRegPinta(){var o=document.querySelector('#modo-op>.op-lat-d.pz');if(!o)return;var k=PA_AB,pg=o.querySelector('[data-papg="'+k+'"]');if(!pg||k==='sol')return;
+ var R=pzReg(),hj=hoje(),h='';
+ if(k==='dia'){var d=PZ_DIA||hj,L=R.filter(function(r){return r.d===d;});
+  h='<div class="op-grp"><div class="pz-nav"><button type="button" data-pzd="-1" aria-label="dia anterior">‹</button><b>'+(d===hj?'hoje · ':'')+esc(pzDiaLongo(d))+'</b>'+
+   '<button type="button" data-pzd="1" aria-label="próximo dia"'+(d>=hj?' disabled':'')+'>›</button>'+(d!==hj?'<button type="button" class="pz-hj" data-pzd="0">hoje</button>':'')+'</div>'+
+   '<span class="op-k">acontecimentos · '+L.length+'</span>'+(L.length?'<ul class="pz-reg">'+L.map(pzItHTML).join('')+'</ul>':'<p class="pa-vz">'+(d===hj?'Nada anotado hoje. Use o campo “O que aconteceu?” aqui em cima.':'Nada anotado neste dia.')+'</p>')+'</div>';}
+ else if(k==='sem'){var a=pzSemIni(hj),z=pzDataMais(a,6),Ls=R.filter(function(r){return r.d>=a&&r.d<=z;}),n=[0,0,0,0,0,0,0];
+  Ls.forEach(function(r){var i=Math.round((new Date(r.d+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);if(i>=0&&i<7)n[i]++;});var mx=Math.max.apply(null,n)||1;
+  h='<div class="op-grp"><span class="op-k">semana · '+esc(pzDiaLongo(a).split(', ')[1])+' a '+esc(pzDiaLongo(z).split(', ')[1])+' · '+Ls.length+' registros</span>'+
+   '<div class="pz-barras">'+n.map(function(v,i){var d=pzDataMais(a,i);return '<button type="button" class="'+(d===hj?'hj':'')+(d>hj?' fut':'')+'" data-pzir="'+d+'" title="'+esc(pzDiaLongo(d))+' · '+v+'"'+(d>hj?' disabled':'')+'><i style="height:'+Math.round(v/mx*100)+'%"></i><small>'+PZ_DS[(i+1)%7]+'</small><b>'+(v||'')+'</b></button>';}).join('')+'</div>'+
+   pzGrupoHTML(Ls,'Nada anotado nesta semana.')+'</div>';}
+ else if(k==='mes'){var m=hj.slice(0,7),Lm=R.filter(function(r){return String(r.d).slice(0,7)===m;}),cnt={};Lm.forEach(function(r){cnt[r.d]=(cnt[r.d]||0)+1;});
+  var p1=m+'-01',x=new Date(p1+'T12:00:00'),off=(x.getDay()+6)%7,nd=new Date(x.getFullYear(),x.getMonth()+1,0).getDate(),cel='';
+  for(var i=0;i<off;i++)cel+='<span></span>';
+  for(var j=1;j<=nd;j++){var dd=m+'-'+String(j).padStart(2,'0'),c=cnt[dd]||0;cel+='<button type="button" class="'+(dd===hj?'hj ':'')+(c?'tem':'')+'" data-pzir="'+dd+'"'+(dd>hj?' disabled':'')+' title="'+c+' registro'+(c===1?'':'s')+'" style="--n:'+Math.min(c,5)+'"><small>'+j+'</small></button>';}
+  h='<div class="op-grp"><span class="op-k">'+PZ_MS[x.getMonth()]+' · '+Lm.length+' registros em '+Object.keys(cnt).length+' dias</span>'+
+   '<div class="pz-cal"><i>s</i><i>t</i><i>q</i><i>q</i><i>s</i><i>s</i><i>d</i>'+cel+'</div>'+pzGrupoHTML(Lm.slice(0,40),'Nada anotado neste mês.')+'</div>';}
+ pg.innerHTML=h;}
+paAba=(function(f0){return function(k,sem){if(k==='reg'||k==='ini'||k==='ler'||k==='pal')k='dia';f0(k,sem);if(k==='dia'||k==='sem'||k==='mes')pzRegPinta();};})(paAba);
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#modo-op>.op-lat-d.pz [data-pzd],#modo-op>.op-lat-d.pz [data-pzir]');if(!t)return;var d=t.dataset,hj=hoje();
+ if(d.pzir){PZ_DIA=d.pzir===hj?null:d.pzir;paAba('dia',true);return;}
+ var n=+d.pzd;PZ_DIA=n===0?null:pzDataMais(PZ_DIA||hj,n);if(PZ_DIA&&PZ_DIA>=hj)PZ_DIA=null;pzRegPinta();});
+/* ao anotar, volta para hoje (o 54 abre a aba 'reg', que agora é 'dia') */
+pzAnota=(function(f0){return function(){PZ_DIA=null;return f0.apply(this,arguments);};})(pzAnota);
+/* o botão do topo: nome e dica novos */
+opTopR=(function(f0){return function(){f0.apply(this,arguments);var b=document.querySelector('#modo-op .op-topr .op-pith');if(b)b.title=PAIOL_NOME+' · registros do dia, da semana e do mês';};})(opTopR);
+/* remonta o Painelzinho com as abas novas, caso o 54 já o tenha montado */
+setTimeout(function(){try{var o=document.getElementById('modo-op'),v=o&&o.querySelector(':scope>.op-lat-d.pz');if(v&&!v.querySelector('[data-papg="dia"]')){v.remove();opLatMonta(o);}pzHero();}catch(e){}},0);
+/* no celular o casco rola de lado (#rod-reg com overflow) e o balão, posto pelo offsetLeft, ficava fora da tela ou
+   cortado: em tela estreita ele vira fixo, com a largura da tela, logo acima do casco */
+function crPopEncaixa(){var pp=document.querySelector('.cp-reg .cr-pop');if(!pp)return;
+ if(window.innerWidth>1000){pp.classList.remove('cr-pop-fixo');return;}
+ var r=document.querySelector('.cp-reg'),rr=r&&r.getBoundingClientRect();if(!rr)return;
+ pp.classList.add('cr-pop-fixo');pp.style.setProperty('left','8px','important');pp.style.setProperty('top',Math.max(8,rr.top-pp.offsetHeight-8)+'px','important');}
+latRegPinta=(function(f0){return function(){var r=f0.apply(this,arguments);try{crPopEncaixa();}catch(e){}return r;};})(latRegPinta);
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.cp-reg [data-cr-pop]'))setTimeout(crPopEncaixa,0);},true);
+/* ======================= Cadernos: o Manual vira o índice dos cadernos, e o conteúdo dele vira o caderno "TDAH" =======================
+   O templo não tem mais a aba Manual (o sumário abre no Concurso). O antigo Manual agora é o ÍNDICE DOS CADERNOS
+   (nome base "Cadernos"; no tema: Biblioteca de Alexandria, Poço de Mímir, Casa da Vida), aberto pelo botão "cadernos"
+   do Posto, pelo ícone da faixa do nível ou pelo endereço #cadernos.
+   Todos os cartões do Manual (ferramentas, leituras e companhia, com os mesmos dados e as mesmas funções do 36 e do 37)
+   formam o caderno da casa "TDAH": abas no topo = os grupos do Manual (mais o Sumário, que é a antiga capa com todos os
+   cartões), índice à esquerda = as páginas da aba, página no meio. Ele continua desenhado dentro do #cx (CX.m 'mf'),
+   então todos os cliques, campos e cronômetros do Manual seguem funcionando como antes.
+   CX.p: '~' índice · 'tdah' sumário do TDAH · 'g:N' capa da aba N · id da página (o mesmo do Manual).
+   Endereços: #cadernos (índice) · #cad=tdah · #cad=tdah:ID (página ou aba) · #cad=ID (cadernos próprios, do 45).
+   O endereço da barra acompanha o caderno aberto (replaceState) e some ao fechar.
+   O visual é um só para o TDAH e para os cadernos próprios (#cad): a folha do templo (.cdx-folha, CSS 70) com o céu do
+   tema em volta, friso do tema sob a barra e o índice lateral no papel da placa do tema. */
+var CDX_NM=['Cadernos',TV_ON?'Poço de Mímir':EG_ON?'Casa da Vida':'Biblioteca de Alexandria'];
+MF_NM[0]=CDX_NM[0];MF_NM[1]=CDX_NM[1];
+try{LT_BT['mf-tg']='cadernos';}catch(e){}
+
+/* ---------- templo: sem a aba Manual ---------- */
+CT_ABAS=CT_ABAS.filter(function(a){return a[0]!=='manual';});
+ctTemploAbre=function(){ctVai(CT_ABAS[0][0]);};
+ctVai=(function(f0){return function(k){if(k==='manual'){mfAbre('~');return;}return f0.apply(this,arguments);};})(ctVai);
+/* o índice e o TDAH não moram mais dentro da moldura do templo */
+ctAba=function(){try{var k=ctAtiva();return k&&CT_PD.indexOf(k)>=0?k:'';}catch(e){return '';}};
+/* abrir os cadernos fecha o templo, se estiver aberto */
+mfAbre=function(p){try{if(document.body.classList.contains('ct-on'))ctFecha();}catch(e){}cxAbre('mf',p||'~',{});};
+
+/* ---------- o que é página do TDAH ---------- */
+function cdxPaginas(){var L=[];mfGrupos().forEach(function(g,i){g[2].forEach(function(t){if(!L.some(function(x){return x[0][0]===t[0];}))L.push([t,i]);});});return L;}
+function cdxPaginaOk(p){if(p==='~'||p==='tdah')return true;if(/^g:\d+$/.test(p))return !!mfGrupos()[+p.slice(2)];
+ return p[0]!=='@'&&p!=='#'&&MF_T.some(function(t){return t[0]===p;});}
+function cdxGrupoDe(p){var G=mfGrupos(),g=CX.st.tdg;if(/^g:\d+$/.test(p))return +p.slice(2);
+ if(g!=null&&G[g]&&G[g][2].some(function(t){return t[0]===p;}))return g;
+ for(var i=0;i<G.length;i++)if(G[i][2].some(function(t){return t[0]===p;}))return i;return -1;}
+function cdxRom(i){return CAD_ROM[i]||String(i+1);}
+
+/* ---------- peças comuns ---------- */
+var CDX_LUPA='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+function cdxBarra(o){return '<header class="cad-bar">'+(o.volta||'')+
+ '<div class="cad-brand"><small>'+esc(o.kick)+'</small><b class="cad-nome">'+esc(o.nome)+'</b></div>'+
+ '<nav class="cad-abas" role="tablist" aria-label="abas do caderno">'+(o.abas||'')+'</nav>'+
+ '<div class="cad-tools">'+(o.busca||'')+(o.url?'<a class="cad-tb-b" href="'+o.url+'" target="astro-'+o.alvo+'" rel="noopener" title="abrir numa aba própria do navegador · '+esc(o.url)+'">↗</a>':'')+
+ '<button type="button" class="cad-tb-b cdx-x" data-cx="sair" aria-label="fechar" title="fechar (Esc)">✕</button></div></header><i class="cdx-friso" aria-hidden="true"></i>';}
+
+/* ---------- o índice dos cadernos ---------- */
+function cdxLivros(){var P=cdxPaginas(),G=mfGrupos();
+ var L=[{casa:1,n:'TDAH',meta:P.length+' páginas · '+G.length+' abas',d:'o antigo Manual: ferramentas, leituras e companhia para o dia',
+  busca:('tdah manual ferramentas leituras companhia '+P.map(function(x){return x[0][1]+' '+(x[0][2]||'');}).join(' ')).toLowerCase(),at:'data-mfp="tdah"',url:'#cad=tdah',alvo:'cad-tdah'}];
+ cadD().L.forEach(function(c){var n=0,b=[c.n||'','caderno'];c.abas.forEach(function(a){n+=a.sec.length;b.push(a.n||'');a.sec.forEach(function(s){b.push(s.t||'');});});
+  L.push({n:c.n||'sem nome',meta:c.abas.length+' '+(c.abas.length===1?'aba':'abas')+' · '+n+' '+(n===1?'seção':'seções'),d:c.abas.map(function(a){return a.n||'sem nome';}).join(' · '),
+   busca:b.join(' ').toLowerCase(),at:'data-cadabre="'+c.id+'"',url:'#cad='+c.id,alvo:'cad-'+c.id});});
+ return L;}
+function cdxIndiceHTML(){var q=(CX.st.mfq||'').toLowerCase().trim(),L=cdxLivros(),vis=function(b){return !q||b.indexOf(q)>=0;};
+ var livros=L.map(function(x,i){return '<div class="cdx-livro'+(x.casa?' casa':'')+'" data-mfbusca="'+esc(x.busca)+'"'+(vis(x.busca)?'':' hidden')+' style="--li:'+i+'">'+
+   '<button type="button" class="cdx-lv" '+x.at+'><span class="cdx-lombo" aria-hidden="true"><i>'+cdxRom(i)+'</i></span>'+
+   '<span class="cdx-lv-t"><em>'+(x.casa?'caderno da casa':'caderno')+'</em><b>'+esc(x.n)+'</b><small>'+esc(x.meta)+'</small>'+(x.d?'<span>'+esc(x.d)+'</span>':'')+'</span></button>'+
+   '<a class="cdx-lv-u" href="'+x.url+'" target="astro-'+x.alvo+'" rel="noopener" title="abrir numa aba própria do navegador">↗ '+esc(x.url)+'</a></div>';}).join('')+
+  '<button type="button" class="cdx-livro cdx-novo" data-cadnovo data-mfbusca="novo caderno criar página"'+(vis('novo caderno criar página')?'':' hidden')+'><b>+ Caderno</b><small>abas, seções, atalhos e mapas mentais</small></button>';
+ var R=cdxPaginas(),res=R.map(function(x){var t=x[0],b=(t[1]+' '+(t[2]||'')).toLowerCase();return mfCard(t).replace('<button ','<button '+(q&&b.indexOf(q)>=0?'':'hidden ')).replace('class="mf-card ','class="mf-card cdx-r ');}).join(''),
+  tem=q&&R.some(function(x){return (x[0][1]+' '+(x[0][2]||'')).toLowerCase().indexOf(q)>=0;});
+ return '<div class="cx-bx mf-bx cdx-folha cdx-ind">'+cdxBarra({kick:CDX_NM[1],nome:CDX_NM[0],
+   busca:'<label class="cad-q">'+CDX_LUPA+'<input type="search" data-mfq name="mfq" placeholder="procurar: caderno, travei, prioridade…" value="'+esc(CX.st.mfq||'')+'" aria-label="procurar nos cadernos"></label>'})+
+  '<main class="cad-main mf-pg"><div class="cad-head cdx-cab"><span class="cdx-k">índice dos cadernos</span><h1>'+esc(CDX_NM[0])+'</h1>'+
+  '<p>Cada caderno abre numa página própria, com endereço próprio (↗). O TDAH guarda tudo o que era o Manual.</p></div>'+
+  '<div class="cdx-estante">'+livros+'</div>'+
+  '<section class="cdx-res"'+(tem?'':' hidden')+'><h3>Páginas do TDAH</h3><div class="mf-cards">'+res+'</div></section>'+
+  '<p class="cdx-nada"'+(q&&!tem&&!L.some(function(x){return x.busca.indexOf(q)>=0;})?'':' hidden')+'>Nada com “'+esc(CX.st.mfq||'')+'”.</p></main></div>';}
+/* busca do índice: esconde o que não bate, sem redesenhar (o campo continua com o foco) */
+mfFiltra=function(){var w=cxEl(),q=(CX.st.mfq||'').toLowerCase().trim();
+ [].forEach.call(w.querySelectorAll('.cdx-ind [data-mfbusca]'),function(c){c.hidden=!!q&&c.getAttribute('data-mfbusca').indexOf(q)<0;});
+ var r=w.querySelector('.cdx-res');if(r)r.hidden=!q||!r.querySelector('.mf-card:not([hidden])');
+ var v=w.querySelector('.cdx-nada');if(v){v.hidden=!q||!!w.querySelector('.cdx-livro:not([hidden]),.cdx-res .mf-card:not([hidden])');v.textContent='Nada com “'+(CX.st.mfq||'')+'”.';}};
+
+/* ---------- o caderno TDAH ---------- */
+function cdxTdahHTML(p){var G=mfGrupos(),gi=p==='tdah'?-1:cdxGrupoDe(p),pg=(p==='tdah'||/^g:\d+$/.test(p))?null:p,q=(CX.st.tdq||'').toLowerCase().trim();
+ if(gi>=0)CX.st.tdg=gi;
+ var abas='<button type="button" role="tab" data-mfp="tdah" aria-selected="'+(gi<0)+'">Sumário</button>'+
+  G.map(function(g,i){return '<button type="button" role="tab" data-mfp="g:'+i+'" aria-selected="'+(i===gi)+'">'+esc(g[0])+'<i>'+g[2].length+'</i></button>';}).join('');
+ var url='#cad=tdah'+(pg?':'+pg:gi>=0?':g:'+gi:'');
+ var it=function(t,i,gr){var tp=mfTipo(t[0]);return '<li><button type="button" data-mfp="'+t[0]+'"'+(t[0]===pg?' class="on" aria-current="page"':'')+'><span>'+cdxRom(i)+'</span><b>'+esc(t[1])+(gr?'<small>'+esc(gr)+'</small>':'')+'</b><em class="'+tp[1]+'">'+tp[0]+'</em></button></li>';};
+ var cab,lista;
+ if(q){var R=[];G.forEach(function(g,i){g[2].forEach(function(t){if((t[1]+' '+(t[2]||'')+' '+g[0]).toLowerCase().indexOf(q)>=0&&!R.some(function(r){return r[0][0]===t[0];}))R.push([t,g[0]]);});});
+  cab='busca · '+R.length;lista=R.length?R.map(function(r,i){return it(r[0],i,r[1]);}).join(''):'<li class="cdx-vz">nada encontrado</li>';}
+ else if(gi<0){cab='Sumário';lista=G.map(function(g,i){return '<li><button type="button" data-mfp="g:'+i+'"><span>'+cdxRom(i)+'</span><b>'+esc(g[0])+'<small>'+esc(g[1])+'</small></b><em>'+g[2].length+'</em></button></li>';}).join('');}
+ else{cab=G[gi][0];lista=G[gi][2].map(function(t,i){return it(t,i);}).join('');}
+ var outros=cadD().L.slice(0,8).map(function(c){return '<button type="button" data-cadabre="'+c.id+'">'+esc(c.n||'sem nome')+'</button>';}).join('');
+ var idx='<aside class="cad-idx"><label class="cad-q cdx-q">'+CDX_LUPA+'<input type="search" name="tdq" placeholder="procurar no TDAH" value="'+esc(CX.st.tdq||'')+'" aria-label="procurar no caderno TDAH"></label>'+
+  '<div class="cad-idxh"><b>'+esc(cab)+'</b>'+(gi>=0&&!q?'<small>'+esc(G[gi][1])+'</small>':'')+'</div><ol>'+lista+'</ol>'+
+  '<div class="cad-outros"><small>outros cadernos</small>'+outros+'<button type="button" data-mfp="~" class="cad-novo-l">todos os cadernos</button></div></aside>';
+ var main;
+ if(pg){var irm=gi>=0?G[gi][2]:[],k=irm.findIndex(function(t){return t[0]===pg;}),ant=k>0?irm[k-1]:null,prx=k>=0&&k<irm.length-1?irm[k+1]:null,tp=mfTipo(pg);
+  main='<nav class="cdx-trilha" aria-label="onde estou"><button type="button" data-mfp="tdah">TDAH</button><i>›</i>'+(gi>=0?'<button type="button" data-mfp="g:'+gi+'">'+esc(G[gi][0])+'</button><i>›</i>':'')+'<span>'+esc((mfItem(pg)||[0,''])[1])+'</span><em class="'+tp[1]+'">'+tp[0]+'</em></nav>'+
+   '<article class="cdx-pag">'+mfPagina(pg)+'</article>'+
+   (ant||prx?'<nav class="cdx-passo">'+(ant?'<button type="button" data-mfp="'+ant[0]+'"><small>anterior</small><b>← '+esc(ant[1])+'</b></button>':'<span></span>')+(prx?'<button type="button" data-mfp="'+prx[0]+'"><small>próxima</small><b>'+esc(prx[1])+' →</b></button>':'')+'</nav>':'');}
+ else if(gi>=0){var g=G[gi];
+  main='<div class="cad-head cdx-cab"><span class="cdx-k">TDAH · aba '+cdxRom(gi)+'</span><h1>'+esc(g[0])+'</h1><p>'+esc(g[1])+'</p></div>'+
+   '<section class="mf-painel cdx-grupo" style="--pi:'+gi+'"><div class="mf-cards">'+g[2].map(mfCard).join('')+'</div></section>';}
+ else main='<div class="cad-head cdx-cab"><span class="cdx-k">caderno da casa</span><h1>TDAH</h1><p>Ferramentas para usar, leituras para consultar e a companhia para quando travar. Tudo o que era o Manual, organizado por momento do dia.</p></div>'+
+  '<div class="mf-paineis cdx-sum">'+G.map(function(g,i){return '<section class="mf-painel" style="--pi:'+i+'"><h3><button type="button" class="cdx-gl" data-mfp="g:'+i+'">'+esc(g[0])+'</button></h3><p>'+esc(g[1])+'</p><div class="mf-cards">'+g[2].map(mfCard).join('')+'</div></section>';}).join('')+'</div>';
+ return '<div class="cx-bx mf-bx cdx-folha cdx-tdah">'+cdxBarra({kick:'caderno da casa',nome:'TDAH',abas:abas,url:url,alvo:'cad-tdah',
+   volta:'<button type="button" class="cad-volta" data-mfp="~">← '+esc(CDX_NM[0])+'</button>'})+
+  '<div class="cad-desk">'+idx+'<main class="cad-main mf-pg">'+main+'</main></div></div>';}
+
+mfHTML=function(){var p=CX.p;if(!cdxPaginaOk(p))p=CX.p='~';return p==='~'?cdxIndiceHTML():cdxTdahHTML(p);};
+/* busca do TDAH: redesenha (o 36 devolve o foco ao campo pelo name) */
+document.addEventListener('input',function(e){var t=e.target;if(!t.matches||!t.matches('#cx .cdx-tdah input[name="tdq"]'))return;CX.st.tdq=t.value;cxPinta();});
+
+/* ---------- endereço na barra: acompanha o caderno aberto ---------- */
+function cdxUrlDe(){var cad=document.getElementById('cad');if(cad&&cad.classList.contains('on'))return null;
+ var cx=document.getElementById('cx');if(!cx||!cx.classList.contains('on')||CX.m!=='mf')return '';
+ var p=CX.p;if(p==='~')return '#cadernos';if(p==='tdah')return '#cad=tdah';return '#cad=tdah:'+p;}
+function cdxUrl(){var u=cdxUrlDe();if(u===null)return;var h=location.hash,nosso=/^#(cadernos|cad=tdah)/.test(h);
+ if(u){if(h!==u)try{history.replaceState(null,'',location.pathname+location.search+u);}catch(e){}}
+ else if(nosso)try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
+(function(p0){cxPinta=function(){var r=p0.apply(this,arguments);try{cdxUrl();}catch(e){}return r;};})(cxPinta);
+(function(f0){cxFecha=function(){var r=f0.apply(this,arguments);try{cdxUrl();}catch(e){}return r;};})(cxFecha);
+cadAbre=(function(f0){return function(id){var r=f0.apply(this,arguments);try{if(cadAtual()&&location.hash!=='#cad='+id)history.replaceState(null,'',location.pathname+location.search+'#cad='+id);}catch(e){}return r;};})(cadAbre);
+function cdxPronto(fn){var n=0;(function vai(){if(document.getElementById('hero-box')&&document.body.classList.contains('op-on')||++n>30){try{fn();}catch(e){}return;}setTimeout(vai,400);})();}
+function cdxHash(){var h=decodeURIComponent(location.hash||''),m;
+ if(h==='#cadernos'||h==='#central=manual'){cdxPronto(function(){if(!(CX.m==='mf'&&CX.p==='~'))mfAbre('~');});return;}
+ if((m=h.match(/^#cad=tdah(?::(.+))?$/i))){var p=m[1]||'tdah';cdxPronto(function(){if(CX.m==='mf'&&CX.p===p)return;mfAbre(cdxPaginaOk(p)?p:'tdah');});}}
+window.addEventListener('hashchange',cdxHash);setTimeout(cdxHash,900);
+
+/* ---------- cadernos próprios (#cad): mesma folha, volta para o índice, TDAH entre os outros ---------- */
+cadHTML=(function(f0){return function(){var h=f0.apply(this,arguments);if(!h)return h;
+ h=h.replace('>← Manual<','>← '+esc(CDX_NM[0])+'<').replace('</header>','</header><i class="cdx-friso" aria-hidden="true"></i>')
+  .replace('<a href="#" data-cadnovo class="cad-novo-l">','<a href="#" data-cdxtdah>TDAH</a><a href="#" data-cdxind>todos os cadernos</a><a href="#" data-cadnovo class="cad-novo-l">');
+ return '<div class="cdx-folha cdx-cad">'+h+'</div>';};})(cadHTML);
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#cad [data-cdxtdah],#cad [data-cdxind]');if(!t)return;e.preventDefault();e.stopPropagation();
+ var p=t.hasAttribute('data-cdxtdah')?'tdah':'~';document.body.classList.remove('cad-solo');cadFecha();
+ var cx=document.getElementById('cx');if(cx&&cx.classList.contains('on')&&CX.m==='mf'){CX.p=p;cxPinta();}else mfAbre(p);},true);
+/* o "← Cadernos" do caderno próprio volta ao índice (aberto direto pelo endereço, o índice abre na hora).
+   Fica na janela (captura) porque o 45 apaga o caderno antes que o aviso chegue ao documento. */
+window.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#cad [data-cadsai]');if(!t||document.body.classList.contains('cad-solo'))return;
+ var cx=document.getElementById('cx');if(cx&&cx.classList.contains('on')&&CX.m==='mf'){CX.p='~';return;}setTimeout(function(){mfAbre('~');},0);},true);
+/* o botão "manual" do Posto passa a se chamar "cadernos" */
+if(typeof opTopR==='function')opTopR=(function(f0){return function(){var r=f0.apply(this,arguments);var b=document.querySelector('#modo-op .cx-mfb');
+ if(b&&b.textContent!=='cadernos'){b.textContent='cadernos';b.title=CDX_NM[0]+' · '+CDX_NM[1];}return r;};})(opTopR);
+/* ======================= Rastreio: marcar dias anteriores e cor por hábito (2026-11-30) =======================
+   · O pintaRastro (03) põe um listener de clique em cada célula toda vez que roda, mas só troca o HTML quando ele
+     muda. As células acumulavam vários listeners, e um número par deles marcava e desmarcava no mesmo clique: por
+     isso não dava para preencher dias anteriores. Aqui um único listener, na captura do documento, cuida do clique
+     e para a propagação, e os listeners antigos não rodam mais. Dias futuros continuam sem marcação.
+   · Cada hábito já tinha uma cor (h.cor ou HAB_CORES), mas ela só aparecia nas células marcadas. Agora o nome
+     tem uma bolinha da cor que abre um seletor de cor, e as células vazias ganham um fundo leve da cor do hábito.
+     A cor escolhida vale também para o chip do hábito na Ordem do Dia (69 usa h.cor).
+   A contagem dos hábitos com meta (69, odHabCnt) segue h.hist, então marcar ou desmarcar aqui fica em sincronia. */
+document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('.rtg td.c[data-rc]');if(!c)return;
+ e.stopPropagation();e.preventDefault();
+ var q=c.getAttribute('data-rc').split('|'),x=S.hab[+q[0]],ds=q[1];if(!x||!ds||diaN(ds)>hojeN())return;
+ x.hist=Array.isArray(x.hist)?x.hist:[];var k=x.hist.indexOf(ds);
+ if(k>=0){x.hist.splice(k,1);try{grava();}catch(z){}pinta();}
+ else{x.hist.push(ds);
+  if(ds===hoje()){var w7=jan7(x.hist),bonus=habBonus(x,w7);move(0,3+bonus,'Hábito: '+esc(x.nome)+' — '+w7+' de 7 dias'+(bonus?', semana cumprida.':'.'),false,0,0,0);}
+  else{try{grava();}catch(z){}pinta();}}
+ try{odRepinta();}catch(z){}},true);
+
+/* a bolinha de cor no nome de cada hábito */
+function rtCores(){var t=document.getElementById('rt-w');if(!t)return;
+ [].forEach.call(t.querySelectorAll('tr.rt-habit'),function(tr,i){var td=tr.querySelector('td.h'),x=S.hab[i];if(!td||!x)return;
+  var cor=habCor(x,i),inp=td.querySelector('input.rt-cor');
+  if(!inp){inp=document.createElement('input');inp.type='color';inp.className='rt-cor';inp.dataset.rtcor=i;td.insertBefore(inp,td.firstChild);}
+  inp.title='cor de '+x.nome+' · toque para trocar';inp.setAttribute('aria-label',inp.title);if(inp.value!==cor)inp.value=cor;});}
+pintaRastro=(function(f0){return function(){var r=f0.apply(this,arguments);try{rtCores();}catch(e){}return r;};})(pintaRastro);
+document.addEventListener('input',function(e){var t=e.target;if(!t.matches||!t.matches('.rtg input.rt-cor'))return;var x=S.hab[+t.dataset.rtcor];if(!x)return;
+ x.cor=t.value;var tr=t.closest('tr');if(tr){tr.style.setProperty('--rt-habit-color',t.value);[].forEach.call(tr.querySelectorAll('td.c'),function(c){c.style.setProperty('--rt-habit-color',t.value);});}});
+document.addEventListener('change',function(e){var t=e.target;if(!t.matches||!t.matches('.rtg input.rt-cor'))return;try{grava();}catch(z){}pinta();try{odRepinta();}catch(z){}});
+/* ======================= Painel 3 polido: cabeçalho, abas e Gabinete (2026-11-30) =======================
+   Pedido do usuário: "a qualidade do visual / beleza caiu bastante; veja e adeque sobretudo o painel 3 e suas abas".
+   · Cabeçalho coerente nas três abas: o título continua sendo o nome temático da aba (Mural, Campo de arquearia,
+     Arena de Têmis…), mas o canto direito é sempre a contagem de dias até a prova (antes: só na Profecia; no
+     Gabinete aparecia um "—" solto que parecia botão).
+   · Subtítulo do Mural mais curto, para não ser cortado no frontão.
+   · Gabinete no desenho da prévia aprovada: chips de situação (cheguei, Ex Officio), cartão do calendário da
+     turma com título do dia, e cartão do conselho com a meta de hoje e a barra.
+   Nada muda nos dados nem nos cliques: os data-p3gb, data-satir etc. continuam os mesmos.
+   A saída é estável (não depende de segundos), para o Mural (73) não ser retirado e reposto à toa. */
+
+function p3Dias(){var d=null;try{d=Math.max(0,Math.round((ccDia(CONC.prova)-ccDia(hoje()))/864e5));}catch(e){}return d;}
+function p3Chip(){var d=p3Dias();if(d==null)return '';
+ return '<span class="op-cd p3-cd" title="dias até a prova"><b>'+d+'</b><small>dias · prova</small></span>';}
+
+opEstudoHTML=(function(f0){return function(){var h=f0.apply(this,arguments);
+ var m=h.match(/^\s*<header class="op-cab"[\s\S]*?<\/header>/);if(!m)return h;var cab=m[0],resto=h.slice(m[0].length);
+ cab=cab.replace('uma flecha de cada vez · notas · listas · fotos','notas · listas · fotos');
+ if(!/class="op-cd/.test(cab)){cab=cab.replace(/<span class="op-cont"[^>]*>[\s\S]*?<\/span>/,'').replace(/<\/header>$/,p3Chip()+'</header>');}
+ return cab+resto;};})(opEstudoHTML);
+
+/* ---------- Gabinete ---------- */
+function p3CalTitulo(){var de=new Date();de.setHours(0,0,0,0);var ate=new Date(de);ate.setDate(ate.getDate()+1);var E=[];
+ try{E=trgEventos(de,ate).filter(function(e){return !/^Vigília|^Inteligência/.test(e.t)&&(!e.fim||e.fim>de)&&e.ini<ate;});}catch(e){}
+ try{(GAB.agenda||[]).forEach(function(a){if(a.d===hoje())E.push({t:a.t+(a.h?' · '+a.h:''),ini:new Date(a.d+'T12:00:00')});});}catch(e){}
+ var s=E.filter(function(e){return /^sess[aã]o\b/i.test(e.t);})[0];try{if(!s&&(GAB.ses||[]).some(function(x){return x.date===hoje();}))s=1;}catch(e){}
+ if(s)return 'Sessão hoje, '+p3DM(new Date());
+ if(E.length)return 'Hoje, '+p3DM(new Date())+' · '+E.length+(E.length>1?' marcos':' marco');
+ return 'Nada marcado para hoje';}
+p3CalHTML=(function(f0){return function(){var h=f0.apply(this,arguments);
+ return h.replace('<div class="op-grp p3-cal"><span class="op-k">calendário da turma · próximos 30 dias</span>',
+  '<div class="op-grp p3-cal p3-cartao"><div class="p3-cart-cab"><span class="op-k">calendário da turma</span>'+
+  '<a class="p3-mini" href="https://gabinete-cmt.com/office" target="_blank" rel="noopener">abrir Ex Officio ↗</a></div>'+
+  '<b class="p3-cart-t">'+esc(p3CalTitulo())+'</b>');};})(p3CalHTML);
+p3GabHTML=function(){var A={d:{}},hj=hoje(),ch='';try{A=arD();ch=(A.d[hj]||{}).ch||'';}catch(e){}
+ var M=p3Meta(),mi=((A.d&&A.d[hj])||{}).m||'',lido=GAB.em?odHM(GAB.em):'';
+ var h='<div class="p3-gst">'+
+  '<span class="p3-sit'+(ch?' ok':'')+'">'+(ch?'no gabinete desde <b>'+esc(ch)+'</b>':'ainda não marcou “cheguei”')+'</span>'+
+  '<span class="p3-sit'+(lido?' ok':'')+'">'+(GAB.carregando?'lendo o Ex Officio…':lido?'Ex Officio lido às <b>'+lido+'</b>':'Ex Officio ainda não lido')+'</span>'+
+  '<button type="button" class="p3-mini" data-p3gb>atualizar</button></div>';
+ if(mi)h+='<p class="p3-mis"><span class="op-k">missão do dia</span> '+esc(mi)+'</p>';
+ var g='';try{g=satOpGrupo();}catch(e){}
+ h+='<div class="op-grp p3-cons p3-cartao"><div class="p3-cart-cab"><span class="op-k">designações · conselho</span>'+
+  '<span class="p3-meta-n">meta de hoje <b>'+(M.meta?M.fh+'/'+M.meta:'—')+'</b></span></div>'+
+  (M.meta?'<span class="op-bar"><i style="width:'+Math.round(M.fh/M.meta*100)+'%"></i></span>':'')+
+  (g?g.replace(/^<div class="op-grp op-gab"><span class="op-k">[^<]*<\/span>/,'<div class="op-gab p3-gab-l">'):
+   '<p class="op-vz">nada com o seu nome · '+(lido?'tudo em dia':'atualize o Ex Officio')+'</p>')+'</div>';
+ return h+p3CalHTML();};
+/* ======================= Grade da Programação legível (2026-11-30, CSS em 83) =======================
+   Compromisso curto (menos de 3 linhas de altura) vira uma linha só com reticências, em vez de mostrar a
+   segunda linha cortada ao meio. Só marca a classe "curto"; o desenho da grade continua o do 21/72. */
+(function(){var pend=0;
+ function marca(){pend=0;var g=document.getElementById('tb-g');if(!g)return;
+  [].forEach.call(g.querySelectorAll('.tbk-ag'),function(a){var h=parseFloat(a.style.height)||a.offsetHeight;var c=h<40;if(a.classList.contains('curto')!==c)a.classList.toggle('curto',c);});}
+ function agenda(){if(!pend)pend=requestAnimationFrame(marca);}
+ function liga(){var g=document.getElementById('tb-g');if(!g){setTimeout(liga,1500);return;}
+  new MutationObserver(agenda).observe(g,{childList:true,subtree:true});agenda();}
+ liga();})();
+/* ======================= Mural organizado (2026-11-30) =======================
+   Pedido do usuário, sobre a aba Mural do painel 3:
+   · o quadro "Em andamento" fica preso na base do Mural, logo acima do rodapé do cartão;
+   · clicar nele não abre mais o histórico sozinho: o histórico ganha um botão próprio;
+   · as notas, listas e fotos (S.pins) ficam num quadro de verdade (cortiça, tábuas ou papiro, por tema),
+     alinhadas em colunas, cada uma com a sua tacha; arrastar uma nota agora troca a ordem no quadro;
+   · abas e botões mais compactos, para sobrar espaço para o mural.
+   Nada muda nos dados: os campos do Em andamento, as notas, as listas e as fotos são os mesmos nós e as mesmas
+   funções (pintaOrb, pinsPinta, omHistAbre). Fora do painel 3 (Painelzinho), o Em andamento volta ao lugar antigo. */
+
+/* ---------- a vaga do Em andamento, no fim do cartão do painel 3 ---------- */
+opEstudoHTML=(function(f0){return function(){var h=f0.apply(this,arguments);
+ if(P3.aba!=='mural')return h;return h+'<section class="p3-andam" id="p3-andam" aria-label="em andamento"></section>';};})(opEstudoHTML);
+
+function muNoMural(){var hb=p3HB(),s=document.getElementById('p3-andam');
+ return !!(s&&hb&&hb.parentNode&&hb.parentNode.id==='pz-ini'&&document.body.classList.contains('op-on'));}
+function muFocoNoAndam(){var a=document.activeElement,w=document.getElementById('orb-mural');return !!(a&&w&&w.contains(a)&&a.tagName==='INPUT');}
+function muHistBt(w){if(!w||w.querySelector(':scope>.om-hist-bt'))return;
+ var b=document.createElement('button');b.type='button';b.className='om-hist-bt';b.setAttribute('data-omhist','');b.title='histórico do Em andamento';
+ b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1M3.5 4.5v4h4M12 7.5V12l3 2"/></svg>histórico';
+ var k=w.querySelector(':scope>.om-k');if(k)k.insertAdjacentElement('afterend',b);else w.insertBefore(b,w.firstChild);}
+
+rodRearruma=(function(f0){return function(){var w=document.getElementById('orb-mural'),orb=document.getElementById('orbp');
+ if(!muNoMural()||!w||!orb){var x=f0.apply(this,arguments);try{muHistBt(document.getElementById('orb-mural'));if(muNoMural())rodRearruma();}catch(e){}return x;}
+ var s=document.getElementById('p3-andam');if(w.parentNode!==s)s.appendChild(w);if(orb.parentNode!==w)w.appendChild(orb);muHistBt(w);
+ var vel=document.querySelector('#hero-box > .bn-rod > .br-orb');if(vel&&!vel.querySelector('#orbp'))vel.remove();
+ try{rodPanPoe();}catch(e){}};})(rodRearruma);
+
+/* antes de o painel 3 trocar o miolo, o Em andamento volta para dentro do mural (senão some junto) */
+pzDevolveHero=(function(f0){return function(){var w=document.getElementById('orb-mural');
+ if(w&&w.closest('.p3-andam')&&!muFocoNoAndam()){var v=document.querySelector('#hero-box .vx-hero.bn2 .bn-id');if(v)v.appendChild(w);}
+ return f0.apply(this,arguments);};})(pzDevolveHero);
+opPinta=(function(f0){return function(){var r=f0.apply(this,arguments);try{if(muNoMural())rodRearruma();}catch(e){}return r;};})(opPinta);
+
+/* ---------- histórico só pelo botão ---------- */
+var MU_HIST=false;
+window.addEventListener('pointerdown',function(e){MU_HIST=!!(e.target.closest&&e.target.closest('[data-omhist]'));},true);
+window.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')MU_HIST=!!(e.target.closest&&e.target.closest('[data-omhist]'));},true);
+omHistAbre=(function(f0){return function(){if(!MU_HIST)return;MU_HIST=false;return f0.apply(this,arguments);};})(omHistAbre);
+
+/* ---------- quadro: arrastar uma nota troca a ordem ---------- */
+document.addEventListener('pointerdown',function(e){var pe=e.target.closest&&e.target.closest('#pz-ini .cp-pins>.cp-pin');if(!pe||e.button>0)return;
+ if(e.target.closest('[data-pin-del],[data-pin-ck],[data-pin-add]'))return;
+ var txt=e.target.closest('[data-pin-txt]');if(txt&&document.activeElement===txt)return;
+ e.stopPropagation();e.preventDefault();
+ var L=pe.parentNode,x0=e.clientX,y0=e.clientY,mov=false,ph=null;
+ function alvo(x,y){var M=null;[].forEach.call(L.children,function(n){if(n===pe||n===ph)return;var r=n.getBoundingClientRect();
+  if(x>=r.left-6&&x<=r.right+6&&y>=r.top-6&&y<=r.bottom+6)M={n:n,antes:x<r.left+r.width/2};});return M;}
+ function mv(ev){var dx=ev.clientX-x0,dy=ev.clientY-y0;if(!mov&&Math.abs(dx)+Math.abs(dy)<6)return;
+  if(!mov){mov=true;ph=document.createElement('div');ph.className='cp-pin-vaga';ph.style.height=pe.offsetHeight+'px';
+   pe.style.setProperty('--ax',pe.offsetLeft+'px');pe.style.setProperty('--ay',pe.offsetTop+'px');pe.style.setProperty('--aw',pe.offsetWidth+'px');
+   L.insertBefore(ph,pe.nextSibling);pe.classList.add('arrasta');}
+  pe.style.translate=dx+'px '+dy+'px';var A=alvo(ev.clientX,ev.clientY);
+  if(A){var ref=A.antes?A.n:A.n.nextSibling;if(ref!==ph&&ph.nextSibling!==ref)L.insertBefore(ph,ref);}}
+ function up(){document.removeEventListener('pointermove',mv,true);document.removeEventListener('pointerup',up,true);document.removeEventListener('pointercancel',up,true);
+  if(!mov){if(txt){txt.focus();var sel=window.getSelection();if(sel){var rg=document.createRange();rg.selectNodeContents(txt);rg.collapse(false);sel.removeAllRanges();sel.addRange(rg);}}return;}
+  pe.classList.remove('arrasta');pe.style.translate='';['--ax','--ay','--aw'].forEach(function(k){pe.style.removeProperty(k);});L.insertBefore(pe,ph);ph.remove();
+  var ids=[].map.call(L.querySelectorAll(':scope>.cp-pin'),function(n){return n.dataset.pin;}),P=pinsD();
+  P.sort(function(a,b){return ids.indexOf(a.id)-ids.indexOf(b.id);});
+  /* o clique que fecha o arrasto não deve marcar nada */
+  var k=function(ev){window.removeEventListener('click',k,true);ev.stopPropagation();ev.preventDefault();};
+  window.addEventListener('click',k,true);setTimeout(function(){window.removeEventListener('click',k,true);},60);
+  grava();pinsPinta.forca=true;pinsPinta();}
+ document.addEventListener('pointermove',mv,true);document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);},true);
+
+/* quadro vazio: um convite no lugar do nada */
+pinsPinta=(function(f0){return function(){var r=f0.apply(this,arguments);try{var L=document.querySelector('#pz-ini .cp-pins');
+ if(L){var n=L.querySelectorAll(':scope>.cp-pin').length;L.setAttribute('data-n',n);L.classList.toggle('mu-vazio',!n);}}catch(e){}return r;};})(pinsPinta);
+/* ======================= Cabeçalho com Ajustes (2026-11-30) =======================
+   Pedido do usuário: melhorar o cabeçalho e organizar a personalização num lugar próprio.
+   · Um botão "ajustes" no fim do cabeçalho abre um painel com tudo o que é de personalizar:
+     tema do app (os três), claro ou escuro, ficha e diário, equivalências e fundo do Mural (Panteão)
+     e a extensão do navegador (que sai da barra de navegação).
+   · As ações são as mesmas de antes: tema → astro_tema e recarrega (como o tmMenu do 30);
+     claro/escuro → #b-tema (como o [data-ohluz] do 44); ficha → #fc-abre; Panteão → panteaoAbre();
+     extensão → o mesmo link .op-ext (o arquivo e o aviso de versão nova continuam vindo do opExtHTML).
+   · O emblema continua abrindo o seletor rápido de tema, e a lua continua no placar. */
+
+var CAB_TEMAS=[['acampamento','img/acampamento/logo-camp.webp','Acampamento Meio-Sangue','Grécia · a Argo'],
+ ['valhala','img/acampamento/vh-emblema-hv-prata.webp','Hotel Valhala','Nórdico · o drakkar'],
+ ['egito','img/egito/emblema.svg?v=1','Casa do Brooklyn','Egito · a barca de Rá']];
+var CAB_IC={aj:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>'};
+function cabTemaAt(){return TV_ON?'valhala':EG_ON?'egito':'acampamento';}
+function cabNoite(){return document.documentElement.classList.contains('noite');}
+
+function cabAjBt(){var t=document.querySelector('#modo-op .op-topr');if(!t)return;var b=t.querySelector(':scope>.cab-aj-bt');
+ if(!b){b=document.createElement('button');b.type='button';b.className='cab-aj-bt';b.setAttribute('data-cabaj','');b.setAttribute('aria-haspopup','dialog');
+  b.title='ajustes: tema, claro ou escuro, ficha, fundo do Mural e extensão';b.innerHTML=CAB_IC.aj+'<span>ajustes</span>';}
+ if(t.lastElementChild!==b)t.appendChild(b);
+ var ext=t.querySelector('.op-ext');b.classList.toggle('cab-aj-nova',!!(ext&&ext.classList.contains('op-ext-nova')));
+ b.setAttribute('aria-expanded',cabAjAberto()?'true':'false');}
+opTopR=(function(f0){return function(){var r=f0.apply(this,arguments);try{cabAjBt();}catch(e){}return r;};})(opTopR);
+setTimeout(function(){try{cabAjBt();}catch(e){}},0);
+
+function cabAjAberto(){var p=document.getElementById('cab-aj');return !!(p&&!p.hidden);}
+function cabAjHTML(){var at=cabTemaAt(),noite=cabNoite(),ext=document.querySelector('#modo-op .op-topr .op-ext');
+ var exT=ext?ext.textContent.trim():'',exS=ext?(ext.getAttribute('title')||''):'';
+ return '<header><span class="ca-k">posto de comando</span><b>Ajustes</b><button type="button" class="ca-x" data-cabajx aria-label="fechar">×</button></header>'+
+  '<section><h5>tema do app</h5><div class="ca-temas">'+CAB_TEMAS.map(function(t){return '<button type="button" data-cabtema="'+t[0]+'"'+(t[0]===at?' class="on" aria-current="true"':'')+'>'+
+   '<img src="'+t[1]+'" alt=""><span><b>'+t[2]+'</b><small>'+t[3]+'</small></span>'+(t[0]===at?'<i>em uso</i>':'')+'</button>';}).join('')+'</div></section>'+
+  '<section><h5>aparência</h5><div class="ca-seg" role="group" aria-label="claro ou escuro">'+
+   '<button type="button" data-cabluz="claro"'+(noite?'':' class="on" aria-pressed="true"')+'>'+TEMA_IC.sol+'claro</button>'+
+   '<button type="button" data-cabluz="escuro"'+(noite?' class="on" aria-pressed="true"':'')+'>'+TEMA_IC.lua+'escuro</button></div></section>'+
+  '<section><h5>mais</h5><div class="ca-lista">'+
+   '<button type="button" data-cabmais="ficha"><b>Ficha e diário</b><small>nome, retrato e registros cifrados</small></button>'+
+   '<button type="button" data-cabmais="panteao"><b>Equivalências e fundo do Mural</b><small>os três temas lado a lado e a imagem do Mural</small></button>'+
+   (ext?'<button type="button" data-cabmais="ext"'+(ext.classList.contains('op-ext-nova')?' class="ca-nova"':'')+'><b>Extensão do navegador</b><small>'+esc(exS||exT)+'</small></button>':'')+
+  '</div></section>';}
+function cabAjAbre(){var p=document.getElementById('cab-aj');
+ if(!p){p=document.createElement('div');p.id='cab-aj';p.className='cab-aj';p.setAttribute('role','dialog');p.setAttribute('aria-label','Ajustes');p.hidden=true;p.setAttribute('data-notr','');
+  document.body.appendChild(p);
+  p.addEventListener('click',function(e){var b;
+   if(e.target.closest('[data-cabajx]')){cabAjFecha();return;}
+   if((b=e.target.closest('[data-cabtema]'))){var k=b.getAttribute('data-cabtema');if(k===cabTemaAt())return;try{localStorage.setItem('astro_tema',k);}catch(z){}location.reload();return;}
+   if((b=e.target.closest('[data-cabluz]'))){var quer=b.getAttribute('data-cabluz')==='escuro';if(quer!==cabNoite()){var bt=document.getElementById('b-tema');if(bt){CAB_AJ_PROG=true;try{bt.click();}finally{CAB_AJ_PROG=false;}}}
+    setTimeout(function(){try{opTopR();}catch(z){}if(cabAjAberto())p.innerHTML=cabAjHTML();},0);return;}
+   if((b=e.target.closest('[data-cabmais]'))){var m=b.getAttribute('data-cabmais');cabAjFecha();
+    if(m==='ficha'){var fb=document.getElementById('fc-abre');if(fb)fb.click();}
+    else if(m==='panteao'){try{panteaoAbre();}catch(z){}}
+    else if(m==='ext'){var a=document.querySelector('#modo-op .op-topr .op-ext');if(a)a.click();}}});}
+ p.innerHTML=cabAjHTML();p.hidden=false;cabAjPos();cabAjBt();
+ var f=p.querySelector('.ca-temas .on')||p.querySelector('button');if(f)try{f.focus({preventScroll:true});}catch(z){}}
+function cabAjPos(){var p=document.getElementById('cab-aj'),b=document.querySelector('#modo-op .op-topr>.cab-aj-bt');if(!p||!b)return;
+ var r=b.getBoundingClientRect(),w=p.offsetWidth||360;p.style.top=Math.round(r.bottom+10)+'px';p.style.left=Math.round(Math.max(8,Math.min(window.innerWidth-w-8,r.right-w)))+'px';}
+function cabAjFecha(){var p=document.getElementById('cab-aj');if(p&&!p.hidden){p.hidden=true;cabAjBt();var b=document.querySelector('#modo-op .op-topr>.cab-aj-bt');if(b&&p.contains(document.activeElement))try{b.focus();}catch(z){}}}
+document.addEventListener('click',function(e){if(!e.target.closest)return;
+ if(e.target.closest('[data-cabaj]')){e.preventDefault();if(cabAjAberto())cabAjFecha();else cabAjAbre();return;}
+ if(cabAjAberto()&&!CAB_AJ_PROG&&!e.target.closest('#cab-aj'))cabAjFecha();});
+var CAB_AJ_PROG=false;
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&cabAjAberto())cabAjFecha();});
+window.addEventListener('resize',function(){if(cabAjAberto())cabAjPos();});
+/* ======================= Cabeçalho do Posto mais limpo =======================
+   O Cheguei e as bolinhas das áreas saíram do cabeçalho (o cronômetro das áreas mora agora no
+   Instrumento de Bordo, junto da faixa DIÁRIO, 60). Fica um só botão de claro/escuro (o do placar).
+   No celular, o menu (manual, Painelzinho, extensão, templo) vira um botão "menu" que abre a lista. */
+function cabMenuTg(){var t=document.querySelector('#modo-op .op-topr');if(!t)return;var nav=t.querySelector('.op-pill-nav');if(!nav)return;
+ var b=t.querySelector('.cab-menu-tg');
+ if(!b){b=document.createElement('button');b.type='button';b.className='cab-menu-tg';b.setAttribute('data-cab-menu','');b.setAttribute('aria-label','Abrir o menu');
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>menu</span>';}
+ if(b.nextElementSibling!==nav)t.insertBefore(b,nav);
+ b.setAttribute('aria-expanded',document.body.classList.contains('cab-menu-on')?'true':'false');}
+opTopR=(function(f0){return function(){var r=f0.apply(this,arguments);try{cabMenuTg();}catch(e){}return r;};})(opTopR);
+setTimeout(function(){try{cabMenuTg();}catch(e){}},0);
+document.addEventListener('click',function(e){if(!e.target.closest)return;
+ if(e.target.closest('[data-cab-menu]')){e.preventDefault();document.body.classList.toggle('cab-menu-on');cabMenuTg();return;}
+ if(document.body.classList.contains('cab-menu-on')){document.body.classList.remove('cab-menu-on');cabMenuTg();}});
+/* ======================= Templo · a Enfermaria vira Saúde =======================
+   Nome base "Saúde" em todos os temas (embaixo, o lugar do tema: Enfermaria, Lyfjaberg, Casa da Vida).
+   Tudo o que a Enfermaria fazia continua igual (Índice de Contenção, sono, água, atividade, refeições,
+   leitura do ciclo, medicação e o histórico do mês). Entram:
+   · Fixados: uma faixa no topo com as medições marcadas com ★ (último valor, variação, meta e a curva);
+   · Medições: você define o que medir (peso, cintura, pressão…), com unidade, meta e sentido, e registra;
+   · Dieta: metas do dia (kcal, proteína, água), o plano de refeições e as notas de priorizar/evitar;
+   · Treinos: as fichas (as mesmas do AxisHub: Treino A, B, C…) e o registro de cada treino, que também
+     soma os minutos na Atividade (P·03) pelo botão de sempre.
+   Os dados novos moram em AX.st().saude (o mesmo lugar das fichas de treino e das receitas do AxisHub),
+   gravados com AX.save(), que já sobe para a nuvem junto com as finanças.
+   Os mostradores de saúde do casco (água, sono, movimento, refeições, medicação, humor) ganham o atalho
+   "Saúde ›", que abre esta aba no templo. */
+var SD_LUGAR=TV_ON?'Lyfjaberg':EG_ON?'Casa da Vida':'Enfermaria';
+(function(){CT_ABAS.forEach(function(a){if(a[0]==='enf'){a[1]='Saúde';a[2]=SD_LUGAR;}});
+ PD_ABAS.forEach(function(a){if(a[0]==='enf')a[1]='Saúde';});
+ if(typeof PD2_CAB!=='undefined'&&PD2_CAB.enf){PD2_CAB.enf[1]='Saúde';PD2_CAB.enf[2]='medições, dieta, treinos, remédios, sono, água, movimento e refeições';}})();
+var SD={ab:null,fichas:{},dt:null};
+var SD_DIR={'-':'menor é melhor','+':'maior é melhor','=':'manter na faixa'};
+function sdOk(){return !!(window.AX&&AX.ok&&AX.st);}
+function sdHoje(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function sdDia(s){if(!s)return '';var p=s.split('-');return p[2]+'/'+p[1];}
+function sdD(){var st=AX.st(),s=st.saude=st.saude||{},u=AX.uid;
+ if(!s.medidas)s.medidas=[{id:u(),nome:'Peso',un:'kg',meta:'',dir:'-',fix:true},{id:u(),nome:'Cintura',un:'cm',meta:'',dir:'-',fix:false},
+  {id:u(),nome:'Pressão',un:'mmHg',meta:'12/8',dir:'=',fix:true},{id:u(),nome:'Gordura corporal',un:'%',meta:'',dir:'-',fix:false}];
+ if(!s.medLog)s.medLog=[];
+ if(!s.dieta)s.dieta={kcal:'',prot:'',agua:'',notas:'',refeicoes:[{id:u(),h:'07:30',n:'Café da manhã',o:'',kcal:'',p:''},{id:u(),h:'12:30',n:'Almoço',o:'',kcal:'',p:''},
+  {id:u(),h:'16:30',n:'Lanche',o:'',kcal:'',p:''},{id:u(),h:'20:00',n:'Jantar',o:'',kcal:'',p:''}]};
+ if(!s.treinos)s.treinos=[];if(!s.treinoLog)s.treinoLog=[];if(!s.receitas)s.receitas=[];
+ return s;}
+function sdNum(v){var m=String(v==null?'':v).replace(',','.').match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):NaN;}
+function sdFmt(v){var n=sdNum(v);if(isNaN(n))return String(v||'');return /\//.test(String(v))?String(v):n.toLocaleString('pt-BR',{maximumFractionDigits:1});}
+function sdRegs(s,id){return s.medLog.filter(function(x){return x.m===id;}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0;});}
+/* a variação conta a favor quando vai no sentido da medição (para "manter na faixa" não há cor) */
+function sdVar(m,R){if(R.length<2)return null;var a=sdNum(R[R.length-2].v),b=sdNum(R[R.length-1].v);if(isNaN(a)||isNaN(b))return null;var d=b-a;
+ return {d:d,txt:(d>0?'+':d<0?'−':'±')+Math.abs(d).toLocaleString('pt-BR',{maximumFractionDigits:1}),c:!d||m.dir==='='?'':((m.dir==='-'?d<0:d>0)?'bom':'mau')};}
+function sdCurva(R){var P=R.slice(-12).map(function(x){return sdNum(x.v);}).filter(function(v){return !isNaN(v);});if(P.length<2)return '<svg class="sd-curva" viewBox="0 0 100 28" aria-hidden="true"><path d="M0 14H100" class="sd-c0"/></svg>';
+ var mn=Math.min.apply(null,P),mx=Math.max.apply(null,P),r=mx-mn||1;
+ var pts=P.map(function(v,i){return [(i/(P.length-1)*96+2).toFixed(1),(24-(v-mn)/r*20).toFixed(1)];});
+ return '<svg class="sd-curva" viewBox="0 0 100 28" aria-hidden="true"><path d="M'+pts.map(function(p){return p.join(' ');}).join('L')+'"/><circle cx="'+pts[pts.length-1][0]+'" cy="'+pts[pts.length-1][1]+'" r="2.4"/></svg>';}
+/* ---------- faixa do topo: atalhos e as medições fixadas ---------- */
+function sdFixHTML(s){var F=s.medidas.filter(function(m){return m.fix;});
+ var nav='<div class="sd-topo"><div class="sd-nome"><small>'+esc(SD_LUGAR)+'</small><b>Saúde</b></div><nav class="sd-ir" aria-label="Ir para">'+
+  [['sd-med','Medições'],['sd-die','Dieta'],['sd-tre','Treinos'],['enf-med','Remédios'],['c-h-ctn','Sono · água · movimento']].map(function(x){return '<button type="button" data-sd-ir="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</nav></div>';
+ var cards=F.map(function(m){var R=sdRegs(s,m.id),u=R[R.length-1],v=sdVar(m,R);
+  return '<div class="sd-fx"><header><span>'+esc(m.nome)+'</span><button type="button" class="sd-estrela on" data-sd-fix="'+m.id+'" title="Desafixar" aria-label="Desafixar '+esc(m.nome)+'">★</button></header>'+
+   '<div class="sd-fx-v"><b>'+(u?esc(sdFmt(u.v)):'—')+'</b><small>'+esc(m.un||'')+'</small>'+(v?'<em class="'+v.c+'">'+v.txt+'</em>':'')+'</div>'+
+   sdCurva(R)+'<div class="sd-fx-p"><span>'+(u?sdDia(u.d):'sem registro')+(m.meta?' · meta '+esc(m.meta):'')+'</span></div>'+
+   '<form class="sd-fx-f" data-sd-reg="'+m.id+'"><input name="v" placeholder="'+esc(m.un||'valor')+'" inputmode="decimal" maxlength="12" aria-label="Novo valor de '+esc(m.nome)+'"><button>+</button></form></div>';}).join('');
+ if(!F.length)cards='<p class="sd-vz">Marque com ★ as medições que você quer ver aqui (em Medições, abaixo).</p>';
+ return nav+'<div class="sd-fxs">'+cards+'</div>';}
+/* ---------- Medições ---------- */
+function sdMedHTML(s){var h='<header class="sd-h"><span class="k5">Medições</span><small>defina o que medir e fixe com ★ no topo</small></header>'+
+ '<table class="sd-t"><thead><tr><th></th><th>Medição</th><th class="n">Último</th><th class="n">Var.</th><th>Meta</th><th>Em</th><th>Registrar</th></tr></thead><tbody>';
+ s.medidas.forEach(function(m){var R=sdRegs(s,m.id),u=R[R.length-1],v=sdVar(m,R),ab=SD.ab===m.id;
+  h+='<tr class="'+(ab?'ab':'')+'"><td><button type="button" class="sd-estrela'+(m.fix?' on':'')+'" data-sd-fix="'+m.id+'" title="'+(m.fix?'Desafixar':'Fixar no topo')+'" aria-pressed="'+!!m.fix+'">'+(m.fix?'★':'☆')+'</button></td>'+
+   '<td><button type="button" class="sd-lk" data-sd-ab="'+m.id+'" aria-expanded="'+ab+'">'+esc(m.nome)+'</button> <small>'+esc(m.un||'')+'</small></td>'+
+   '<td class="n"><b>'+(u?esc(sdFmt(u.v)):'—')+'</b></td><td class="n '+(v?v.c:'')+'">'+(v?v.txt:'')+'</td><td title="'+esc(SD_DIR[m.dir]||'')+'">'+esc(m.meta||'—')+' <small>'+(m.dir==='-'?'↓':m.dir==='+'?'↑':'↔')+'</small></td><td>'+(u?sdDia(u.d):'')+'</td>'+
+   '<td><form class="sd-in" data-sd-reg="'+m.id+'"><input name="v" placeholder="valor" inputmode="decimal" maxlength="12" aria-label="Novo valor de '+esc(m.nome)+'"><input name="d" type="date" value="'+sdHoje()+'" aria-label="Data"><button>+</button></form></td></tr>';
+  if(ab){h+='<tr class="sd-hist"><td></td><td colspan="6"><div class="sd-hl">'+(R.length?R.slice(-10).reverse().map(function(x){return '<span>'+sdDia(x.d)+' <b>'+esc(sdFmt(x.v))+'</b><button type="button" data-sd-rx="'+x.id+'" aria-label="Apagar registro">✕</button></span>';}).join(''):'<small>nenhum registro ainda</small>')+'</div>'+
+   '<form class="sd-in sd-ed" data-sd-medit="'+m.id+'"><input name="nome" value="'+esc(m.nome)+'" aria-label="Nome" maxlength="30"><input name="un" value="'+esc(m.un||'')+'" placeholder="unidade" maxlength="10"><input name="meta" value="'+esc(m.meta||'')+'" placeholder="meta" maxlength="16">'+
+   '<select name="dir">'+Object.keys(SD_DIR).map(function(k){return '<option value="'+k+'"'+(m.dir===k?' selected':'')+'>'+SD_DIR[k]+'</option>';}).join('')+'</select><button>salvar</button><button type="button" class="sd-rm" data-sd-mx="'+m.id+'">remover medição</button></form></td></tr>';}});
+ h+='</tbody></table><form class="sd-in sd-nova" data-sd-mnova><input name="nome" placeholder="nova medição (ex.: braço, glicemia)" maxlength="30" required><input name="un" placeholder="unidade" maxlength="10"><input name="meta" placeholder="meta" maxlength="16">'+
+  '<select name="dir">'+Object.keys(SD_DIR).map(function(k){return '<option value="'+k+'">'+SD_DIR[k]+'</option>';}).join('')+'</select><button>criar</button></form>';
+ return h;}
+/* ---------- Dieta ---------- */
+function sdDieHTML(s){var D=s.dieta,tk=0,tp=0;D.refeicoes.forEach(function(r){tk+=sdNum(r.kcal)||0;tp+=sdNum(r.p)||0;});
+ var mk=sdNum(D.kcal),mp=sdNum(D.prot);
+ var h='<header class="sd-h"><span class="k5">Dieta</span><small>metas do dia e plano de refeições</small></header>'+
+  '<div class="sd-metas"><label>kcal/dia<input data-sd-dm="kcal" value="'+esc(D.kcal)+'" inputmode="numeric" placeholder="2200" maxlength="6"></label><label>proteína (g)<input data-sd-dm="prot" value="'+esc(D.prot)+'" inputmode="numeric" placeholder="140" maxlength="5"></label><label>água (L)<input data-sd-dm="agua" value="'+esc(D.agua)+'" inputmode="decimal" placeholder="2,5" maxlength="5"></label></div>'+
+  '<table class="sd-t sd-plano"><thead><tr><th>Hora</th><th>Refeição</th><th>O que comer</th><th class="n">kcal</th><th class="n">prot.</th><th></th></tr></thead><tbody>'+
+  D.refeicoes.map(function(r){return '<tr data-sd-rf="'+r.id+'"><td><input data-k="h" type="time" value="'+esc(r.h)+'" aria-label="Hora"></td><td><input data-k="n" value="'+esc(r.n)+'" maxlength="30" aria-label="Refeição"></td><td><input data-k="o" value="'+esc(r.o)+'" placeholder="ex.: 2 ovos, pão integral, fruta" maxlength="120" aria-label="O que comer"></td>'+
+   '<td class="n"><input data-k="kcal" value="'+esc(r.kcal)+'" inputmode="numeric" maxlength="5" aria-label="kcal"></td><td class="n"><input data-k="p" value="'+esc(r.p)+'" inputmode="numeric" maxlength="4" aria-label="Proteína"></td><td><button type="button" class="sd-x" data-sd-rfx="'+r.id+'" aria-label="Tirar refeição">✕</button></td></tr>';}).join('')+
+  '</tbody><tfoot><tr><td colspan="3"><button type="button" class="sd-lk" data-sd-rfn>+ refeição</button><span class="sd-tot">no plano</span></td><td class="n '+(mk&&tk>mk*1.05?'mau':mk&&tk>=mk*.9?'bom':'')+'">'+(tk||'—')+(mk?'<small>/'+mk+'</small>':'')+'</td><td class="n '+(mp&&tp>=mp?'bom':'')+'">'+(tp?tp+'g':'—')+(mp?'<small>/'+mp+'</small>':'')+'</td><td></td></tr></tfoot></table>'+
+  '<label class="sd-notas">priorizar · evitar<textarea data-sd-notas rows="2" maxlength="600" placeholder="ex.: proteína em toda refeição; evitar refrigerante e delivery à noite">'+esc(D.notas||'')+'</textarea></label>';
+ if(s.receitas.length)h+='<details class="sd-rec"><summary>Receitas salvas ('+s.receitas.length+')</summary><ul>'+s.receitas.map(function(r){return '<li><b>'+esc(r.name||'')+'</b>'+(r.kcal?' · '+esc(r.kcal)+' kcal':'')+(r.servings?' · '+esc(r.servings)+' porç.':'')+'</li>';}).join('')+'</ul></details>';
+ return h;}
+/* ---------- Treinos ---------- */
+function sdSemana(){var d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function sdTreHTML(s){var T=s.treinos,L=s.treinoLog.map(function(x,i){return [x,i];}).sort(function(a,b){return a[0].d<b[0].d?1:a[0].d>b[0].d?-1:b[1]-a[1];}).map(function(x){return x[0];}),ini=sdSemana(),sem=L.filter(function(x){return x.d>=ini;}),min=sem.reduce(function(a,x){return a+(+x.min||0);},0);
+ function nome(id){var t=T.filter(function(x){return x.id===id;})[0];return t?t.name:(id||'Treino livre');}
+ var prox=null;if(T.length){var ult=L.filter(function(x){return T.some(function(t){return t.id===x.t;});})[0];var i=ult?T.findIndex(function(t){return t.id===ult.t;}):-1;prox=T[(i+1)%T.length];}
+ var h='<header class="sd-h"><span class="k5">Treinos</span><small>esta semana: <b>'+sem.length+'</b> treino'+(sem.length===1?'':'s')+' · <b>'+min+'</b> min</small></header>'+
+  '<form class="sd-in sd-treg" data-sd-treg><select name="t" aria-label="Ficha">'+T.map(function(t){return '<option value="'+t.id+'"'+(prox&&prox.id===t.id?' selected':'')+'>'+esc(t.name+(t.focus?' · '+t.focus:''))+'</option>';}).join('')+'<option value="">treino livre</option></select>'+
+  '<input name="min" inputmode="numeric" placeholder="min" maxlength="3" required aria-label="Minutos"><input name="nota" placeholder="carga, sensação…" maxlength="80"><button>registrar</button></form>'+
+  (prox?'<p class="sd-prox">próximo na sequência: <b>'+esc(prox.name)+'</b>'+(prox.focus?' · '+esc(prox.focus):'')+'</p>':'')+
+  '<table class="sd-t sd-log"><tbody>'+(L.length?L.slice(0,6).map(function(x){return '<tr><td>'+sdDia(x.d)+'</td><td>'+esc(nome(x.t))+'</td><td class="n">'+(+x.min||0)+' min</td><td class="sd-nt">'+esc(x.nota||'')+'</td><td><button type="button" class="sd-x" data-sd-tx="'+x.id+'" aria-label="Apagar registro">✕</button></td></tr>';}).join(''):'<tr><td class="sd-vz">nenhum treino registrado ainda</td></tr>')+'</tbody></table>'+
+  '<div class="sd-fichas">'+T.map(function(t){var n=String(t.exercises||'').split('\n').filter(function(x){return x.trim();}).length;
+   return '<details data-sd-ficha="'+t.id+'"'+(SD.fichas[t.id]?' open':'')+'><summary><b>'+esc(t.name)+'</b>'+(t.focus?' · '+esc(t.focus):'')+'<small>'+n+' exercício'+(n===1?'':'s')+'</small></summary>'+
+    '<div class="sd-fi"><input data-sd-fk="name" value="'+esc(t.name)+'" maxlength="30" aria-label="Nome da ficha"><input data-sd-fk="focus" value="'+esc(t.focus||'')+'" placeholder="foco" maxlength="40" aria-label="Foco">'+
+    '<textarea data-sd-fk="exercises" rows="'+Math.max(3,Math.min(9,n+1))+'" placeholder="um exercício por linha (ex.: Supino reto 4x10)" aria-label="Exercícios">'+esc(t.exercises||'')+'</textarea><button type="button" class="sd-rm" data-sd-fx="'+t.id+'">remover ficha</button></div></details>';}).join('')+
+  '<button type="button" class="sd-lk" data-sd-fn>+ nova ficha</button></div>';
+ return h;}
+/* ---------- montagem dentro da aba ---------- */
+function sdCaixa(id,cls,antes,pai){var c=document.getElementById(id);if(!c){c=document.createElement('section');c.id=id;c.className=cls;}
+ if(antes){if(antes.parentNode&&(c.nextSibling!==antes||c.parentNode!==antes.parentNode))antes.parentNode.insertBefore(c,antes);}else if(pai&&c.parentNode!==pai)pai.appendChild(c);return c;}
+function sdPinta(forca){if(!sdOk())return;SD.pend=false;var p=document.querySelector('#painel-dir [data-pane="enf"]');if(!p)return;var ctn=document.getElementById('c-h-ctn');
+ var a=document.activeElement;if(!forca&&a&&p.contains(a)&&a.closest('#sd-fix,#sd')&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;
+ var s=sdD(),fx=sdCaixa('sd-fix','sd-fix',ctn||null,p),g=document.getElementById('sd');
+ if(!g){g=document.createElement('div');g.id='sd';g.className='sd-grade';}
+ if(ctn&&ctn.parentNode===p){if(ctn.nextSibling!==g)p.insertBefore(g,ctn.nextSibling);}else if(g.parentNode!==p)p.appendChild(g);
+ p.classList.add('sd-on');fx.innerHTML=sdFixHTML(s);
+ g.innerHTML='<section id="sd-med" class="sd-card">'+sdMedHTML(s)+'</section><section id="sd-die" class="sd-card">'+sdDieHTML(s)+'</section><section id="sd-tre" class="sd-card">'+sdTreHTML(s)+'</section>';}
+function sdSalva(){try{AX.save();}catch(e){}sdPinta(true);}
+/* campo que grava ao sair: o redesenho espera o foco deixar as seções, para não roubar o próximo campo nem engolir o clique */
+function sdSalvaLeve(){try{AX.save();}catch(e){}setTimeout(function(){var a=document.activeElement;if(a&&a.closest&&a.closest('#sd'))SD.pend=true;else sdPinta(true);},0);}
+document.addEventListener('focusout',function(e){if(!SD.pend||!e.target.closest||!e.target.closest('#sd'))return;setTimeout(function(){var a=document.activeElement;if(SD.pend&&!(a&&a.closest&&a.closest('#sd'))){SD.pend=false;sdPinta(true);}},0);});
+document.addEventListener('submit',function(e){var f=e.target;if(!f.closest||!f.closest('#sd-fix,#sd'))return;e.preventDefault();var s=sdD(),d=f.dataset;
+ if(d.sdReg){var v=String(f.v.value).trim();if(!v)return;s.medLog.push({id:AX.uid(),m:d.sdReg,d:(f.d&&f.d.value)||sdHoje(),v:v});return sdSalva();}
+ if('sdMnova' in d){var n=f.nome.value.trim();if(!n)return;s.medidas.push({id:AX.uid(),nome:n,un:f.un.value.trim(),meta:f.meta.value.trim(),dir:f.dir.value,fix:false});return sdSalva();}
+ if(d.sdMedit){var m=s.medidas.filter(function(x){return x.id===d.sdMedit;})[0];if(!m)return;m.nome=f.nome.value.trim()||m.nome;m.un=f.un.value.trim();m.meta=f.meta.value.trim();m.dir=f.dir.value;SD.ab=null;return sdSalva();}
+ if('sdTreg' in d){var mn=parseInt(f.min.value,10)||0;if(mn<=0)return;s.treinoLog.push({id:AX.uid(),d:sdHoje(),t:f.t.value,min:mn,nota:f.nota.value.trim()});
+  /* os minutos também entram na Atividade do dia (P·03), pelo mesmo botão de sempre (dá o XP de sempre) */
+  try{var ai=document.getElementById('at-in'),ab=document.getElementById('b-ativ');if(ai&&ab){ai.value=mn;ab.click();ai.value='';}}catch(z){}
+  return sdSalva();}},true);
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#sd-fix button,#sd button');if(!t||t.type==='submit'&&!t.dataset.sdMx)return;var s=sdD(),d=t.dataset;
+ if(d.sdIr){var x=document.getElementById(d.sdIr);if(x)x.scrollIntoView({behavior:'smooth',block:'start'});return;}
+ if(d.sdFix){var m=s.medidas.filter(function(x){return x.id===d.sdFix;})[0];if(m){m.fix=!m.fix;sdSalva();}return;}
+ if(d.sdAb){SD.ab=SD.ab===d.sdAb?null:d.sdAb;sdPinta(true);return;}
+ if(d.sdRx){s.medLog=s.medLog.filter(function(x){return x.id!==d.sdRx;});return sdSalva();}
+ if(d.sdMx){e.preventDefault();if(!confirm('Remover esta medição e os registros dela?'))return;s.medidas=s.medidas.filter(function(x){return x.id!==d.sdMx;});s.medLog=s.medLog.filter(function(x){return x.m!==d.sdMx;});SD.ab=null;return sdSalva();}
+ if('sdRfn' in d){s.dieta.refeicoes.push({id:AX.uid(),h:'',n:'Refeição',o:'',kcal:'',p:''});return sdSalva();}
+ if(d.sdRfx){s.dieta.refeicoes=s.dieta.refeicoes.filter(function(x){return x.id!==d.sdRfx;});return sdSalva();}
+ if(d.sdTx){s.treinoLog=s.treinoLog.filter(function(x){return x.id!==d.sdTx;});return sdSalva();}
+ if('sdFn' in d){var id=AX.uid();s.treinos.push({id:id,name:'Treino '+String.fromCharCode(65+s.treinos.length),focus:'',exercises:'',notes:''});SD.fichas[id]=true;return sdSalva();}
+ if(d.sdFx){if(!confirm('Remover esta ficha de treino?'))return;s.treinos=s.treinos.filter(function(x){return x.id!==d.sdFx;});return sdSalva();}});
+document.addEventListener('toggle',function(e){var t=e.target;if(t.dataset&&t.dataset.sdFicha)SD.fichas[t.dataset.sdFicha]=t.open;},true);
+/* campos que gravam ao sair (change): metas e plano da dieta, notas, fichas */
+document.addEventListener('change',function(e){var t=e.target;if(!t.closest||!t.closest('#sd'))return;var s=sdD();
+ if(t.dataset.sdDm){s.dieta[t.dataset.sdDm]=t.value.trim();return sdSalvaLeve();}
+ var rf=t.closest('[data-sd-rf]');if(rf&&t.dataset.k){var r=s.dieta.refeicoes.filter(function(x){return x.id===rf.dataset.sdRf;})[0];if(r){r[t.dataset.k]=t.value.trim();}return sdSalvaLeve();}
+ if('sdNotas' in t.dataset){s.dieta.notas=t.value;try{AX.save();}catch(z){}return;}
+ var fi=t.closest('[data-sd-ficha]');if(fi&&t.dataset.sdFk){var tr=s.treinos.filter(function(x){return x.id===fi.dataset.sdFicha;})[0];if(tr){tr[t.dataset.sdFk]=t.dataset.sdFk==='exercises'?t.value:t.value.trim();}return sdSalvaLeve();}});
+(function(){var a0=pdAbre;pdAbre=function(k){var r=a0.apply(this,arguments);if(k==='enf'){try{sdPinta(true);}catch(e){console.error(e);}}return r;};})();
+/* quando a Enfermaria antiga se redesenha (pintaCtn/enfPinta), a faixa e as seções continuam no lugar */
+(function(){var e0=enfPinta;enfPinta=function(){var r=e0.apply(this,arguments);try{var p=document.querySelector('#painel-dir [data-pane="enf"]');if(p&&!p.hidden)sdPinta();}catch(e){}return r;};})();
+/* o cabeçalho da aba, se já tiver sido criado, troca o nome */
+setTimeout(function(){var h=document.querySelector('#painel-dir [data-pane="enf"] .pd-cab h2');if(h)h.textContent='Saúde';var q=document.querySelector('#painel-dir [data-pane="enf"] .pd-cab p');if(q&&PD2_CAB.enf)q.textContent=PD2_CAB.enf[2];},1500);
+/* ---------- casco: os mostradores de saúde levam à aba Saúde ---------- */
+(function(){var c0=crCtl;crCtl=function(k){var h=c0.apply(this,arguments);if(/^(humor|agua|sono|mov|ref|med)$/.test(k))h+='<div class="cr-row cr-saude"><button type="button" class="cr-t" data-ct="enf" title="Abrir a aba Saúde no templo">Saúde ›</button></div>';return h;};})();
+/* ======================= Templo · Finanças em planilha =======================
+   A aba Mês das Finanças, dentro do templo, vira uma planilha de verdade: uma linha por lançamento (26px),
+   filtros (busca, natureza, situação, forma), ordenação por coluna, totais do filtro e do mês no rodapé,
+   e os números do Balanço e da Regra 50·30·20 numa faixa só, em cima. Os dados são os mesmos do AxisHub
+   (AX.st(), 14–18): lançamentos, faturas de cartão em andamento e consignados em folha. Editar, lançar,
+   marcar como pago e apagar gravam com AX.save(), que já avisa a nuvem. Previsão, Planejar e Metas
+   continuam no AxisHub (#ax-hub), que só fica escondido enquanto a aba Mês está aberta. */
+var FP={mes:null,q:'',nat:'todas',sit:'todas',forma:'',ord:'',dir:1,agr:true,ed:null,novo:false,ano:false,apaga:null,sub:'mes'};
+var FP_NAT=[['entrada','Receitas','Rec.'],['investimento','Investimentos','Inv.'],['fixo','Despesas fixas','Fixa'],['variavel','Despesas variáveis','Var.'],['anual','Eventuais / anuais','Event.']];
+var FP_FILTROS=[['todas','Tudo'],['entrada','Receitas'],['investimento','Investimentos'],['fixo','Fixas'],['variavel','Variáveis'],['anual','Eventuais'],['cartao','Cartões'],['folha','Em folha']];
+var FP_SIT=[['todas','todas'],['pend','a pagar'],['pago','pagas'],['acima','acima do previsto'],['rec','recorrentes']];
+var FP_MESES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+function fpOk(){return !!(window.AX&&AX.ok&&AX.st&&AX.fin);}
+function fpN(v){return AX.fin.num(v);}
+function fpR(v){v=Math.round(v||0);return (v<0?'−':'')+'R$ '+Math.abs(v).toLocaleString('pt-BR');}
+function fpK(v){v=Math.round(v||0);var a=Math.abs(v);return (v<0?'−':'')+(a>=1e6?(a/1e6).toFixed(1).replace('.',',')+'M':a>=1000?(a/1000).toFixed(1).replace('.',',')+'k':String(a));}
+function fpData(s){if(!s)return '';var p=String(s).split('-');return p.length===3?p[2]+'/'+p[1]:'';}
+function fpHoje(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fpNatNome(t){for(var i=0;i<FP_NAT.length;i++)if(FP_NAT[i][0]===t)return FP_NAT[i];return [t,t,t];}
+function fpDesp(t){return t==='fixo'||t==='variavel'||t==='anual';}
+/* as linhas do mês: lançamentos (recorrentes entram em todo mês), parcelas de cartão em andamento e consignados em folha */
+function fpLinhas(st,k){var L=[],F=AX.fin;
+ (st.entries||[]).forEach(function(e){if(!(e.recorrente||e.mes===k))return;var prev=fpN(e.prev!=null?e.prev:e.valor),ef=e.efet!=null?fpN(e.efet):null,inv=e.tipo==='investimento';
+  L.push({src:'e',id:e.id,e:e,nat:e.tipo,desc:e.descricao||e.sub||'—',grupo:e.grupo||'Outros',sub:e.sub||'',meio:e.meio||'',dPrev:e.dPrev||'',real:inv?(e.status||''):fpData(e.dReal),dReal:e.dReal||'',prev:prev,efet:ef,rec:!!e.recorrente});});
+ (st.cards||[]).forEach(function(c){var i=F.monthDiff(c.inicio,k)+1;if(i<1||i>c.parcelas)return;
+  L.push({src:'c',id:c.id,nat:'variavel',cartao:true,desc:c.descricao||'Fatura',grupo:'Faturas de cartão',sub:c.bandeira||'Cartão',meio:'Cartão',dPrev:'',real:i+'/'+c.parcelas,prev:fpN(c.valor),efet:null});});
+ ((st.game&&st.game.consignados)||[]).forEach(function(c){if(c.quitado||!c.fim||F.cmp(k,c.fim)>0)return;
+  L.push({src:'f',id:c.id,nat:'fixo',folha:true,desc:c.nome,grupo:'Consignados · em folha',sub:'em folha',meio:'Folha',dPrev:'',real:(F.monthDiff(k,c.fim)+1)+' rest.',prev:fpN(c.valor),efet:null});});
+ return L;}
+function fpFiltra(L){var q=FP.q.trim().toLowerCase();
+ return L.filter(function(r){
+  if(FP.nat==='cartao'){if(!r.cartao)return false;}else if(FP.nat==='folha'){if(!r.folha)return false;}else if(FP.nat!=='todas'&&r.nat!==FP.nat)return false;
+  if(FP.sit==='pend'&&(r.src!=='e'||r.efet!=null))return false;
+  if(FP.sit==='pago'&&(r.src!=='e'||r.efet==null))return false;
+  if(FP.sit==='acima'){if(r.src!=='e'||r.efet==null)return false;var d=r.efet-r.prev;if(fpDesp(r.nat)?d<=0:d>=0)return false;}
+  if(FP.sit==='rec'&&!r.rec)return false;
+  if(FP.forma&&r.meio!==FP.forma)return false;
+  if(q&&(r.desc+' '+r.grupo+' '+r.sub+' '+r.meio).toLowerCase().indexOf(q)<0)return false;
+  return true;});}
+/* a diferença é boa quando a despesa sai menor e a receita (ou o aporte) sai maior */
+function fpDif(r){if(r.efet==null)return null;var d=r.efet-r.prev;return {d:d,bom:fpDesp(r.nat)?d<=0:d>=0};}
+/* números do mês, nas mesmas contas do Balanço e da Regra 50·30·20 do AxisHub (15) */
+function fpConta(L){var o={inP:0,inE:0,ivP:0,ivE:0,dsP:0,dsE:0,cart:0,need:0,want:0,fut:0};
+ L.forEach(function(r){var pe=r.efet!=null?r.efet:r.prev;
+  if(r.cartao){o.cart+=r.prev;o.want+=r.prev;return;}if(r.folha)return;
+  if(r.nat==='entrada'){o.inP+=r.prev;o.inE+=pe;return;}
+  if(r.nat==='investimento'){o.ivP+=r.prev;o.ivE+=pe;o.fut+=r.prev;return;}
+  o.dsP+=r.prev;o.dsE+=pe;
+  if(/empr[eé]stimo|consignad/i.test(r.sub)||/empr[eé]stimo/i.test(r.grupo))o.fut+=r.prev;else if({'Lazer':1,'Vestuário':1,'Cuidados pessoais':1}[r.grupo])o.want+=r.prev;else o.need+=r.prev;});
+ o.outP=o.dsP+o.cart;o.outE=o.dsE+o.cart;o.bal=o.inE-o.outE;
+ /* resultado como na última linha da planilha antiga: receitas − investimentos − despesas (com cartões no previsto) */
+ var rP=0,rE=0;L.forEach(function(r){if(r.folha)return;var s=r.nat==='entrada'?1:-1;rP+=s*r.prev;if(!r.cartao)rE+=s*(r.efet!=null?r.efet:0);});o.resP=rP;o.resE=rE;return o;}
+function fpKpis(o){var R=o.inP;
+ function b(nm,v,tg,cor,fut){var p=R>0?v/R*100:0,ok=fut?p>=tg:p<=tg;return '<span class="fp-503" title="'+esc(nm+': real '+fpR(v)+' · ideal '+fpR(R*tg/100))+'"><small>'+nm+' <em>'+tg+'%</em></small><i><u style="width:'+Math.min(100,p)+'%;background:'+cor+'"></u><s style="left:'+tg+'%"></s></i><b class="'+(R>0?(ok?'ok':'mal'):'')+'">'+(R>0?Math.round(p)+'%':'—')+'</b></span>';}
+ return '<div class="fp-kpis">'+
+  '<span class="fp-kpi fp-saldo"><small>Balanço do mês</small><b class="'+(o.bal>=0?'fp-pos':'fp-neg')+'">'+fpR(o.bal)+'</b><em>efetivo, com previstos onde falta</em></span>'+
+  '<span class="fp-kpi"><small>Receitas</small><b>'+fpR(o.inE)+'</b><em>prev. '+fpR(o.inP)+'</em></span>'+
+  '<span class="fp-kpi"><small>Despesas + cartões</small><b>'+fpR(o.outE)+'</b><em>prev. '+fpR(o.outP)+'</em></span>'+
+  '<span class="fp-kpi"><small>Investido</small><b>'+fpR(o.ivE)+'</b><em>prev. '+fpR(o.ivP)+'</em></span>'+
+  '<span class="fp-kpi"><small>Resultado previsto</small><b class="'+(o.resP>=0?'fp-pos':'fp-neg')+'">'+fpR(o.resP)+'</b><em>rec. − inv. − desp.</em></span>'+
+  '<span class="fp-regra"><small>Regra 50 · 30 · 20 <em>sobre '+fpR(R)+'</em></small>'+b('Necessidades',o.need,50,'#2d8aa0')+b('Desejos',o.want,30,'#c0338f')+b('Futuro',o.fut,20,'#2f6f4e',true)+'</span></div>';}
+/* opções de categoria de uma natureza (grupo|sub), na taxonomia do AxisHub */
+function fpCats(t,sel){var G=(AX.fin.TAX[t]||{grupos:{}}).grupos,h='',sp=String(sel||'').split('|');
+ /* categoria fora da taxonomia (ex.: Gastos diários): fica como primeira opção, para salvar sem reclassificar */
+ if(sp[0]&&!(G[sp[0]]&&G[sp[0]].indexOf(sp[1])>=0))h+='<option value="'+esc(sel)+'" selected>'+esc(sp[0]+(sp[1]&&sp[1]!==sp[0]?' › '+sp[1]:''))+'</option>';Object.keys(G).forEach(function(g){h+='<optgroup label="'+esc(g)+'">'+G[g].map(function(s){var v=g+'|'+s;return '<option value="'+esc(v)+'"'+(v===sel?' selected':'')+'>'+esc(s)+'</option>';}).join('')+'</optgroup>';});return h;}
+function fpFormas(L){var f={};L.forEach(function(r){if(r.meio)f[r.meio]=1;});((AX.st().entries)||[]).forEach(function(e){if(e.meio)f[e.meio]=1;});return Object.keys(f).sort(function(a,b){return a.localeCompare(b,'pt');});}
+function fpNum(v){return v==null||v===''?'':String(v).replace('.',',');}
+/* linha em edição (ou nova): os campos de um lançamento na própria linha */
+function fpLinhaEd(r){var e=r?r.e:{tipo:FP_NAT.some(function(n){return n[0]===FP.nat;})?FP.nat:'variavel'},t=e.tipo,inv=t==='investimento';
+ var nat=r?'<td class="fp-nat"><i class="fp-dot" style="--nc:'+(AX.fin.SECBASE[t]||'#9a8f78')+'"></i></td>':'<td class="fp-nat"><select data-fpf="tipo" aria-label="Natureza">'+FP_NAT.map(function(n){return '<option value="'+n[0]+'"'+(n[0]===t?' selected':'')+'>'+n[2]+'</option>';}).join('')+'</select></td>';
+ return '<tr class="fp-ed'+(r?'':' fp-novo')+'" data-fpid="'+(r?esc(r.id):'')+'">'+nat+
+  '<td><input data-fpf="descricao" value="'+esc(e.descricao||'')+'" placeholder="descrição" maxlength="80"></td>'+
+  '<td><select data-fpf="cat" aria-label="Categoria">'+fpCats(t,(e.grupo||'')+'|'+(e.sub||''))+'</select></td>'+
+  '<td><input data-fpf="meio" value="'+esc(e.meio||'')+'" placeholder="forma" list="fp-formas" maxlength="30"></td>'+
+  '<td><input type="date" data-fpf="dPrev" value="'+esc(e.dPrev||'')+'" aria-label="Vencimento"></td>'+
+  '<td>'+(inv?'<select data-fpf="status">'+['Previsto','Realizado','Atrasado'].map(function(s){return '<option'+((e.status||'Previsto')===s?' selected':'')+'>'+s+'</option>';}).join('')+'</select>':'<input type="date" data-fpf="dReal" value="'+esc(e.dReal||'')+'" aria-label="Pago em">')+'</td>'+
+  '<td class="num"><input data-fpf="prev" inputmode="decimal" value="'+fpNum(r?r.prev:'')+'" placeholder="0,00" aria-label="Previsto"></td>'+
+  '<td class="num"><input data-fpf="efet" inputmode="decimal" value="'+fpNum(r&&r.efet!=null?r.efet:'')+'" placeholder="—" aria-label="Efetivo"></td>'+
+  '<td class="fp-rec"><label title="repete todo mês"><input type="checkbox" data-fpf="rec"'+(e.recorrente?' checked':'')+'> rec.</label></td>'+
+  '<td class="fp-ac"><button type="button" class="fp-ok" data-fpsalva title="Salvar (Enter)">✓</button><button type="button" data-fpcancela title="Cancelar (Esc)">✕</button></td></tr>';}
+function fpLinha(r){if(FP.ed===r.id&&r.src==='e')return fpLinhaEd(r);var di=fpDif(r),cor=AX.fin.SECBASE[r.nat]||'#9a8f78';
+ var ac=r.src==='e'?(FP.apaga===r.id?'<button type="button" class="fp-del sim" data-fpdel="'+esc(r.id)+'">apagar?</button>':
+   (r.efet==null?'<button type="button" class="fp-pg" data-fppaga="'+esc(r.id)+'" title="Marcar como '+(r.nat==='entrada'?'recebido':r.nat==='investimento'?'realizado':'pago')+' pelo valor previsto">✓</button>':'<i class="fp-pg-v" title="já tem valor efetivo">✓</i>')+
+   '<button type="button" data-fped="'+esc(r.id)+'" title="Editar a linha">✎</button><button type="button" class="fp-del" data-fpdel="'+esc(r.id)+'" title="Apagar">✕</button>'):'<small>'+(r.cartao?'Previsão':'')+'</small>';
+ return '<tr class="fp-l'+(r.folha?' fp-folha':'')+(r.cartao?' fp-cart':'')+(r.src==='e'&&r.efet==null?' fp-pend':'')+'" data-fpid="'+esc(r.id)+'" style="--nc:'+cor+'">'+
+  '<td class="fp-nat" title="'+esc(fpNatNome(r.nat)[1])+'"><i class="fp-dot"></i><span>'+esc(r.cartao?'Cart.':r.folha?'Folha':fpNatNome(r.nat)[2])+'</span></td>'+
+  '<td class="fp-desc"'+(r.src==='e'?' data-fpdbl="'+esc(r.id)+'"':'')+'>'+esc(r.desc)+(r.rec?' <em class="fp-tag">rec.</em>':'')+'</td>'+
+  '<td class="fp-cat"><span>'+esc(r.grupo)+'</span>'+(r.sub&&r.sub!==r.grupo?' › '+esc(r.sub):'')+'</td>'+
+  '<td>'+esc(r.meio||'—')+'</td><td>'+(fpData(r.dPrev)||'—')+'</td><td>'+esc(r.real||'—')+'</td>'+
+  '<td class="num">'+fpR(r.prev)+'</td><td class="num">'+(r.efet!=null?fpR(r.efet):'<span class="fp-vz">—</span>')+'</td>'+
+  '<td class="num '+(di?(di.bom?'fp-pos':'fp-neg'):'')+'">'+(di?(di.d>0?'+':'')+fpR(di.d):'')+'</td><td class="fp-ac">'+ac+'</td></tr>';}
+function fpSoma(L){var p=0,e=0,d=0,n=0;L.forEach(function(r){if(r.folha)return;p+=r.prev;if(r.efet!=null){e+=r.efet;d+=r.efet-r.prev;}n++;});return {p:p,e:e,d:d,n:n};}
+function fpOrdena(L){var k=FP.ord,s=FP.dir;if(!k)return L;
+ return L.slice().sort(function(a,b){var x=a[k],y=b[k];if(k==='efet'){x=x==null?-1e15:x;y=y==null?-1e15:y;}
+  if(k==='dif'){var da=fpDif(a),db=fpDif(b);x=da?da.d:-1e15;y=db?db.d:-1e15;}
+  if(typeof x==='number'||typeof y==='number')return ((x||0)-(y||0))*s;return String(x||'').localeCompare(String(y||''),'pt')*s;});}
+function fpCorpo(F){var h='';
+ if(FP.novo)h+=fpLinhaEd(null);
+ if(!F.length&&!FP.novo)return h+'<tr><td colspan="10" class="fp-vazio">Nada neste filtro. '+(FP.q||FP.nat!=='todas'||FP.sit!=='todas'||FP.forma?'<button type="button" data-fplimpa>limpar filtros</button>':'Use <b>+ Lançamento</b> para começar o mês.')+'</td></tr>';
+ if(FP.ord||!FP.agr)return h+fpOrdena(F).map(fpLinha).join('');
+ /* agrupado: natureza (faixa fina com o total) e, dentro dela, os grupos de categoria */
+ FP_NAT.forEach(function(n){var S=F.filter(function(r){return r.nat===n[0];});if(!S.length)return;var t=fpSoma(S),cor=AX.fin.SECBASE[n[0]];
+  h+='<tr class="fp-sec" style="--nc:'+cor+'"><td colspan="6"><b>'+n[1]+'</b><small>'+S.length+' linha'+(S.length>1?'s':'')+'</small></td><td class="num">'+fpR(t.p)+'</td><td class="num">'+fpR(t.e)+'</td><td class="num '+(t.d?((fpDesp(n[0])?t.d<=0:t.d>=0)?'fp-pos':'fp-neg'):'')+'">'+(t.d?(t.d>0?'+':'')+fpR(t.d):'')+'</td><td></td></tr>';
+  var ordem=Object.keys((AX.fin.TAX[n[0]]||{grupos:{}}).grupos),G={},gs=[];S.forEach(function(r){if(!G[r.grupo]){G[r.grupo]=[];gs.push(r.grupo);}G[r.grupo].push(r);});
+  gs.sort(function(a,b){var ia=ordem.indexOf(a),ib=ordem.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib);});
+  gs.forEach(function(g){var R=G[g];if(gs.length>1){var tg=fpSoma(R);h+='<tr class="fp-grp" style="--nc:'+cor+'"><td></td><td colspan="5">'+esc(g)+(g.indexOf('Consignados')===0?' <small>fora do líquido: não entram no total nem no saldo</small>':'')+'</td><td class="num">'+fpR(g.indexOf('Consignados')===0?R.reduce(function(s,r){return s+r.prev;},0):tg.p)+'</td><td class="num">'+(tg.e?fpR(tg.e):'')+'</td><td></td><td></td></tr>';}
+   h+=R.map(fpLinha).join('');});});
+ return h;}
+function fpAno(st){var y=+String(FP.mes).slice(0,4),F=AX.fin,ks=FP_MESES.map(function(_,i){return y+'-'+String(i+1).padStart(2,'0');});
+ function soma(k,t){return (st.entries||[]).filter(function(e){return e.tipo===t&&(e.recorrente||e.mes===k);}).reduce(function(s,e){return s+fpN(e.valor);},0);}
+ function cart(k){var t=0;(st.cards||[]).forEach(function(c){var i=F.monthDiff(c.inicio,k)+1;if(i>=1&&i<=c.parcelas)t+=fpN(c.valor);});return t;}
+ var rec=ks.map(function(k){return soma(k,'entrada');}),gas=ks.map(function(k){return soma(k,'fixo')+soma(k,'variavel')+soma(k,'anual');}),car=ks.map(cart),pl=ks.map(function(k){return F.planLoad(k);}),inv=ks.map(function(k){return soma(k,'investimento');});
+ var sal=ks.map(function(k,i){return rec[i]-gas[i]-car[i]-pl[i];}),ac=0,acc=sal.map(function(s){return ac+=s;});
+ function tr(n,a,c){return '<tr class="'+(c||'')+'"><th>'+n+'</th>'+a.map(function(v,i){return '<td class="num'+(v<0?' fp-neg':'')+(ks[i]===FP.mes?' fp-mesat':'')+'" title="'+fpR(v)+'">'+fpK(v)+'</td>';}).join('')+'<td class="num fp-tot">'+fpK(a.reduce(function(s,v){return s+v;},0))+'</td></tr>';}
+ return '<div class="fp-tw"><table class="fp-t fp-anual"><thead><tr><th>'+y+'</th>'+FP_MESES.map(function(m,i){return '<th class="num'+(ks[i]===FP.mes?' fp-mesat':'')+'"><button type="button" data-fpvai="'+ks[i]+'">'+m+'</button></th>';}).join('')+'<th class="num">Ano</th></tr></thead><tbody>'+
+  tr('Receitas',rec)+tr('Gastos',gas)+tr('Cartões',car)+tr('Viagens / planos',pl)+tr('Investimentos',inv)+tr('Saldo',sal,'fp-forte')+'<tr class="fp-forte"><th>Acumulado</th>'+acc.map(function(v,i){return '<td class="num'+(v<0?' fp-neg':'')+(ks[i]===FP.mes?' fp-mesat':'')+'">'+fpK(v)+'</td>';}).join('')+'<td></td></tr></tbody></table></div>'+
+  '<p class="fp-nota">Receitas recorrentes e parcelas se distribuem pelos meses. O saldo não desconta os investimentos, como na visão anual do AxisHub. Clique num mês para abrir a planilha dele.</p>';}
+var FP_COLS=[['nat','Nat.'],['desc','Lançamento'],['grupo','Categoria'],['meio','Forma'],['dPrev','Venc.'],['real','Pago em'],['prev','Previsto'],['efet','Efetivo'],['dif','Dif.'],['','']];
+function fpHTML(){var st=AX.st();if(!FP.mes)FP.mes=AX.fin.mes();var L=fpLinhas(st,FP.mes),o=fpConta(L),F=fpFiltra(L),s=fpSoma(F),fm=fpFormas(L);
+ var tema=(typeof ctSub==='function'&&CT_ABAS.filter(function(a){return a[0]==='fin';})[0])||null;
+ var h='<div class="fp-bar"><div class="fp-mes"><button type="button" data-fpm="-1" aria-label="Mês anterior">‹</button><b>'+esc(FP.ano?String(FP.mes).slice(0,4)+' · ano':AX.fin.monthLabel(FP.mes))+'</b><button type="button" data-fpm="1" aria-label="Próximo mês">›</button>'+
+  (FP.mes!==fpHoje().slice(0,7)?'<button type="button" class="fp-hj" data-fpvai="'+fpHoje().slice(0,7)+'">hoje</button>':'')+
+  '<button type="button" class="fp-tg'+(FP.ano?' on':'')+'" data-fpano aria-pressed="'+FP.ano+'">Ano</button></div>'+(tema&&tema[2]?'<span class="fp-tema">'+esc(tema[2])+'</span>':'')+fpKpis(o)+'</div>';
+ if(FP.ano)return h+fpAno(st);
+ h+='<div class="fp-fil"><input type="search" class="fp-q" data-fpq placeholder="buscar lançamento, categoria ou forma" value="'+esc(FP.q)+'" aria-label="Buscar">'+
+  '<span class="fp-chips" role="group" aria-label="Natureza">'+FP_FILTROS.map(function(f){var n=f[0]==='todas'?L.length:f[0]==='cartao'?L.filter(function(r){return r.cartao;}).length:f[0]==='folha'?L.filter(function(r){return r.folha;}).length:L.filter(function(r){return r.nat===f[0];}).length;
+   return '<button type="button" data-fpnat="'+f[0]+'" aria-pressed="'+(FP.nat===f[0])+'"'+(f[0]!=='todas'?' style="--nc:'+(AX.fin.SECBASE[f[0]]||'#8a6a3a')+'"':'')+'>'+f[1]+' <small>'+n+'</small></button>';}).join('')+'</span>'+
+  '<select data-fpsit aria-label="Situação">'+FP_SIT.map(function(x){return '<option value="'+x[0]+'"'+(FP.sit===x[0]?' selected':'')+'>'+(x[0]==='todas'?'situação: todas':x[1])+'</option>';}).join('')+'</select>'+
+  '<select data-fpforma aria-label="Forma">'+'<option value="">forma: todas</option>'+fm.map(function(x){return '<option'+(FP.forma===x?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select>'+
+  '<label class="fp-agr"><input type="checkbox" data-fpagr'+(FP.agr&&!FP.ord?' checked':'')+'> agrupar</label>'+
+  '<button type="button" class="fp-add" data-fpnovo>+ Lançamento</button></div>';
+ h+='<datalist id="fp-formas">'+fm.map(function(x){return '<option value="'+esc(x)+'">';}).join('')+'</datalist>';
+ h+='<div class="fp-tw"><table class="fp-t"><colgroup><col class="c-nat"><col class="c-desc"><col class="c-cat"><col class="c-forma"><col class="c-d"><col class="c-d2"><col class="c-v"><col class="c-v"><col class="c-v"><col class="c-ac"></colgroup><thead><tr>'+
+  FP_COLS.map(function(c){if(!c[0])return '<th></th>';var on=FP.ord===c[0];return '<th class="'+(/prev|efet|dif/.test(c[0])?'num':'')+'"><button type="button" data-fpord="'+c[0]+'" aria-sort="'+(on?(FP.dir>0?'ascending':'descending'):'none')+'">'+c[1]+(on?(FP.dir>0?' ▲':' ▼'):'')+'</button></th>';}).join('')+'</tr></thead><tbody>'+fpCorpo(F)+'</tbody><tfoot>'+
+  '<tr class="fp-sf"><td colspan="6">Soma do que está na tela · '+s.n+' lançamento'+(s.n===1?'':'s')+(F.length!==L.length?' de '+L.filter(function(r){return !r.folha;}).length:'')+'</td><td class="num">'+fpR(s.p)+'</td><td class="num">'+fpR(s.e)+'</td><td class="num">'+(s.d?(s.d>0?'+':'')+fpR(s.d):'')+'</td><td></td></tr>'+
+  '<tr class="fp-res"><td colspan="6">Resultado do mês · receitas − investimentos − despesas</td><td class="num">'+fpR(o.resP)+'</td><td class="num">'+fpR(o.resE)+'</td><td></td><td></td></tr></tfoot></table></div>'+
+  '<p class="fp-nota">Duplo clique numa linha edita. ✓ marca como pago pelo valor previsto. Consignados são descontados na folha: aparecem, mas não entram no total nem no saldo. Lançamentos recorrentes valem para todos os meses.</p>';
+ return h;}
+/* onde a planilha mora: logo abaixo da barra Mês · Previsão · Planejar · Metas do painel das Finanças */
+function fpCaixa(){var p=document.querySelector('#painel-dir [data-pane="fin"]');if(!p)return null;var c=document.getElementById('fp');
+ if(!c){c=document.createElement('section');c.id='fp';c.className='fp';c.setAttribute('aria-label','Planilha do mês');}
+ var bar=document.getElementById('pd-fin');if(bar&&bar.parentNode===p){if(bar.nextSibling!==c)p.insertBefore(c,bar.nextSibling);}else if(c.parentNode!==p)p.appendChild(c);return c;}
+function fpPinta(forca){if(!fpOk())return;var c=fpCaixa();if(!c)return;var p=c.parentNode,on=FP.sub==='mes';p.classList.toggle('fp-on',on);c.hidden=!on;if(!on)return;
+ var a=document.activeElement;if(!forca&&a&&c.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&!a.hasAttribute('data-fpq'))return;
+ var qSel=a&&a.hasAttribute&&a.hasAttribute('data-fpq')?[a.selectionStart,a.selectionEnd]:null;
+ c.innerHTML=fpHTML();
+ if(qSel){var q=c.querySelector('[data-fpq]');if(q){q.focus();try{q.setSelectionRange(qSel[0],qSel[1]);}catch(e){}}}
+ var ed=c.querySelector('.fp-ed input[data-fpf="descricao"]');if(ed&&(FP.novo||FP.ed)&&!qSel&&!(a&&c.contains(a)&&a.closest('.fp-ed')))ed.focus();
+ fpTopo();}
+/* o cabeçalho da tabela fica preso logo abaixo da barra das Finanças */
+function fpTopo(){var b=document.getElementById('pd-fin'),c=document.getElementById('fp');if(!c||!b)return;var t=parseFloat(getComputedStyle(b).top)||0,v=Math.round(b.offsetHeight+t)+'px';
+ if(c.style.getPropertyValue('--fp-top')!==v)c.style.setProperty('--fp-top',v);}
+document.addEventListener('scroll',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('pd-corpo')&&document.getElementById('fp'))fpTopo();},true);
+function fpSalvou(){try{AX.save();}catch(e){}try{AX.fin.renderAll();}catch(e){}try{if(typeof enfPinta==='function')enfPinta(true);}catch(e){}fpPinta(true);}
+function fpAchaE(id){return (AX.st().entries||[]).filter(function(e){return e.id===id;})[0];}
+function fpGravaLinha(tr){var st=AX.st(),id=tr.getAttribute('data-fpid'),e=id?fpAchaE(id):null,f={};
+ Array.prototype.forEach.call(tr.querySelectorAll('[data-fpf]'),function(x){f[x.getAttribute('data-fpf')]=x.type==='checkbox'?x.checked:x.value;});
+ var prev=fpN(f.prev);if(!e&&!(prev>0)){var pi=tr.querySelector('[data-fpf="prev"]');if(pi){pi.classList.add('fp-erro');pi.focus();}return;}
+ var gs=String(f.cat||'Outros|Outros').split('|'),ef=String(f.efet||'').trim();
+ if(!e){e={id:AX.uid(),tipo:f.tipo||'variavel',mes:FP.mes};st.entries.push(e);}
+ e.descricao=(f.descricao||'').trim()||null;e.grupo=gs[0];e.sub=gs[1];e.meio=(f.meio||'').trim()||null;e.dPrev=f.dPrev||null;
+ e.prev=prev;e.valor=prev;e.efet=ef===''?null:fpN(ef);e.recorrente=!!f.rec;
+ if(e.tipo==='investimento'){e.status=f.status||'Previsto';e.dReal=null;}else{e.dReal=f.dReal||null;e.status=null;}
+ FP.ed=null;FP.novo=false;fpSalvou();}
+function fpMuda(fn){fn();fpPinta(true);}
+document.addEventListener('click',function(e){var c=document.getElementById('fp');if(!c||!c.contains(e.target))return;var t=e.target.closest('button,[data-fpdbl]');if(!t)return;var d=t.dataset;
+ if(d.fpm){var k=AX.fin.addMonths(FP.mes,FP.ano?12*(+d.fpm):+d.fpm);FP.mes=k;AX.fin.mes(k);AX.fin.renderAll();FP.ed=null;FP.novo=false;fpPinta(true);return;}
+ if(d.fpvai){FP.mes=d.fpvai;FP.ano=false;AX.fin.mes(FP.mes);AX.fin.renderAll();fpPinta(true);return;}
+ if('fpano' in d)return fpMuda(function(){FP.ano=!FP.ano;});
+ if(d.fpnat)return fpMuda(function(){FP.nat=d.fpnat;});
+ if(d.fpord!=null)return fpMuda(function(){if(FP.ord===d.fpord){if(FP.dir>0)FP.dir=-1;else{FP.ord='';FP.dir=1;}}else{FP.ord=d.fpord;FP.dir=/prev|efet|dif/.test(d.fpord)?-1:1;}});
+ if('fplimpa' in d)return fpMuda(function(){FP.q='';FP.nat='todas';FP.sit='todas';FP.forma='';});
+ if('fpnovo' in d)return fpMuda(function(){FP.novo=true;FP.ed=null;FP.apaga=null;});
+ if(d.fped)return fpMuda(function(){FP.ed=d.fped;FP.novo=false;FP.apaga=null;});
+ if('fpcancela' in d)return fpMuda(function(){FP.ed=null;FP.novo=false;});
+ if('fpsalva' in d){fpGravaLinha(t.closest('tr'));return;}
+ if(d.fppaga){var x=fpAchaE(d.fppaga);if(!x)return;x.efet=fpN(x.prev!=null?x.prev:x.valor);if(x.tipo==='investimento')x.status='Realizado';else if(!x.dReal)x.dReal=fpHoje().slice(0,7)===FP.mes?fpHoje():(x.dPrev||null);fpSalvou();return;}
+ if(d.fpdel){if(FP.apaga!==d.fpdel)return fpMuda(function(){FP.apaga=d.fpdel;});var st=AX.st();st.entries=st.entries.filter(function(y){return y.id!==d.fpdel;});FP.apaga=null;fpSalvou();return;}});
+document.addEventListener('dblclick',function(e){var t=e.target.closest&&e.target.closest('#fp tr.fp-l[data-fpid]');if(!t||e.target.closest('button'))return;var id=t.getAttribute('data-fpid');if(!fpAchaE(id))return;FP.ed=id;FP.novo=false;fpPinta(true);});
+document.addEventListener('input',function(e){var t=e.target;if(!t.closest||!t.closest('#fp'))return;
+ if(t.hasAttribute('data-fpq')){FP.q=t.value;fpPinta(true);return;}
+ if(t.getAttribute('data-fpf')==='prev')t.classList.remove('fp-erro');});
+document.addEventListener('change',function(e){var t=e.target;if(!t.closest||!t.closest('#fp'))return;
+ if(t.hasAttribute('data-fpsit'))return fpMuda(function(){FP.sit=t.value;});
+ if(t.hasAttribute('data-fpforma'))return fpMuda(function(){FP.forma=t.value;});
+ if(t.hasAttribute('data-fpagr'))return fpMuda(function(){FP.agr=t.checked;if(t.checked){FP.ord='';FP.dir=1;}});
+ /* trocar a natureza da linha nova troca as categorias */
+ if(t.getAttribute('data-fpf')==='tipo'){var tr=t.closest('tr'),cs=tr.querySelector('[data-fpf="cat"]');if(cs)cs.innerHTML=fpCats(t.value,'');
+  /* investimento tem situação (Previsto/Realizado/Atrasado); os outros têm data de pagamento */
+  var dc=tr.querySelector('[data-fpf="dReal"],[data-fpf="status"]'),td=dc&&dc.parentNode,inv=t.value==='investimento';
+  if(td&&inv!==(dc.getAttribute('data-fpf')==='status'))td.innerHTML=inv?'<select data-fpf="status"><option>Previsto</option><option>Realizado</option><option>Atrasado</option></select>':'<input type="date" data-fpf="dReal" aria-label="Pago em">';}});
+document.addEventListener('keydown',function(e){var t=e.target;if(!t.closest)return;var tr=t.closest('#fp tr.fp-ed');if(!tr)return;
+ if(e.key==='Enter'&&t.tagName!=='TEXTAREA'){e.preventDefault();fpGravaLinha(tr);}
+ else if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();FP.ed=null;FP.novo=false;fpPinta(true);}},true);
+/* a barra Mês · Previsão · Planejar · Metas (14) decide quem aparece: a planilha ou o AxisHub */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#pd-fin [data-ftab]');if(!b)return;FP.sub=b.getAttribute('data-ftab');setTimeout(function(){fpPinta(true);},0);});
+(function(){var a0=pdAbre;pdAbre=function(k){var r=a0.apply(this,arguments);if(k==='fin'){try{if(fpOk()&&!FP.mes)FP.mes=AX.fin.mes();fpPinta(true);}catch(e){console.error(e);}}return r;};})();
+/* mudanças vindas de fora (gasto do dia no casco, outra aba do navegador, nuvem) */
+window.addEventListener('storage',function(e){if(e.key==='sfp_bruno_v4'){try{AX.recarrega();}catch(z){}fpPinta();}});
+setInterval(function(){var c=document.getElementById('fp');if(c&&!c.hidden&&c.offsetParent&&!(document.activeElement&&c.contains(document.activeElement)))fpPinta();},20000);
+window.addEventListener('resize',function(){try{fpTopo();}catch(e){}});
 })();
