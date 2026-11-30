@@ -18517,7 +18517,9 @@ function pgPlayBt(ref){return '<button type="button" class="pg-pl" data-pgplay="
 
 /* ---------- tarefas dentro de blocos ---------- */
 function pgBlAcha(id){var B=tbkD(),r=null;Object.keys(B).some(function(d){var b=(B[d]||[]).filter(function(x){return x.id===id;})[0];if(b){r={d:d,b:b};return true;}});return r;}
-function pgBlTar(bid){return mmD().chale.filter(function(c){return c.b===bid;});}
+function pgBlTar(bid){var a=pgBlAcha(bid);return mmD().chale.filter(function(c){if(c.b!==bid)return false;
+ /* o bloco pode ter sido arrastado para outro dia: a tarefa vai junto */
+ if(a&&c.d!==a.d){c.d=a.d;if(c.ok&&c.ok!==a.d)c.ok=a.d;}return true;});}
 pgChDia=(function(f0){return function(d,comHora){var L=f0.apply(this,arguments);return comHora?L:L.filter(function(c){return !(c.b&&pgBlAcha(c.b));});};})(pgChDia);
 function pgBlTarHTML(bid,d){var L=pgBlTar(bid);
  return '<span class="pg-k">tarefas do bloco</span><ul class="pg-btl">'+L.map(function(c){var ok=!!c.ok;return '<li class="'+(ok?'ok':'')+'"><button type="button" class="pg-ck" data-pgbck="'+esc(c.id)+'" aria-pressed="'+ok+'">'+(ok?'✓':'')+'</button><span>'+esc(c.t)+'</span>'+
@@ -18531,7 +18533,7 @@ function pgBlTarAdd(){var p=document.getElementById('tbk-ed'),n=p&&p.querySelect
  pgBlTarRe();var n2=document.querySelector('#tbk-ed [data-pgbt-n]');if(n2)n2.focus();}
 /* nos cliques do editor do bloco: o 21 trata os próprios botões; aqui só os da lista de tarefas */
 document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var b=t.closest('#tbk-ed [data-pgbck],#tbk-ed [data-pgbx],#tbk-ed [data-pgbt-add]');if(!b)return;e.preventDefault();e.stopPropagation();var Q=mmD();
- if(b.dataset.pgbck){var c=Q.chale.filter(function(z){return z.id===b.dataset.pgbck;})[0];if(c){c.ok=c.ok?false:(c.d||hoje());pgPrDeTarefas(c.d||hoje());mmSalva();pgBlTarRe();}return;}
+ if(b.dataset.pgbck){var c=Q.chale.filter(function(z){return z.id===b.dataset.pgbck;})[0];if(c){var ab=c.b&&pgBlAcha(c.b);if(ab)c.d=ab.d;c.ok=c.ok?false:(c.d||hoje());pgPrDeTarefas(c.d||hoje());mmSalva();pgBlTarRe();}return;}
  if(b.dataset.pgbx){if(!b.classList.contains('pg-certo')){b.classList.add('pg-certo');b.textContent='tirar?';return;}Q.chale=Q.chale.filter(function(z){return z.id!==b.dataset.pgbx;});mmSalva();pgBlTarRe();return;}
  pgBlTarAdd();},true);
 document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches&&e.target.matches('#tbk-ed [data-pgbt-n]')){e.preventDefault();e.stopPropagation();pgBlTarAdd();}},true);
