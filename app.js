@@ -18187,44 +18187,46 @@ function fvSelHTML(){var c=opx().cfg,G=fvOpcoes(),at=fvAtual(),sel=(c.vk==='__p'
   '<option value="__p"'+(sel==='__p'?' selected':'')+'>personalizado: dar um nome…</option></select></label>';
  if(sel==='__p')h+='<input class="fv-nome" data-fvnome maxlength="80" placeholder="nome do que vai ser feito" value="'+esc(c.vt||'')+'">';
  return h;}
-function fvTemposHTML(){var e=fvEn(),sug=e===1?[5,15]:e===2?[25]:e===3?[45,50,90]:[];
- return '<div class="op-ch fv-ch">'+[5,15,25,45,50,90].map(function(m){var t=m===5?'só 5 minutos: se passar, o tempo continua contando e entra no registro':m+' minutos';
-  return '<button type="button" data-fvmin="'+m+'" class="'+(m===5?'fv-5':'')+(sug.indexOf(m)>=0?' fv-sug':'')+'" title="'+t+'" aria-label="'+t+'">'+(m===5?'<small>só</small>5':m)+'</button>';}).join('')+'</div>';}
+function fvTemposHTML(){var e=fvEn(),sug=e===1?[5,10,15]:e===2?[10,25]:e===3?[45,90]:[];
+ return '<div class="op-ch fv-ch">'+[5,10,15,25,45,90].map(function(m){var so=m===5||m===10,t=m===5?'só 5 minutos: se passar, o tempo continua contando e entra no registro':m===10?'só 10 minutos: para a tarefa que você está empurrando; no fim, seguir ou parar com honra':m+' minutos';
+  return '<button type="button" data-fvmin="'+m+'" class="'+(so?'fv-5':'')+(sug.indexOf(m)>=0?' fv-sug':'')+'" title="'+t+'" aria-label="'+t+'">'+(so?'<small>só</small>'+m:m)+'</button>';}).join('')+'</div>';}
 function fvSo5El(f){return f.pausa!=null?f.dur-f.pausa:Date.now()-f.ini;}
 
 opFocoHTML=(function(f0){return function(){var h=f0.apply(this,arguments),f=tdD().foco;
  if(!f){h=h.replace(/<div class="op-ch">[\s\S]*?<\/div>/,'').replace(/<div class="op-bt">[\s\S]*?<\/div>/,'');
-  var bloco='<div class="fv-box">'+fvSelHTML()+fvTemposHTML()+'</div>',i=h.indexOf('<div class="op-dsv'),j=h.indexOf('<p class="op-hj">'),k=i>=0?i:j;
+  var bloco='<div class="fv-box">'+fvSelHTML()+fvTemposHTML()+fvFerrHTML()+'</div>',i=h.indexOf('<div class="op-dsv'),j=h.indexOf('<p class="op-hj">'),k=i>=0?i:j;
   return k>=0?h.slice(0,k)+bloco+h.slice(k):h+bloco;}
  var x='';/* no só 5, o disco já mostra o tempo corrido e "além dos 5"; os avisos explicam a regra */
  var i2=h.indexOf('<div class="op-bt');return (i2>=0?h.slice(0,i2)+x+h.slice(i2):h+x);};})(opFocoHTML);
 
-opEscudo=(function(f0){return function(){var f=tdD().foco;if(f&&f.so5){var el=fvSo5El(f);
- if(el>=5*60000)return tdEscudo(1,f.pausa!=null?'pausado':'rodando',tdMMSS(el),f.pausa!=null?'pausado':'além dos 5');}return f0.apply(this,arguments);};})(opEscudo);
+opEscudo=(function(f0){return function(){var f=tdD().foco;if(f&&f.so5){var el=fvSo5El(f),B=fvBase(f);
+ if(el>=B*60000)return tdEscudo(1,f.pausa!=null?'pausado':'rodando',tdMMSS(el),f.pausa!=null?'pausado':'além dos '+B);}return f0.apply(this,arguments);};})(opEscudo);
 
 /* qualquer começo genérico (disco flutuante, atalhos antigos) leva o vínculo escolhido; 5 minutos ganha a regra do "só 5" */
 tdFocoIni=(function(f0){return function(min,rot,pi){var gen=!rot||/^(bloco de \d+ min|só 5 minutos|foco|bloco do ciclo)$/.test(rot),it=gen?fvAtual():null;
  /* cronômetro genérico (ex.: o disco flutuante) sem nada ligado não começa: pede um nome no cartão do Foco */
  if(gen&&!it&&!FV_K){try{tdAvisa('Dê um nome ao que vai fazer','No cartão do Foco, escolha a que este tempo vai ou escreva um nome.',null,false);}catch(e){}
   var n=document.querySelector('#modo-op [data-fvnome]')||document.querySelector('#modo-op [data-fvsel]');if(n){n.classList.add('fv-falta');try{n.focus();}catch(e){}}return;}
- if(it)rot=(min===5?'só 5 · ':'')+it.t;var r=f0.call(this,min,rot,pi),f=tdD().foco;
- if(f){if(it)f.vk=it.k;else if(FV_K){f.vk=FV_K.k;}if(min===5&&!/^(pausa|recarga)/i.test(rot||'')){f.so5=1;f.avisou=1;f.so5n=0;}tdSalva();}FV_K=null;return r;};})(tdFocoIni);
+ if(it)rot=(min===5?'só 5 · ':min===10?'só 10 · ':'')+it.t;var r=f0.call(this,min,rot,pi),f=tdD().foco;
+ if(f){if(it)f.vk=it.k;else if(FV_K){f.vk=FV_K.k;}if((min===5||min===10)&&!/^(pausa|recarga)/i.test(rot||'')){f.so5=1;f.so5b=min;f.avisou=1;f.so5n=0;}tdSalva();}FV_K=null;return r;};})(tdFocoIni);
 var FV_K=null;
 function fvComeca(m,ev){if(tdD().foco){try{op2XP(0,ev,'já há um foco rodando');}catch(z){}return;}
  var it=fvAtual();if(!it){var n=document.querySelector('#modo-op [data-fvnome]')||document.querySelector('#modo-op [data-fvsel]');if(n){n.classList.add('fv-falta');n.focus();}
   try{op2XP(0,ev,'dê um nome ao que vai fazer');}catch(z){}return;}
- FV_K=it;if(m!==5)tdPref().ult=m;tdFocoIni(m,(m===5?'só 5 · ':'')+it.t,-1);try{tdDisco(true);}catch(z){}opPinta();}
+ FV_K=it;if(m!==5&&m!==10)tdPref().ult=m;tdFocoIni(m,(m===5?'só 5 · ':m===10?'só 10 · ':'')+it.t,-1);try{tdDisco(true);}catch(z){}opPinta();}
 
 /* só 5: depois dos 5 minutos o relógio não para; avisa aos 5, 10, 20, 30… e o registro leva o tempo todo */
 var FV_MARCOS=[5,10,20,30,40,50,60,90,120];
-function fvTick(){var f=tdD().foco;if(!f||!f.so5||f.pausaModo||f.pausa!=null)return;var el=Date.now()-f.ini;
- if(el>=5*60000&&f.dur-el<2*60000){f.dur=el+5*60000;f.avisou=1;tdSalva();}
- var n=f.so5n||0,min=Math.floor(el/60000);if(n<FV_MARCOS.length&&min>=FV_MARCOS[n]){var mm=FV_MARCOS[n];while(n<FV_MARCOS.length&&min>=FV_MARCOS[n])n++;f.so5n=n;tdSalva();
-  tdAvisa(mm===5?'Passaram os 5 minutos':'Já são '+mm+' minutos',mm===5?'Pode seguir: o tempo continua contando e vai inteiro para o registro quando você encerrar.':'Continua contando. Encerre quando quiser: o registro leva o tempo todo.',
-   [['seguir',null],['encerrar e registrar',function(){tdFocoFim(true);try{opPinta();}catch(e){}}]],mm===5);}}
+function fvBase(f){return (f&&+f.so5b)||5;}
+function fvTick(){var f=tdD().foco;if(!f||!f.so5||f.pausaModo||f.pausa!=null)return;var el=Date.now()-f.ini,B=fvBase(f),BM=B*60000;
+ if(el>=BM&&f.dur-el<2*60000){f.dur=el+5*60000;f.avisou=1;tdSalva();}
+ var M=FV_MARCOS.filter(function(x){return x>=B;}),n=f.so5n||0,min=Math.floor(el/60000);if(n<M.length&&min>=M[n]){var mm=M[n];while(n<M.length&&min>=M[n])n++;f.so5n=n;tdSalva();
+  var pri=mm===B,dez=B===10&&pri;
+  tdAvisa(dez?'Dez minutos feitos':pri?'Passaram os 5 minutos':'Já são '+mm+' minutos',dez?'Começar era a parte difícil, e ela já foi. Seguir ou parar com honra? O tempo continua contando até você decidir.':pri?'Pode seguir: o tempo continua contando e vai inteiro para o registro quando você encerrar.':'Continua contando. Encerre quando quiser: o registro leva o tempo todo.',
+   [['seguir',null],[dez?'parar com honra':'encerrar e registrar',function(){tdFocoFim(true);try{opPinta();}catch(e){}}]],pri);}}
 setInterval(function(){try{fvTick();}catch(e){}},1000);
 /* o disco flutuante também mostra o tempo corrido no "só 5" */
-tdDisco=(function(f0){return function(){var r=f0.apply(this,arguments);try{var f=tdD().foco,d=document.getElementById('td-disco');if(f&&f.so5&&d){var el=fvSo5El(f),t=d.querySelector('.td-t');if(t&&el>=5*60000)t.textContent='+'+tdMMSS(el-5*60000);}}catch(e){}return r;};})(tdDisco);
+tdDisco=(function(f0){return function(){var r=f0.apply(this,arguments);try{var f=tdD().foco,d=document.getElementById('td-disco');if(f&&f.so5&&d){var el=fvSo5El(f),BM=fvBase(f)*60000,t=d.querySelector('.td-t');if(t&&el>=BM)t.textContent='+'+tdMMSS(el-BM);}}catch(e){}return r;};})(tdDisco);
 
 /* pós-sessão leve: registrou, pergunta se a coisa ligada ficou feita (um toque, sem tela) */
 function fvFeito(k){var Q=mmD(),hj=hoje(),p=String(k||'').split(':');
@@ -18594,6 +18596,52 @@ document.addEventListener('click',function(e){var t=e.target;if(!t.closest)retur
  if(k==='q'){var fe=Q.feitas[d]=Q.feitas[d]||[],i=fe.indexOf(id);if(i>=0)fe.splice(i,1);else fe.push(id);}
  else{var c=Q.chale.filter(function(z){return z.id===id;})[0];if(!c)return;c.ok=c.ok?false:(c.d||d);}
  pgPrDeTarefas(d);mmSalva();try{odRepinta();}catch(z){}},true);
+
+/* ======================= 8 · Ferramentas do caderno TDAH dentro do Foco =======================
+   Pedido de 2026-11-30: o cartão do Foco usa as ferramentas do caderno TDAH (36/37) sem precisar abrir o caderno.
+   · Fôlego de foco: começa um bloco do tamanho do fôlego medido (m3Fol, mediana das últimas medidas); sem medida, leva
+     o caderno na página de medir.
+   · Só 10 minutos: fica na linha dos tempos, ao lado do só 5, com a mesma regra (passa e continua contando); aos 10,
+     pergunta se segue ou para com honra.
+   · Carta / Óstraco / Runa de missão (M3_CARTAS): sorteia uma missão pequena que cabe na energia de agora; ▶ começa o
+     foco com ela; ao encerrar, conta como missão do dia no caderno (m3().cartas[hoje]).
+   · Energia: o indicador do Foco também marca a Energia do momento do caderno (mfDia().en).
+   · "?" explica quando usar pausar, movimento e desviei (dispersão). Nada muda no caderno: só se lê e grava nos mesmos lugares. */
+var FVC={id:'',ab:false},FV_AJ=false;
+function fvCartaNome(){var n=String(typeof M3_DK!=='undefined'?M3_DK:'Cartas de missão').split(' ')[0].toLowerCase();return n.replace(/s$/,'');}
+function fvFol(){try{return m3Fol();}catch(e){return 0;}}
+function fvCartaSorteia(){var e=fvEn(),lim=e===1?5:e===2?10:99,hj=[];try{hj=m3().cartas[hoje()]||[];}catch(z){}
+ var F=M3_CARTAS.filter(function(x){return x.min<=lim&&x.id!==FVC.id;}),F2=F.filter(function(x){return hj.indexOf(x.id)<0;}),P=F2.length?F2:F;FVC.id=P.length?P[Math.floor(Math.random()*P.length)].id:'';FVC.ab=true;}
+function fvCarta(){return FVC.id?M3_CARTAS.filter(function(x){return x.id===FVC.id;})[0]:null;}
+function fvFerrHTML(){var fol=fvFol(),cn=fvCartaNome(),C=FVC.ab?fvCarta():null;
+ var h='<div class="fv-ferr">'+(fol?'<button type="button" data-fvfol title="Fôlego de foco: um bloco do tamanho que você aguenta antes de a cabeça sair (mediana das suas medidas). Toda semana, tente 1 ou 2 minutos a mais.">fôlego <b>'+fol+'′</b></button>'
+  :'<button type="button" data-fvfolmed title="Fôlego de foco: medir quanto tempo você aguenta numa tarefa chata (abre o caderno TDAH)">medir fôlego</button>')+
+  '<button type="button" data-fvcarta class="'+(C?'on':'')+'" title="'+esc(M3_DK)+': uma missão pequena que cabe na energia de agora">✦ '+esc(cn)+'</button>'+
+  '<button type="button" class="fv-aj" data-fvajuda aria-expanded="'+FV_AJ+'" title="quando usar pausa, movimento e desviei">?</button></div>';
+ if(C)h+='<div class="fv-carta"><span>'+esc(C.t)+'</span><small>'+C.min+' min</small><button type="button" class="fv-cgo" data-fvcgo title="começar o foco com esta missão">▶</button><button type="button" data-fvcout title="sortear outra">↻</button><button type="button" data-fvcx aria-label="fechar">×</button></div>';
+ return h;}
+function fvAjudaHTML(){return '<div class="fv-ajuda" role="note"><button type="button" class="fv-ajx" data-fvajuda aria-label="fechar">×</button>'+
+ '<p><b>Pausar</b> é para quando algo de fora tira você da mesa (telefone, porta, alguém chamando): o tempo congela e espera. Descanso não é pausa no meio: é a pausa curta entre um bloco e outro.</p>'+
+ '<p><b>Movimento</b> vem no fim do bloco, de 2 a 5 minutos: água, alongar, 10 agachamentos, andar até a janela. Mãos inquietas no meio do bloco (bolinha, rabiscar, girar a caneta) não param o tempo.</p>'+
+ '<p><b>Desviei</b> é a dispersão: a cabeça saiu? Toque (Alt+D), diga quantos minutos ficou fora e volte. Se acontecer três vezes no mesmo bloco, o bloco está maior que o seu fôlego: encurte.</p></div>';}
+/* o "?" também no cartão rodando (na linha do "hoje"), e a dica aparece por cima do cartão */
+opFocoHTML=(function(f0){return function(){var h=f0.apply(this,arguments),f=tdD().foco;
+ if(f){var q=' <button type="button" class="fv-aj fv-aj-r" data-fvajuda aria-expanded="'+FV_AJ+'" title="quando usar pausar, movimento e desviei">?</button>',i=h.lastIndexOf('</p>');h=i>=0&&h.indexOf('<p class="op-hj">')>=0?h.slice(0,i)+q+h.slice(i):h+q;}
+ return FV_AJ?h+fvAjudaHTML():h;};})(opFocoHTML);
+/* ao encerrar um foco que veio de uma carta, ela conta como missão do dia no caderno */
+tdFocoFim=(function(f0){return function(registrar){var f=tdD().foco,cid=f&&f.carta;var r=f0.apply(this,arguments);
+ if(f&&f.cprev){var c=opx().cfg;c.vk=f.cprev[0];c.vt=f.cprev[1];}
+ if(cid&&registrar!==false){try{var m=m3();m.cartas[hoje()]=m.cartas[hoje()]||[];if(m.cartas[hoje()].indexOf(cid)<0)m.cartas[hoje()].push(cid);grava();}catch(e){}}return r;};})(tdFocoFim);
+function fvRe(){try{var c=document.querySelector('#modo-op .op-foco');if(c)c._h=null;}catch(e){}try{opPinta();}catch(e){}}
+window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#modo-op [data-fven]');if(b){var k={1:'baixa',2:'media',3:'alta'}[b.getAttribute('data-fven')];try{if(k){mfDia().en=k;}}catch(z){}}},true);
+document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var b=t.closest('#modo-op [data-fvfol],#modo-op [data-fvfolmed],#modo-op [data-fvcarta],#modo-op [data-fvcgo],#modo-op [data-fvcout],#modo-op [data-fvcx],#modo-op [data-fvajuda]');if(!b)return;
+ e.preventDefault();e.stopImmediatePropagation();var d=b.dataset;
+ if(d.fvajuda!=null){FV_AJ=!FV_AJ;fvRe();return;}
+ if(d.fvfolmed!=null){try{cxAbre('mf','foco',{});}catch(z){try{mfAbre('foco');}catch(y){}}return;}
+ if(d.fvfol!=null){var fol=fvFol();if(fol)fvComeca(fol,e);return;}
+ if(d.fvcarta!=null||d.fvcout!=null){fvCartaSorteia();fvRe();return;}
+ if(d.fvcx!=null){FVC.ab=false;fvRe();return;}
+ if(d.fvcgo!=null){var C=fvCarta();if(!C)return;var c=opx().cfg,pv=[c.vk,c.vt];c.vk='__p';c.vt=C.t.slice(0,80);FVC.ab=false;fvComeca(Math.max(2,C.min),e);var f=tdD().foco;if(f){f.carta=C.id;f.cprev=pv;tdSalva();}else{c.vk=pv[0];c.vt=pv[1];}return;}},true);
 /* ======================= Mural no painel 3, Leitura e Palavras no casco (2026-11-30) =======================
    Pedido do usuário:
    · o Mural (a .vx-hero do #hero-box, "uma flecha de cada vez": cartão-postal, em andamento, + nota, + lista, + foto)

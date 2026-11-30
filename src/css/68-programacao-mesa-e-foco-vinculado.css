@@ -197,3 +197,27 @@
 #modo-op .pg-od-li.foi{opacity:.55}
 #modo-op .pg-od-esc{display:none}
 #modo-op .pg-od-antes{all:unset;cursor:pointer;margin:2px 4px;font:700 9.5px var(--mono,monospace)!important;letter-spacing:.08em;text-transform:uppercase;color:var(--od-mut,#6b5a44)}
+
+/* ---------- Foco: ferramentas do caderno TDAH (seção 8 do 72) ---------- */
+#modo-op .fv-ferr{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:nowrap}
+#modo-op .fv-ferr button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border:1px solid rgba(154,107,58,.45);border-radius:999px;background:#fffdf6;color:#4a3a28;font:600 10.5px/1.5 var(--sans,system-ui);white-space:nowrap}
+#modo-op .fv-ferr button:hover,#modo-op .fv-ferr button.on{background:#f3dca0;color:#2a2116}
+#modo-op .fv-ferr button b{font-family:var(--mono,monospace)}
+#modo-op .fv-aj{all:unset;box-sizing:border-box;cursor:pointer;display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid rgba(154,107,58,.55);border-radius:50%;background:#fffdf6;color:#6b5a44;font:700 11px/1 var(--sans,system-ui)}
+#modo-op .fv-ferr .fv-aj{padding:0;width:20px}
+#modo-op .fv-aj[aria-expanded="true"]{background:#2a2116;color:#f4ead2}
+#modo-op .fv-aj-r{width:18px;height:18px;margin-left:6px;vertical-align:1px;font-size:10px}
+#modo-op .op-foco-c{position:relative}
+#modo-op .fv-carta{display:flex;align-items:center;gap:5px;padding:4px 6px 4px 9px;border:1px dashed rgba(154,107,58,.6);border-radius:9px;background:#fff8e8;font:500 11.5px/1.25 var(--sans,system-ui);color:#2a2116;text-align:left}
+#modo-op .fv-carta>span{flex:1;min-width:0}
+#modo-op .fv-carta>small{flex:none;font:700 9.5px var(--mono,monospace);color:#8a7356}
+#modo-op .fv-carta button{all:unset;cursor:pointer;flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font:700 11px/1 var(--sans,system-ui);color:#6b5a44}
+#modo-op .fv-carta button:hover{background:rgba(233,200,122,.5)}
+#modo-op .fv-carta .fv-cgo{border:1px solid rgba(47,111,78,.5);color:#2f6f4e;font-size:9px}
+#modo-op .fv-ajuda{position:absolute;left:6px;right:6px;top:6px;z-index:6;max-height:calc(100% - 12px);overflow:auto;padding:10px 26px 8px 12px;border-radius:10px;background:#fffdf6;border:1px solid rgba(154,107,58,.6);box-shadow:0 12px 26px -12px rgba(0,0,0,.55);text-align:left}
+#modo-op .fv-ajuda p{margin:0 0 6px;font:500 11.5px/1.35 var(--sans,system-ui);color:#2a2116}
+#modo-op .fv-ajuda p:last-child{margin:0}
+#modo-op .fv-ajuda b{font-weight:700;color:#5a3f2c}
+#modo-op .fv-ajx{all:unset;cursor:pointer;position:absolute;top:4px;right:6px;width:18px;height:18px;display:grid;place-items:center;font:700 13px/1 var(--sans,system-ui);color:#6b5a44}
+#modo-op .fv-ch{gap:4px!important}
+#modo-op .fv-ch button.fv-5{padding:0 8px!important}
