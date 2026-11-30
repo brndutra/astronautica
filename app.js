@@ -7066,15 +7066,6 @@ function lvBestHTML(){if(typeof ANTAG==='undefined')return '';var A=(typeof antD
  return '<div class="bt"><div class="bt-col"><div class="bt-top"><span class="bt-k">'+ven+' de '+ANTAG.length+' vencidos</span></div><div class="bt-g">'+cards+'</div>'+det+'</div>'+
   '<div class="bt-col"><span class="bt-k">registro das caçadas</span>'+(lst?'<ul class="bt-reg">'+lst+'</ul>':'<p class="bt-vz">Nenhuma criatura vencida ainda. A primeira vitória entra aqui, com o dia e o bloco.</p>')+
   '<p class="bt-nota">O veredito de cada dia e a carta de amanhã ficam na Fogueira.</p></div></div>';}
-function lvBestHost(){
- var c=lvCorpo('destino');if(!c)return null;
- var s=document.getElementById('fi-bestiario');
- if(!s){s=document.createElement('section');s.id='fi-bestiario';s.className='fi-bestiario fi-dossie-integrado';
-  s.innerHTML='<h2 class="sec">Bestiário <span>// criaturas, desafios e registro das caçadas</span></h2><div id="fi-bestiario-body"></div>';
-  c.appendChild(s);
- }else if(s.parentNode!==c)c.appendChild(s);
- return s.querySelector('#fi-bestiario-body');
-}
 function lvBestPinta(){
  var c=document.getElementById('fi-bestiario-body')||lvCorpo('bestiario');if(!c)return;
  if(!c._lig){c._lig=1;c.addEventListener('click',function(e){var b=e.target.closest('[data-btsel]');if(!b)return;LV_BEST_SEL=LV_BEST_SEL===b.dataset.btsel?null:b.dataset.btsel;lvBestPinta();});}
