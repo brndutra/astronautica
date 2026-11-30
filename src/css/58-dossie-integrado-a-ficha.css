@@ -88,6 +88,11 @@
 #fo #h-sec .fpbloco .card{max-width:100%!important}
 #fo #h-sec .band{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
 
+/* Ponto fraco: o mostrador de carga repete o painel Fogo interno; mantém-se o aterramento e os controles de drenos. */
+#fo #fi-dossie-ponto .live .hdr,
+#fo #fi-dossie-ponto #lv-pw{display:none!important}
+#fo #fi-dossie-ponto .live{margin-top:8px!important}
+
 /* Bestiário recolhível na página de campo. */
 #fo #fi-bestiario{margin-top:14px!important}
 #fo #fi-bestiario>summary>span{font:700 15px/1.2 Georgia,serif!important}
