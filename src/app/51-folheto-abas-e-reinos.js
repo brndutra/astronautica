@@ -135,7 +135,7 @@ function fiVocacaoHTML(){var st=fiSt();if(!st)return null;var V=(st.vocacao=st.v
   fiFonteCard('Júpiter na Casa 2','Expansão com prudência','O relatório associa Júpiter a oportunidades de ganho e expansão financeira, mas alerta para o risco de gastar com a mesma rapidez com que o dinheiro chega.')+
   fiFonteCard('Saturno na Casa 2','Desenvolver senso de valor','Saturno pede construção gradual de autoestima profissional e maturidade material. A orientação é planejar, perseverar e agir com paciência, evitando tanto o medo do dinheiro quanto a avareza e a autossabotagem.')+
   fiSec('Aptidões especiais',fiFonteCard('Aptidão publicitária','Comunicação e persuasão','O documento destaca uma aptidão publicitária: imaginação, rapidez, dinamismo e comunicação eficiente, com capacidade de envolver, fascinar e convencer pessoas por meio de ideias e narrativas.')+
-  fiFonteNota('Fonte: Personare · Mapa Profissional · texto elaborado por Alexey Dodsworth · dados natais de 20/12/2000, 14h10, Colíder · Brasil.'));
+  fiFonteNota('Fonte: Personare · Mapa Profissional · texto elaborado por Alexey Dodsworth · dados natais de 20/12/2000, 14h10, Colíder · Brasil.')));
  return fiDobra('Vocação e carreira',d1)+fiDobra('Signos e direção',d2)+fiDobra('Finanças e aptidões',d3);
 }
 
