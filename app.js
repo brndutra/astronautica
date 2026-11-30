@@ -17794,9 +17794,8 @@ function ctFinInst(){var on=document.body.classList.contains('ct-on'),h=document
    · cabeçalho: título, botão da Fogueira e contador do dia; a Fogueira (op2FogHTML, 24) abre logo abaixo dele;
    · sub-cabeçalho preso: as 3 prioridades do dia (as mesmas da Programação: arD().d[dia].prioridades, com o
      "feito" em .top[i].ok) e, ao lado, o arcano e a runa do dia (um sorteio por dia, muda à meia-noite);
-   · abas: Hoje (bússola de Dédalo + gabinete, chalé, diárias e profecia, com filtros), Agenda de Bordo
-     (clAgendaHoje, 49, com o que foi feito de verdade no meio: sessões do cronômetro e registros à mão) e
-     Registros (tudo o que foi anotado hoje: Diário de Bordo, leituras e palavras);
+   · abas: Hoje (a programação do dia, com ‹ › para outros dias: blocos da Programação, compromissos,
+     toques e o feito de verdade; em hoje, também a bússola e as tarefas com filtros) e Registros (tudo o que foi anotado hoje: Diário de Bordo, leituras e palavras);
    · rodapé preso: os hábitos do dia (S.hab), que saem do Plano de Navegação. */
 var OD={aba:'hoje',f:'',rf:'',fogo:false,ora:''};
 (function(){try{var o=JSON.parse(localStorage.getItem('astro_od')||'{}');if(o.aba)OD.aba=o.aba;if(o.f!=null)OD.f=o.f;if(o.rf!=null)OD.rf=o.rf;if(o.fogoX)OD.fogoX=o.fogoX;}catch(e){}})();
@@ -17830,41 +17829,62 @@ function odOraHTML(){var O=odOra(),bt=function(k,x,ic,lab,nome,tit){return '<but
 function odOraMsg(){var O=odOra();if(OD.ora==='arc'&&O.c)return '<p class="od-ora-msg"><b>'+esc(O.c[1])+' ('+esc(O.c[0])+')</b> '+esc(O.c[3])+'</p>';
  if(OD.ora==='run'&&O.r)return '<p class="od-ora-msg"><b>'+O.r[0]+' '+esc(O.r[1])+'</b> '+esc(O.r[2])+'</p>';return '';}
 
-/* ---------- aba Hoje: os grupos que a Arena já montava (22, 23, 24), com filtros ---------- */
+/* ---------- aba Hoje: a programação do dia ----------
+   Uma linha do tempo só, por dia (‹ ›): os blocos da Programação e os compromissos do calendário (agendaDoDia, 67),
+   os toques da concha e o que foi feito de verdade (sessões do cronômetro e registros à mão). Dá para programar um
+   bloco ali mesmo (vai para a Grade, S.blk, como na Programação) e tirar um bloco. Dia trancado ou passado: só leitura.
+   Em hoje, depois da linha do tempo, vem a bússola e as tarefas (gabinete, chalé, diárias, profecia) com filtros. */
 var OD_FILTROS=[['','tudo'],['gab','gabinete'],['ch','chalé'],['q','diárias'],['pf','profecia']];
 function odGrupoK(t){t=(t||'').toLowerCase();return /chal/.test(t)?'ch':/diári/.test(t)?'q':/profecia/.test(t)?'pf':'gab';}
-function odHojeHTML(arena){var i=arena.indexOf('<div class="op-tudo-c">'),grupos=arena,topo='';
+function odDiaSel(){var d=OD.dia||hoje();return d;}
+function odDiaRot(d){var hj=hoje(),n=Math.round((new Date(d+'T12:00:00')-new Date(hj+'T12:00:00'))/864e5),x=new Date(d+'T12:00:00');
+ var nome=n===0?'hoje':n===1?'amanhã':n===-1?'ontem':x.toLocaleDateString('pt-BR',{weekday:'long'});
+ return {nome:nome,data:x.toLocaleDateString('pt-BR',{weekday:n>=-1&&n<=1?'long':undefined,day:'2-digit',month:'2-digit'}).replace(/^./,function(c){return c.toUpperCase();}),n:n};}
+function odFeitos(d){var hj=d||hoje(),F=[];
+ try{vxData().sessions.forEach(function(s){if(s.day!==hj)return;var m=+s.minutes||0;if(m<1)return;var ts=+((String(s.id).match(/(\d{12,})/)||[])[1]||0),ini=s.ini||(ts||0);
+  var mi=ini?new Date(ini).getHours()*60+new Date(ini).getMinutes():-1;F.push({i:mi,f:mi>=0?mi+m:-1,t:(s.result||s.task||'foco').replace(/<[^>]*>/g,''),min:m,man:/^odm/.test(String(s.id))});});}catch(e){}
+ return F;}
+function odHM2(m){m=Math.max(0,Math.min(1440,Math.round(m)));return String(Math.floor(m/60)%24===0&&m===1440?24:Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+function odProg(d){var L=[];
+ try{agendaDoDia(d).forEach(function(x){L.push({i:x.dia?-1:x.i,f:x.dia?-1:x.f,t:x.t+(x.loc?' · '+x.loc:''),k:x.origem==='bloco'?'bloco':'compromisso',id:x.id,dia:x.dia});});}catch(e){}
+ /* agendaDoDia não devolve o id do bloco: casa pelo início, fim e título */
+ try{var B=tbkDoDia(d);L.forEach(function(x){if(x.k!=='bloco')return;var b=B.filter(function(y){return Math.max(0,y.i)===x.i&&Math.min(1440,y.f)===x.f&&(y.t||'Bloco')===x.t&&!y._usado;})[0];if(b){b._usado=1;x.id=b.id;}});B.forEach(function(y){delete y._usado;});}catch(e){}
+ try{(rtD().toques||[]).forEach(function(x){if(x.on){var m=rtMin(x.h);L.push({i:m,f:m,t:x.n,k:'toque'});}});}catch(e){}
+ odFeitos(d).forEach(function(f){L.push({i:f.i,f:f.f,t:f.t,k:'feito',min:f.min,man:f.man});});
+ L.sort(function(a,b){return a.i-b.i||(a.k==='feito')-(b.k==='feito')||a.f-b.f;});return L;}
+function odProgHTML(){var d=odDiaSel(),hj=hoje(),R=odDiaRot(d),eh=d===hj,a=eh?opMin():(d<hj?1441:-1),tr=false;try{tr=tbkTr(d);}catch(e){}
+ var L=odProg(d),pl=0,fe=0,nx=-1,K={bloco:'bloco',compromisso:'agenda',toque:'toque',feito:'feito'};
+ L.forEach(function(x,i){if((x.k==='bloco'||x.k==='compromisso')&&x.i>=0&&x.f>x.i)pl+=x.f-x.i;if(x.k==='feito')fe+=x.min;if(eh&&nx<0&&x.k!=='feito'&&x.i>=0&&x.f>=a&&!(x.k==='toque'&&x.i<a))nx=i;});
+ var h='<div class="od-dnav"><button type="button" data-oddia="-1" aria-label="dia anterior">‹</button><div class="od-dnav-t"><b>'+esc(R.nome)+'</b><small>'+esc(R.data)+(tr&&d>=hj?' · trancado':'')+'</small><small class="od-dnav-r">'+odMin(pl)+' programadas · <span class="od-feito-p">feito <b>'+odMin(fe)+'</b></span></small></div>'+
+  (eh?'':'<button type="button" class="od-dnav-h" data-oddia="0">hoje</button>')+'<button type="button" class="od-grade" data-odgrade title="abrir a Programação (grade da semana)">grade ↗</button><button type="button" data-oddia="1" aria-label="dia seguinte">›</button></div>';
+ var nAntes=0,nAntes0=-1;if(eh)L.forEach(function(x,i){if(x.k!=='feito'&&x.i>=0&&(x.f>x.i?x.f:x.i+1)<=a){nAntes++;if(nAntes0<0)nAntes0=i;}});if(nAntes<2)nAntes0=-1;
+ h+=L.length?'<ol class="od-ag">'+L.map(function(x,i){
+   var hr=x.i<0?'dia':x.k==='toque'||x.f<=x.i?odHM2(x.i):odHM2(x.i)+'<i>–'+odHM2(x.f)+'</i>';
+   var c='od-k-'+x.k+(i===nx&&eh?' od-agora':(x.k!=='feito'&&x.i>=0&&(x.f>x.i?x.f:x.i+1)<=a?' od-foi':''));
+   var ac='';if(x.k==='bloco'&&x.id){if(eh&&x.f>a)ac+='<button type="button" class="od-bt" data-odbf="'+esc(x.id)+'" title="começar um foco com este bloco">→◎</button>';if(!tr)ac+='<button type="button" class="od-bt od-bx" data-odbx="'+esc(x.id)+'" title="tirar este bloco" aria-label="tirar '+esc(x.t)+'">×</button>';}
+   if(c.indexOf('od-foi')>=0&&eh&&!OD.antes&&nAntes0>=0)c+=' od-esc';
+   return (eh&&i===nAntes0?'<li class="od-antes"><button type="button" data-odantes>'+(OD.antes?'▾ esconder o que já passou':'▸ '+nAntes+' '+(nAntes===1?'item':'itens')+' antes de agora')+'</button></li>':'')+'<li class="'+c+'"><time>'+hr+'</time><span>'+esc(x.t)+(x.k==='feito'?'<em>'+odMin(x.min)+(x.man?' · à mão':' · cronômetro')+'</em>':'')+'</span><small>'+K[x.k]+'</small>'+(ac?'<span class="od-ac">'+ac+'</span>':'')+'</li>';}).join('')+'</ol>'
+  :'<p class="op-vz">Nada programado para '+esc(R.nome)+'.</p>';
+ /* programar um bloco aqui mesmo */
+ if(!tr){var ult=L.filter(function(x){return x.k==='bloco';}).reduce(function(m,x){return Math.max(m,x.f);},0),ini=eh?Math.max(Math.ceil(a/15)*15,ult):(ult||8*60);ini=Math.min(ini,1380);
+  h+='<details class="od-man od-nb"'+(OD.nb?' open':'')+'><summary data-odnb>+ programar bloco'+(eh?'':' para '+esc(R.nome))+'</summary><div class="od-man-c"><input data-odb-t maxlength="80" placeholder="o que vai fazer"><div class="od-man-h"><input type="time" data-odb-i value="'+odHM2(ini)+'" aria-label="início"><span>até</span><input type="time" data-odb-f value="'+odHM2(Math.min(1440,ini+60)%1440)+'" aria-label="fim"><button type="button" class="op-pri" data-odb-ok>programar</button></div></div></details>';}
+ else if(d>=hj)h+='<p class="od-nota">Dia trancado: para mudar, replaneje na <button type="button" class="od-lk" data-odgrade>Programação</button>.</p>';
+ if(eh){var hh=odHM(Date.now()-30*60000),ag2=odHM(Date.now());
+  h+='<details class="od-man"'+(OD.man?' open':'')+'><summary data-odman>✎ registrar feito à mão</summary><div class="od-man-c"><input data-odman-t maxlength="120" placeholder="o que fez"><div class="od-man-h"><input type="time" data-odman-i value="'+hh+'" aria-label="início"><span>até</span><input type="time" data-odman-f value="'+ag2+'" aria-label="fim"><button type="button" class="op-pri" data-odman-ok>registrar</button></div></div></details>';}
+ return '<section class="od-prog">'+h+'</section>';}
+function odBlocoNovo(){var o=document.getElementById('modo-op'),q=function(s){return o&&o.querySelector(s);},t=q('[data-odb-t]'),i=q('[data-odb-i]'),f=q('[data-odb-f]');if(!t||!i||!f)return;
+ var v=t.value.trim();if(!v){t.focus();return;}var a=tbkMin(i.value),b=tbkMin(f.value);if(b===0)b=1440;if(a==null||b==null||b<=a){f.focus();return;}
+ var d=odDiaSel();if(tbkTr(d))return;var B=tbkD();(B[d]=B[d]||[]).push({id:tbkId(),i:a,f:b,t:v.slice(0,80)});OD.nb=false;t.value='';try{tbkSalva([d]);}catch(e){try{grava();}catch(z){}}
+ try{op2XP(0,null,'bloco programado · '+odHM2(a)+'–'+odHM2(b));}catch(e){}odRepinta();}
+function odBlocoTira(id){var d=odDiaSel();if(tbkTr(d))return;var B=tbkD();if(!B[d])return;B[d]=B[d].filter(function(b){return b.id!==id;});if(!B[d].length)delete B[d];try{tbkSalva([d]);}catch(e){try{grava();}catch(z){}}odRepinta();}
+function odHojeHTML(arena){var prog=odProgHTML();if(odDiaSel()!==hoje())return prog;
+ var i=arena.indexOf('<div class="op-tudo-c">'),grupos=arena,topo='';
  if(i>=0){var j=arena.lastIndexOf('</div></details>');grupos=arena.slice(i+23,j>i?j:arena.length);var k=arena.indexOf('<details class="op-tudo"');var ig=arena.indexOf('<div class="op-bus'),ifo=arena.indexOf('<div class="op-fog');var a0=Math.min.apply(null,[ig,ifo].filter(function(x){return x>=0&&x<k;}).concat([k]));topo=arena.slice(a0,k);}
  if(/class="op-fog"/.test(topo))topo='';
  var tmp=document.createElement('div');tmp.innerHTML=grupos;
  Array.prototype.forEach.call(tmp.querySelectorAll(':scope>.op-grp,:scope>*>.op-grp'),function(g){var k=odGrupoK((g.querySelector('.op-k')||{}).textContent);g.setAttribute('data-odg',k);if(OD.f&&OD.f!==k)g.hidden=true;});
- return topo+'<div class="od-filtros" role="group" aria-label="filtrar a lista">'+OD_FILTROS.map(function(f){return '<button type="button" class="od-chip'+(OD.f===f[0]?' on':'')+'" data-odf="'+f[0]+'" aria-pressed="'+(OD.f===f[0])+'">'+f[1]+'</button>';}).join('')+'</div>'+
-  tmp.innerHTML+'<div class="op-add"><input data-opadd placeholder="+ tarefa do Chalé" maxlength="80"></div>';}
-
-/* ---------- aba Agenda de Bordo: agenda, toques e grade de hoje, com o que foi feito de verdade no meio ---------- */
-function odFeitos(){var hj=hoje(),F=[];
- try{vxData().sessions.forEach(function(s){if(s.day!==hj)return;var m=+s.minutes||0;if(m<1)return;var ts=+((String(s.id).match(/(\d{12,})/)||[])[1]||0),fim=s.fim||0,ini=s.ini||(ts||0);
-  var mi=ini?new Date(ini).getHours()*60+new Date(ini).getMinutes():-1;F.push({m:mi,h:ini?odHM(ini):'',t:(s.result||s.task||'foco').replace(/<[^>]*>/g,''),min:m,man:/^odm/.test(String(s.id)),fimH:ini?odHM(ini+m*60000):''});});}catch(e){}
- return F;}
-function odAgHTML(){var L=[],a=opMin(),F=odFeitos(),tot=0,nx=-1,K={agenda:'agenda',concha:'toque',grade:'grade'};
- try{L=clAgendaHoje().slice();}catch(e){}
- F.forEach(function(f){tot+=f.min;});
- var T=L.map(function(x){return {m:x.m,h:x.h,t:x.t,k:x.k,dia:x.k==='agenda'&&x.m===0&&/dia/.test(x.h)};}).concat(F.filter(function(f){return f.m>=0;}).map(function(f){return {m:f.m,h:f.h,t:f.t,k:'feito',f:f};}));
- T.sort(function(p,q){return p.m-q.m;});
- T.forEach(function(x,i){if(nx<0&&x.k!=='feito'&&x.m>=a&&!x.dia)nx=i;});
- var h='';
- if(nx>=0){var p=T[nx];h+='<div class="od-prox"><small>próximo · em '+odMin(p.m-a)+'</small><b><time>'+esc(p.h)+'</time> '+esc(p.t)+'</b><span>'+K[p.k]+'</span></div>';}
- h+='<div class="od-ag-cab"><span class="op-k">'+esc(new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'}))+'</span><span class="od-feito-p" title="tempo feito de verdade hoje">feito <b>'+odMin(tot)+'</b></span></div>';
- var sem=F.filter(function(f){return f.m<0;});
- h+=T.length||sem.length?'<ol class="od-ag">'+T.map(function(x,i){if(x.k==='feito')return '<li class="od-fei"><time>'+esc(x.h)+'</time><span>'+esc(x.t)+'<em>'+esc(x.f.h)+'–'+esc(x.f.fimH)+' · '+odMin(x.f.min)+'</em></span><small>feito '+(x.f.man?'✎':'⏱')+'</small></li>';
-   return '<li class="'+(i===nx?'od-agora':(x.h!=='dia todo'&&x.m<a?'od-foi':''))+'"><time'+(x.h==='dia todo'?' class="od-tdia" title="dia todo"':'')+'>'+esc(x.h==='dia todo'?'dia':x.h)+'</time><span>'+esc(x.t)+'</span><small>'+K[x.k]+'</small></li>';}).join('')+
-   sem.map(function(f){return '<li class="od-fei"><time>—</time><span>'+esc(f.t)+'<em>'+odMin(f.min)+'</em></span><small>feito ⏱</small></li>';}).join('')+'</ol>'
-  :'<p class="op-vz">Nenhum compromisso, toque ou horário registrado para hoje.</p>';
- var d=new Date(),hh=odHM(d.getTime()-30*60000),ag=odHM(d.getTime());
- h+='<details class="od-man"'+(OD.man?' open':'')+'><summary data-odman>✎ registrar feito à mão</summary><div class="od-man-c"><input data-odman-t maxlength="120" placeholder="o que fez"><div class="od-man-h"><input type="time" data-odman-i value="'+hh+'" aria-label="início"><span>até</span><input type="time" data-odman-f value="'+ag+'" aria-label="fim"><button type="button" class="op-pri" data-odman-ok>registrar</button></div></div></details>';
- var prox='';try{prox=typeof agListaHTML==='function'?agListaHTML(7):'';}catch(e){}
- if(prox)h+='<div class="od-7"><span class="op-k">próximos sete dias</span>'+prox+'</div>';
- return h;}
+ return prog+topo+'<div class="od-afazer"><span class="op-k od-sec">a fazer hoje</span><div class="od-filtros" role="group" aria-label="filtrar a lista">'+OD_FILTROS.map(function(f){return '<button type="button" class="od-chip'+(OD.f===f[0]?' on':'')+'" data-odf="'+f[0]+'" aria-pressed="'+(OD.f===f[0])+'">'+f[1]+'</button>';}).join('')+'</div>'+
+  tmp.innerHTML+'<div class="op-add"><input data-opadd placeholder="+ tarefa do Chalé" maxlength="80"></div></div>';}
 function odManual(){var o=document.getElementById('modo-op'),q=function(s){return o&&o.querySelector(s);},t=q('[data-odman-t]'),i=q('[data-odman-i]'),f=q('[data-odman-f]');if(!t||!i||!f)return;
  var v=t.value.trim();if(!v){t.focus();return;}var a=(i.value||'').split(':'),b=(f.value||'').split(':'),m=(+b[0]*60+ +b[1])-(+a[0]*60+ +a[1]);if(!(m>0)){f.focus();return;}
  var d=new Date();d.setHours(+a[0],+a[1],0,0);var ini=d.getTime();
@@ -17900,7 +17920,7 @@ function odHabHTML(){var L=Array.isArray(S.hab)?S.hab:[],d=hoje(),n=L.filter(fun
   '<label class="od-hab-add"><input data-odhab-in maxlength="34" placeholder="+ hábito"><button type="button" data-odhab-add aria-label="incluir hábito">+</button></label></div></div>';}
 
 /* ---------- o cartão inteiro ---------- */
-var OD_ABAS=[['hoje','Hoje'],['ag','Agenda de Bordo'],['reg','Registros']];
+var OD_ABAS=[['hoje','Hoje'],['reg','Registros']];
 /* a Fogueira abre sozinha às 21h (op2FogModo), mas quem a recolhe manda: OD.fogoX guarda o dia em que foi recolhida */
 function odFogAberto(){return !!OD.fogo||(op2FogModo()&&OD.fogoX!==hoje());}
 function odHTML(arena){var o=opx(),hj=hoje(),fogOn=odFogAberto(),apagada=!!o.fog[hj],D=odDia();
@@ -17909,7 +17929,7 @@ function odHTML(arena){var o=opx(),hj=hoje(),fogOn=odFogAberto(),apagada=!!o.fog
   '<span class="op-cont" title="prioridades feitas hoje">'+(P?pf+'/'+P:'—')+'</span></span>';
  var fogo='';if(fogOn){fogo=apagada?'<div class="od-fogo"><div class="op-fog"><span class="op-k">fogueira · apagada às '+odHM(o.fog[hj].em||Date.now())+'</span><b class="op-bus-t">Flecha de amanhã: '+esc(o.fog[hj].f||'')+'</b><div class="op-bus-bt"><button type="button" data-odfogo>recolher</button></div></div></div>'
   :'<div class="od-fogo">'+op2FogHTML()+'</div>';}
- var corpo=OD.aba==='ag'?odAgHTML():OD.aba==='reg'?odRegHTML():odHojeHTML(arena);
+ if(OD.aba!=='reg')OD.aba='hoje';var corpo=OD.aba==='reg'?odRegHTML():odHojeHTML(arena);
  return opCab('balanca','Ordem do Dia','prioridades · tarefas · hábitos',extra)+fogo+
   '<div class="od-sub">'+odPrioHTML()+odOraHTML()+odOraMsg()+'</div>'+
   '<div class="od-abas" role="tablist">'+OD_ABAS.map(function(a){return '<button type="button" role="tab" data-odaba="'+a[0]+'" aria-selected="'+(OD.aba===a[0])+'"'+(OD.aba===a[0]?' class="on"':'')+'>'+a[1]+'</button>';}).join('')+'</div>'+
@@ -17935,7 +17955,7 @@ window.addEventListener('resize',function(){try{odPrende(document.querySelector(
 /* ---------- cliques e teclas ---------- */
 /* o opPinta não mexe num cartão com campo de texto em foco; depois de guardar algo, solta o foco para o cartão repintar */
 function odRepinta(){var c=document.querySelector('#modo-op .op-fazer'),a=document.activeElement;if(c){c._h=null;if(a&&c.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))a.blur();}opPinta();}
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#modo-op [data-odp],#modo-op [data-odmira],#modo-op [data-odora],#modo-op [data-odaba],#modo-op [data-odf],#modo-op [data-odrf],#modo-op [data-odfogo],#modo-op [data-odman],#modo-op [data-odman-ok],#modo-op [data-odreg-ok],#modo-op [data-odhab-add],#modo-op .op-fazer [data-ci-habit-toggle],#modo-op .op-fazer [data-ci-programacao]');if(!t)return;
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#modo-op [data-odp],#modo-op [data-odmira],#modo-op [data-odora],#modo-op [data-odaba],#modo-op [data-odf],#modo-op [data-odrf],#modo-op [data-odfogo],#modo-op [data-odman],#modo-op [data-odman-ok],#modo-op [data-odreg-ok],#modo-op [data-odhab-add],#modo-op [data-oddia],#modo-op [data-odgrade],#modo-op [data-odantes],#modo-op [data-odnb],#modo-op [data-odb-ok],#modo-op [data-odbx],#modo-op [data-odbf],#modo-op .op-fazer [data-ci-habit-toggle],#modo-op .op-fazer [data-ci-programacao]');if(!t)return;
  var d=t.dataset,hj=hoje();
  if(d.odp!=null){var D=odDia(),i=+d.odp;D.top[i]=D.top[i]||{t:'',ok:false};D.top[i].t=(D.prioridades[i]||{}).t||'';D.top[i].ok=!D.top[i].ok;grava();if(D.top[i].ok)try{op2XP(5,e);}catch(z){}odRepinta();return;}
  if(d.odmira!=null){var D2=odDia(),p=D2.prioridades[+d.odmira]||{};if(!(p.t||'').trim())return;if(tdD().foco){try{op2XP(0,e,'já há um foco no Escudo');}catch(z){}return;}var dur=25;try{dur=op2Dur()||25;}catch(z){}tdFocoIni(dur,p.t,-1);try{tdDisco(true);}catch(z){}odRepinta();return;}
@@ -17948,6 +17968,14 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
  if(d.odfogo!=null){var o=opx();if(odFogAberto()){OD.fogo=false;OD.fogoX=hj;if(o.fogAberta===hj){o.fogAberta=null;try{op2Salva();}catch(z){}}}else{OD.fogo=true;OD.fogoX='';}odSalva();odRepinta();return;}
  if(d.odman!=null){e.preventDefault();OD.man=!OD.man;odRepinta();if(OD.man)setTimeout(function(){var n=document.querySelector('#modo-op [data-odman-t]');if(n)n.focus();},30);return;}
  if(d.odmanOk!=null){odManual();return;}
+ if(d.oddia!=null){var n=+d.oddia;OD.dia=n===0?'':gabMais(odDiaSel(),n);if(OD.dia===hj)OD.dia='';OD.aba='hoje';odRepinta();return;}
+ if(d.odnb!=null){e.preventDefault();OD.nb=!OD.nb;odRepinta();if(OD.nb)setTimeout(function(){var n2=document.querySelector('#modo-op [data-odb-t]');if(n2)n2.focus();},30);return;}
+ if(d.odbOk!=null){odBlocoNovo();return;}
+ /* a grade da semana mora na aba Programação do painel expandido */
+ if(d.odgrade!=null){try{ctVai('prog');}catch(z){}return;}
+ if(d.odantes!=null){OD.antes=!OD.antes;odRepinta();return;}
+ if(d.odbx!=null){odBlocoTira(d.odbx);return;}
+ if(d.odbf!=null){var bb=(tbkDoDia(hj).filter(function(x){return x.id===d.odbf;})[0]);if(!bb)return;if(tdD().foco){try{op2XP(0,e,'já há um foco no Escudo');}catch(z){}return;}var du=Math.max(5,Math.min(90,bb.f-Math.max(bb.i,opMin())));tdFocoIni(du,bb.t,-1);try{tdDisco(true);}catch(z){}odRepinta();return;}
  if(d.odregOk!=null){odRegGuarda();return;}
  if(d.odhabAdd!=null){var inp=document.querySelector('#modo-op [data-odhab-in]'),v=inp&&inp.value.trim();if(!v){if(inp)inp.focus();return;}S.hab=S.hab||[];S.hab.push({id:'h'+Date.now(),nome:v.slice(0,34),hist:[]});grava();try{pintaRastro();}catch(z){}odRepinta();return;}
  /* hábitos e "definir prioridade" usam os tratadores da Clepsidra (56); depois, só repinta o cartão */
@@ -17955,6 +17983,7 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
 document.addEventListener('keydown',function(e){if(e.key!=='Enter'||!e.target.closest||!e.target.closest('#modo-op .op-fazer'))return;var t=e.target;
  if(t.hasAttribute('data-odreg-t')){e.preventDefault();odRegGuarda();}
  else if(t.hasAttribute('data-odman-t')){e.preventDefault();odManual();}
+ else if(t.hasAttribute('data-odb-t')){e.preventDefault();odBlocoNovo();}
  else if(t.hasAttribute('data-odhab-in')){e.preventDefault();var b=document.querySelector('#modo-op [data-odhab-add]');if(b)b.click();}});
 /* o "ver tudo" antigo da Arena deixa de existir: a lista da aba Hoje já é a lista completa */
 

@@ -8901,3 +8901,38 @@ html body.ci-open[data-ci-tab=plano] .rtg tr.rt-habit td.r2 b{color:var(--rt-hab
  html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap>#lm-clep{grid-row:auto!important;min-height:560px!important;overflow:visible!important}
  html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap>div.rt.rt,html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap>#rt-base{grid-column:1!important;grid-row:auto!important;max-height:none!important;overflow:visible!important}
 }
+
+/* ---- aba Hoje = programação do dia (agenda + blocos + toques + feito), por dia ---- */
+#modo-op .op-ordem .od-prog{display:flex;flex-direction:column;gap:7px}
+#modo-op .op-ordem .od-dnav{display:flex;align-items:center;gap:6px}
+#modo-op .op-ordem .od-dnav>button{flex:none;min-width:30px;height:30px;border:1px solid var(--od-lin);border-radius:8px;background:var(--od-pap);color:var(--od-ink);font:600 16px/1 inherit;cursor:pointer}
+#modo-op .op-ordem .od-dnav>button.od-dnav-h{min-width:0;padding:0 9px;font:700 10px/1 var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase}
+#modo-op .op-ordem .od-dnav-t{flex:1;min-width:0;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+#modo-op .op-ordem .od-dnav-t>b{font:600 17px/1.1 Georgia,serif;color:var(--od-ink);text-transform:capitalize}
+#modo-op .op-ordem .od-dnav-t small{font:600 11px/1.2 var(--mono,monospace);color:var(--od-mut)}
+#modo-op .op-ordem .od-prog-res{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--od-mut)}
+#modo-op .op-ordem .od-prog-res b{color:var(--od-ink)}
+#modo-op .op-ordem .od-grade{margin-left:auto;border:1px solid var(--od-lin);border-radius:999px;background:transparent;color:var(--od-ink);font:600 11px/1 inherit;padding:4px 9px;cursor:pointer}
+#modo-op .op-ordem .od-prog .od-ag li{grid-template-columns:50px minmax(0,1fr) auto auto;align-items:center}
+#modo-op .op-ordem .od-prog .od-ag time i{display:block;font-style:normal;font-size:10.5px;font-weight:500;opacity:.8}
+#modo-op .op-ordem .od-ag li.od-k-bloco{border-left:3px solid #c9973a;padding-left:6px}
+#modo-op .op-ordem .od-ag li.od-k-compromisso{border-left:3px solid #3f6fa8;padding-left:6px}
+#modo-op .op-ordem .od-ag li.od-k-toque{border-left:3px dotted var(--od-mut);padding-left:6px;font-size:12px}
+#modo-op .op-ordem .od-ag li.od-k-feito{border-left:3px solid #4b8a55;padding-left:6px}
+#modo-op .op-ordem .od-ac{display:inline-flex;gap:3px}
+#modo-op .op-ordem .od-bt{border:1px solid var(--od-lin);border-radius:6px;background:var(--od-pap);color:var(--od-ink);font:600 11px/1 inherit;padding:3px 6px;cursor:pointer}
+#modo-op .op-ordem .od-bx{color:#8a3a2a}
+#modo-op .op-ordem .od-lk{border:0;background:none;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
+#modo-op .op-ordem .od-afazer{display:flex;flex-direction:column;gap:7px;margin-top:6px;padding-top:8px;border-top:2px solid var(--od-lin)}
+#modo-op .op-ordem .od-ag li.od-esc{display:none}
+#modo-op .op-ordem .od-prog .od-ag li.od-antes{display:block;border:0;padding:2px 0}
+#modo-op .op-ordem .od-antes button{border:0;background:none;padding:2px 0;color:var(--od-mut);font:700 9.5px var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+/* mais espaço para a linha do tempo: resumo do dia na mesma linha da navegação; hábitos numa faixa só */
+#modo-op .op-ordem .od-dnav-t{flex-direction:column;align-items:flex-start;gap:1px}
+#modo-op .op-ordem .od-dnav-t .od-dnav-r{font:500 11px/1.2 inherit;color:var(--od-mut)}
+#modo-op .op-ordem .od-dnav-r .od-feito-p{padding:1px 6px;font-size:10.5px}
+#modo-op .op-ordem .od-dnav .od-grade{margin-left:0;flex:none}
+#modo-op .op-ordem .od-hab{display:flex;align-items:center;gap:8px;padding:5px 0 3px;box-shadow:0 16px 0 var(--od-bg)}
+#modo-op .op-ordem .od-hab-cab{flex:none;gap:6px}
+#modo-op .op-ordem .od-hab-l{flex:1;min-width:0;margin-top:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#modo-op .op-ordem .od-hab-l>*{flex:none}
