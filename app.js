@@ -16093,7 +16093,7 @@ function clAgendaHoje(){
 function clAgendaHTML(){
  var L=clAgendaHoje(),h='';
  if(!L.length)h='<p class="cl-empty">Nenhum compromisso, toque ou horário registrado para hoje.</p>';
- else h='<ol class="cl-ag-list">'+L.map(function(x){return '<li class="cl-ag-'+x.k+'"><time>'+esc(x.h)+'</time><span>'+esc(x.t)+'</span><small>'+esc(x.k==='agenda'?'agenda':x.k==='concha'?'toque':'grade')+'</small></li>';}).join('')+'</ol>';
+ else h='<ol class="cl-ag-list">'+L.map(function(x){return '<li class="cl-ag-'+x.k+'"><time>'+esc(x.h)+'</time><span>'+esc(x.t)+'</span><small>'+esc(x.k==='agenda'?'compromisso':x.k==='concha'?'toque':'bloco')+'</small></li>';}).join('')+'</ol>';
  var prox='';
  try{prox=typeof agListaHTML==='function'?agListaHTML(7):'';}catch(e){}
  return '<section class="cl-ag-section"><h4>Hoje · '+esc(new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'}))+'</h4>'+h+'</section>'+
@@ -16213,25 +16213,18 @@ function clReal(d){
  return L;
 }
 function clTimelineHTML(){
- var hj=hoje(),a=opMin(),B=[],E=[],D=[],tot=0;
- try{B=tbkDoDia(hj).map(function(x){var b={i:x.i,f:x.f,t:x.t||'Bloco',tip:clHM(x.i)+'–'+clHM(x.f)+' · '+x.t};tot+=Math.max(0,x.f-x.i);return b;});}catch(e){}
- try{agDoDia(hj).forEach(function(x){
-  var today=new Date(hj+'T12:00:00'),s=x.dia?0:x.ini.getHours()*60+x.ini.getMinutes(),f=x.dia?1440:x.fim.getHours()*60+x.fim.getMinutes();
-  if(x.ini.toDateString()!==today.toDateString())s=0;
-  if(x.fim.toDateString()!==today.toDateString())f=1440;
-  if(f<=s)f=Math.min(1440,s+30);
-  E.push({i:s,f:f,t:x.t||'Compromisso',tip:(x.dia?'dia todo':agHora(x))+' · '+x.t+(x.loc?' · '+x.loc:'')});
- });}catch(e){}
+ var hj=hoje(),a=opMin(),A=[],D=[],tot=0;
+ /* agenda única (67): blocos da Grade e compromissos do calendário numa faixa só */
+ try{A=agendaDoDia(hj);}catch(e){}
+ var B=A.filter(function(x){return x.origem==='bloco';}),E=A.filter(function(x){return x.origem==='compromisso';});
+ B.forEach(function(x){tot+=Math.max(0,x.f-x.i);});
  var R=clLane(clReal(hj)),rtot=R.reduce(function(n,x){return n+Math.max(0,x.f-x.i);},0);
- B=clLane(B);E=clLane(E);
+ A=clLane(A);
  var realHeight=Math.max(34,12+(R.length?Math.max.apply(null,R.map(function(x){return x.lane;}))+1:1)*22);
  var real=R.map(function(x){return clBarHTML(x,'real');}).join('');
- var planHeight=Math.max(34,12+(B.length?Math.max.apply(null,B.map(function(x){return x.lane;}))+1:1)*22);
- var agHeight=Math.max(34,12+(E.length?Math.max.apply(null,E.map(function(x){return x.lane;}))+1:1)*22);
- var plan=B.map(function(x){return clBarHTML(x,'plano');}).join('');
- var agenda=E.map(function(x){return clBarHTML(x,'agenda');}).join('');
+ var agHeight=Math.max(34,12+(A.length?Math.max.apply(null,A.map(function(x){return x.lane;}))+1:1)*22);
+ var agenda=A.map(function(x){return clBarHTML(x,x.origem==='bloco'?'plano':'agenda');}).join('');
  try{rtD().toques.forEach(function(x){if(x.on)D.push({m:rtMin(x.h),h:x.h,t:x.n,k:'toque'});});}catch(e){}
- try{rtGradeHoje().forEach(function(x){D.push({m:x.m,h:x.h,t:x.t,k:'grade'});});}catch(e){}
  try{(S.log||[]).filter(function(x){return x&&x.dia===hj&&!x.pz;}).slice(0,20).forEach(function(x){
   var m=String(x.t||'').match(/(\d{1,2}):(\d{2})/);if(m)D.push({m:+m[1]*60+(+m[2]),h:x.t,t:x.d||'Registro',k:'registro'});
  });}catch(e){}
@@ -16244,13 +16237,12 @@ function clTimelineHTML(){
  var prox='';try{var p=rtProx();if(p)prox='próximo toque · '+p.h+' · '+p.n;}catch(e){}
  var icon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 3h10M11 29h10M12 3c0 6 4 7 4 13s-4 7-4 13M20 3c0 6-4 7-4 13s4 7 4 13" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12.5 9h7M12.5 23h7" stroke="currentColor" stroke-width="1.3"/><path d="M13 10c.5 3 2 3.5 3 6 1-2.5 2.5-3 3-6M13 22c.5-3 2-3.5 3-6 1 2.5 2.5 3 3 6" fill="currentColor" opacity=".22"/></svg>';
  return '<section class="cl-card"><header class="cl-head"><span class="cl-emblem">'+icon+'</span><div class="cl-title"><small>INSTRUMENTO DE BORDO</small><b>Clepsidra</b><span>Plano de Navegação · '+esc(nowLabel)+'</span></div></header>'+
-  '<div class="cl-stats"><span><b>'+blockCount+'</b> blocos planejados</span><span><b>'+hours+' h</b> de duração</span><span><b>'+evCount+'</b> compromissos</span><span><b>'+(rtot/60).toFixed(1).replace('.',',')+' h</b> registradas</span><span><b>'+D.length+'</b> pontos registrados</span></div>'+
+  '<div class="cl-stats"><span><b>'+(blockCount+evCount)+'</b> na agenda</span><span><b>'+blockCount+'</b> blocos · '+hours+' h</span><span><b>'+evCount+'</b> compromissos</span><span><b>'+(rtot/60).toFixed(1).replace('.',',')+' h</b> registradas</span><span><b>'+D.length+'</b> pontos registrados</span></div>'+
   '<div class="cl-axis"><span></span><div class="cl-ticks">'+ticks+'</div></div>'+
-  '<div class="cl-tracks"><div class="cl-track"><span class="cl-track-label">NAVEGAÇÃO</span><div class="cl-trackbar cl-plan" style="height:'+planHeight+'px">'+(plan||'<em class="cl-track-empty">sem blocos planejados</em>')+'</div></div>'+
-  '<div class="cl-track"><span class="cl-track-label">AGENDA</span><div class="cl-trackbar cl-events" style="height:'+agHeight+'px">'+(agenda||'<em class="cl-track-empty">sem compromissos com duração</em>')+'</div></div>'+
+  '<div class="cl-tracks"><div class="cl-track cl-track-agenda"><span class="cl-track-label">AGENDA</span><div class="cl-trackbar cl-events cl-agenda-una" style="height:'+agHeight+'px">'+(agenda||'<em class="cl-track-empty">agenda livre: sem blocos nem compromissos</em>')+'</div></div>'+
   '<div class="cl-track"><span class="cl-track-label">DIÁRIO</span><div class="cl-trackbar cl-real" style="height:'+realHeight+'px">'+(real||'<em class="cl-track-empty">nenhum período registrado no Cheguei</em>')+'</div></div>'+
   '<div class="cl-track"><span class="cl-track-label">PONTOS</span><div class="cl-trackbar cl-points">'+(dots||'<em class="cl-track-empty">sem pontos registrados</em>')+'</div></div>'+mer+'</div>'+
-  '<footer class="cl-foot"><span class="cl-now-label"><i></i> MERIDIANO · '+clHM(a)+'</span><span>'+(prox?esc(prox):'o tempo do dia, em uma só rota')+'</span><span class="cl-legend"><i class="pl"></i> plano <i class="ag"></i> agenda <i class="rl"></i> diário <i class="pt"></i> ponto</span></footer></section>';
+  '<footer class="cl-foot"><span class="cl-now-label"><i></i> MERIDIANO · '+clHM(a)+'</span><span>'+(prox?esc(prox):'o tempo do dia, em uma só rota')+'</span><span class="cl-legend"><i class="pl"></i> bloco <i class="ag"></i> compromisso <i class="rl"></i> diário <i class="pt"></i> ponto</span></footer></section>';
 }
 /* Substitui apenas a renderização da Clepsidra; os demais cartões e comandos do Posto permanecem iguais. */
 opLinhaHTML=function(){return clTimelineHTML();};
@@ -16825,9 +16817,8 @@ function lmPct(m){return Math.max(0,Math.min(100,m/14.4)).toFixed(3);}
 function lmSeg(x,cls){var a=Math.max(0,x.i),b=Math.min(1440,x.f);if(b<=a)return '';
  return '<b class="lm-s '+cls+'" style="left:'+lmPct(a)+'%;width:'+Math.max(.35,(b-a)/14.4).toFixed(3)+'%" data-lm="'+esc(x.tip||x.t||'')+'" title="'+esc(x.tip||x.t||'')+'"></b>';}
 function lmDados(){var hj=hoje(),P=[],E=[],R=[],D=[];
- try{tbkDoDia(hj).forEach(function(x){P.push({i:x.i,f:x.f,tip:clHM(x.i)+'–'+clHM(x.f)+' · '+(x.t||'bloco')});});}catch(e){}
- try{agDoDia(hj).forEach(function(x){if(x.dia)return;var d0=new Date(hj+'T00:00:00'),s=(x.ini-d0)/6e4,f=(x.fim-d0)/6e4;if(f<=s)f=s+30;
-  E.push({i:s,f:f,tip:agHora(x)+' · '+x.t+(x.loc?' · '+x.loc:'')});});}catch(e){}
+ /* agenda única (67): blocos e compromissos na mesma faixa, cor pela origem */
+ try{agendaDoDia(hj).forEach(function(x){if(x.dia)return;(x.origem==='bloco'?P:E).push({i:x.i,f:x.f,tip:x.tip});});}catch(e){}
  try{R=clReal(hj);}catch(e){}
  try{rtD().toques.forEach(function(x){if(x.on)D.push({m:rtMin(x.h),k:'toque',tip:x.h+' · toque · '+x.n});});}catch(e){}
  try{(S.log||[]).filter(function(x){return x&&x.dia===hj&&!x.pz;}).slice(0,40).forEach(function(x){var m=String(x.t||'').match(/(\d{1,2}):(\d{2})/);
@@ -16836,11 +16827,11 @@ function lmDados(){var hj=hoje(),P=[],E=[],R=[],D=[];
 function lmRail(){var a=opMin(),X=lmDados(),h='';
  h+='<i class="lm-base"></i><i class="lm-feito" style="width:'+lmPct(a)+'%"></i>';
  for(var m=180;m<1440;m+=180)h+='<i class="lm-tk" style="left:'+lmPct(m)+'%"></i>';
- h+=X.P.map(function(x){return lmSeg(x,'lm-plano');}).join('');
- h+=X.E.map(function(x){return lmSeg(x,'lm-agenda');}).join('');
+ h+=X.P.map(function(x){return lmSeg(x,'lm-ag lm-plano');}).join('');
+ h+=X.E.map(function(x){return lmSeg(x,'lm-ag lm-agenda');}).join('');
  h+=X.R.map(function(x){return lmSeg(x,'lm-real');}).join('');
  h+=X.D.filter(function(x){return x.m>=0&&x.m<=1440;}).map(function(x){return '<b class="lm-pt lm-pt-'+x.k+'" style="left:'+lmPct(x.m)+'%" data-lm="'+esc(x.tip)+'" title="'+esc(x.tip)+'"></b>';}).join('');
- var lbl=X.P.length+' blocos · '+X.E.length+' compromissos · '+X.R.length+' períodos registrados · '+X.D.length+' pontos';
+ var lbl=(X.P.length+X.E.length)+' na agenda ('+X.P.length+' blocos, '+X.E.length+' compromissos) · '+X.R.length+' períodos registrados · '+X.D.length+' pontos';
  return '<div class="lm-rail" role="img" aria-label="Linha do dia: '+esc(lbl)+'">'+h+'</div><i class="lm-agora" style="left:'+lmPct(a)+'%"></i>';}
 function lmCtl(onde){var r=document.getElementById('rod-apps'),on=window.lmPainelAtivo?window.lmPainelAtivo():!!(r&&r.classList.contains('aberto'));
  return '<div class="lm-ctl'+(onde?' lm-ctl-'+onde:'')+'">'+
@@ -17071,7 +17062,7 @@ opModo=(function(f0){return function(on){var r=f0.apply(this,arguments);try{if(d
 /* ---------- Agenda do Dia ---------- */
 function pzEm(q){return q>=60?Math.floor(q/60)+'h'+String(q%60).padStart(2,'0'):q+' min';}
 function pzAgHTML(){var L=[],a=opMin(),nx=-1,h='';try{L=clAgendaHoje();}catch(e){}
- var K={agenda:'agenda',concha:'toque',grade:'grade'};
+ var K={agenda:'compromisso',concha:'toque',grade:'bloco'};
  L.forEach(function(x,i){if(nx<0&&x.m>=a&&!(x.k==='agenda'&&x.m===0&&/dia/.test(x.h)))nx=i;});
  if(nx>=0){var p=L[nx];h+='<div class="pz-prox"><small>próximo · em '+pzEm(p.m-a)+'</small><b><time>'+esc(p.h)+'</time> '+esc(p.t)+'</b><span>'+K[p.k]+'</span></div>';}
  else if(L.length)h+='<div class="pz-prox pz-fim"><small>agenda de hoje</small><b>nada mais por hoje</b></div>';
@@ -17585,15 +17576,31 @@ document.addEventListener('keydown',function(e){if(!(e.target.matches&&e.target.
  if(e.key==='Enter'){e.preventDefault();var ok=document.querySelector('#modo-op [data-dsvok]');if(ok)ok.click();}
  else if(e.key==='Escape'){DSV.aberto=false;DSV.v='';e.target.blur();try{opPinta();}catch(z){}}});
 /* ======================= Instrumento de Bordo na vertical (Plano de Navegação, 55) =======================
-   O dia corre de cima (00h) para baixo (24h). Três faixas lado a lado (Navegação = blocos da Grade,
-   Agenda = compromissos, Diário = períodos do Cheguei) e, atravessando tudo, os marcos do dia
+   O dia corre de cima (00h) para baixo (24h). Duas faixas lado a lado (Agenda = blocos da Grade e
+   compromissos, numa só, pela agenda única do 67; Diário = períodos do Cheguei) e, atravessando tudo, os marcos do dia
    (toques da concha) com o nome ao lado: a "faixinha de marcos" vira parte do instrumento.
    O meridiano vermelho marca o agora. Mesmos dados da Clepsidra horizontal (49) e da linha do mar (53). */
 function ciVertPct(m){return Math.max(0,Math.min(100,m/14.4)).toFixed(3);}
+/* blocos e compromissos na mesma faixa; quando se sobrepõem, dividem a largura (raias) */
+function civAgenda(B,E){var L=B.map(function(x){return {x:x,c:'p'};}).concat(E.map(function(x){return {x:x,c:'e'};})).sort(function(a,b){return a.x.i-b.x.i||a.x.f-b.x.f;});
+ if(!L.length)return '<em class="civ-vazio">agenda livre</em>';
+ var fim=[],grp=[],g=null,gf=-1;L.forEach(function(o){var r=0;while(fim[r]!=null&&fim[r]>o.x.i)r++;fim[r]=o.x.f;o.r=r;
+  if(!g||o.x.i>=gf){g={n:0};grp.push(g);gf=o.x.f;}else gf=Math.max(gf,o.x.f);o.g=g;g.n=Math.max(g.n,r+1);});
+ return L.map(function(o){var x=o.x,h=Math.max(.6,(x.f-x.i)/14.4),n=o.g.n,w=100/n,tip=clHM(x.i)+'–'+clHM(x.f)+' · '+x.t+(x.loc?' · '+x.loc:'')+(o.c==='p'?' · bloco':' · compromisso');
+  return '<b class="civ-s '+o.c+(h<2.2?' civ-curto':'')+'" style="top:'+ciVertPct(x.i)+'%;height:'+h.toFixed(3)+'%;left:calc('+(o.r*w).toFixed(2)+'% + 2px);width:calc('+w.toFixed(2)+'% - 4px)" title="'+esc(tip)+'"><span>'+esc(x.t)+'</span></b>';}).join('');}
+/* pontos do diário: anotações do Painelzinho (S.pzReg, com hora) e flagras do toque de recolher.
+   R.flagrasH[dia da ronda]=[minutos do relógio]; a ronda que passa da meia-noite fica no dia anterior,
+   então os minutos antes das 05h vêm do dia de ontem. */
+function civPontos(hj){var P=[],mm=function(h){var m=/(\d{1,2}):(\d{2})/.exec(String(h||''));return m?+m[1]*60+(+m[2]):-1;};
+ try{(S.pzReg||[]).forEach(function(r){if(r&&r.d===hj){var m=mm(r.h);if(m>=0)P.push({m:m,k:'reg',tip:r.h+' · '+r.t});}});}catch(e){}
+ try{var F=rtD().flagrasH||{},on=new Date(hj+'T12:00:00');on.setDate(on.getDate()-1);
+  var ontem=on.getFullYear()+'-'+String(on.getMonth()+1).padStart(2,'0')+'-'+String(on.getDate()).padStart(2,'0');
+  (F[hj]||[]).forEach(function(m){if(m>=300)P.push({m:m,k:'flagra',tip:clHM(m)+' · flagra depois do recolher'});});
+  (F[ontem]||[]).forEach(function(m){if(m<300)P.push({m:m,k:'flagra',tip:clHM(m)+' · flagra depois do recolher'});});}catch(e){}
+ return P.filter(function(x){return x.m>=0&&x.m<=1440;}).map(function(x){return '<i class="civ-pt civ-pt-'+x.k+'" style="top:'+ciVertPct(x.m)+'%" title="'+esc(x.tip)+'"></i>';}).join('');}
 function ciVertHTML(){
  var hj=hoje(),a=opMin(),B=[],E=[],R=[],T=[],tot=0,nx=null;
- try{B=tbkDoDia(hj).map(function(x){tot+=Math.max(0,x.f-x.i);return {i:x.i,f:x.f,t:x.t||'Bloco'};});}catch(e){}
- try{agDoDia(hj).forEach(function(x){if(x.dia)return;var s=x.ini.getHours()*60+x.ini.getMinutes(),f=x.fim.getHours()*60+x.fim.getMinutes();if(f<=s)f=Math.min(1440,s+30);E.push({i:s,f:f,t:x.t+(x.loc?' · '+x.loc:'')});});}catch(e){}
+ try{agendaDoDia(hj).forEach(function(x){if(x.dia)return;if(x.origem==='bloco'){B.push(x);tot+=Math.max(0,x.f-x.i);}else E.push(x);});}catch(e){}
  try{R=clReal(hj);}catch(e){}
  try{T=rtD().toques.filter(function(x){return x.on;}).map(function(x){return {m:rtMin(x.h),h:x.h,n:x.n};}).sort(function(x,y){return x.m-y.m;});}catch(e){}
  try{nx=rtProx();}catch(e){}
@@ -17606,12 +17613,11 @@ function ciVertHTML(){
  var vazio=function(L,t){return L.length?'':'<em class="civ-vazio">'+t+'</em>';};
  return '<section class="civ" aria-label="Instrumento de bordo: o dia de 00h a 24h">'+
   '<header class="civ-cab"><span class="cl-emblem" aria-hidden="true">⌛</span><div><small>INSTRUMENTO DE BORDO</small><b>Clepsidra</b></div>'+
-   '<p><span><b>'+B.length+'</b> blocos · '+(tot/60).toFixed(1).replace('.',',')+' h</span><span><b>'+E.length+'</b> compromissos</span><span><b>'+(real/60).toFixed(1).replace('.',',')+' h</b> registradas</span></p></header>'+
-  '<div class="civ-cols" aria-hidden="true"><span></span><span>navegação</span><span>agenda</span><span>diário</span><span>marcos</span></div>'+
+   '<p><span><b>'+(B.length+E.length)+'</b> na agenda · '+(tot/60).toFixed(1).replace('.',',')+' h planejadas</span><span><b>'+(real/60).toFixed(1).replace('.',',')+' h</b> registradas</span></p></header>'+
+  '<div class="civ-cols" aria-hidden="true"><span></span><span>agenda</span><span>diário</span><span>marcos</span></div>'+
   '<div class="civ-corpo">'+horas+
-   '<div class="civ-f civ-plano">'+B.map(function(x){return seg(x,'p');}).join('')+vazio(B,'sem blocos')+'</div>'+
-   '<div class="civ-f civ-agenda">'+E.map(function(x){return seg(x,'e');}).join('')+vazio(E,'livre')+'</div>'+
-   '<div class="civ-f civ-real">'+R.map(function(x){return seg(x,'r');}).join('')+vazio(R,'nada no Cheguei')+'</div>'+
+   '<div class="civ-f civ-agenda">'+civAgenda(B,E)+'</div>'+
+   '<div class="civ-f civ-real">'+R.map(function(x){return seg(x,'r');}).join('')+civPontos(hj)+vazio(R,'nada no Cheguei')+'</div>'+
    '<div class="civ-marcos">'+marcos+'</div>'+
    '<i class="civ-agora" style="top:'+ciVertPct(a)+'%"><span>'+clHM(a)+'</span></i>'+
   '</div></section>';}
@@ -17683,4 +17689,18 @@ function tvTira(el){if(!el.classList.contains('tv-ok'))return;el.classList.remov
  [].forEach.call(el.querySelectorAll('.op-cab'),function(cab){['top','transform','margin-left','margin-right','--fb-ty'].forEach(function(p){cab.style.removeProperty(p);});});}
 fbTudo=(function(f0){return function(){var r=f0.apply(this,arguments),B=document.body,tv=B.classList.contains('op-on')&&B.classList.contains('tv');
  [].forEach.call(document.querySelectorAll('#modo-op .op-g>.op-templo'),function(el){try{if(tv)tvUm(el);else tvTira(el);}catch(e){}});return r;};})(fbTudo);
+/* ======================= Agenda única: os blocos da Programação são itens da agenda =======================
+   Uma fonte só para o dia: os blocos da Grade (21, editáveis e arrastáveis) e os compromissos do
+   calendário (.ics, 20, só leitura) numa lista em ordem de início, cada item com a sua origem.
+   Quem desenha o dia (Clepsidra 49, linha do mar 53, Instrumento de Bordo 60) lê daqui e mostra
+   uma faixa só, AGENDA: bloco em dourado, compromisso em azul.
+   Item: {i,f (minutos do dia, 0–1440), t, loc, dia (dia todo), origem:'bloco'|'compromisso', tip}.
+   Fica espaço para outras origens (ex.: 'feito', sessões do cronômetro) sem mudar quem lê. */
+function agendaDoDia(d){var hj=d||hoje(),L=[];
+ try{tbkDoDia(hj).forEach(function(x){var i=Math.max(0,x.i),f=Math.min(1440,x.f);if(f<=i)return;
+  L.push({i:i,f:f,t:x.t||'Bloco',loc:'',dia:false,origem:'bloco',tip:clHM(i)+'–'+clHM(f)+' · '+(x.t||'Bloco')+' · bloco'});});}catch(e){}
+ try{var d0=new Date(hj+'T00:00:00');agDoDia(hj).forEach(function(x){
+  var i=x.dia?0:Math.max(0,Math.round((x.ini-d0)/6e4)),f=x.dia?1440:Math.min(1440,Math.round((x.fim-d0)/6e4));if(f<=i)f=Math.min(1440,i+30);
+  L.push({i:i,f:f,t:x.t||'Compromisso',loc:x.loc||'',dia:!!x.dia,origem:'compromisso',tip:(x.dia?'dia todo':agHora(x))+' · '+(x.t||'Compromisso')+(x.loc?' · '+x.loc:'')+' · compromisso'});});}catch(e){}
+ L.sort(function(a,b){return a.i-b.i||a.f-b.f;});return L;}
 })();

@@ -1,13 +1,29 @@
 /* ======================= Instrumento de Bordo na vertical (Plano de Navegação, 55) =======================
-   O dia corre de cima (00h) para baixo (24h). Três faixas lado a lado (Navegação = blocos da Grade,
-   Agenda = compromissos, Diário = períodos do Cheguei) e, atravessando tudo, os marcos do dia
+   O dia corre de cima (00h) para baixo (24h). Duas faixas lado a lado (Agenda = blocos da Grade e
+   compromissos, numa só, pela agenda única do 67; Diário = períodos do Cheguei) e, atravessando tudo, os marcos do dia
    (toques da concha) com o nome ao lado: a "faixinha de marcos" vira parte do instrumento.
    O meridiano vermelho marca o agora. Mesmos dados da Clepsidra horizontal (49) e da linha do mar (53). */
 function ciVertPct(m){return Math.max(0,Math.min(100,m/14.4)).toFixed(3);}
+/* blocos e compromissos na mesma faixa; quando se sobrepõem, dividem a largura (raias) */
+function civAgenda(B,E){var L=B.map(function(x){return {x:x,c:'p'};}).concat(E.map(function(x){return {x:x,c:'e'};})).sort(function(a,b){return a.x.i-b.x.i||a.x.f-b.x.f;});
+ if(!L.length)return '<em class="civ-vazio">agenda livre</em>';
+ var fim=[],grp=[],g=null,gf=-1;L.forEach(function(o){var r=0;while(fim[r]!=null&&fim[r]>o.x.i)r++;fim[r]=o.x.f;o.r=r;
+  if(!g||o.x.i>=gf){g={n:0};grp.push(g);gf=o.x.f;}else gf=Math.max(gf,o.x.f);o.g=g;g.n=Math.max(g.n,r+1);});
+ return L.map(function(o){var x=o.x,h=Math.max(.6,(x.f-x.i)/14.4),n=o.g.n,w=100/n,tip=clHM(x.i)+'–'+clHM(x.f)+' · '+x.t+(x.loc?' · '+x.loc:'')+(o.c==='p'?' · bloco':' · compromisso');
+  return '<b class="civ-s '+o.c+(h<2.2?' civ-curto':'')+'" style="top:'+ciVertPct(x.i)+'%;height:'+h.toFixed(3)+'%;left:calc('+(o.r*w).toFixed(2)+'% + 2px);width:calc('+w.toFixed(2)+'% - 4px)" title="'+esc(tip)+'"><span>'+esc(x.t)+'</span></b>';}).join('');}
+/* pontos do diário: anotações do Painelzinho (S.pzReg, com hora) e flagras do toque de recolher.
+   R.flagrasH[dia da ronda]=[minutos do relógio]; a ronda que passa da meia-noite fica no dia anterior,
+   então os minutos antes das 05h vêm do dia de ontem. */
+function civPontos(hj){var P=[],mm=function(h){var m=/(\d{1,2}):(\d{2})/.exec(String(h||''));return m?+m[1]*60+(+m[2]):-1;};
+ try{(S.pzReg||[]).forEach(function(r){if(r&&r.d===hj){var m=mm(r.h);if(m>=0)P.push({m:m,k:'reg',tip:r.h+' · '+r.t});}});}catch(e){}
+ try{var F=rtD().flagrasH||{},on=new Date(hj+'T12:00:00');on.setDate(on.getDate()-1);
+  var ontem=on.getFullYear()+'-'+String(on.getMonth()+1).padStart(2,'0')+'-'+String(on.getDate()).padStart(2,'0');
+  (F[hj]||[]).forEach(function(m){if(m>=300)P.push({m:m,k:'flagra',tip:clHM(m)+' · flagra depois do recolher'});});
+  (F[ontem]||[]).forEach(function(m){if(m<300)P.push({m:m,k:'flagra',tip:clHM(m)+' · flagra depois do recolher'});});}catch(e){}
+ return P.filter(function(x){return x.m>=0&&x.m<=1440;}).map(function(x){return '<i class="civ-pt civ-pt-'+x.k+'" style="top:'+ciVertPct(x.m)+'%" title="'+esc(x.tip)+'"></i>';}).join('');}
 function ciVertHTML(){
  var hj=hoje(),a=opMin(),B=[],E=[],R=[],T=[],tot=0,nx=null;
- try{B=tbkDoDia(hj).map(function(x){tot+=Math.max(0,x.f-x.i);return {i:x.i,f:x.f,t:x.t||'Bloco'};});}catch(e){}
- try{agDoDia(hj).forEach(function(x){if(x.dia)return;var s=x.ini.getHours()*60+x.ini.getMinutes(),f=x.fim.getHours()*60+x.fim.getMinutes();if(f<=s)f=Math.min(1440,s+30);E.push({i:s,f:f,t:x.t+(x.loc?' · '+x.loc:'')});});}catch(e){}
+ try{agendaDoDia(hj).forEach(function(x){if(x.dia)return;if(x.origem==='bloco'){B.push(x);tot+=Math.max(0,x.f-x.i);}else E.push(x);});}catch(e){}
  try{R=clReal(hj);}catch(e){}
  try{T=rtD().toques.filter(function(x){return x.on;}).map(function(x){return {m:rtMin(x.h),h:x.h,n:x.n};}).sort(function(x,y){return x.m-y.m;});}catch(e){}
  try{nx=rtProx();}catch(e){}
@@ -20,12 +36,11 @@ function ciVertHTML(){
  var vazio=function(L,t){return L.length?'':'<em class="civ-vazio">'+t+'</em>';};
  return '<section class="civ" aria-label="Instrumento de bordo: o dia de 00h a 24h">'+
   '<header class="civ-cab"><span class="cl-emblem" aria-hidden="true">⌛</span><div><small>INSTRUMENTO DE BORDO</small><b>Clepsidra</b></div>'+
-   '<p><span><b>'+B.length+'</b> blocos · '+(tot/60).toFixed(1).replace('.',',')+' h</span><span><b>'+E.length+'</b> compromissos</span><span><b>'+(real/60).toFixed(1).replace('.',',')+' h</b> registradas</span></p></header>'+
-  '<div class="civ-cols" aria-hidden="true"><span></span><span>navegação</span><span>agenda</span><span>diário</span><span>marcos</span></div>'+
+   '<p><span><b>'+(B.length+E.length)+'</b> na agenda · '+(tot/60).toFixed(1).replace('.',',')+' h planejadas</span><span><b>'+(real/60).toFixed(1).replace('.',',')+' h</b> registradas</span></p></header>'+
+  '<div class="civ-cols" aria-hidden="true"><span></span><span>agenda</span><span>diário</span><span>marcos</span></div>'+
   '<div class="civ-corpo">'+horas+
-   '<div class="civ-f civ-plano">'+B.map(function(x){return seg(x,'p');}).join('')+vazio(B,'sem blocos')+'</div>'+
-   '<div class="civ-f civ-agenda">'+E.map(function(x){return seg(x,'e');}).join('')+vazio(E,'livre')+'</div>'+
-   '<div class="civ-f civ-real">'+R.map(function(x){return seg(x,'r');}).join('')+vazio(R,'nada no Cheguei')+'</div>'+
+   '<div class="civ-f civ-agenda">'+civAgenda(B,E)+'</div>'+
+   '<div class="civ-f civ-real">'+R.map(function(x){return seg(x,'r');}).join('')+civPontos(hj)+vazio(R,'nada no Cheguei')+'</div>'+
    '<div class="civ-marcos">'+marcos+'</div>'+
    '<i class="civ-agora" style="top:'+ciVertPct(a)+'%"><span>'+clHM(a)+'</span></i>'+
   '</div></section>';}
