@@ -17,9 +17,8 @@ function lmPct(m){return Math.max(0,Math.min(100,m/14.4)).toFixed(3);}
 function lmSeg(x,cls){var a=Math.max(0,x.i),b=Math.min(1440,x.f);if(b<=a)return '';
  return '<b class="lm-s '+cls+'" style="left:'+lmPct(a)+'%;width:'+Math.max(.35,(b-a)/14.4).toFixed(3)+'%" data-lm="'+esc(x.tip||x.t||'')+'" title="'+esc(x.tip||x.t||'')+'"></b>';}
 function lmDados(){var hj=hoje(),P=[],E=[],R=[],D=[];
- try{tbkDoDia(hj).forEach(function(x){P.push({i:x.i,f:x.f,tip:clHM(x.i)+'–'+clHM(x.f)+' · '+(x.t||'bloco')});});}catch(e){}
- try{agDoDia(hj).forEach(function(x){if(x.dia)return;var d0=new Date(hj+'T00:00:00'),s=(x.ini-d0)/6e4,f=(x.fim-d0)/6e4;if(f<=s)f=s+30;
-  E.push({i:s,f:f,tip:agHora(x)+' · '+x.t+(x.loc?' · '+x.loc:'')});});}catch(e){}
+ /* agenda única (67): blocos e compromissos na mesma faixa, cor pela origem */
+ try{agendaDoDia(hj).forEach(function(x){if(x.dia)return;(x.origem==='bloco'?P:E).push({i:x.i,f:x.f,tip:x.tip});});}catch(e){}
  try{R=clReal(hj);}catch(e){}
  try{rtD().toques.forEach(function(x){if(x.on)D.push({m:rtMin(x.h),k:'toque',tip:x.h+' · toque · '+x.n});});}catch(e){}
  try{(S.log||[]).filter(function(x){return x&&x.dia===hj&&!x.pz;}).slice(0,40).forEach(function(x){var m=String(x.t||'').match(/(\d{1,2}):(\d{2})/);
@@ -28,11 +27,11 @@ function lmDados(){var hj=hoje(),P=[],E=[],R=[],D=[];
 function lmRail(){var a=opMin(),X=lmDados(),h='';
  h+='<i class="lm-base"></i><i class="lm-feito" style="width:'+lmPct(a)+'%"></i>';
  for(var m=180;m<1440;m+=180)h+='<i class="lm-tk" style="left:'+lmPct(m)+'%"></i>';
- h+=X.P.map(function(x){return lmSeg(x,'lm-plano');}).join('');
- h+=X.E.map(function(x){return lmSeg(x,'lm-agenda');}).join('');
+ h+=X.P.map(function(x){return lmSeg(x,'lm-ag lm-plano');}).join('');
+ h+=X.E.map(function(x){return lmSeg(x,'lm-ag lm-agenda');}).join('');
  h+=X.R.map(function(x){return lmSeg(x,'lm-real');}).join('');
  h+=X.D.filter(function(x){return x.m>=0&&x.m<=1440;}).map(function(x){return '<b class="lm-pt lm-pt-'+x.k+'" style="left:'+lmPct(x.m)+'%" data-lm="'+esc(x.tip)+'" title="'+esc(x.tip)+'"></b>';}).join('');
- var lbl=X.P.length+' blocos · '+X.E.length+' compromissos · '+X.R.length+' períodos registrados · '+X.D.length+' pontos';
+ var lbl=(X.P.length+X.E.length)+' na agenda ('+X.P.length+' blocos, '+X.E.length+' compromissos) · '+X.R.length+' períodos registrados · '+X.D.length+' pontos';
  return '<div class="lm-rail" role="img" aria-label="Linha do dia: '+esc(lbl)+'">'+h+'</div><i class="lm-agora" style="left:'+lmPct(a)+'%"></i>';}
 function lmCtl(onde){var r=document.getElementById('rod-apps'),on=window.lmPainelAtivo?window.lmPainelAtivo():!!(r&&r.classList.contains('aberto'));
  return '<div class="lm-ctl'+(onde?' lm-ctl-'+onde:'')+'">'+

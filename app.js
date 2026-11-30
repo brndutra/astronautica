@@ -16093,7 +16093,7 @@ function clAgendaHoje(){
 function clAgendaHTML(){
  var L=clAgendaHoje(),h='';
  if(!L.length)h='<p class="cl-empty">Nenhum compromisso, toque ou horário registrado para hoje.</p>';
- else h='<ol class="cl-ag-list">'+L.map(function(x){return '<li class="cl-ag-'+x.k+'"><time>'+esc(x.h)+'</time><span>'+esc(x.t)+'</span><small>'+esc(x.k==='agenda'?'agenda':x.k==='concha'?'toque':'grade')+'</small></li>';}).join('')+'</ol>';
+ else h='<ol class="cl-ag-list">'+L.map(function(x){return '<li class="cl-ag-'+x.k+'"><time>'+esc(x.h)+'</time><span>'+esc(x.t)+'</span><small>'+esc(x.k==='agenda'?'compromisso':x.k==='concha'?'toque':'bloco')+'</small></li>';}).join('')+'</ol>';
  var prox='';
  try{prox=typeof agListaHTML==='function'?agListaHTML(7):'';}catch(e){}
  return '<section class="cl-ag-section"><h4>Hoje · '+esc(new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'}))+'</h4>'+h+'</section>'+
@@ -16213,25 +16213,18 @@ function clReal(d){
  return L;
 }
 function clTimelineHTML(){
- var hj=hoje(),a=opMin(),B=[],E=[],D=[],tot=0;
- try{B=tbkDoDia(hj).map(function(x){var b={i:x.i,f:x.f,t:x.t||'Bloco',tip:clHM(x.i)+'–'+clHM(x.f)+' · '+x.t};tot+=Math.max(0,x.f-x.i);return b;});}catch(e){}
- try{agDoDia(hj).forEach(function(x){
-  var today=new Date(hj+'T12:00:00'),s=x.dia?0:x.ini.getHours()*60+x.ini.getMinutes(),f=x.dia?1440:x.fim.getHours()*60+x.fim.getMinutes();
-  if(x.ini.toDateString()!==today.toDateString())s=0;
-  if(x.fim.toDateString()!==today.toDateString())f=1440;
-  if(f<=s)f=Math.min(1440,s+30);
-  E.push({i:s,f:f,t:x.t||'Compromisso',tip:(x.dia?'dia todo':agHora(x))+' · '+x.t+(x.loc?' · '+x.loc:'')});
- });}catch(e){}
+ var hj=hoje(),a=opMin(),A=[],D=[],tot=0;
+ /* agenda única (67): blocos da Grade e compromissos do calendário numa faixa só */
+ try{A=agendaDoDia(hj);}catch(e){}
+ var B=A.filter(function(x){return x.origem==='bloco';}),E=A.filter(function(x){return x.origem==='compromisso';});
+ B.forEach(function(x){tot+=Math.max(0,x.f-x.i);});
  var R=clLane(clReal(hj)),rtot=R.reduce(function(n,x){return n+Math.max(0,x.f-x.i);},0);
- B=clLane(B);E=clLane(E);
+ A=clLane(A);
  var realHeight=Math.max(34,12+(R.length?Math.max.apply(null,R.map(function(x){return x.lane;}))+1:1)*22);
  var real=R.map(function(x){return clBarHTML(x,'real');}).join('');
- var planHeight=Math.max(34,12+(B.length?Math.max.apply(null,B.map(function(x){return x.lane;}))+1:1)*22);
- var agHeight=Math.max(34,12+(E.length?Math.max.apply(null,E.map(function(x){return x.lane;}))+1:1)*22);
- var plan=B.map(function(x){return clBarHTML(x,'plano');}).join('');
- var agenda=E.map(function(x){return clBarHTML(x,'agenda');}).join('');
+ var agHeight=Math.max(34,12+(A.length?Math.max.apply(null,A.map(function(x){return x.lane;}))+1:1)*22);
+ var agenda=A.map(function(x){return clBarHTML(x,x.origem==='bloco'?'plano':'agenda');}).join('');
  try{rtD().toques.forEach(function(x){if(x.on)D.push({m:rtMin(x.h),h:x.h,t:x.n,k:'toque'});});}catch(e){}
- try{rtGradeHoje().forEach(function(x){D.push({m:x.m,h:x.h,t:x.t,k:'grade'});});}catch(e){}
  try{(S.log||[]).filter(function(x){return x&&x.dia===hj&&!x.pz;}).slice(0,20).forEach(function(x){
   var m=String(x.t||'').match(/(\d{1,2}):(\d{2})/);if(m)D.push({m:+m[1]*60+(+m[2]),h:x.t,t:x.d||'Registro',k:'registro'});
  });}catch(e){}
@@ -16244,13 +16237,12 @@ function clTimelineHTML(){
  var prox='';try{var p=rtProx();if(p)prox='próximo toque · '+p.h+' · '+p.n;}catch(e){}
  var icon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 3h10M11 29h10M12 3c0 6 4 7 4 13s-4 7-4 13M20 3c0 6-4 7-4 13s4 7 4 13" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12.5 9h7M12.5 23h7" stroke="currentColor" stroke-width="1.3"/><path d="M13 10c.5 3 2 3.5 3 6 1-2.5 2.5-3 3-6M13 22c.5-3 2-3.5 3-6 1 2.5 2.5 3 3 6" fill="currentColor" opacity=".22"/></svg>';
  return '<section class="cl-card"><header class="cl-head"><span class="cl-emblem">'+icon+'</span><div class="cl-title"><small>INSTRUMENTO DE BORDO</small><b>Clepsidra</b><span>Plano de Navegação · '+esc(nowLabel)+'</span></div></header>'+
-  '<div class="cl-stats"><span><b>'+blockCount+'</b> blocos planejados</span><span><b>'+hours+' h</b> de duração</span><span><b>'+evCount+'</b> compromissos</span><span><b>'+(rtot/60).toFixed(1).replace('.',',')+' h</b> registradas</span><span><b>'+D.length+'</b> pontos registrados</span></div>'+
+  '<div class="cl-stats"><span><b>'+(blockCount+evCount)+'</b> na agenda</span><span><b>'+blockCount+'</b> blocos · '+hours+' h</span><span><b>'+evCount+'</b> compromissos</span><span><b>'+(rtot/60).toFixed(1).replace('.',',')+' h</b> registradas</span><span><b>'+D.length+'</b> pontos registrados</span></div>'+
   '<div class="cl-axis"><span></span><div class="cl-ticks">'+ticks+'</div></div>'+
-  '<div class="cl-tracks"><div class="cl-track"><span class="cl-track-label">NAVEGAÇÃO</span><div class="cl-trackbar cl-plan" style="height:'+planHeight+'px">'+(plan||'<em class="cl-track-empty">sem blocos planejados</em>')+'</div></div>'+
-  '<div class="cl-track"><span class="cl-track-label">AGENDA</span><div class="cl-trackbar cl-events" style="height:'+agHeight+'px">'+(agenda||'<em class="cl-track-empty">sem compromissos com duração</em>')+'</div></div>'+
+  '<div class="cl-tracks"><div class="cl-track cl-track-agenda"><span class="cl-track-label">AGENDA</span><div class="cl-trackbar cl-events cl-agenda-una" style="height:'+agHeight+'px">'+(agenda||'<em class="cl-track-empty">agenda livre: sem blocos nem compromissos</em>')+'</div></div>'+
   '<div class="cl-track"><span class="cl-track-label">DIÁRIO</span><div class="cl-trackbar cl-real" style="height:'+realHeight+'px">'+(real||'<em class="cl-track-empty">nenhum período registrado no Cheguei</em>')+'</div></div>'+
   '<div class="cl-track"><span class="cl-track-label">PONTOS</span><div class="cl-trackbar cl-points">'+(dots||'<em class="cl-track-empty">sem pontos registrados</em>')+'</div></div>'+mer+'</div>'+
-  '<footer class="cl-foot"><span class="cl-now-label"><i></i> MERIDIANO · '+clHM(a)+'</span><span>'+(prox?esc(prox):'o tempo do dia, em uma só rota')+'</span><span class="cl-legend"><i class="pl"></i> plano <i class="ag"></i> agenda <i class="rl"></i> diário <i class="pt"></i> ponto</span></footer></section>';
+  '<footer class="cl-foot"><span class="cl-now-label"><i></i> MERIDIANO · '+clHM(a)+'</span><span>'+(prox?esc(prox):'o tempo do dia, em uma só rota')+'</span><span class="cl-legend"><i class="pl"></i> bloco <i class="ag"></i> compromisso <i class="rl"></i> diário <i class="pt"></i> ponto</span></footer></section>';
 }
 /* Substitui apenas a renderização da Clepsidra; os demais cartões e comandos do Posto permanecem iguais. */
 opLinhaHTML=function(){return clTimelineHTML();};
@@ -16412,7 +16404,9 @@ var FI_VERSOES=[
  {k:'egito',tab:'Iniciado',fc:function(){return FC_EG;},kk:'folheto da casa · nomo 21',t:'Papiro do Iniciado',reg:'Registro do iniciado'}];
 var FI_ABAS=[
  {k:'ficha',t:'Ficha',n:{acampamento:'Ficha do Campista',valhala:'Registro do Einherji',egito:'Papiro do Iniciado'}},
- {k:'espelho',t:'Espelho',n:{acampamento:'Fonte Castália',valhala:'Poço de Urðr',egito:'Espelho de Hathor'},d:'quem você é: céu natal, números e vocação'},
+ {k:'espelho',t:'Espelho',n:{acampamento:'Fonte Castália',valhala:'Poço de Urðr',egito:'Espelho de Hathor'},d:'mapa natal: posições, casas, eixos e aspectos'},
+ {k:'numerologia',t:'Numerologia',n:{acampamento:'Números de Hermes',valhala:'Runas do Destino',egito:'Números de Thoth'},d:'mapa numerológico Personare: números iniciais, lições e desafios'},
+ {k:'vocaçao',t:'Vocação',n:{acampamento:'Caminho de Apolo',valhala:'Caminho de Odin',egito:'Ofício de Thoth'},d:'mapa profissional Personare: carreira, aptidões e finanças'},
  {k:'nevoa',t:'Névoa',n:{acampamento:'A Névoa',valhala:'Niflheim',egito:'Duat'},d:'desembaraçar o que sente e achar o seu ikigai'},
  {k:'visao',t:'Visão',n:{acampamento:'Olimpo',valhala:'Asgard',egito:'Campo de Juncos'},d:'para onde vai: visão, áreas, metas e decisões'}];
 var FI_TEMA=TV_ON?'valhala':EG_ON?'egito':'acampamento';
@@ -16448,25 +16442,92 @@ function fiLista(rot,pl,key,n,max){var D=fiPl(pl)||{},arr=Array.isArray(D[key])?
 function fiPlTx(rot,pl,key,ph,lin){var D=fiPl(pl)||{};return fiTexto(rot,'data-frpl="'+pl+'|'+key+'"',D[key],ph,lin);}
 function fiPlCampo(rot,pl,key,ph){var D=fiPl(pl)||{};return fiCampo(rot,'data-frpl="'+pl+'|'+key+'"',D[key],ph);}
 
-/* ---------- Espelho: céu natal, números e vocação ---------- */
+/* ---------- Espelho: exclusivamente o mapa natal ---------- */
+function fiFontePar(t){return '<p class="fr-copy">'+fiE(t)+'</p>';}
+var FI_MAPA_NATAL_DATA='data:image/webp;base64,UklGRpYYAABXRUJQVlA4IIoYAADwlgCdASpoAWgBPyWKvFguKSWjpnY6IcAkiWVu7mFUcASeQcBIA9pr02f5fdkc8J5yO+39Ff6x/+nyS30r3vMNWzZ7M/2zMIBxMllXRoDcVT9n/O3irE7zlEwEomAlEwEomAlEwEomAndIs5RMBKJgJRMBKYrqlYlf9lsJcthLlr9L5dK34QrSIN2hR5V2kg4BeD5rg4WbBSWxpS9/lsJcthO4ktaAWC+Uw/i9KGflp7T4wWM6wGqdWBpj5IGadK4YIPRFbC3vDkRQS5bCXiWU4Qn9vQtBJCHVe5Nf3XypDIWcWnzeSx/sWSJzXL4UonhZAygMSPBRMgu+v9O56IbONa3s49YgvVjfGRHmqZtl/itdC9lwMlxsa1zUjpP/GsFIm1O+aWb5YJy0ryusnvEXJQYyHYO3+kiP4999H7/Zc5w2Y9ftBtjtc0rUeQt6mMDoXvBJFtSfeLiF+l4F6M4DbQdtOWxFyh+BPXWnGv62nGZO/IVXq9YwGRqZGtMIG+TOantF7infa6LjCPwY00MH8VzyCXKCHCwZeOUTEcRchpvu8pzCeld8Nd+iionT7M+OvFlz8f/YegeOO60pBGDc2rhQMeupyeobJYAm1ib6J3NCQEeLDAwlbKxcgsvieinSUHbey+RhoGRqkOTIGXCCorc4YFBhPmBc2yFVGLS3PR8ypFygn4BNi+LajX5witVXhqFBUOzGbZEXslXaZxIRthW0ygmeUm/f56vIpAV3EtA6Z4n/hWJ2TMp6rYqj3BYaDHwn21S9lLSYjFaFJG8sBfvitV5dKqHhZszO7whjsjRhvZYMIIjKl6jcw5ehmMJEguqZLC3T3yKvkOVaN7jGLaajIdOdRvluPQCPeD8FnnL138OlXR3YQtvb/h88K0L5XJ2/dpJonHtCcrmEYDZzXbE6bNEnhqndA7Tu9oyOSmiMmVj0wGzobg5LuFJEUAy7CbfRHyCNqAM6jzF5K4qj5FlHI0xU8PuVSAAjO3NzKdb30X8n3UkRYHhinHI92IVue0eLvOf3KDCasJRHuberFGedwbPG+Vvi4V7au8rnyeerxKcz/2klnYhZdFyfJMb+JlnH7WpMf3N2MUXs6v41dvhnfKGnDdWv02V2KBi6SFp5I3QoLeW3L8io6sSKnGy2iRhxMB9kxZm8HPdlu0Cn7A1zXK8GejiPEUQDeFEx1yTy7BiHHuLqYXW15odnRHSwpgJdGaQZqAlL+57k8v6Spg03CkVYrNxl6GbPdiXwBAlkxpmbMnoSvWFoiw2Zlg3OYftL7VWhRU1ae79FGdjuq9r1ldJn9tHDv896rQAddw7AVcR1Y3yP9o4Qvh16pzbPO0BgBUng6TOELoS8YOGKySZ7qPGnI7cfexQ31tHYn+ZUxVDBeLg6SYGvDeVGCaOBiZ6Tl77lJC19k0dOrZalGU0XIfw8s+F49AoMFDSvV6Hr/yHROSXk0NTN9vmjupmVeCUS0v1oTH4OzqKJBNKozh+GjodPku/c3eAilaD1pVx/86hK7MefpxeWTCWfzR0QJFLdVBxT5S5d3OtDIv/3tn3qG8RkktY3x0kySKeCOAXNES5bCXLYS5jPkOeEnYCUTASiYCUTASiaFGNNYrgAAP75zyAAAb6GmQAF9ISmbO58bDJCtA4SepOJ3rFtS/Z89SWogVBbbhpZKFbSbmyDX3gF6l9BkmAqnPwgjCFcbc3Ww7YAl/zdw0LND6MvGIsKfuHcZHBdGCS8gQdi3Qw7ZysWu2VQKHrcwhlWdmH3AagbN4FISlC/DIh3m8uVnByocyzZWOh+EPHsRN31auIDvHWSSC+GSa8fhYAuo7XxgTcpUrK9Fr0wzigrZe2HkJedBoyfDumG00MKHcEs6/fdHaz1BnaDasDMvyOsdWjlkXh7+lHFZBjHXLUxXpOV4cyDZgRBrNrkQZ3ixZxAA38CJC20mtV31j8XzFl+TLXjvV6j40B+p9UBP1b0ZNXvJVT0ydvCdpa5bcbrcVhPupPt/6evnH4lgcUXVTKCcFwMdOiX3bgYWNs+BBLNJWHdc+PTNOdayhSmfdye1e4WuMmX87b6gebh9qUePjkXfxDSStUaKcsK/Fxt/S/cNmFImfTFfzsUyhLxt7o9EqRLtxVspqsMYtG7WCfaIy14WMtfQdSi0Pv9zXZMGLNYIEXjVLEMCUaZgzELpJZvdemHte0zifItiulB6xGkdE36LoMKeZGOAwM0TiPgZi2MP2XU8m+RdtIwC6ucmZMIwSQx1mEODpVyc/f5K/9hgsGNl8YU5St8ut1cs8sC48sli0tgUYpdrDRBAQqfcwU5vCj/RQ4EkOUxcx07ahVfFs8Wz3QYe2PPNk5csDRe7ZHci0NdSK/X4nJD/9ucmq+ZoxI4vLN46U19L+VFx43I9YyQVASvphsz3X91dUhIiqChz+X+d/WLujLXQ89q7fkV4Tsr+DoBjyfGf4g2zNVSAZStNKmx8+DFC9BX9pDkyCuTjRCp8CP8B5juP//yiH6bM+lIL4CvXbWEEIRdx92KHIBxUNiSXyBLR7gIvjsdAdU5gGE+74zqPqyV3UjE3wKd0ifh12U+PSzt+DlTQ/FidVbZA3rnMGc7tOCagkYtAMC/5plUnkCkDiwpKDhoHn8gEtViImdjJ4YKI/qI7Nfr/c00Su+gIqp334AMAS8jm7ULVxg/hgbePd5aK4oSh4y7aDBvvhHTd+NYy14728leP2LAJ1rBIESfYvNJCm0jBd7XTq/YRyt9WJm7kcmG+/ZIPrVzjFSsNz5VMKMGqoZn1aYS0Qi5bkKdR5Tr6+CPzqKSYgAVYIg2GLc0pLge+bG2uzB9kQIiomzFIiP3TibFUYwLIZuC1Bgvn+KSaoVC6YrIfBF+KGI/bSq76CJlFjECdgTMVj/rs/Q5GZU5f2JHH56jLl8nyd5lPfJ5B/95PO6GtAtJm55rG2w7WQyjuCIu0b++LG4gu0+aaXd84sXvtetKJoerLENMobIYOySJhHKUhyIyt8WTPK58/PHLFu2H6/Gr5sV1br6tvqKq6YBdiqiH+mkxzj6aQ10dB6MscWfQFs9gyZsNV9txyTXm0XVuD+WgHXKQCWWalm+ryUjyDiM+qUwH74+/MpD1YARfw5URm7lZybPnAXgErOZzljuut0Pvqu/IepnFvVdfevAVcRa0JwauRdeDtJ//ihNbwyn6HgfoWhDMyMslRpkG/1im+7SxY50Apb4wS036h4BOCI0n5SlKMVoZjcPqwzFzKxjJvX330kMBBxc+ip3t8vReC8D3JIWYvdQJT95sxkvzoUpqrXKKPvFNsA3hjHvSvsXZg23lCC310v/j39x5UAxC2FinKcaoH1wbQYJ8F5UcfEEiJ51yz7s0Rh6LfKGuFTdVY4stXZg/rhgDwBxMPhEJVHFF2+5wVZXorYJGBjVn5lZYlGiEfcWUoCPLKfLdB/VdXZeoUZle4bG3gpOT6yYd4vnwtDcZBF8HN22qa134GhNhAZnnkWe+r8nhPmcuzEU2eR/TD3aSeIjHyz1b7A25mw0kUqq2Z883fSMo/4IPMkkv4msMDgHvm4vsVVKusHnpIRUyHRm9/yJoSyJx1oKNu2GlzYxFmzh5Bj8UfLuACcTu4RYuDYuKjCYEYIEUnHyVR9EKtFoBlXpV+IpTkcFI3XqnPxFN4yOUvSZG1QdWD0o59d8ejOV8RN2jDIG7jnYWppbRh4rtuv8JSzMx3UWP9aEtSS7EaOGFrtqbckHGMe2hbVNBdari+l8N89Iwbf9Dk2y+HTesQIVZCtQAZo78czpN7vRtJP845TjbH1m6xsF9a43gWlwWnSsBJypOlrdXbMS6PiTX6hubAndgVbeITbTdF/KW/gKOkrLKonNjg6c8eymNV56bxfyd5LMTHWbm2xTFY0k4jMbOzPvXreJmQ3MuUK8YFr0AKizFu6mL6yh4sauAQ0ZseDwTA0NH2r0lw8CT6+VXxe8Xob7AwOBHmQD3mBYWiKU2kbELARm4K+rbnRA1IqZ1a9IypyXZ3w7ZtENFltej+JmPbgUNFkFbpkwDz2NOglR+65CTu2ZYzbi3UazKJfzm2oOoOhPMQpd5Hb2FXzz7o4wePhk5uQyQ3tdhNODEQCz/7NUFmzR9dvDoAKIJu6R7ecVG1Zk8aeiX1iuWrIzDCt/1CafKqwE2vO9P80rZUwxrYzXD0LywZQDr7mDuOceZ05LElReYwo74rCJYeCrjTgBdjlzmfj0an7ZYhtAufoOAWrOQMu6ZL9F5MqW2Kknoh4xglOp2ScdYtZMzu3vmfI9PRjXYXROlP637UAO3SlxDY5F+lP+Jxnv8+VFZmugn715nl//ehIp4bniorIqdiVQQChcJL8ZUyIUd8s/WfLT7ZZYSWJVulYiDlDPh4ZoEv577r4lv18gPZrztNNAPZc+nAXvb34KX3AGrLDQjJxzBe5YIpCtuPWteIFEWZDTswlE9LWL8P3kDvBB4JA+cqLk9L8IPsf3NbY170rscm5niYHA8v5lGTkBy84XU0D0+jx8VTV4vtY99154iWu6PRlf4bbE1Z+v110URu5sBLDir0juWyGfPvW+emoKVFRrDA+atj2tDmz+5eT7F+j3F4QOPrvethLd98VFD8PnTtEqdRPbcl0Xe+gO4J6RdhjY8ZX9WytofYE8m5ePZA+px9C/Rb/W8GxN7U55STpRkBWZerqKB+bC1wImR76jKFWzTHpPCGS0HoVM4sNQD4MWYW/7T7BDyVfrt7Puc8FvcA+sYgqTUcdO1uI6AK/9xEGmyjWub/aBO7gcwsMQ3B8QllS15vsFRu/2Qgf7Uir5LiUAGUUYqqWZddjPItt0f1Qe51xF+Q5hEp7avYGilAws7BUAMDBl4NvAE2sYkZ1t4y1ysgLcXzsbosqGx7evYv371Dq5BhV80xjKbLiR2ibOaAyDlE/Lip0vjXCGB+VAoa10ntlTjbXn+XbQj5rJXXvWVkrcrOfGuAchQlLRN1w28ObuttJbhQjYq33ZkW/swRiZQvYkGJQo/A4u28P/bxM7qy9ufwlQB9WTPGYezW92sIOuOj0/kXvPUwS1hCPN0w7vCDvIyxzBKTZAcfFhNpVs50ib4Zo8+sBTNmNyDmE3fJw0Lsq3yGlVoUOvW7df3UAWl1UPOjvq8F/yddSRdIuLR6eQyLAohsjJCagk9oIHn2HcmT77EJbmn435SpAJ2mO0cdUZQr7QJHX8GPQB2K4z6SZvympW7FkYkgpjbFqbo68CbhPEfdikKDTo7XBg4+sn8F1QJjLZPJ6w778/9EEbZlfjhas+fO+0nUENTcs2DXRo79IUC/1bh6MCl+evReOg1B9nhvtcLsgU8WFDGLhIuamNmuFl0Jz5ZVQSkeOSYQQp48mGsENHulbm9zkCRm34k9P/kxtQgdZdYoYJGgAA8Ms2Gy4ftNUaymGr3yJh288tQaDXCdtyXLtJ2onaOLgVCm5zTEE4VohGK0PbngghYFym5yVagaSYE8pyyv5nS3EImgfkADMgJB+I7ka2bDHv8dFCKd7XSrXx42FPmSXMta/NSDBVGcQSc9/wcuGhx8wgLo4LO8WpPEa8SXo0H6duImRI2xLj1VYssgysfTVBTD486FgasrDnPD+FqSFAe14w/jAxqiI0D0fwyVddmxF69SVcQM3kh4ZIiLvIGXJmR7dan4mJBBQII2YRL5fBqkP3DFdz6+A/YfTn9eMm/onzVCNR0gjLhEZOAactIL05z5lKyNghgkshtUYuu7OmUnUf+1h6Px1+wskj639wyW/AFRmf8WZcgEovgjb/MMRhDbOJuYU+H4DHodSfwGYIgDN6YE9bpgdEkepetKrqidrZFigU9O5Ah8qde0GbAG9xhlKSSUu+H7zCBtQglsuqpKJfV8yn4JGvDabUso1DQEIkt2uASod4zu05eQhjWuF4XpvccO4rzwES2VjJnibxLS0tT8gwOFtNbmowe0dW06EMXu2nkyNN3Y+YKqdZ9tk5D/8BWzCbmA5wdYcT3owhSutnp3Ev0yex8le4wWxDfjVhGsEee9RFnGTMERilegLYsqZTAkhpxevRZp+ZFyhEBeMlnmLM87huD09hDqT6w/s+K9pnnXOD20+Vh6Kum+QJxEOzBMAd0sbvR23JXmfMBWg6KEaev8PmAozDNkSQ7gYjWL+bHDnoQYh51MBupeCQOPeZjPWj8WlvgFCXnZc13Cb/F8uAOPsYkXRy/5ZHlRcXTzNaHbDiRikypwqybNPSqHTDPOgNZ31tRzSkgmuJuzkaxXzyxvLpxWWtUFZRSs+ROhXDP+HOa1C52ZJwtxjst7iAcAb5QRbcRuCsMKWjBKraXjEBaSlJoo/CvnpqMdGcGzLkaIhI8TIZMuYi/LL5Xw3fkeukqFfieSaEzykzbRR7QLRCjY5kD1i5BbD7vdMkj8UecMt0Oln3EzxvpkW1P+DUGdqoBw1dmcyMlh/l4/rJ4Rw5CpzxorW7pRSv+HKARaD5NeBl8iDcwjMQ1Qj8zaAVtCCIlYNWLFzJ2Pfesf5EgCvBtb0vwrLhomcx8cCWs+s+/rekVhO5yacpglP2Ma19DMfwh6k7355wAE5xDQF3qoCtnDkwhbDMaqdg1Zvdtczj3IST+jTvG5WBTq0JntfNpXNmhcJ5v1yMzZkZoYh3jZ5LlMR/8J1FM3k1XE+u5qDIyfFSDy8Xm3oAqPIU/3fcMTnYAF4azssQwcYQInSCTZTTbzi4bt5rU/WJQvAOkstLTVNgTCaDLHBteo9Mx8j41Jb/qHDSGb6qek6uTHOgRcI0lnhMYOgRqNTNryopSaD7PqV1zzSqopVy1fhN+aqIf60qpYurb9Ll828fXWluq+n2LGhNO1xozUpQ+2ez5Yx2Ro/WYtfMXiIjOYgi0PakhQqi/rRA3fpDd/TKJI1QQOlPPXotvOqSyAnrYVn4dPhBkx8bUE8lH4rAv1VIIJftEV5yXJftrzi28sNG49GSFT5eBl66fLYqi9W+d5sJX79lBjEBu+oasl5XbB4AEU06EHpaeSx4vEybJbWyOARqFzNkN+OYoO929xgnhI3HdtxHHlp/2LrpsiLLym8I6AAi3EZwKHGZYNErC/0VE6fFQ29YSmwOMqylpIhhFca67aS8t4FgxmE1wdxznbDWdZ+gAyDNXkQY5k6lLp0sZbvmlbt2EzR3U06Wk6ipTm6jICyR2HlQXSQk6r4lFVbGYqRcumh14WUfgBWMoiuHY+BHM/O15wrumFMEtxa6YqAggWAnfvENAS+QhKDWV0Wus/IcFM+fZnDAxe4VtGc43+5IKdfyQH0t2PmDLDqF1D+cBNoGyJQTNgtUIOs3IxKWzu6FK0Ryjl6Uog+g8CImsZo1AtCL9YycTUHrpQs01jQD8R3bI6PKr7Oe6gYugOM50NP32WbXnfG7YD7baO2GTufUwDz94SLnvOztkBWUPpVOtCCGv2xCHGtJ9RtXwcm01DerpfvhPlnYFqt7RtdaNwc/Za40QrekmLq8ScBQs8Ci6BppnyFJlUpTtaJDZogR6LejZzZ0qrd3GNljdCUYj8ZgyI1/ymgwLQ4uyHrAWYg0k96o/soZ8DQYiVlOQJEG+DhAb0ecnWlZmI/PAgCO0OfQlAXDnoiOu7IEgvxZQrOCPlggWEX9LKPODGQ9NhyPAAByVA9X9sJmMv3YM0UXLjTenjC3LlnzTFDx0lbl4+lRRUfgULjtCNoVg1nT6Wb+0OOxr4+t2zIjt+akHd33ii2zHAff3KE2UzIC7zSNGGCFy5D7xOBZQ0gIQ6hpyVTiHBjSOVi9oIDmVEKvZ+5iF6CSIinlmGChWjPSjJbWxt1IVKkqQHIJoHZfNl7k9Q3v4zFbnewCvKHLWyLhfJ3OTknjeFWz8jNrbLCie5U6I/Pi6jZlRgJhcHYgk11cfoMDqkBz6wkvThs4A1ZCqgKpV1tXRp7td7zooQQFKT0VwJg2B3yTOCHZhQm8BzZWlgs5D6ptXV6alhlEAM4wKccJMdJnXAbIOzkzbxvvDmIZUAoYFWWUjwfaG6CwaG3dSjavpR44seLw0fh53gmzS+azG3Yf70v4jyBI59elNXx9z8CU0/qLzQnl3G4O4NLvrhOlFxWDET0cWAxqKQB5diopTVbhz3zXHSUchhH1vpBkXstOKBNymSAYNe3i0RAkDy7yE0osA8byT/HXR/ejJUeg5kLnTkhTZCGW3sR4fKd332QkvcT1vFagzONpp08knH8iAdmOCNUv06rBRu6llKTOtNl+miLtSbaqjkGscrdp7R6C7uB1PMp4ErCafZkGFGbwA9X/0XCFj/O2wgojxOkF78GN9i40ZuNz8TUlkZivFeDJOUEslkAFW8MCfE0TDmAALI4AFYEAAAAA=';
+function fiFonteNota(t){return '<p class="fr-source-note">'+fiE(t)+'</p>';}
+function fiFonteCard(t,sub,txt){return '<article class="fr-fonte-card"><span>'+fiE(sub||'')+'</span><h5>'+fiE(t)+'</h5>'+fiFontePar(txt)+'</article>';}
 function fiEspelhoHTML(){var st=fiSt();if(!st)return null;var E=(st.espelho=st.espelho||{});
  var v=function(k,d){return E[k]!=null&&E[k]!==''?E[k]:d;};
  var c=function(rot,k,d){return fiCampo(rot,'data-fresp="'+k+'"',v(k,d));};
  var t=function(rot,k,d,lin){return fiTexto(rot,'data-fresp="'+k+'"',v(k,d),'…',lin);};
- var d1=fiSec('Os sete pontos do mapa','<div class="fr-linhas">'+
-   c('☉ Sol','sun','Sagitário · Casa 9')+c('↑ Ascendente','asc','Áries')+c('☾ Lua','moon','Escorpião · Casa 7')+
-   c('☿ Mercúrio','merc','Sagitário · Casa 9')+c('♀ Vênus','venus','Aquário · Casa 10')+c('♂ Marte','mars','Libra · Casa 7')+c('MC Meio do Céu','mc','Capricórnio')+'</div>')+
-  fiSec('Leitura do céu',t('','astralRead','Fogo dominante: impulso, coragem e fé no sentido. A Casa 9 forma a identidade pelo estudo, pela lei e pela transmissão de valores.',5));
- var num=function(rot,k,kd,dn,dd){return '<div class="fr-num"><span>'+rot+'</span><input type="text" data-fresp="'+k+'" value="'+fiE(v(k,dn))+'" maxlength="3"><input type="text" class="fr-num-d" data-fresp="'+kd+'" value="'+fiE(v(kd,dd))+'"></div>';};
- var d2=fiSec('Os três números',num('Motivação','mot','motd','2','Paz, parceria, diplomacia.')+num('Expressão','exp','expd','6','Cuidado, estética, serviço.')+num('Destino','des','desd','7','Estudo, análise e fé no sentido.'))+
-  fiSec('Síntese dos números',t('','numRead','A motivação 2 suaviza conflitos; a expressão 6 constrói harmonia concreta; o destino 7 pede estudo fundo. Juntos pedem equilíbrio entre acolher e se posicionar.',5));
- var dirs=['Triagem e guia','Orientação','Ensino','Curadoria','Estratégia'];
- var d3=fiSec('Eixo da vocação','<div class="fr-linhas">'+c('Casa 2','c2','Valor, triagem, recursos')+c('Casa 7','c7','Orientação relacional')+c('Casa 9','c9','Ensino, sentido, direção')+'</div>'+
-   '<div class="fr-l"><span>Direções possíveis</span>'+dirs.map(function(p,i){return '<input type="text" data-fresp="dir'+i+'" value="'+fiE(v('dir'+i,p))+'">';}).join('')+'</div>'+t('Plano de vocação','profRead','Explorar sem se dispersar; orientar sem virar dono da verdade; cuidar sem se apagar.',3))+
-  fiSec('Frase-guia',t('','quote','Explorar sem se dispersar; orientar sem virar dono da verdade; cuidar sem se apagar.',2))+
-  fiSec('Princípios do dia','<div class="fr-l">'+['Decidir o próximo passo, não a vida toda.','Buffer antes de blocos pesados.','Descanso é bloco positivo, não vazio.'].map(function(p,i){return '<input type="text" data-fresp="prin'+i+'" value="'+fiE(v('prin'+i,p))+'">';}).join('')+'</div>')+
-  fiSec('Tensão a vigiar','<div class="fr-tensao"><input type="text" data-fresp="tA" value="'+fiE(v('tA','velocidade'))+'"><b>×</b><input type="text" data-fresp="tB" value="'+fiE(v('tB','cautela'))+'"></div>'+t('','tNote','Quando acelerar demais, voltar ao corpo e ao próximo passo concreto.',2));
- return fiDobra('Céu natal',d1)+fiDobra('Números',d2)+fiDobra('Vocação e síntese',d3);}
+ var d1=fiSec('Identificação natal','<figure class="fr-mapa-natal"><img src="'+FI_MAPA_NATAL_DATA+'" alt="Mapa natal circular de Bruno"><figcaption>Mapa natal · carta circular original</figcaption></figure><div class="fr-linhas">'+
+  c('Nascimento','birth','20/12/2000')+c('Horário','birthTime','14h10')+c('Local','birthPlace','Colíder · Brasil')+
+  c('Sistema de referência','chartSource','Mapa natal circular enviado')+'</div>'+
+  fiFonteNota('Dados biográficos conforme o Mapa Profissional Personare; o desenho circular do mapa natal permanece como referência visual desta aba.'))+
+  fiSec('Eixos e luminares','<div class="fr-linhas">'+
+  c('☉ Sol','sun','Sagitário · Casa 9')+c('↑ Ascendente','asc','Áries')+c('☾ Lua','moon','Escorpião · Casa 7')+
+  c('☿ Mercúrio','merc','Sagitário · Casa 9')+c('♀ Vênus','venus','Aquário · Casa 10')+
+  c('♂ Marte','mars','Libra · Casa 7')+c('MC Meio do Céu','mc','Capricórnio')+'</div>')+
+  fiSec('Distribuição do mapa','<div class="fr-linhas">'+
+  c('Casas com concentração','houses','2 · 7 · 9 · 11')+
+  c('Signos com concentração','signClusters','Sagitário · Aquário')+
+  c('Regente da Casa 2','house2Ruler','Vênus')+
+  c('Ativam a Casa 2','house2Activators','Júpiter · Saturno')+
+  c('Ativa a Casa 10','house10Activator','Netuno')+'</div>')+
+  fiSec('Leitura do céu',t('Síntese astrológica','astralRead','O mapa reúne uma distribuição planetária ampla, com ênfase nas casas 2, 7, 9 e 11 e nos signos de Sagitário e Aquário. Os eixos de Áries e Capricórnio combinam iniciativa com construção gradual de responsabilidade. A leitura deve considerar os posicionamentos e aspectos do desenho natal em conjunto, sem reduzir o mapa a um único signo.',5))+
+  fiSec('Aspectos e observações',t('Notas do mapa','chartNotes','Registrar aqui os aspectos, conjunções, trígonos, quadraturas e demais relações identificadas no mapa circular.',4));
+ return fiDobra('Dados natais',d1)+fiDobra('Posicionamentos',d2)+fiDobra('Leitura do mapa',d3);
+}
+
+/* ---------- Numerologia: conteúdo do Mapa Numerológico Personare ---------- */
+function fiNumerologiaHTML(){if(!fiSt())return null;
+ var d1=fiSec('Números iniciais','<div class="fr-fonte-grid">'+
+  fiFonteCard('Motivação · 2','Número-mestre de origem 11','A Motivação 2 descreve o desejo de paz, tranquilidade, harmonia, união e companheirismo. O relatório associa esse número à diplomacia, à cordialidade, à escuta e à capacidade de aproximar pessoas e conciliar pontos de vista. A origem no número-mestre 11 acrescenta uma aspiração de justiça e união nas parcerias, com criatividade e dinamismo.')+
+  fiFonteCard('Impressão · 4','Como os outros percebem você','A Impressão 4 indica uma imagem de confiabilidade, dedicação, prudência, senso de justiça e compromisso com estabilidade familiar, material e profissional. O relatório também alerta para o risco de padrões excessivamente rígidos, perfeccionismo, autocobrança e controle; no polo oposto, a reação a essas exigências pode aparecer como desordem ou inércia.')+
+  '</div>')+
+  fiSec('Combinação 4 + 2',fiFontePar('O relatório descreve a necessidade de conciliar o lado diplomático e sensível da Motivação 2 com a imagem séria, discreta e detalhista da Impressão 4. O ponto de integração é exercer uma harmonia firme: acolher e conciliar sem abrir mão de limites, critérios e posicionamento.')+
+  fiFonteNota('A Motivação representa o que impulsiona e satisfaz; a Impressão, a imagem percebida e as expectativas que os outros projetam.'));
+ var d2=fiSec('Lições existenciais','<div class="fr-fonte-grid">'+
+  fiFonteCard('Expressão · 6','Habilidades e aptidões','A Expressão 6 aponta para habilidades de cuidado, responsabilidade, harmonia, senso estético e serviço. O relatório associa esse número à capacidade de construir ambientes acolhedores, assumir compromissos e contribuir para o bem-estar coletivo.')+
+  fiFonteCard('Potencial · 7','O que pode realizar','O Potencial 7 representa um percurso de aprofundamento interior, investigação, estudo e desenvolvimento de sabedoria. A lição central é confiar na própria capacidade de olhar para dentro e construir compreensão, evitando que a busca por respostas se converta em isolamento ou excesso de análise.')+
+  fiFonteCard('Aprendizado · 2','O que precisa aprender','O Aprendizado 2 enfatiza sensibilidade, percepção, escuta, cooperação e capacidade de lidar com relações. O desafio é desenvolver essas qualidades sem depender da aprovação alheia, sem se apagar e sem evitar conversas necessárias.')+
+  fiFonteCard('Compromisso · 4','O compromisso consigo','O Compromisso 4 propõe desenvolver estrutura interna e bases externas: organização, planejamento, constância e capacidade de transformar objetivos em realizações concretas. O relatório recomenda construir estabilidade sem converter prudência em rigidez.')+
+  '</div>')+
+  fiSec('Síntese das lições',fiFontePar('O conjunto combina cuidado e responsabilidade (6), profundidade e investigação (7), cooperação com limites (2) e estrutura prática (4). A aplicação equilibrada consiste em transformar sensibilidade e conhecimento em entregas consistentes.'));
+ var d3=fiSec('Desafios','<div class="fr-fonte-grid">'+
+  fiFonteCard('Autoafirmação · 1','Independência e iniciativa','Trabalhar a capacidade de assumir a própria individualidade, afirmar desejos, iniciar caminhos e sustentar decisões. O relatório apresenta esse campo como um talento que pode coexistir com medo de se expor e de assumir a própria força.')+
+  fiFonteCard('Abertura emocional · 2','Vulnerabilidade e vínculo','Desenvolver abertura afetiva, confiança e expressão dos sentimentos. O aprendizado não é apenas perceber o outro, mas permitir que o outro também conheça suas necessidades e limites.')+
+  fiFonteCard('Poder pessoal · 8','Autoridade e realização','Reconhecer e ocupar a própria capacidade de realização, liderança e gestão do poder material. O trabalho é exercer autoridade com consciência, sem receio de assumir responsabilidade nem necessidade de controlar tudo.')+
+  fiFonteCard('Sabedoria doadora · 9','Generosidade com discernimento','Transformar conhecimento e experiência em contribuição para outras pessoas, preservando o próprio centro. A generosidade deve ser consciente: apoiar sem assumir a vida alheia ou converter serviço em autossacrifício.')+
+  '</div>')+
+  fiSec('Aplicação prática',fiFontePar('A ferramenta de apoio do relatório propõe três movimentos: refletir sobre o Número de Motivação; definir um objetivo que possa trazer mais satisfação; e listar cinco atitudes concretas que aproximem desse objetivo.')+
+  fiFonteNota('Fonte: Personare · Mapa Numerológico · Bruno Dutra Maciel Silva · 20/12/2000. As interpretações foram organizadas em síntese, preservando os eixos e os números do documento.'));
+ return fiDobra('Números iniciais',d1)+fiDobra('Lições existenciais',d2)+fiDobra('Desafios e prática',d3);
+}
+
+/* ---------- Vocação: conteúdo do Mapa Profissional Personare ---------- */
+function fiVocacaoHTML(){var st=fiSt();if(!st)return null;var V=(st.vocacao=st.vocacao||{});var vc=function(rot,k,d){return fiCampo(rot,'data-frvoc="'+k+'"',V[k]||d);};
+ var d1=fiSec('Dados do mapa profissional','<div class="fr-linhas">'+
+  vc('Nascimento','birth','20/12/2000')+
+  vc('Horário','time','14h10')+
+  vc('Local','place','Colíder · Brasil')+
+  vc('Sol / Ascendente','sunAsc','Sagitário / Áries')+
+  vc('Meio do Céu','mc','Capricórnio')+
+  vc('Regente da Casa 2','r2','Vênus')+
+  vc('Casas concentradas','houses','2 · 7 · 9 · 11')+
+  vc('Signos concentrados','signs','Sagitário · Aquário')+
+  vc('Ativadores da Casa 2','act2','Júpiter · Saturno')+
+  vc('Ativador da Casa 10','act10','Netuno')+'</div>')+
+  fiSec('Vocação e carreira',fiFonteCard('Diversidade de talentos','Configuração locomotiva','O relatório identifica uma configuração astrológica chamada “locomotiva”: os planetas se distribuem pelo mapa em vez de se concentrarem em um único setor. A leitura associa isso a diversidade de talentos, liberdade para explorar áreas diferentes e potencial pioneiro. O contraponto é a indecisão diante de muitas possibilidades; com o tempo, a experiência pode organizar essa variedade em uma direção própria.')+
+  fiFonteCard('Casa 7','Relações e orientação','A ênfase da Casa 7 é associada a inteligência social, capacidade de compreender o outro e aptidão para atividades relacionais, aconselhamento e mediação. O cuidado indicado é não resolver a vida alheia enquanto as próprias necessidades ficam sem atenção.')+
+  fiFonteCard('Casa 9','Conhecimento e transmissão','A concentração na Casa 9 é relacionada a ensino, orientação, filosofia, pesquisa acadêmica, idiomas, viagens e aplicação social do conhecimento. O relatório também menciona a aptidão para julgar com discernimento e atuar como guia, professor, consultor ou pesquisador.')+
+  fiFonteCard('Casa 11','Grupos e transformação','A Casa 11 é vinculada a causas coletivas, atividades em grupo, inovação e visão de futuro. O documento destaca potencial criativo e capacidade de antecipar tendências, inventar e participar de projetos que conectem pessoas em torno de objetivos comuns.'));
+ var d2=fiSec('Signos e direção profissional',fiFonteCard('Sagitário','Um aventureiro filosófico','O acúmulo em Sagitário favorece, segundo o relatório, atividades ligadas a linguística, idiomas, culturas estrangeiras, ensino, filosofia, religião, exploração e pesquisa. A busca por verdade e conhecimento pode se expressar em liderança intelectual, orientação e transmissão de saber.')+
+  fiFonteCard('Aquário','O gosto pelo que é inovador','Aquário é associado a tecnologia, informática, pesquisa científica, comunicação, mídia, telecomunicações, relações humanas e atividades voltadas ao futuro. O relatório ressalta originalidade e renovação de métodos, com atenção ao risco de rejeitar tarefas práticas ou rotineiras indispensáveis à execução.')+
+  fiFonteCard('Meio do Céu em Capricórnio','O chamado à responsabilidade','A carreira é associada à responsabilidade, respeitabilidade, consistência e aplicação prática do conhecimento. O relatório aponta que a maturidade tende a favorecer o reconhecimento e alerta para não assumir também as responsabilidades que cabem aos outros.')+
+  fiFonteCard('Netuno na Casa 10','Serviço e causas maiores','A posição é interpretada como inclinação a servir, trabalhar por causas humanas, ecológicas ou espirituais e usar intuição e sensibilidade psicológica ou artística na profissão. O cuidado é não se tornar bode expiatório nem assumir conflitos e erros alheios: dedicação não deve significar autodestruição.'));
+ var d3=fiSec('Finanças e realização material',fiFonteCard('Regente da Casa 2 na Casa 11','Investimentos em grupo','O relatório sugere que a prosperidade tende a ser favorecida por associações, redes, amizades e trabalho em equipe, em torno de objetivos comuns.')+
+  fiFonteCard('Regente da Casa 9 na Casa 2','Moeda estrangeira','Estudos superiores, atividades internacionais, idiomas e experiências no exterior são apontados como possíveis fontes de ganhos materiais.')+
+  fiFonteCard('Regente da Casa 10 na Casa 2','Sucesso profissional','O trabalho e o esforço profissional aparecem como caminho direto para a geração de renda, com resultados construídos de modo gradual e consistente.')+
+  fiFonteCard('Regente da Casa 11 na Casa 2','Bons parceiros','Amigos, redes e atividades coletivas podem abrir oportunidades de recursos e ganhos.')+
+  fiFonteCard('Regente da Casa 2 em Aquário','Criar, inovar e lucrar','A originalidade, a invenção e a criação de soluções novas são indicadas como caminhos para a realização material.')+
+  fiFonteCard('Júpiter na Casa 2','Expansão com prudência','O relatório associa Júpiter a oportunidades de ganho e expansão financeira, mas alerta para o risco de gastar com a mesma rapidez com que o dinheiro chega.')+
+  fiFonteCard('Saturno na Casa 2','Desenvolver senso de valor','Saturno pede construção gradual de autoestima profissional e maturidade material. A orientação é planejar, perseverar e agir com paciência, evitando tanto o medo do dinheiro quanto a avareza e a autossabotagem.')+
+  fiSec('Aptidões especiais',fiFonteCard('Aptidão publicitária','Comunicação e persuasão','O documento destaca uma aptidão publicitária: imaginação, rapidez, dinamismo e comunicação eficiente, com capacidade de envolver, fascinar e convencer pessoas por meio de ideias e narrativas.')+
+  fiFonteNota('Fonte: Personare · Mapa Profissional · texto elaborado por Alexey Dodsworth · dados natais de 20/12/2000, 14h10, Colíder · Brasil.')));
+ return fiDobra('Vocação e carreira',d1)+fiDobra('Signos e direção',d2)+fiDobra('Finanças e aptidões',d3);
+}
 
 /* ---------- Névoa: o que sente, de onde vem e o ikigai ---------- */
 function fiNevoaHTML(){if(!fiSt())return null;
@@ -16528,6 +16589,7 @@ function fiAbasPinta(){var fo=document.getElementById('fo');if(!fo)return;var V=
   b.title=(b.getAttribute('data-fover')===FI_TEMA?'a versão do seu tema · ':'')+fiVerNome(b.getAttribute('data-fover')).t;});
  Array.prototype.forEach.call(fo.querySelectorAll('[data-foaba]'),function(b){var k=b.getAttribute('data-foaba'),a=FI_ABAS.filter(function(x){return x.k===k;})[0],on=k===FI_ABA;
   if(b.getAttribute('aria-selected')!==String(on))b.setAttribute('aria-selected',String(on));fiTx(b.querySelector('small'),a.n[FI_VER]);if(a.d)b.title=a.d;});
+ var seletor=fo.querySelector('.fo-ver');if(seletor)seletor.hidden=FI_ABA!=='ficha';
  var k=fo.querySelector('.fo-k'),t=fo.querySelector('.fo-cab b');fiTx(k,V.kk);fiTx(t,V.t);fiTx(fo.querySelector('.lv-folha[data-folha="registro"] .lv-t'),V.reg);
  fo.setAttribute('data-ver',FI_VER);fo.setAttribute('data-aba',FI_ABA);
  /* na aba Ficha valem frente e verso; nas outras, as dobras do reino */
@@ -16540,7 +16602,7 @@ function fiAba(k){FI_ABA=k;try{localStorage.setItem('astro_fi_aba',k);}catch(e){
  if(k==='ficha'){fiAbasPinta();try{fiFace();}catch(e){}return;}
  fiReinoPinta(true);fiAbasPinta();}
 function fiReinoPinta(topo){var rp=document.querySelector('#fo .fo-reino');if(!rp||FI_ABA==='ficha')return;
- var h=FI_ABA==='espelho'?fiEspelhoHTML():FI_ABA==='nevoa'?fiNevoaHTML():fiVisaoHTML();
+ var h=FI_ABA==='espelho'?fiEspelhoHTML():FI_ABA==='numerologia'?fiNumerologiaHTML():FI_ABA==='vocaçao'?fiVocacaoHTML():FI_ABA==='nevoa'?fiNevoaHTML():fiVisaoHTML();
  if(h==null)h=fiDobra('Carregando','<p class="fr-vz">Os dados ainda estão chegando. Abra a aba de novo em alguns segundos.</p>')+'<div class="fo-p"></div><div class="fo-p"></div>';
  rp.setAttribute('data-reino',FI_ABA);rp.innerHTML=h;if(topo)Array.prototype.forEach.call(rp.querySelectorAll('.fo-p'),function(p){p.scrollTop=0;});}
 
@@ -16548,6 +16610,7 @@ function fiReinoPinta(topo){var rp=document.querySelector('#fo .fo-reino');if(!r
 function fiReinoEventos(rp){
  rp.addEventListener('input',function(e){var el=e.target,st=fiSt();if(!st)return;var a;
   if((a=el.getAttribute('data-fresp'))!=null){(st.espelho=st.espelho||{})[a]=el.value;fiSalva();return;}
+  if((a=el.getAttribute('data-frvoc'))!=null){(st.vocacao=st.vocacao||{})[a]=el.value;fiSalva();return;}
   if((a=el.getAttribute('data-frpl'))!=null){var p=a.split('|');fiPl(p[0])[p[1]]=el.value;fiSalva();return;}
   if((a=el.getAttribute('data-frcol'))!=null){var q=a.split('|'),D=fiPl(q[0]);if(!Array.isArray(D[q[1]]))D[q[1]]=[];D[q[1]][+q[2]]=el.value;fiSalva();return;}
   if(el.hasAttribute('data-frvisao')){st.asgard.vision=el.value;fiSalva();return;}
@@ -16755,9 +16818,8 @@ function lmPct(m){return Math.max(0,Math.min(100,m/14.4)).toFixed(3);}
 function lmSeg(x,cls){var a=Math.max(0,x.i),b=Math.min(1440,x.f);if(b<=a)return '';
  return '<b class="lm-s '+cls+'" style="left:'+lmPct(a)+'%;width:'+Math.max(.35,(b-a)/14.4).toFixed(3)+'%" data-lm="'+esc(x.tip||x.t||'')+'" title="'+esc(x.tip||x.t||'')+'"></b>';}
 function lmDados(){var hj=hoje(),P=[],E=[],R=[],D=[];
- try{tbkDoDia(hj).forEach(function(x){P.push({i:x.i,f:x.f,tip:clHM(x.i)+'–'+clHM(x.f)+' · '+(x.t||'bloco')});});}catch(e){}
- try{agDoDia(hj).forEach(function(x){if(x.dia)return;var d0=new Date(hj+'T00:00:00'),s=(x.ini-d0)/6e4,f=(x.fim-d0)/6e4;if(f<=s)f=s+30;
-  E.push({i:s,f:f,tip:agHora(x)+' · '+x.t+(x.loc?' · '+x.loc:'')});});}catch(e){}
+ /* agenda única (67): blocos e compromissos na mesma faixa, cor pela origem */
+ try{agendaDoDia(hj).forEach(function(x){if(x.dia)return;(x.origem==='bloco'?P:E).push({i:x.i,f:x.f,tip:x.tip});});}catch(e){}
  try{R=clReal(hj);}catch(e){}
  try{rtD().toques.forEach(function(x){if(x.on)D.push({m:rtMin(x.h),k:'toque',tip:x.h+' · toque · '+x.n});});}catch(e){}
  try{(S.log||[]).filter(function(x){return x&&x.dia===hj&&!x.pz;}).slice(0,40).forEach(function(x){var m=String(x.t||'').match(/(\d{1,2}):(\d{2})/);
@@ -16766,11 +16828,11 @@ function lmDados(){var hj=hoje(),P=[],E=[],R=[],D=[];
 function lmRail(){var a=opMin(),X=lmDados(),h='';
  h+='<i class="lm-base"></i><i class="lm-feito" style="width:'+lmPct(a)+'%"></i>';
  for(var m=180;m<1440;m+=180)h+='<i class="lm-tk" style="left:'+lmPct(m)+'%"></i>';
- h+=X.P.map(function(x){return lmSeg(x,'lm-plano');}).join('');
- h+=X.E.map(function(x){return lmSeg(x,'lm-agenda');}).join('');
+ h+=X.P.map(function(x){return lmSeg(x,'lm-ag lm-plano');}).join('');
+ h+=X.E.map(function(x){return lmSeg(x,'lm-ag lm-agenda');}).join('');
  h+=X.R.map(function(x){return lmSeg(x,'lm-real');}).join('');
  h+=X.D.filter(function(x){return x.m>=0&&x.m<=1440;}).map(function(x){return '<b class="lm-pt lm-pt-'+x.k+'" style="left:'+lmPct(x.m)+'%" data-lm="'+esc(x.tip)+'" title="'+esc(x.tip)+'"></b>';}).join('');
- var lbl=X.P.length+' blocos · '+X.E.length+' compromissos · '+X.R.length+' períodos registrados · '+X.D.length+' pontos';
+ var lbl=(X.P.length+X.E.length)+' na agenda ('+X.P.length+' blocos, '+X.E.length+' compromissos) · '+X.R.length+' períodos registrados · '+X.D.length+' pontos';
  return '<div class="lm-rail" role="img" aria-label="Linha do dia: '+esc(lbl)+'">'+h+'</div><i class="lm-agora" style="left:'+lmPct(a)+'%"></i>';}
 function lmCtl(onde){var r=document.getElementById('rod-apps'),on=window.lmPainelAtivo?window.lmPainelAtivo():!!(r&&r.classList.contains('aberto'));
  return '<div class="lm-ctl'+(onde?' lm-ctl-'+onde:'')+'">'+
@@ -17001,7 +17063,7 @@ opModo=(function(f0){return function(on){var r=f0.apply(this,arguments);try{if(d
 /* ---------- Agenda do Dia ---------- */
 function pzEm(q){return q>=60?Math.floor(q/60)+'h'+String(q%60).padStart(2,'0'):q+' min';}
 function pzAgHTML(){var L=[],a=opMin(),nx=-1,h='';try{L=clAgendaHoje();}catch(e){}
- var K={agenda:'agenda',concha:'toque',grade:'grade'};
+ var K={agenda:'compromisso',concha:'toque',grade:'bloco'};
  L.forEach(function(x,i){if(nx<0&&x.m>=a&&!(x.k==='agenda'&&x.m===0&&/dia/.test(x.h)))nx=i;});
  if(nx>=0){var p=L[nx];h+='<div class="pz-prox"><small>próximo · em '+pzEm(p.m-a)+'</small><b><time>'+esc(p.h)+'</time> '+esc(p.t)+'</b><span>'+K[p.k]+'</span></div>';}
  else if(L.length)h+='<div class="pz-prox pz-fim"><small>agenda de hoje</small><b>nada mais por hoje</b></div>';
@@ -17515,15 +17577,31 @@ document.addEventListener('keydown',function(e){if(!(e.target.matches&&e.target.
  if(e.key==='Enter'){e.preventDefault();var ok=document.querySelector('#modo-op [data-dsvok]');if(ok)ok.click();}
  else if(e.key==='Escape'){DSV.aberto=false;DSV.v='';e.target.blur();try{opPinta();}catch(z){}}});
 /* ======================= Instrumento de Bordo na vertical (Plano de Navegação, 55) =======================
-   O dia corre de cima (00h) para baixo (24h). Três faixas lado a lado (Navegação = blocos da Grade,
-   Agenda = compromissos, Diário = períodos do Cheguei) e, atravessando tudo, os marcos do dia
+   O dia corre de cima (00h) para baixo (24h). Duas faixas lado a lado (Agenda = blocos da Grade e
+   compromissos, numa só, pela agenda única do 67; Diário = períodos do Cheguei) e, atravessando tudo, os marcos do dia
    (toques da concha) com o nome ao lado: a "faixinha de marcos" vira parte do instrumento.
    O meridiano vermelho marca o agora. Mesmos dados da Clepsidra horizontal (49) e da linha do mar (53). */
 function ciVertPct(m){return Math.max(0,Math.min(100,m/14.4)).toFixed(3);}
+/* blocos e compromissos na mesma faixa; quando se sobrepõem, dividem a largura (raias) */
+function civAgenda(B,E){var L=B.map(function(x){return {x:x,c:'p'};}).concat(E.map(function(x){return {x:x,c:'e'};})).sort(function(a,b){return a.x.i-b.x.i||a.x.f-b.x.f;});
+ if(!L.length)return '<em class="civ-vazio">agenda livre</em>';
+ var fim=[],grp=[],g=null,gf=-1;L.forEach(function(o){var r=0;while(fim[r]!=null&&fim[r]>o.x.i)r++;fim[r]=o.x.f;o.r=r;
+  if(!g||o.x.i>=gf){g={n:0};grp.push(g);gf=o.x.f;}else gf=Math.max(gf,o.x.f);o.g=g;g.n=Math.max(g.n,r+1);});
+ return L.map(function(o){var x=o.x,h=Math.max(.6,(x.f-x.i)/14.4),n=o.g.n,w=100/n,tip=clHM(x.i)+'–'+clHM(x.f)+' · '+x.t+(x.loc?' · '+x.loc:'')+(o.c==='p'?' · bloco':' · compromisso');
+  return '<b class="civ-s '+o.c+(h<2.2?' civ-curto':'')+'" style="top:'+ciVertPct(x.i)+'%;height:'+h.toFixed(3)+'%;left:calc('+(o.r*w).toFixed(2)+'% + 2px);width:calc('+w.toFixed(2)+'% - 4px)" title="'+esc(tip)+'"><span>'+esc(x.t)+'</span></b>';}).join('');}
+/* pontos do diário: anotações do Painelzinho (S.pzReg, com hora) e flagras do toque de recolher.
+   R.flagrasH[dia da ronda]=[minutos do relógio]; a ronda que passa da meia-noite fica no dia anterior,
+   então os minutos antes das 05h vêm do dia de ontem. */
+function civPontos(hj){var P=[],mm=function(h){var m=/(\d{1,2}):(\d{2})/.exec(String(h||''));return m?+m[1]*60+(+m[2]):-1;};
+ try{(S.pzReg||[]).forEach(function(r){if(r&&r.d===hj){var m=mm(r.h);if(m>=0)P.push({m:m,k:'reg',tip:r.h+' · '+r.t});}});}catch(e){}
+ try{var F=rtD().flagrasH||{},on=new Date(hj+'T12:00:00');on.setDate(on.getDate()-1);
+  var ontem=on.getFullYear()+'-'+String(on.getMonth()+1).padStart(2,'0')+'-'+String(on.getDate()).padStart(2,'0');
+  (F[hj]||[]).forEach(function(m){if(m>=300)P.push({m:m,k:'flagra',tip:clHM(m)+' · flagra depois do recolher'});});
+  (F[ontem]||[]).forEach(function(m){if(m<300)P.push({m:m,k:'flagra',tip:clHM(m)+' · flagra depois do recolher'});});}catch(e){}
+ return P.filter(function(x){return x.m>=0&&x.m<=1440;}).map(function(x){return '<i class="civ-pt civ-pt-'+x.k+'" style="top:'+ciVertPct(x.m)+'%" title="'+esc(x.tip)+'"></i>';}).join('');}
 function ciVertHTML(){
  var hj=hoje(),a=opMin(),B=[],E=[],R=[],T=[],tot=0,nx=null;
- try{B=tbkDoDia(hj).map(function(x){tot+=Math.max(0,x.f-x.i);return {i:x.i,f:x.f,t:x.t||'Bloco'};});}catch(e){}
- try{agDoDia(hj).forEach(function(x){if(x.dia)return;var s=x.ini.getHours()*60+x.ini.getMinutes(),f=x.fim.getHours()*60+x.fim.getMinutes();if(f<=s)f=Math.min(1440,s+30);E.push({i:s,f:f,t:x.t+(x.loc?' · '+x.loc:'')});});}catch(e){}
+ try{agendaDoDia(hj).forEach(function(x){if(x.dia)return;if(x.origem==='bloco'){B.push(x);tot+=Math.max(0,x.f-x.i);}else E.push(x);});}catch(e){}
  try{R=clReal(hj);}catch(e){}
  try{T=rtD().toques.filter(function(x){return x.on;}).map(function(x){return {m:rtMin(x.h),h:x.h,n:x.n};}).sort(function(x,y){return x.m-y.m;});}catch(e){}
  try{nx=rtProx();}catch(e){}
@@ -17536,12 +17614,11 @@ function ciVertHTML(){
  var vazio=function(L,t){return L.length?'':'<em class="civ-vazio">'+t+'</em>';};
  return '<section class="civ" aria-label="Instrumento de bordo: o dia de 00h a 24h">'+
   '<header class="civ-cab"><span class="cl-emblem" aria-hidden="true">⌛</span><div><small>INSTRUMENTO DE BORDO</small><b>Clepsidra</b></div>'+
-   '<p><span><b>'+B.length+'</b> blocos · '+(tot/60).toFixed(1).replace('.',',')+' h</span><span><b>'+E.length+'</b> compromissos</span><span><b>'+(real/60).toFixed(1).replace('.',',')+' h</b> registradas</span></p></header>'+
-  '<div class="civ-cols" aria-hidden="true"><span></span><span>navegação</span><span>agenda</span><span>diário</span><span>marcos</span></div>'+
+   '<p><span><b>'+(B.length+E.length)+'</b> na agenda · '+(tot/60).toFixed(1).replace('.',',')+' h planejadas</span><span><b>'+(real/60).toFixed(1).replace('.',',')+' h</b> registradas</span></p></header>'+
+  '<div class="civ-cols" aria-hidden="true"><span></span><span>agenda</span><span>diário</span><span>marcos</span></div>'+
   '<div class="civ-corpo">'+horas+
-   '<div class="civ-f civ-plano">'+B.map(function(x){return seg(x,'p');}).join('')+vazio(B,'sem blocos')+'</div>'+
-   '<div class="civ-f civ-agenda">'+E.map(function(x){return seg(x,'e');}).join('')+vazio(E,'livre')+'</div>'+
-   '<div class="civ-f civ-real">'+R.map(function(x){return seg(x,'r');}).join('')+vazio(R,'nada no Cheguei')+'</div>'+
+   '<div class="civ-f civ-agenda">'+civAgenda(B,E)+'</div>'+
+   '<div class="civ-f civ-real">'+R.map(function(x){return seg(x,'r');}).join('')+civPontos(hj)+vazio(R,'nada no Cheguei')+'</div>'+
    '<div class="civ-marcos">'+marcos+'</div>'+
    '<i class="civ-agora" style="top:'+ciVertPct(a)+'%"><span>'+clHM(a)+'</span></i>'+
   '</div></section>';}
@@ -17613,4 +17690,18 @@ function tvTira(el){if(!el.classList.contains('tv-ok'))return;el.classList.remov
  [].forEach.call(el.querySelectorAll('.op-cab'),function(cab){['top','transform','margin-left','margin-right','--fb-ty'].forEach(function(p){cab.style.removeProperty(p);});});}
 fbTudo=(function(f0){return function(){var r=f0.apply(this,arguments),B=document.body,tv=B.classList.contains('op-on')&&B.classList.contains('tv');
  [].forEach.call(document.querySelectorAll('#modo-op .op-g>.op-templo'),function(el){try{if(tv)tvUm(el);else tvTira(el);}catch(e){}});return r;};})(fbTudo);
+/* ======================= Agenda única: os blocos da Programação são itens da agenda =======================
+   Uma fonte só para o dia: os blocos da Grade (21, editáveis e arrastáveis) e os compromissos do
+   calendário (.ics, 20, só leitura) numa lista em ordem de início, cada item com a sua origem.
+   Quem desenha o dia (Clepsidra 49, linha do mar 53, Instrumento de Bordo 60) lê daqui e mostra
+   uma faixa só, AGENDA: bloco em dourado, compromisso em azul.
+   Item: {i,f (minutos do dia, 0–1440), t, loc, dia (dia todo), origem:'bloco'|'compromisso', tip}.
+   Fica espaço para outras origens (ex.: 'feito', sessões do cronômetro) sem mudar quem lê. */
+function agendaDoDia(d){var hj=d||hoje(),L=[];
+ try{tbkDoDia(hj).forEach(function(x){var i=Math.max(0,x.i),f=Math.min(1440,x.f);if(f<=i)return;
+  L.push({i:i,f:f,t:x.t||'Bloco',loc:'',dia:false,origem:'bloco',tip:clHM(i)+'–'+clHM(f)+' · '+(x.t||'Bloco')+' · bloco'});});}catch(e){}
+ try{var d0=new Date(hj+'T00:00:00');agDoDia(hj).forEach(function(x){
+  var i=x.dia?0:Math.max(0,Math.round((x.ini-d0)/6e4)),f=x.dia?1440:Math.min(1440,Math.round((x.fim-d0)/6e4));if(f<=i)f=Math.min(1440,i+30);
+  L.push({i:i,f:f,t:x.t||'Compromisso',loc:x.loc||'',dia:!!x.dia,origem:'compromisso',tip:(x.dia?'dia todo':agHora(x))+' · '+(x.t||'Compromisso')+(x.loc?' · '+x.loc:'')+' · compromisso'});});}catch(e){}
+ L.sort(function(a,b){return a.i-b.i||a.f-b.f;});return L;}
 })();
