@@ -186,3 +186,16 @@ html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .hj-mis li:nth-child(6n){--
 html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .hj-mis li{border-left:3px solid var(--habit-accent)!important}
 html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .hj-mis li button.hj-ck{border-color:var(--habit-accent)!important;color:var(--habit-accent)!important}
 html body.ci-open[data-ci-tab=plano] #ci-habitos-dia .hj-mis li button.hj-ck.on{background:var(--habit-accent)!important;border-color:var(--habit-accent)!important;color:#102d35!important}
+
+/* Rastreio: elimina adornos circulares sobrepostos no cabeçalho e estabiliza o título. */
+html body.ci-open[data-ci-tab=rast] #h-rast::before,
+html body.ci-open[data-ci-tab=rast] #h-rast::after,
+html body.ci-open[data-ci-tab=rast] .rt::before,
+html body.ci-open[data-ci-tab=rast] .rt::after,
+html body.ci-open[data-ci-tab=rast] .rt>.cab::before,
+html body.ci-open[data-ci-tab=rast] .rt>.cab::after{display:none!important;content:none!important;animation:none!important}
+html body.ci-open[data-ci-tab=rast] #h-rast{animation:none!important;opacity:1!important;visibility:visible!important}
+html body.ci-open[data-ci-tab=rast] .rtg tr.rt-habit td.h{border-left:3px solid var(--rt-habit-color)!important}
+html body.ci-open[data-ci-tab=rast] .rtg tr.rt-habit td.c.on5{background:var(--rt-habit-color)!important}
+html body.ci-open[data-ci-tab=rast] .rtg tr.rt-habit td.c.hoje2{box-shadow:inset 0 0 0 1px var(--ci-ink)!important}
+html body.ci-open[data-ci-tab=rast] .rtg tr.rt-habit td.r2 b{color:var(--rt-habit-color)!important}
