@@ -8278,9 +8278,9 @@ html body.ci-open[data-ci-tab=plano] #lm-clep #ci-mission{display:flex!important
 #ci-mission .ci-m-prio li span{min-width:0;overflow-wrap:anywhere;color:var(--ci-ink);font:12.5px/1.25 var(--sans,system-ui)}
 #ci-mission .ci-m-prio li small{color:var(--ci-muted);font:9px var(--mono,monospace)}
 #ci-mission .ci-m-prio li.ok span{text-decoration:line-through;opacity:.65}
-#rod-apps #ci-mission .ci-m-ck{display:grid!important;place-items:center;width:18px!important;height:18px!important;min-width:0!important;margin:0!important;padding:0!important;border:1px solid var(--ci-gold)!important;border-radius:4px!important;background:transparent!important;color:var(--ci-dark)!important;font:700 11px/1 var(--mono,monospace)!important;cursor:pointer}
-#rod-apps #ci-mission li.ok .ci-m-ck{background:var(--ci-gold)!important}
-#rod-apps #ci-mission .ci-m-edit{align-self:flex-start;width:auto!important;margin:2px 0 0!important;padding:6px 11px!important;border:1px solid var(--ci-gold)!important;border-radius:5px!important;background:var(--ci-plan)!important;color:var(--ci-dark)!important;font:700 9px var(--mono,monospace)!important;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+html body.ci-open #rod-apps #ci-mission .ci-m-ck{display:grid!important;place-items:center;width:18px!important;height:18px!important;min-width:0!important;margin:0!important;padding:0!important;border:1px solid var(--ci-gold)!important;border-radius:4px!important;background:transparent!important;color:var(--ci-dark)!important;font:700 11px/1 var(--mono,monospace)!important;cursor:pointer}
+html body.ci-open #rod-apps #ci-mission li.ok .ci-m-ck{background:var(--ci-gold)!important}
+html body.ci-open #rod-apps #ci-mission .ci-m-edit{align-self:flex-start;width:auto!important;margin:2px 0 0!important;padding:6px 11px!important;border:1px solid var(--ci-gold)!important;border-radius:5px!important;background:var(--ci-plan)!important;color:var(--ci-dark)!important;font:700 9px var(--mono,monospace)!important;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 
 /* Rastreio: o painel ocupa a aba inteira e rola por dentro */
 html body.ci-open[data-ci-tab=rast] #rod-apps .wrap>.rt{flex:1 1 auto!important;min-height:0!important;overflow:auto!important}
@@ -8290,9 +8290,9 @@ html body.ci-open[data-ci-tab=rast] #rod-apps .wrap>.rt .co-med{display:none!imp
 /* ---------- Linha do dia por cima dos quadrados das fases ---------- */
 /* a linha corre dentro dos quadrados, na altura em que ficava o "a Argo está aqui"
    (o texto guarda o lugar, invisível: o meridiano vermelho já mostra onde a Argo está) */
-#argo-mar .lm-rail{top:100px}
+#argo-mar .lm-rail{top:108px}
 html body.op-on #argo-mar .lm-ol .rg-li.agora>i{visibility:hidden}
-@media(max-width:1000px){#argo-mar .lm-rail{top:87px}}
+@media(max-width:1000px){#argo-mar .lm-rail{top:91px}}
 #argo-mar .lm-base{background:rgba(255,246,220,.55);box-shadow:0 0 0 1px rgba(20,50,64,.35)}
 #argo-mar .lm-plano{box-shadow:0 0 0 1px rgba(80,50,15,.55),0 1px 3px rgba(0,0,0,.25)}
 #argo-mar .lm-agenda{background:rgba(23,59,73,.55);box-shadow:0 1px 3px rgba(0,0,0,.25)}
@@ -8368,3 +8368,53 @@ html body:not(.tv):not(.eg).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok>.op-v
 #modo-op .op-dsv-p button.op-pri{background:#7a4a58;color:#fff}
 #modo-op .op-dsv-p input{width:54px;height:26px;padding:0 6px;border:1px solid #7a4a58;border-radius:7px;background:#fffdf6;color:#2e2620;font:13px var(--sans,system-ui,sans-serif);text-align:center}
 #modo-op .op-dsv-p input.op-falta-v{outline:2px solid #b4413a}
+/* ================= Rodapé expandido: abas minimalistas, Plano com a Clepsidra na horizontal e prioridades compactas ================= */
+
+/* ---------- abas: controle segmentado, pequeno e discreto ---------- */
+html body.ci-open{--ci-tabs-height:38px}
+html body.ci-open #rod-apps #ci-tabs{align-items:center!important;padding:0 8px!important;background:#123d50!important;border-bottom:1px solid rgba(198,162,101,.45)!important}
+html body.ci-open #rod-apps #ci-tabs .ci-pane-tabs{display:inline-flex!important;align-items:center!important;gap:2px!important;padding:2px!important;border:1px solid rgba(166,214,207,.35);border-radius:999px;background:rgba(8,30,42,.45);width:auto!important}
+html body.ci-open #rod-apps #ci-tabs .ci-pane-tabs button{min-width:0!important;min-height:0!important;height:26px;padding:0 14px!important;border:0!important;border-radius:999px!important;background:transparent!important;color:#cfe3dc!important;font:600 10px/26px var(--mono,monospace)!important;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+html body.ci-open #rod-apps #ci-tabs .ci-pane-tabs button:hover{background:rgba(255,255,255,.08)!important;color:#fff3d4!important}
+html body.ci-open #rod-apps #ci-tabs .ci-pane-tabs button[aria-selected=true]{background:#e8bd70!important;color:#173a4d!important}
+@media(max-width:650px){html body.ci-open #rod-apps #ci-tabs .ci-pane-tabs{display:grid!important;grid-template-columns:repeat(3,auto);width:auto!important}html body.ci-open #rod-apps #ci-tabs .ci-pane-tabs button{padding:0 9px!important;font-size:9px!important;letter-spacing:.05em}}
+
+/* ---------- Plano: Clepsidra de ponta a ponta em cima; marcos, prioridades e hábitos lado a lado embaixo ---------- */
+@media(min-width:1051px){
+ html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep{
+  grid-template-columns:minmax(0,1.25fr) minmax(240px,.8fr) minmax(0,1.1fr)!important;
+  grid-template-rows:max-content minmax(0,1fr)!important;
+  grid-template-areas:"instrument instrument instrument" "routine mission habits"!important;
+  gap:8px 10px!important;
+ }
+ html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep>.ci-linha-detalhe,
+ html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep>.ci-linha-detalhe>.cl-card{height:auto!important}
+}
+/* Clepsidra enxuta: faixas mais baixas e cabeçalho numa linha */
+html body.ci-open[data-ci-tab=plano] #lm-clep .cl-card{padding:8px 12px!important}
+html body.ci-open[data-ci-tab=plano] #lm-clep .cl-head{padding-bottom:4px!important;margin-bottom:4px!important}
+html body.ci-open[data-ci-tab=plano] #lm-clep .cl-emblem{width:26px!important;height:26px!important}
+html body.ci-open[data-ci-tab=plano] #lm-clep .cl-title b{font-size:17px!important}
+html body.ci-open[data-ci-tab=plano] #lm-clep .cl-stats{padding:3px 0!important;margin:0 0 4px!important}
+html body.ci-open[data-ci-tab=plano] #lm-clep .cl-track{min-height:28px!important}
+html body.ci-open[data-ci-tab=plano] #lm-clep .cl-tracks{gap:3px!important}
+html body.ci-open[data-ci-tab=plano] #lm-clep .cl-foot{margin-top:4px!important;padding-top:4px!important}
+
+/* ---------- prioridades do dia: só as três, uma por linha ---------- */
+html body.ci-open[data-ci-tab=plano] #lm-clep>#ci-mission-panel>.ci-mission-toggle{display:flex!important;align-items:center!important;gap:8px!important;min-height:0!important;padding:7px 10px!important}
+html body.ci-open[data-ci-tab=plano] #lm-clep>#ci-mission-panel>.ci-mission-toggle b{flex:1 1 auto;color:var(--ci-gold)!important;font:700 9px var(--mono,monospace)!important;letter-spacing:.13em;text-transform:uppercase}
+html body.ci-open[data-ci-tab=plano] #lm-clep>#ci-mission-panel>.ci-mission-toggle em{flex:none;color:var(--ci-muted);font:9px var(--mono,monospace)!important;font-style:normal!important}
+html body.ci-open #rod-apps #ci-mission-panel .ci-m-edit{flex:none;display:grid!important;place-items:center;width:22px!important;height:22px!important;margin:0!important;padding:0!important;border:1px solid var(--ci-line)!important;border-radius:50%!important;background:transparent!important;color:var(--ci-ink)!important;font:13px/1 system-ui!important;cursor:pointer}
+html body.ci-open #rod-apps #ci-mission-panel .ci-m-edit:hover{border-color:var(--ci-gold)!important;color:var(--ci-gold)!important}
+html body.ci-open[data-ci-tab=plano] #lm-clep #ci-mission{gap:0!important;padding:6px 10px 8px!important}
+#ci-mission .ci-m-prio{gap:4px!important}
+#ci-mission .ci-m-prio li{grid-template-columns:20px minmax(0,1fr) auto!important;padding:5px 7px!important;gap:7px!important}
+#ci-mission .ci-m-prio li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px!important}
+html body.ci-open #rod-apps #ci-mission .ci-m-ck{color:var(--ci-gold)!important;font-size:10px!important}
+html body.ci-open #rod-apps #ci-mission li.ok .ci-m-ck{color:var(--ci-dark)!important}
+#ci-mission .ci-m-prio li.vazio{grid-template-columns:20px minmax(0,1fr)!important;border-left-color:var(--ci-line)!important;background:transparent!important;border-style:dashed!important}
+#ci-mission .ci-m-prio li.vazio i{display:grid;place-items:center;width:18px;height:18px;color:var(--ci-muted);font:700 10px var(--mono,monospace);font-style:normal}
+html body.ci-open #rod-apps #ci-mission .ci-m-def{justify-self:start;width:auto!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;color:var(--ci-muted)!important;font:italic 11.5px Georgia,serif!important;cursor:pointer}
+html body.ci-open #rod-apps #ci-mission .ci-m-def:hover{color:var(--ci-gold)!important}
+html body.ci-open[data-ci-tab=plano] #lm-clep .cl-trackbar.cl-points{height:30px!important;min-height:0!important}
+html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep>#ci-mission-panel{align-self:start!important;height:auto!important}

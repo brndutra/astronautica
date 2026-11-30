@@ -205,10 +205,10 @@ function clTimelineHTML(){
  });}catch(e){}
  var R=clLane(clReal(hj)),rtot=R.reduce(function(n,x){return n+Math.max(0,x.f-x.i);},0);
  B=clLane(B);E=clLane(E);
- var realHeight=Math.max(48,12+(R.length?Math.max.apply(null,R.map(function(x){return x.lane;}))+1:1)*22);
+ var realHeight=Math.max(34,12+(R.length?Math.max.apply(null,R.map(function(x){return x.lane;}))+1:1)*22);
  var real=R.map(function(x){return clBarHTML(x,'real');}).join('');
- var planHeight=Math.max(56,12+(B.length?Math.max.apply(null,B.map(function(x){return x.lane;}))+1:1)*22);
- var agHeight=Math.max(56,12+(E.length?Math.max.apply(null,E.map(function(x){return x.lane;}))+1:1)*22);
+ var planHeight=Math.max(34,12+(B.length?Math.max.apply(null,B.map(function(x){return x.lane;}))+1:1)*22);
+ var agHeight=Math.max(34,12+(E.length?Math.max.apply(null,E.map(function(x){return x.lane;}))+1:1)*22);
  var plan=B.map(function(x){return clBarHTML(x,'plano');}).join('');
  var agenda=E.map(function(x){return clBarHTML(x,'agenda');}).join('');
  try{rtD().toques.forEach(function(x){if(x.on)D.push({m:rtMin(x.h),h:x.h,t:x.n,k:'toque'});});}catch(e){}
