@@ -357,7 +357,7 @@ window.ASTRO={get S(){return S;},grava:function(){grava();},pinta:function(){pin
  cofre:{aberto:function(){return !!CF.chave;},cifra:function(t){return cfCifra(t);},decifra:function(o){return cfDecifra(o);}}};
 /* ---------- Ficha do Campista como livro: cada seção é uma página, duas por vez ----------
    Capa de couro trancada (a senha do cofre abre). Aberto, mostra as páginas lado a lado,
-   com fitas marcadoras por seção e setas para virar. As páginas largas (Reinos e Dossiê)
+   com fitas marcadoras por seção e setas para virar. As páginas largas (Reinos e Profecia)
    ocupam as duas folhas. Em tela estreita, uma página por vez. */
 var LV={pg:0,alvo:null,folhaT:0};
 var LV_FOLHAS=[
