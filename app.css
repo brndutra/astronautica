@@ -8418,7 +8418,7 @@ html body.ci-open #rod-apps #ci-mission .ci-m-def{justify-self:start;width:auto!
 html body.ci-open #rod-apps #ci-mission .ci-m-def:hover{color:var(--ci-gold)!important}
 html body.ci-open[data-ci-tab=plano] #lm-clep .cl-trackbar.cl-points{height:30px!important;min-height:0!important}
 html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep>#ci-mission-panel{align-self:start!important;height:auto!important}
-/* ================= Plano de Navegação: Instrumento de Bordo na vertical (63) com os marcos, prioridades como cabeçalho dos hábitos ================= */
+/* ================= Plano de Navegação: Instrumento de Bordo na vertical (60) com os marcos, prioridades como cabeçalho dos hábitos ================= */
 
 /* ---------- grade da aba: instrumento à esquerda, de cima a baixo; prioridades + hábitos à direita ---------- */
 html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep{
