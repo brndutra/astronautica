@@ -9835,3 +9835,23 @@ html body.op-on #modo-op .op-ordem .od-abas button.on::after{content:"";position
  html body.tv.op-on #modo-op .op-g>.op-templo.tv-ok>.op-cab .op-cabt b{font-size:13.5px!important;letter-spacing:0!important}
  html body.op-on #modo-op .op-estudo.p3 .p3-abas button{padding:7px 10px 6px!important;font-size:14px!important}
 }
+/* ======================= Mar com as ondas inteiras em 1920×890 (2026-11-30) =======================
+   Em tela baixa (65) o mar tinha ficado com ~100px. As cristas das ondas eram cortadas e os rótulos das faixas
+   ("06h · alvorada") caíam em cima da crista. Aqui o mar ganha uns 15px, tirados dos cartões, e o rótulo
+   desce para baixo da crista. */
+@media (min-width:1001px) and (max-height:980px){
+ html body.op-on.op-on,html body.op-on #rod-apps#rod-apps.rod{--a-mar-h:clamp(104px,13.2vh,124px);--v-mar:clamp(104px,13.2vh,124px)}
+ html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar .lm-ol{padding-top:14px!important}
+ html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar .lm-ol .rg-li{padding:20px 10px 12px!important}
+ html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar>.rg-box{zoom:.88}
+}
+/* o que rola some com um esmaecido antes da base, em todos os cartões (antes só no painel 3, 81) */
+html body.op-on #modo-op .op-g>.op-templo.fb-ok>.fb-rodape::before{content:"";position:absolute;left:18px;right:18px;bottom:100%;height:14px;pointer-events:none;
+ background:linear-gradient(to bottom,transparent,var(--p3-fundo,#fbf3de))}
+html body.eg.op-on #modo-op .op-g>.op-templo.fb-ok>.fb-rodape::before{background:linear-gradient(to bottom,transparent,#fbf2db)}
+html body:not(.eg).op-on #modo-op .op-g>.op-templo.fb-ok:not(.p3)>.fb-rodape::before{background:linear-gradient(to bottom,transparent,#fbf3de)}
+@media (min-width:1001px) and (max-height:980px){
+ #modo-op .op-col1 .op-esc{width:min(106px,12vh)!important}
+ /* nórdico: as velas de cima e de baixo um pouco mais baixas, para o mar maior não tirar linhas do Foco */
+ html body.tv.op-on #modo-op .op-g>.op-templo{--vt:min(102px,11.5vh)!important;--vb:min(66px,7.4vh)!important}
+}
