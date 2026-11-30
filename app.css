@@ -8359,3 +8359,20 @@ html body:not(.tv).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok .op-cab>.op-cd
 html body:not(.tv).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok .op-cab>.op-cd small{font-size:7.5px!important;letter-spacing:.1em!important}
 /* o botão do verso ficava no canto de cima, que agora é telhado (e é recortado): desce para o lado direito do tímpano */
 html body:not(.tv):not(.eg).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok>.op-vira{top:calc(var(--ah) * .46)!important;right:5%!important;z-index:7}
+/* desviei na frente do Escudo, logo abaixo dos botões do cronômetro (59) */
+#modo-op .op-dsv{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;width:100%;margin:6px 0 2px}
+#modo-op .op-dsv .op-cila,#modo-op .op-dsv .op-cila-menos{width:auto;flex:0 0 auto;text-align:center;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:1.5px solid #7a4a58;border-radius:999px;background:transparent;color:#7a4a58;cursor:pointer;
+ font:700 10px/1 var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase}
+#modo-op .op-dsv .op-cila em{font-style:normal;padding:2px 6px;border-radius:999px;background:#7a4a58;color:#fff;letter-spacing:0}
+#modo-op .op-dsv .op-cila-menos{padding:0 9px;font:700 14px/1 var(--sans,system-ui,sans-serif);letter-spacing:0}
+#modo-op .op-dsv .op-cila:hover,#modo-op .op-dsv .op-cila-menos:hover{background:#7a4a58;color:#fff}
+#modo-op .op-dsv .op-cila:hover em{background:#fff;color:#7a4a58}
+#modo-op .op-dsv-t{font:italic 12px Georgia,serif;color:#7a4a58}
+#modo-op .op-dsv-p{width:100%;margin:2px 0 4px;padding:7px 8px;border:1px dashed #7a4a58;border-radius:10px;background:rgba(122,74,88,.07);text-align:center}
+#modo-op .op-dsv-p>span{display:block;margin-bottom:5px;font:700 10px/1.2 var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:#7a4a58}
+#modo-op .op-dsv-p>div{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+#modo-op .op-dsv-p button{width:auto;flex:0 0 auto;text-align:center;min-width:30px;height:26px;padding:0 8px;border:1px solid #7a4a58;border-radius:7px;background:#fffdf6;color:#7a4a58;font:700 12px/1 var(--sans,system-ui,sans-serif);cursor:pointer}
+#modo-op .op-dsv-p button:hover{background:#7a4a58;color:#fff}
+#modo-op .op-dsv-p button.op-pri{background:#7a4a58;color:#fff}
+#modo-op .op-dsv-p input{width:54px;height:26px;padding:0 6px;border:1px solid #7a4a58;border-radius:7px;background:#fffdf6;color:#2e2620;font:13px var(--sans,system-ui,sans-serif);text-align:center}
+#modo-op .op-dsv-p input.op-falta-v{outline:2px solid #b4413a}
