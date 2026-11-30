@@ -8418,6 +8418,70 @@ html body.ci-open #rod-apps #ci-mission .ci-m-def{justify-self:start;width:auto!
 html body.ci-open #rod-apps #ci-mission .ci-m-def:hover{color:var(--ci-gold)!important}
 html body.ci-open[data-ci-tab=plano] #lm-clep .cl-trackbar.cl-points{height:30px!important;min-height:0!important}
 html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep>#ci-mission-panel{align-self:start!important;height:auto!important}
+/* ================= Plano de Navegação: Instrumento de Bordo na vertical (60) com os marcos, prioridades como cabeçalho dos hábitos ================= */
+
+/* ---------- grade da aba: instrumento à esquerda, de cima a baixo; prioridades + hábitos à direita ---------- */
+html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep{
+ grid-template-columns:minmax(340px,.9fr) minmax(0,1.6fr)!important;
+ grid-template-rows:auto minmax(0,1fr) auto!important;
+ grid-template-areas:"instrument mission" "instrument habits" "routine habits"!important;
+ gap:0 12px!important;
+}
+html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep>.ci-linha-detalhe{height:100%!important;min-height:0!important;overflow:hidden!important}
+/* a faixinha de marcos agora mora dentro do instrumento: aqui fica só "Próximo" e "Ajustar marcos" */
+html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep>#ci-rotina{height:auto!important;margin-top:6px!important;padding:6px 10px!important;overflow:visible!important}
+html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep>#ci-rotina .ci-toques{display:none!important}
+html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep>#ci-rotina .ci-toque-bar{margin:0!important;padding:0!important;border:0!important}
+
+/* prioridades e hábitos: um cartão só, as prioridades são o cabeçalho */
+html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep>#ci-mission-panel{align-self:stretch!important;border-bottom:0!important;border-radius:8px 8px 0 0!important;background:color-mix(in srgb,var(--ci-gold) 9%,var(--ci-lane))!important}
+html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep>#ci-mission-panel #ci-mission .ci-m-prio{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px!important}
+html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep>#ci-habitos-dia{border-top:1px dashed var(--ci-line)!important;border-radius:0 0 8px 8px!important}
+
+/* ---------- o instrumento ---------- */
+#lm-clep .civ{display:flex;flex-direction:column;height:100%;min-height:0;box-sizing:border-box;padding:8px 10px 10px;border:1px solid var(--ci-line);border-radius:8px;background:var(--ci-lane);color:var(--ci-ink)}
+#lm-clep .civ-cab{display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 8px;align-items:center;padding-bottom:6px;border-bottom:1px solid var(--ci-line)}
+#lm-clep .civ-cab .cl-emblem{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.1);color:#f4d486;font-size:13px}
+#lm-clep .civ-cab small{display:block;color:var(--ci-gold);font:700 8px var(--mono,monospace);letter-spacing:.14em}
+#lm-clep .civ-cab div>b{display:block;font:700 16px/1.1 Georgia,serif;color:#fff3d4}
+#lm-clep .civ-cab p{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 12px;margin:2px 0 0;color:var(--ci-muted);font:9px var(--mono,monospace)}
+#lm-clep .civ-cab p b{color:#fff3d4}
+#lm-clep .civ-cols,#lm-clep .civ-corpo{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) minmax(0,.7fr) minmax(0,1.25fr);column-gap:4px}
+#lm-clep .civ-cols{padding:5px 0 3px}
+#lm-clep .civ-cols span{color:var(--ci-gold);font:700 7.5px var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;text-align:center;overflow:hidden;white-space:nowrap}
+#lm-clep .civ-cols span:last-child{text-align:left;padding-left:4px}
+#lm-clep .civ-corpo{position:relative;flex:1 1 auto;min-height:300px;margin:4px 0 2px}
+#lm-clep .civ-f{position:relative;border-radius:5px;background:rgba(16,52,72,.35);border:1px solid rgba(164,195,182,.22)}
+#lm-clep .civ-plano{grid-column:2}#lm-clep .civ-agenda{grid-column:3}#lm-clep .civ-real{grid-column:4}
+#lm-clep .civ-marcos{grid-column:5;position:relative}
+#lm-clep .civ-f,#lm-clep .civ-marcos{grid-row:1}
+#lm-clep .civ-h{position:absolute;left:0;right:0;height:0;border-top:1px dashed rgba(164,195,182,.25);pointer-events:none;z-index:0}
+#lm-clep .civ-h span{position:absolute;left:0;top:-6px;color:var(--ci-muted);font:8px var(--mono,monospace)}
+#lm-clep .civ-s{position:absolute;left:2px;right:2px;display:block;box-sizing:border-box;min-height:3px;padding:1px 4px;border-radius:3px;overflow:hidden;cursor:default;z-index:1}
+#lm-clep .civ-s span{display:block;font:600 9px/1.15 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lm-clep .civ-s.civ-curto span{display:none}
+#lm-clep .civ-s.p{background:linear-gradient(180deg,#f7dfaa,#e2b867);color:#3a2a12;box-shadow:0 0 0 1px rgba(120,80,30,.35)}
+#lm-clep .civ-s.e{background:rgba(220,236,234,.2);border:1.5px solid #f3f8f6;color:#f3f8f6}
+#lm-clep .civ-s.r{background:linear-gradient(180deg,#cfe9c8,#8fc49a);color:#173521}
+#lm-clep .civ-vazio{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;color:var(--ci-muted);font:italic 9px Georgia,serif;opacity:.7}
+/* marcos: um traço atravessando as faixas e o nome na coluna da direita */
+#lm-clep .civ-m{position:absolute;left:0;right:0;height:0;z-index:2;pointer-events:none}
+#lm-clep .civ-m::before{content:"";position:absolute;right:100%;width:calc(var(--civ-largura,400%) );top:0;border-top:1px solid rgba(232,189,112,.65)}
+#lm-clep .civ-m span{position:absolute;left:4px;top:-7px;max-width:calc(100% - 4px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#fff3d4;font:600 9.5px/14px system-ui,sans-serif}
+#lm-clep .civ-m time{color:var(--ci-gold);font:700 9px var(--mono,monospace)}
+#lm-clep .civ-m.passou{opacity:.5}
+#lm-clep .civ-m.prox span{padding:0 4px;border-radius:3px;background:#e8bd70;color:#173a4d}
+#lm-clep .civ-m.prox time{color:#173a4d}
+#lm-clep .civ-agora{position:absolute;left:0;right:0;height:0;border-top:2px solid #e8604a;box-shadow:0 0 6px rgba(232,96,74,.6);z-index:3;pointer-events:none}
+#lm-clep .civ-agora span{position:absolute;left:-2px;top:-8px;padding:0 3px;border-radius:3px;background:#e8604a;color:#fff;font:700 8px/14px var(--mono,monospace)}
+
+/* ---------- celular e tablet: uma coluna; o instrumento ganha altura própria ---------- */
+@media(max-width:1050px){
+ html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:repeat(4,max-content)!important;grid-template-areas:"instrument" "routine" "mission" "habits"!important;gap:0!important}
+ html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep#lm-clep>.ci-linha-detalhe.ci-linha-detalhe{height:560px!important}
+ html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep>#ci-rotina{margin:6px 0 10px!important}
+ html body.ci-open[data-ci-tab=plano] #rod-apps #lm-clep>#ci-mission-panel #ci-mission .ci-m-prio{grid-template-columns:1fr}
+}
 /* ===== Ficha única: conteúdo do antigo Dossiê incorporado às seis páginas do folheto ===== */
 #fo .fo-dossie,
 #fo .fo-dsub,
