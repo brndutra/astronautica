@@ -18204,6 +18204,9 @@ opEscudo=(function(f0){return function(){var f=tdD().foco;if(f&&f.so5){var el=fv
 
 /* qualquer começo genérico (disco flutuante, atalhos antigos) leva o vínculo escolhido; 5 minutos ganha a regra do "só 5" */
 tdFocoIni=(function(f0){return function(min,rot,pi){var gen=!rot||/^(bloco de \d+ min|só 5 minutos|foco|bloco do ciclo)$/.test(rot),it=gen?fvAtual():null;
+ /* cronômetro genérico (ex.: o disco flutuante) sem nada ligado não começa: pede um nome no cartão do Foco */
+ if(gen&&!it&&!FV_K){try{tdAvisa('Dê um nome ao que vai fazer','No cartão do Foco, escolha a que este tempo vai ou escreva um nome.',null,false);}catch(e){}
+  var n=document.querySelector('#modo-op [data-fvnome]')||document.querySelector('#modo-op [data-fvsel]');if(n){n.classList.add('fv-falta');try{n.focus();}catch(e){}}return;}
  if(it)rot=(min===5?'só 5 · ':'')+it.t;var r=f0.call(this,min,rot,pi),f=tdD().foco;
  if(f){if(it)f.vk=it.k;else if(FV_K){f.vk=FV_K.k;}if(min===5&&!/^(pausa|recarga)/i.test(rot||'')){f.so5=1;f.avisou=1;f.so5n=0;}tdSalva();}FV_K=null;return r;};})(tdFocoIni);
 var FV_K=null;
