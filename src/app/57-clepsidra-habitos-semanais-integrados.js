@@ -1,12 +1,14 @@
-/* Clepsidra · integra o spread semanal ao mesmo painel dos hábitos diários.
-   Mantém o nó #ws-box e seus listeners originais; apenas muda sua posição visual. */
+/* Clepsidra · os hábitos semanais moram no Rastreio, logo abaixo da grade mensal do Rastreador de hábitos.
+   Antes ficavam no Plano de Navegação, junto do checklist diário; o Plano passa a ser o lugar do dia
+   e o Rastreio o lugar do acompanhamento de semanas e meses.
+   Mantém o nó #ws-box e seus listeners originais (20); apenas muda o lugar e os rótulos. */
 (function(){
  'use strict';
+ function rtHost(){return document.querySelector('.wrap > div.rt');}
  function integrar(){
-  var host=document.getElementById('ci-habitos-dia');if(!host)return;
-  try{if(typeof wsPinta==='function')wsPinta();}catch(e){}
-  var box=document.getElementById('ws-box');if(!box)return;
+  var host=rtHost(),box=document.getElementById('ws-box');if(!host||!box)return;
   if(box.parentNode!==host)host.appendChild(box);
+  box.classList.add('ws-no-rast');
   box.setAttribute('aria-label','Hábitos semanais');
   var card=box.querySelector('.ws-hab');
   if(card){
@@ -19,14 +21,13 @@
    if(empty)empty.textContent='Nenhum hábito semanal cadastrado. Adicione um hábito para acompanhar sua realização.';
   }
  }
+ /* o wsPinta (20) põe a caixa no #ci-habitos-dia quando ele existe: depois dele, ela volta para o Rastreio */
+ if(typeof wsPinta==='function')wsPinta=(function(f0){return function(){var r=f0.apply(this,arguments);try{integrar();}catch(e){}return r;};})(wsPinta);
  function observar(){
+  try{wsPinta();}catch(e){}
   integrar();
-  var host=document.getElementById('ci-habitos-dia');
-  if(host&&!host.dataset.wsObserve){
-   host.dataset.wsObserve='1';
-   new MutationObserver(function(){integrar();}).observe(host,{childList:true});
-  }
+  var h=document.getElementById('ci-habitos-dia');if(h)h.setAttribute('aria-label','Checklist de hábitos diários');
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',observar,{once:true});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',observar,{once:true});else observar();
  CI_TICK.push(observar);
 })();
