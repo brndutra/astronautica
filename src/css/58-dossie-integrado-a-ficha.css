@@ -33,18 +33,6 @@
 #fo .fi-dossie-grupo>summary>small{
  color:#8a6f55;font:italic 11px/1.3 Georgia,serif;
 }
-#fo .fi-dossie-grupo>summary h2.sec,
-#fo .fi-dossie-grupo>summary>h2.sec{
- display:block!important;flex:1 1 auto;margin:0!important;padding:0!important;
- border:0!important;background:transparent!important;box-shadow:none!important;
- color:var(--fo-ac,#9a4a30)!important;font:400 17px/1.2 Georgia,serif!important;
- letter-spacing:0!important;text-transform:none!important;
-}
-#fo .fi-dossie-grupo>summary h2.sec span{
- display:inline!important;margin-left:7px!important;
- color:#8a6f55!important;font:italic 10px/1.25 Georgia,serif!important;
- letter-spacing:0!important;text-transform:none!important;
-}
 #fo .fi-dossie-grupo>summary:focus-visible{outline:2px solid var(--fo-ac);outline-offset:3px}
 #fo .fi-dossie-body{min-width:0;max-width:100%;padding:10px 0 2px!important}
 #fo .fi-dossie-body>.fi-dossie-integrado{margin:8px 0!important}
