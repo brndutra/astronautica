@@ -59,7 +59,7 @@ function renderPlan(panel){
  }).join(''));
  var count=pzReg().filter(function(r){return r.d===hoje();}).length;
  panel.querySelector('[data-ci-registros]').textContent=count?'Registros ('+count+')':'Registros';
- updateHTML(panel.querySelector('.ci-linha-detalhe'),clTimelineHTML());
+ updateHTML(panel.querySelector('.ci-linha-detalhe'),ciVertHTML());
 }
 function refresh(){try{
 var rod=document.getElementById('rod-apps');
