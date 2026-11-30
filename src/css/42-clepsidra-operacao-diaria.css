@@ -335,3 +335,33 @@ html body.ci-open[data-ci-tab=plano] #lm-clep #ci-habitos-dia{overflow:auto!impo
  body.ci-open #ci-programacao-dia .ci-pd-head>label{grid-column:1;grid-row:2}
  body.ci-open #ci-programacao-dia .ci-pd-priorities{grid-template-columns:1fr}
 }
+
+/* Altura mensurável para a Grade calcular a escala dos blocos sem cortar o último horário. */
+html body.ci-open[data-ci-tab=prog] .wrap>.tb{min-height:0!important}
+html body.ci-open[data-ci-tab=prog] .wrap>.tb #tb-g{
+ display:block!important;box-sizing:border-box!important;
+ height:100%!important;min-height:0!important;max-height:100%!important;
+ overflow:auto!important;overscroll-behavior:contain;
+}
+html body.ci-open[data-ci-tab=prog] .wrap>.tb #tb-g .tbk-corpo{
+ overflow:visible!important;max-height:none!important;
+}
+html body.ci-open[data-ci-tab=rast] .wrap>.rt{overflow:auto!important;overscroll-behavior:contain}
+html body.ci-open[data-ci-tab=rast] .wrap>.rt #rt-w{
+ max-height:none!important;height:auto!important;overflow:visible!important;
+}
+html body.ci-open[data-ci-tab=rast] .wrap>#rt-base{
+ max-height:26vh!important;overflow:auto!important;overscroll-behavior:contain;
+}
+html body.ci-open[data-ci-tab=plano] #lm-clep .ci-linha-detalhe{
+ max-height:none!important;overflow:auto!important;
+}
+html body.ci-open[data-ci-tab=plano] #lm-clep #ci-rotina,
+html body.ci-open[data-ci-tab=plano] #lm-clep #ci-habitos-dia{
+ min-height:0!important;overflow:auto!important;overscroll-behavior:contain;
+}
+@media(max-width:850px){
+ html body.ci-open[data-ci-tab=plano] #lm-clep{
+  grid-template-rows:minmax(200px,1fr) auto minmax(170px,.7fr) auto!important;
+ }
+}
