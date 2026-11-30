@@ -1,22 +1,19 @@
 /* ======================= Programação como mesa do dia e foco sempre vinculado =======================
    Pedido de 2026-11-30:
-   · A aba Programação (rodapé) vira o lugar de mexer no dia: além da Grade, tem Agenda do dia (criar bloco,
-     compromisso, tarefa do chalé ou diária; ajustar e tirar blocos), Tarefas (diárias e chalé/domésticas) e
-     Marcos (os toques da Concha: hora, nome, ligar e desligar, incluir e tirar).
+   · Tudo do dia mora dentro da Grade da Programação: a coluna de cada dia é a agenda (blocos, compromissos e
+     tarefas com hora), o cabeçalho do dia guarda as tarefas sem hora (diárias e chalé) e o eixo das horas recebe os
+     marcos (toques da Concha). Clique no vazio da coluna cria bloco, compromisso ou tarefa; clique no eixo cria marco.
    · Na Ordem do Dia (69) o "a fazer hoje" e a bússola com a bateria saem; ficam só as diárias, marcáveis no fim do Hoje.
    · A energia deixa de ser "do dia": é um indicador do cartão do Foco (S.opx.cfg.en) e muda a ordem das sugestões.
    · Todo cronômetro fica ligado a alguma coisa: lista com prioridades (sempre no topo), ciclos de estudo que faltam,
      diárias, chalé e profecia, ou um nome personalizado (S.opx.cfg.vk / vt).
    · "Só 5 minutos" fica na linha dos tempos. Se passar dos 5, o tempo continua contando, avisa aos 5, aos 10 e depois
      de 10 em 10, e entra inteiro no registro quando encerrar. Ao encerrar, pergunta se a coisa ligada ficou feita.
-   Não muda nenhum formato de dado: usa mmD(), arD() (prioridades), S.blk (tbk), rtD().toques e S.opx. */
+   · Toda coisa da Programação tem uma área (seção 4).
+   Dados: mmD(), arD() (prioridades), S.blk (tbk), rtD().toques e S.opx (ev, cfg, arT). */
 
 /* ---------- estado da interface ---------- */
-var PG={sub:'grade',dia:''};
-(function(){try{var o=JSON.parse(localStorage.getItem('astro_pg')||'{}');if(o.sub)PG.sub=o.sub;}catch(e){}})();
-function pgUI(){try{localStorage.setItem('astro_pg',JSON.stringify({sub:PG.sub}));}catch(e){}}
 function pgO(){var o=opx();if(!Array.isArray(o.ev))o.ev=[];return o;}
-function pgDia(){return PG.dia||hoje();}
 function pgHM(m){return clHM(m);}
 
 /* ======================= 1 · Foco: energia, vínculo e tempos ======================= */
@@ -117,112 +114,155 @@ function fvDiariasHTML(){var Q=mmD(),hj=hoje(),fe=Q.feitas[hj]||[],n=Q.dia.filte
   '<div class="op-grp"><ul>'+(li||'<li class="op-vz">nenhuma diária · crie na Programação</li>')+'</ul></div></div>';}
 odHojeHTML=(function(f0){return function(arena){var prog=odProgHTML();if(odDiaSel()!==hoje())return prog;return prog+fvDiariasHTML();};})(odHojeHTML);
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pgir]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();pgAbre(b.getAttribute('data-pgir'));},true);
-function pgAbre(sub){PG.sub=sub||'grade';pgUI();var t=document.querySelector('[data-ci-tab="prog"]');
- if(!(document.body.classList.contains('ci-open')&&document.body.dataset.ciTab==='prog')){if(t)t.click();else try{ctVai('prog');}catch(e){}}
- setTimeout(function(){pgMonta();pgPinta(true);},60);}
 
-/* ======================= 3 · Programação: Grade · Agenda do dia · Tarefas · Marcos ======================= */
-var PG_SUB=[['grade','Grade'],['agenda','Agenda do dia'],['tarefas','Tarefas'],['marcos','Marcos e Concha']];
+function pgAbre(){var t=document.querySelector('[data-ci-tab="prog"]');
+ if(!(document.body.classList.contains('ci-open')&&document.body.dataset.ciTab==='prog')){if(t)t.click();else try{ctVai('prog');}catch(e){}}}
+
+/* ======================= 3 · Tudo dentro da Grade da Programação =======================
+   A coluna de cada dia é a agenda do dia: blocos, compromissos (do .ics e os criados aqui) e tarefas com hora.
+   O cabeçalho do dia guarda as tarefas sem hora (diárias e chalé). O eixo das horas recebe os marcos (toques da
+   Concha), com uma linha pontilhada atravessando a semana. Clique no vazio da coluna: o editor do bloco pergunta se é
+   bloco, compromisso ou tarefa. Clique no eixo: novo marco naquela hora.
+   Dados: compromisso criado aqui = S.opx.ev {id,d,i,f,t,a}; tarefa do chalé com dia/hora = mmD().chale[] {d,h,a}. */
 /* compromissos criados aqui entram na agenda única (AG.ev) junto com os do .ics */
 function pgAgSync(){try{var L=AG.ev.filter(function(x){return !x.pgl;});pgO().ev.forEach(function(e){var a=new Date(e.d+'T00:00:00');
-  L.push({ini:new Date(a.getTime()+e.i*6e4),fim:new Date(a.getTime()+e.f*6e4),t:e.t,loc:e.loc||'',dia:false,pgl:e.id});});
+  L.push({ini:new Date(a.getTime()+e.i*6e4),fim:new Date(a.getTime()+e.f*6e4),t:e.t,loc:'',dia:false,pgl:e.id});});
  L.sort(function(p,q){return p.ini-q.ini;});AG.ev=L;AG._pg=L;}catch(e){}}
 setInterval(function(){if(AG.ev!==AG._pg){pgAgSync();try{agPintaTudo();}catch(e){}}},1500);
+function pgRepinta(){try{tbkPinta();}catch(e){}try{pgGrade(true);}catch(e){}}
+function pgToques(){try{rtD().toques.sort(function(a,b){return a.h<b.h?-1:a.h>b.h?1:0;});}catch(e){}try{grava();}catch(e){}try{hojeRepinta();}catch(e){}try{argoMarPinta();}catch(e){}try{pgGrade(true);}catch(e){}}
+function pgDiaRot(d){var x=new Date(d+'T12:00:00');return (d===hoje()?'hoje · ':'')+x.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});}
 
-function pgMonta(){var on=document.body.classList.contains('ci-open')&&document.body.dataset.ciTab==='prog',tb=document.querySelector('.wrap>div.tb'),cab=tb&&tb.querySelector(':scope>.tbcab');
- document.body.classList.toggle('pg-sub',on&&PG.sub!=='grade');if(!on||!tb||!cab)return;
- var bar=cab.querySelector('.pg-subs');if(!bar){bar=document.createElement('nav');bar.className='pg-subs';bar.setAttribute('role','tablist');bar.setAttribute('aria-label','partes da Programação');
-  var k9=cab.querySelector('.k9');if(k9&&k9.nextSibling)cab.insertBefore(bar,k9.nextSibling);else cab.appendChild(bar);}
- var hb=PG_SUB.map(function(s){return '<button type="button" role="tab" data-pgsub="'+s[0]+'" aria-selected="'+(PG.sub===s[0])+'">'+s[1]+'</button>';}).join('');if(bar._h!==hb){bar.innerHTML=hb;bar._h=hb;}
- var m=document.getElementById('pg-mesa');if(!m){m=document.createElement('section');m.id='pg-mesa';m.setAttribute('aria-label','mesa da Programação');cab.insertAdjacentElement('afterend',m);m._k='';}
- m.hidden=PG.sub==='grade';if(!m.hidden){var tr=tb.getBoundingClientRect(),mr=m.getBoundingClientRect(),mh=Math.max(160,Math.round(tr.bottom-mr.top-6))+'px';if(m.style.maxHeight!==mh)m.style.maxHeight=mh;if(m._k!==PG.sub+'|'+pgDia())pgPinta(true);}}
-setInterval(function(){try{pgMonta();}catch(e){}},700);
+/* tarefas do chalé de um dia: com dia marcado nele; sem dia, ficam em hoje até serem feitas (e no dia em que foram feitas) */
+function pgChDia(d,comHora){var hj=hoje();return mmD().chale.filter(function(c){var dd=c.d||(c.ok&&c.ok!==true?c.ok:hj);if(!c.d&&c.ok&&c.ok!==d)return false;if(!c.d&&!c.ok&&d!==hj)return false;
+ return dd===d&&(comHora?c.h!=null:c.h==null);});}
 
-function pgPinta(forca){var m=document.getElementById('pg-mesa');if(!m||PG.sub==='grade')return;var a=document.activeElement;if(!forca&&a&&m.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))return;
- m.innerHTML=PG.sub==='agenda'?pgAgendaHTML():PG.sub==='tarefas'?pgTarefasHTML():pgMarcosHTML();m._k=PG.sub+'|'+pgDia();}
+/* ---------- desenho por cima da grade (o 21 refaz a grade inteira; aqui só se acrescenta) ---------- */
+function pgGrade(forca){var g=document.getElementById('tb-g'),corpo=g&&g.querySelector('.tbk-corpo');if(!corpo)return;if(!forca&&corpo.querySelector('.pg-deco'))return;
+ [].forEach.call(g.querySelectorAll('.pg-deco'),function(n){n.remove();});
+ var px=TBK.px,H0=TBK.ini,H1=TBK.fim,y=function(m){return Math.round((m-H0)/60*px);},eixo=corpo.querySelector('.tbk-eixo'),Q=mmD(),hj=hoje();
+ var mk=function(tag,cls,html,st){var n=document.createElement(tag);n.className='pg-deco '+cls;if(html)n.innerHTML=html;if(st)n.setAttribute('style',st);return n;};
+ corpo.appendChild(mk('i','pg-mark','',''));
+ /* marcos no eixo */
+ var T=[];try{T=rtD().toques;}catch(e){}
+ T.forEach(function(t,i){var m=rtMin(t.h);if(m<H0||m>=H1)return;
+  var b=mk('button','pg-tq'+(t.on?'':' off'),'<i aria-hidden="true"></i><b>'+esc(t.h)+'</b><em>'+esc(t.n||'')+'</em>','top:'+y(m)+'px');b.type='button';b.setAttribute('data-pgtq',i);b.title=(t.on?'':'(desligado) ')+t.h+' · '+(t.n||'')+' · tocar para ajustar';eixo.appendChild(b);
+  corpo.appendChild(mk('i','pg-tq-l'+(t.on?'':' off'),'','top:'+y(m)+'px'));});
+ /* colunas: tarefas com hora e compromissos criados aqui */
+ var E={};pgO().ev.forEach(function(e){(E[e.d]=E[e.d]||[]).push(e);});
+ [].forEach.call(corpo.querySelectorAll('.tbk-col[data-tbkdia]'),function(col){var d=col.getAttribute('data-tbkdia');
+  pgChDia(d,true).forEach(function(c){var m=Math.max(H0,Math.min(H1-15,c.h)),cor=pgArCor(c.a||pgArInfere(c.t)),ok=!!c.ok;
+   var n=mk('div','pg-tf'+(ok?' ok':''),'<button type="button" class="pg-ck" data-pgtfck="'+esc(c.id)+'" aria-pressed="'+ok+'" aria-label="'+(ok?'desmarcar ':'marcar ')+esc(c.t)+'">'+(ok?'✓':'')+'</button><span data-pgtf="'+esc(c.id)+'" title="'+esc(pgHM(c.h)+' · '+c.t+' · tarefa')+'">'+esc(pgHM(c.h)+' '+c.t)+'</span>','top:'+y(m)+'px;--pg-ar:'+(cor||'#b9ab92'));col.appendChild(n);});
+  (E[d]||[]).forEach(function(e){var alvo=pgHM(e.i)+' '+e.t;[].forEach.call(col.querySelectorAll('.tbk-ag'),function(a){if(a.dataset.pgev)return;var sp=a.querySelector('span');if(sp&&sp.textContent===alvo){a.dataset.pgev=e.id;a.classList.add('pg-loc');a.title=a.title+' · tocar para ajustar';}});});
+  [].forEach.call(col.querySelectorAll('.tbk-ag:not(.pg-loc):not(.pg-ics)'),function(a){var tt=(a.getAttribute('title')||'').replace(/^[^·]*·\s*/,'').trim();if(!tt||a.dataset.pgev)return;a.classList.add('pg-ics');a.dataset.pgics=tt;a.title=a.getAttribute('title')+' · agenda Google · tocar para escolher a área';});});
+ /* cabeçalho de cada dia: as tarefas sem hora */
+ var cols=[].map.call(corpo.querySelectorAll('.tbk-col[data-tbkdia]'),function(c){return c.getAttribute('data-tbkdia');}),hs=g.querySelectorAll('.tbk-cab>.tbk-dh');
+ [].forEach.call(hs,function(h,i){var d=cols[i];if(!d)return;var fe=Q.feitas[d]||[],L=pgChDia(d,false),nq=Q.dia.filter(function(q){return fe.indexOf(q.id)>=0;}).length,nc=L.filter(function(c){return c.ok;}).length,tot=Q.dia.length+L.length,feito=nq+nc;
+  var b=mk('button','pg-tray'+(tot&&feito===tot?' tudo':''),'<i aria-hidden="true"></i>'+(tot?feito+'/'+tot:'+')+' tarefas','');b.type='button';b.setAttribute('data-pgtray',d);b.title='tarefas sem hora de '+pgDiaRot(d);h.appendChild(b);});
+ try{pgArGrade();}catch(e){}}
+setInterval(function(){if(document.body.classList.contains('ci-open')&&document.body.dataset.ciTab==='prog')try{pgGrade(false);}catch(e){}},400);
 
-/* ---------- Agenda do dia: criar e ajustar ---------- */
-var PG_TIPOS=[['bloco','bloco na grade'],['comp','compromisso'],['ch','tarefa do chalé'],['q','diária (todo dia)']];
-function pgAgendaHTML(){var d=pgDia(),hj=hoje(),tr=false;try{tr=tbkTr(d);}catch(e){}var x=new Date(d+'T12:00:00'),rot=d===hj?'hoje':x.toLocaleDateString('pt-BR',{weekday:'long'});
- var tipo=PG.tipo||'bloco',semHora=tipo==='ch'||tipo==='q';
- var h='<div class="pg-cols"><section class="pg-card pg-criar"><header><b>Criar</b><small>bloco, compromisso ou tarefa</small></header>'+
-  '<div class="pg-tipos" role="group" aria-label="tipo">'+PG_TIPOS.map(function(t){return '<button type="button" data-pgtipo="'+t[0]+'" aria-pressed="'+(tipo===t[0])+'" class="'+(tipo===t[0]?'on':'')+'">'+t[1]+'</button>';}).join('')+'</div>'+
-  '<label class="pg-f"><span>o quê</span><input data-pgc-t maxlength="80" placeholder="'+(tipo==='comp'?'consulta, reunião, aniversário…':tipo==='ch'?'lavar louça, pagar boleto…':tipo==='q'?'beber água, ler 10 páginas…':'estudo · ciclo 1 · Tributário')+'"></label>'+
-  (semHora?'':'<div class="pg-hs"><label class="pg-f"><span>dia</span><input type="date" data-pgc-d value="'+d+'"></label><label class="pg-f"><span>início</span><input type="time" data-pgc-i step="300"></label><label class="pg-f"><span>fim</span><input type="time" data-pgc-f step="300"></label></div>')+
-  '<button type="button" class="pg-ok" data-pgcria>criar</button><p class="pg-msg" role="status"></p></section>';
- /* lista do dia */
- var L=[];try{L=agendaDoDia(d);}catch(e){}var B={};try{tbkDoDia(d).forEach(function(b){B[b.i+'|'+b.f+'|'+(b.t||'Bloco')]=b;});}catch(e){}
- var loc={};pgO().ev.forEach(function(e){if(e.d===d)loc[e.i+'|'+e.f+'|'+e.t]=e;});
- var li=L.map(function(it){var b=it.origem==='bloco'?B[it.i+'|'+it.f+'|'+it.t]:null,e=it.origem==='compromisso'?loc[it.i+'|'+it.f+'|'+it.t]:null;
-  if(b&&!tr)return '<li class="pg-it pg-bloco"><input type="time" step="300" value="'+pgHM(b.i)+'" data-pgb-i="'+b.id+'" aria-label="início"><input type="time" step="300" value="'+pgHM(b.f%1440)+'" data-pgb-f="'+b.id+'" aria-label="fim"><input class="pg-bt" value="'+esc(b.t||'')+'" maxlength="80" data-pgb-t="'+b.id+'" aria-label="nome do bloco"><button type="button" class="pg-x" data-pgb-x="'+b.id+'" aria-label="tirar o bloco">×</button></li>';
-  return '<li class="pg-it pg-'+(b?'bloco':'comp')+'"><b>'+(it.dia?'dia todo':pgHM(it.i)+'–'+pgHM(it.f))+'</b><span>'+esc(it.t)+'</span><small>'+(b?'bloco':e?'compromisso':'agenda Google')+'</small>'+(e?'<button type="button" class="pg-x" data-pge-x="'+e.id+'" aria-label="tirar o compromisso">×</button>':'')+'</li>';}).join('');
- h+='<section class="pg-card pg-lista"><header><button type="button" class="pg-nav" data-pgdia="-1" aria-label="dia anterior">‹</button><b>'+esc(rot)+'</b><small>'+x.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+(tr?' · dia trancado, blocos só de leitura':'')+'</small><button type="button" class="pg-nav" data-pgdia="1" aria-label="próximo dia">›</button>'+(d!==hj?'<button type="button" class="op-lk" data-pgdia="0">hoje</button>':'')+'</header>'+
-  '<ul>'+(li||'<li class="op-vz">nada marcado neste dia</li>')+'</ul></section></div>';
- return h;}
-function pgMsg(t){var p=document.querySelector('#pg-mesa .pg-msg');if(p)p.textContent=t;}
-function pgCria(){var m=document.getElementById('pg-mesa'),q=function(s){return m.querySelector(s);},tipo=PG.tipo||'bloco',t=(q('[data-pgc-t]').value||'').trim();if(!t){q('[data-pgc-t]').focus();return;}
- var Q=mmD();
- if(tipo==='ch'){Q.chale.push({id:mmId(),t:t.slice(0,80),ok:false});mmSalva();pgPinta(true);pgMsg('tarefa do chalé criada: '+t);return;}
- if(tipo==='q'){Q.dia.push({id:mmId(),t:t.slice(0,80)});mmSalva();pgPinta(true);pgMsg('diária criada: '+t);return;}
- var d=q('[data-pgc-d]').value||pgDia(),a=tbkMin(q('[data-pgc-i]').value),b=tbkMin(q('[data-pgc-f]').value);if(b===0)b=1440;
- if(a==null){q('[data-pgc-i]').focus();pgMsg('falta o início');return;}if(b==null)b=Math.min(1440,a+(tipo==='comp'?60:50));if(b<=a){q('[data-pgc-f]').focus();pgMsg('o fim vem depois do início');return;}
- if(tipo==='comp'){pgO().ev.push({id:'pe'+Date.now().toString(36),d:d,i:a,f:b,t:t.slice(0,80)});op2Salva();pgAgSync();try{agPintaTudo();}catch(e){}PG.dia=d;pgPinta(true);pgMsg('compromisso criado · '+pgHM(a)+'–'+pgHM(b));return;}
- try{if(tbkTr(d)){pgMsg('esse dia está trancado na grade');return;}if(a<TBK.ini){pgMsg('a grade começa às '+pgHM(TBK.ini));return;}}catch(e){}
- try{if(tbkSincroniza([d]))grava();}catch(e){}var BB=tbkD();(BB[d]=BB[d]||[]).push({id:tbkId(),i:a,f:b,t:t.slice(0,80)});try{tbkSalva([d]);}catch(e){try{grava();}catch(z){}}PG.dia=d;pgPinta(true);pgMsg('bloco criado · '+pgHM(a)+'–'+pgHM(b));}
-function pgBloco(id,campo,v){var d=pgDia();try{if(tbkTr(d))return;}catch(e){}var B=tbkD(),b=(B[d]||[]).filter(function(x){return x.id===id;})[0];if(!b)return;
- if(campo==='x'){B[d]=B[d].filter(function(x){return x.id!==id;});if(!B[d].length)delete B[d];}
- else if(campo==='t'){b.t=String(v||'').trim().slice(0,80)||b.t;}
- else{var m=tbkMin(v);if(m==null)return;if(campo==='f'&&m===0)m=1440;var i=campo==='i'?m:b.i,f=campo==='f'?m:b.f;if(f<=i){pgPinta(true);return;}b.i=i;b.f=f;}
- try{tbkSalva([d]);}catch(e){try{grava();}catch(z){}}pgPinta(true);}
+/* ---------- janelinha (popover) ---------- */
+var PGP=null;
+function pgPop(anc,kind,arg){var p=document.getElementById('pg-pop');if(!p){p=document.createElement('div');p.id='pg-pop';p.setAttribute('role','dialog');document.body.appendChild(p);}
+ PGP={anc:anc,kind:kind,arg:arg};p.innerHTML=pgPopHTML();p.hidden=false;var r=anc.getBoundingClientRect(),w=Math.min(340,innerWidth-16);p.style.width=w+'px';
+ var left=Math.max(8,Math.min(innerWidth-w-8,r.left)),top=r.bottom+6;p.style.left=left+'px';p.style.top=top+'px';
+ var ph=p.offsetHeight;if(top+ph>innerHeight-8)p.style.top=Math.max(8,r.top-ph-6)+'px';
+ var f=p.querySelector('[data-pgfoco]');if(f)setTimeout(function(){f.focus();},20);}
+function pgPopFecha(){var p=document.getElementById('pg-pop');if(p)p.hidden=true;PGP=null;}
+function pgPopRe(){if(!PGP)return;var p=document.getElementById('pg-pop');if(p)p.innerHTML=pgPopHTML();}
+function pgAreaSelect(cur,titulo){var ef=cur||pgArInfere(titulo);return '<select data-pgp-ar class="pg-ar'+(!cur&&ef?' pg-ar-inf':'')+'" style="--ar:'+(pgArCor(ef)||'#b9ab92')+'" aria-label="área">'+(ef?'':'<option value="">área?</option>')+
+ pgAreas().map(function(a){return '<option value="'+a[0]+'"'+(a[0]===ef?' selected':'')+'>'+esc(a[1])+'</option>';}).join('')+'</select>';}
+function pgPopHTML(){var P=PGP,Q=mmD(),x=function(attr){return '<button type="button" class="pg-x" '+attr+'>tirar</button>';};if(!P)return '';
+ if(P.kind==='tray'){var d=P.arg,fe=Q.feitas[d]||[],L=pgChDia(d,false);
+  var lq=Q.dia.map(function(q){var ok=fe.indexOf(q.id)>=0;return '<li class="'+(ok?'ok':'')+'"><button type="button" class="pg-ck" data-pgq="'+esc(q.id)+'" aria-pressed="'+ok+'">'+(ok?'✓':'')+'</button><span>'+esc(q.t)+'</span><i class="pg-dot" style="--ar:'+(pgArCor(q.a||pgArInfere(q.t))||'#b9ab92')+'"></i><button type="button" class="pg-x" data-pgq-x="'+esc(q.id)+'" aria-label="tirar a diária">×</button></li>';}).join('');
+  var lc=L.map(function(c){var ok=!!c.ok;return '<li class="'+(ok?'ok':'')+'"><button type="button" class="pg-ck" data-pgch="'+esc(c.id)+'" aria-pressed="'+ok+'">'+(ok?'✓':'')+'</button><span>'+esc(c.t)+'</span><i class="pg-dot" style="--ar:'+(pgArCor(c.a||pgArInfere(c.t))||'#b9ab92')+'"></i><button type="button" class="pg-x" data-pgch-x="'+esc(c.id)+'" aria-label="tirar a tarefa">×</button></li>';}).join('');
+  return '<header><b>Tarefas</b><small>'+esc(pgDiaRot(d))+'</small><button type="button" class="pg-fx" data-pgp-fecha aria-label="fechar">×</button></header>'+
+   '<span class="pg-k">diárias · todo dia</span><ul>'+(lq||'<li class="pg-vz">nenhuma</li>')+'</ul>'+
+   '<span class="pg-k">chalé · tarefas da casa</span><ul>'+(lc||'<li class="pg-vz">nada sem hora neste dia</li>')+'</ul>'+
+   '<div class="pg-nova"><input data-pgp-t data-pgfoco maxlength="80" placeholder="nova tarefa"><input type="time" data-pgp-h aria-label="hora (opcional)" title="com hora, ela vai para a coluna do dia">'+pgAreaSelect('','')+
+   '<button type="button" class="pg-rep" data-pgp-rep aria-pressed="false" title="vira diária: aparece todo dia">↻ todo dia</button><button type="button" class="pg-ok" data-pgp-add>incluir</button></div>';}
+ if(P.kind==='tq'||P.kind==='tqnovo'){var t=P.kind==='tq'?rtD().toques[P.arg]:{h:P.arg,n:'',on:true};if(!t)return '';
+  return '<header><b>'+(P.kind==='tq'?'Marco':'Novo marco')+'</b><small>toque da Concha</small><button type="button" class="pg-fx" data-pgp-fecha aria-label="fechar">×</button></header>'+
+   '<div class="pg-lin"><input type="time" data-pgp-h value="'+esc(t.h)+'" aria-label="hora"><input data-pgp-t data-pgfoco maxlength="60" value="'+esc(t.n||'')+'" placeholder="nome do marco"></div>'+
+   (P.kind==='tq'?'<button type="button" class="pg-rep" data-pgp-on aria-pressed="'+!!t.on+'" title="desligado, o marco fica guardado mas não toca">♪ tocar</button>':'')+
+   '<div class="pg-bts">'+(P.kind==='tq'?x('data-pgp-tqx'):'')+'<button type="button" class="pg-ok" data-pgp-tqok>'+(P.kind==='tq'?'pronto':'incluir')+'</button></div>';}
+ if(P.kind==='tf'){var c=Q.chale.filter(function(z){return z.id===P.arg;})[0];if(!c)return '';
+  return '<header><b>Tarefa</b><small>'+esc(pgDiaRot(c.d||hoje()))+'</small><button type="button" class="pg-fx" data-pgp-fecha aria-label="fechar">×</button></header>'+
+   '<div class="pg-lin"><input type="time" data-pgp-h value="'+(c.h!=null?pgHM(c.h):'')+'" aria-label="hora"><input data-pgp-t data-pgfoco maxlength="80" value="'+esc(c.t)+'"></div>'+
+   '<div class="pg-lin">'+pgAreaSelect(c.a,c.t)+'<input type="date" data-pgp-d value="'+esc(c.d||hoje())+'" aria-label="dia"></div>'+
+   '<div class="pg-bts">'+x('data-pgp-tfx')+'<button type="button" class="pg-lk" data-pgp-tfsem>sem hora</button><button type="button" class="pg-ok" data-pgp-tfok>pronto</button></div>';}
+ if(P.kind==='ev'){var e=pgO().ev.filter(function(z){return z.id===P.arg;})[0];if(!e)return '';
+  return '<header><b>Compromisso</b><small>'+esc(pgDiaRot(e.d))+'</small><button type="button" class="pg-fx" data-pgp-fecha aria-label="fechar">×</button></header>'+
+   '<input class="pg-larga" data-pgp-t data-pgfoco maxlength="80" value="'+esc(e.t)+'">'+
+   '<div class="pg-lin"><input type="time" data-pgp-i value="'+pgHM(e.i)+'" aria-label="início"><input type="time" data-pgp-f value="'+pgHM(e.f%1440)+'" aria-label="fim">'+pgAreaSelect(e.a,e.t)+'</div>'+
+   '<div class="pg-bts">'+x('data-pgp-evx')+'<button type="button" class="pg-ok" data-pgp-evok>pronto</button></div>';}
+ if(P.kind==='ics'){var T=pgArT();
+  return '<header><b>Compromisso</b><small>agenda Google · só a área muda aqui</small><button type="button" class="pg-fx" data-pgp-fecha aria-label="fechar">×</button></header>'+
+   '<p class="pg-ics-t">'+esc(P.arg)+'</p><div class="pg-bts">'+pgAreaSelect(T[P.arg]||'',P.arg)+'<button type="button" class="pg-ok" data-pgp-icsok>pronto</button></div>';}
+ return '';}
+function pgPopVal(s){var p=document.getElementById('pg-pop'),n=p&&p.querySelector(s);return n?(n.tagName==='BUTTON'?n.getAttribute('aria-pressed')==='true':n.value):'';}
+function pgPopAdd(){var d=PGP.arg,t=String(pgPopVal('[data-pgp-t]')).trim();if(!t){var n=document.querySelector('#pg-pop [data-pgp-t]');if(n)n.focus();return;}
+ var a=pgPopVal('[data-pgp-ar]')||pgArInfere(t),h=tbkMin(pgPopVal('[data-pgp-h]')),Q=mmD();
+ if(!a){var s=document.querySelector('#pg-pop [data-pgp-ar]');if(s){s.classList.add('fv-falta');s.focus();}return;}
+ if(pgPopVal('[data-pgp-rep]'))Q.dia.push({id:mmId(),t:t.slice(0,80),a:a});else Q.chale.push({id:mmId(),t:t.slice(0,80),ok:false,d:d,h:h,a:a});
+ mmSalva();pgGrade(true);pgPopRe();var n2=document.querySelector('#pg-pop [data-pgp-t]');if(n2)n2.focus();}
 
-/* ---------- Tarefas: diárias e chalé ---------- */
-function pgTarefasHTML(){var Q=mmD(),hj=hoje(),fe=Q.feitas[hj]||[],ab=Q.chale.filter(function(c){return !c.ok;}),fh=Q.chale.filter(function(c){return c.ok===hj;});
- var x=function(attr,id){return '<button type="button" class="pg-x" '+attr+'="'+esc(id)+'" aria-label="tirar">×</button>';};
- var dq=Q.dia.map(function(q){var ok=fe.indexOf(q.id)>=0;return '<li class="pg-it'+(ok?' ok':'')+'"><button type="button" class="op-ck" data-pgq="'+esc(q.id)+'" aria-pressed="'+ok+'">'+(ok?'✓':'')+'</button><input class="pg-bt" value="'+esc(q.t)+'" maxlength="80" data-pgq-t="'+esc(q.id)+'" aria-label="nome da diária">'+x('data-pgq-x',q.id)+'</li>';}).join('');
- var ch=ab.concat(fh).map(function(c){var ok=!!c.ok;return '<li class="pg-it'+(ok?' ok':'')+'"><button type="button" class="op-ck" data-pgch="'+esc(c.id)+'" aria-pressed="'+ok+'">'+(ok?'✓':'')+'</button><input class="pg-bt" value="'+esc(c.t)+'" maxlength="80" data-pgch-t="'+esc(c.id)+'" aria-label="nome da tarefa">'+x('data-pgch-x',c.id)+'</li>';}).join('');
- return '<div class="pg-cols"><section class="pg-card"><header><b>Diárias</b><small>repetem todo dia · '+Q.dia.filter(function(q){return fe.indexOf(q.id)>=0;}).length+'/'+Q.dia.length+' hoje · também marcáveis na Ordem do Dia</small></header><ul>'+(dq||'<li class="op-vz">nenhuma diária</li>')+'</ul>'+
-  '<div class="pg-add"><input data-pgadd="q" maxlength="80" placeholder="+ diária (Enter)"></div></section>'+
-  '<section class="pg-card"><header><b>Chalé · tarefas da casa</b><small>fazem uma vez · '+ab.length+' abertas'+(fh.length?' · '+fh.length+' feitas hoje':'')+'</small></header><ul>'+(ch||'<li class="op-vz">nada pendente</li>')+'</ul>'+
-  '<div class="pg-add"><input data-pgadd="ch" maxlength="80" placeholder="+ tarefa do chalé (Enter)"></div></section></div>';}
+/* cliques: marcos no eixo, bandeja do dia, tarefa e compromisso na coluna, botões da janelinha */
+document.addEventListener('pointerdown',function(e){var t=e.target;if(t.closest&&t.closest('#tb-g .pg-tf,#tb-g .tbk-ag.pg-loc,#tb-g .tbk-ag.pg-ics'))e.stopPropagation();
+ var p=document.getElementById('pg-pop');if(p&&!p.hidden&&!p.contains(t)&&!(t.closest&&t.closest('[data-pgtray],[data-pgtq],.pg-tf,.tbk-ag.pg-loc,.tbk-ag.pg-ics,.tbk-eixo')))pgPopFecha();},true);
+/* outro módulo pode refazer a grade no meio do clique: o alvo sai do DOM. Por isso se acha a peça pelo atributo,
+   sem exigir que ela ainda esteja dentro de #tb-g, e a janelinha se ancora na peça nova equivalente. */
+function pgVivo(b,attr){if(b.isConnected)return b;var v=b.getAttribute(attr),g=document.getElementById('tb-g');return (g&&v!=null&&g.querySelector('['+attr+'="'+v+'"]'))||b;}
+document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var b;
+ if((b=t.closest('.pg-deco[data-pgtray]'))){e.preventDefault();e.stopPropagation();pgPop(pgVivo(b,'data-pgtray'),'tray',b.getAttribute('data-pgtray'));return;}
+ if((b=t.closest('.pg-deco[data-pgtq]'))){e.preventDefault();e.stopPropagation();pgPop(pgVivo(b,'data-pgtq'),'tq',+b.getAttribute('data-pgtq'));return;}
+ if((b=t.closest('.pg-tf [data-pgtfck]'))){e.preventDefault();e.stopPropagation();var c=mmD().chale.filter(function(z){return z.id===b.getAttribute('data-pgtfck');})[0];if(c){c.ok=c.ok?false:(c.d||hoje());mmSalva();pgGrade(true);}return;}
+ if((b=t.closest('.pg-tf'))){e.preventDefault();e.stopPropagation();var sp=b.querySelector('[data-pgtf]');if(sp){var sv=pgVivo(sp,'data-pgtf');pgPop(sv.closest('.pg-tf')||sv,'tf',sp.getAttribute('data-pgtf'));}return;}
+ if((b=t.closest('.tbk-ag.pg-ics'))){e.preventDefault();e.stopPropagation();pgPop(pgVivo(b,'data-pgics'),'ics',b.dataset.pgics);return;}
+ if((b=t.closest('.tbk-ag.pg-loc'))){e.preventDefault();e.stopPropagation();pgPop(pgVivo(b,'data-pgev'),'ev',b.dataset.pgev);return;}
+ if((b=t.closest('.tbk-eixo'))&&!t.closest('.pg-tq')&&(b.isConnected?b.closest('#tb-g'):document.body.classList.contains('ci-open'))){if(!b.isConnected)b=document.querySelector('#tb-g .tbk-eixo')||b;var r=b.getBoundingClientRect(),m=TBK.ini+Math.round((e.clientY-r.top)/TBK.px*60/15)*15;m=Math.max(TBK.ini,Math.min(TBK.fim-15,m));
+  var tmp=document.createElement('i');tmp.style.cssText='position:fixed;left:'+r.right+'px;top:'+e.clientY+'px;width:1px;height:1px';document.body.appendChild(tmp);pgPop(tmp,'tqnovo',pgHM(m));tmp.remove();return;}
+ var p=document.getElementById('pg-pop');if(!p||p.hidden||!p.contains(t)||!(b=t.closest('button')))return;var d=b.dataset,Q=mmD(),P=PGP;if(!P)return;
+ if(d.pgpFecha!=null){pgPopFecha();return;}
+ if(d.pgpRep!=null||d.pgpOn!=null){b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));return;}
+ if(d.pgq){var day=P.arg,fe=Q.feitas[day]=Q.feitas[day]||[],i=fe.indexOf(d.pgq);if(i>=0)fe.splice(i,1);else fe.push(d.pgq);mmSalva();pgGrade(true);pgPopRe();return;}
+ if(d.pgch){var c2=Q.chale.filter(function(z){return z.id===d.pgch;})[0];if(c2){c2.ok=c2.ok?false:P.arg;mmSalva();pgGrade(true);pgPopRe();}return;}
+ if(d.pgqX||d.pgchX){if(!b.classList.contains('pg-certo')){b.classList.add('pg-certo');b.textContent='tirar?';return;}
+  if(d.pgqX)Q.dia=Q.dia.filter(function(z){return z.id!==d.pgqX;});else Q.chale=Q.chale.filter(function(z){return z.id!==d.pgchX;});mmSalva();pgGrade(true);pgPopRe();return;}
+ if(d.pgpAdd!=null){pgPopAdd();return;}
+ if(d.pgpTqok!=null){var h=pgPopVal('[data-pgp-h]'),n=String(pgPopVal('[data-pgp-t]')).trim();if(!/^\d{2}:\d{2}$/.test(h)||!n){var f=document.querySelector('#pg-pop '+(!n?'[data-pgp-t]':'[data-pgp-h]'));if(f)f.focus();return;}
+  if(P.kind==='tq'){var tq=rtD().toques[P.arg];if(tq){tq.h=h;tq.n=n.slice(0,60);tq.on=!!pgPopVal('[data-pgp-on]');}}else rtD().toques.push({h:h,n:n.slice(0,60),on:true});pgPopFecha();pgToques();return;}
+ if(d.pgpTqx!=null){if(!b.classList.contains('pg-certo')){b.classList.add('pg-certo');b.textContent='tirar mesmo?';return;}rtD().toques.splice(P.arg,1);pgPopFecha();pgToques();return;}
+ if(d.pgpTfok!=null||d.pgpTfsem!=null){var c3=Q.chale.filter(function(z){return z.id===P.arg;})[0];if(!c3)return;var nt=String(pgPopVal('[data-pgp-t]')).trim();if(nt)c3.t=nt.slice(0,80);
+  c3.a=pgPopVal('[data-pgp-ar]')||c3.a;c3.d=pgPopVal('[data-pgp-d]')||c3.d;c3.h=d.pgpTfsem!=null?null:tbkMin(pgPopVal('[data-pgp-h]'));mmSalva();pgPopFecha();pgGrade(true);return;}
+ if(d.pgpTfx!=null){if(!b.classList.contains('pg-certo')){b.classList.add('pg-certo');b.textContent='tirar mesmo?';return;}Q.chale=Q.chale.filter(function(z){return z.id!==P.arg;});mmSalva();pgPopFecha();pgGrade(true);return;}
+ if(d.pgpEvok!=null){var ev=pgO().ev.filter(function(z){return z.id===P.arg;})[0];if(!ev)return;var i2=tbkMin(pgPopVal('[data-pgp-i]')),f2=tbkMin(pgPopVal('[data-pgp-f]'));if(f2===0)f2=1440;
+  if(i2==null||f2==null||f2<=i2){var fi=document.querySelector('#pg-pop [data-pgp-f]');if(fi)fi.focus();return;}var te=String(pgPopVal('[data-pgp-t]')).trim();if(te)ev.t=te.slice(0,80);ev.i=i2;ev.f=f2;ev.a=pgPopVal('[data-pgp-ar]')||ev.a;
+  op2Salva();pgAgSync();pgPopFecha();try{agPintaTudo();}catch(z){}pgRepinta();return;}
+ if(d.pgpIcsok!=null){var k=pgPopVal('[data-pgp-ar]');if(k){pgArT()[P.arg]=k;op2Salva();}pgPopFecha();[].forEach.call(document.querySelectorAll('#tb-g .tbk-ag'),function(n){delete n.dataset.pgar;});try{pgArGrade();}catch(z){}return;}
+ if(d.pgpEvx!=null){if(!b.classList.contains('pg-certo')){b.classList.add('pg-certo');b.textContent='tirar mesmo?';return;}var o=pgO();o.ev=o.ev.filter(function(z){return z.id!==P.arg;});op2Salva();pgAgSync();pgPopFecha();try{agPintaTudo();}catch(z){}pgRepinta();return;}},true);
+document.addEventListener('change',function(e){var s=e.target;if(s.matches&&s.matches('#pg-pop [data-pgp-ar]')){s.classList.remove('pg-ar-inf','fv-falta');s.style.setProperty('--ar',pgArCor(s.value)||'#b9ab92');}});
+document.addEventListener('keydown',function(e){var p=document.getElementById('pg-pop');if(!p||p.hidden)return;
+ if(e.key==='Escape'){e.preventDefault();e.stopPropagation();pgPopFecha();return;}
+ if(e.key==='Enter'&&p.contains(e.target)&&e.target.tagName==='INPUT'){e.preventDefault();var ok=p.querySelector('[data-pgp-add],[data-pgp-tqok],[data-pgp-tfok],[data-pgp-evok],[data-pgp-icsok]');if(ok)ok.click();}},true);
 
-/* ---------- Marcos: os toques da Concha ---------- */
-function pgMarcosHTML(){var T=[];try{T=rtD().toques;}catch(e){}var ord=T.map(function(t,i){return {t:t,i:i};}).sort(function(a,b){return rtMin(a.t.h)-rtMin(b.t.h);});
- var li=ord.map(function(o){var t=o.t,i=o.i;return '<li class="pg-it'+(t.on?'':' pg-off')+'"><button type="button" class="op-ck" data-pgtq="'+i+'" aria-pressed="'+!!t.on+'" title="'+(t.on?'desligar':'ligar')+' este toque">'+(t.on?'✓':'')+'</button><input type="time" value="'+esc(t.h)+'" data-pgtq-h="'+i+'" aria-label="hora"><input class="pg-bt" value="'+esc(t.n||'')+'" maxlength="60" data-pgtq-n="'+i+'" aria-label="nome do toque"><button type="button" class="pg-x" data-pgtq-x="'+i+'" aria-label="tirar o toque">×</button></li>';}).join('');
- return '<div class="pg-cols"><section class="pg-card pg-marcos"><header><b>Toques da Concha</b><small>os marcos do dia: aparecem no mar, na Clepsidra e na Ordem do Dia · desligado = guardado sem tocar</small></header><ul>'+(li||'<li class="op-vz">nenhum toque</li>')+'</ul>'+
-  '<div class="pg-add pg-add2"><input type="time" data-pgtq-nh value="12:00" aria-label="hora do novo toque"><input data-pgtq-nn maxlength="60" placeholder="+ novo marco (Enter)"><button type="button" class="pg-ok" data-pgtq-novo>incluir</button></div></section></div>';}
-function pgToques(){try{grava();}catch(e){}try{hojeRepinta();}catch(e){}try{argoMarPinta();}catch(e){}pgPinta(true);}
+/* o editor do bloco (21) pergunta o que é: bloco, compromisso ou tarefa; ao fechar, converte */
+function pgTipoHTML(){return '<div class="pg-tipos" role="group" aria-label="o que é">'+[['bloco','bloco'],['comp','compromisso'],['tarefa','tarefa']].map(function(t,i){
+ return '<button type="button" data-pgtipo="'+t[0]+'" class="'+(i?'':'on')+'" aria-pressed="'+(!i)+'">'+t[1]+'</button>';}).join('')+'</div>';}
+tbkEdita=(function(f0){return function(id){var a0=tbkAcha(id),novo=a0&&!a0.b.t,r=f0.apply(this,arguments),p=document.getElementById('tbk-ed');
+ if(p&&novo){p.dataset.pgtipo='bloco';var w=document.createElement('div');w.innerHTML=pgTipoHTML();p.insertBefore(w.firstChild,p.firstChild);}return r;};})(tbkEdita);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#tbk-ed [data-pgtipo]');if(!b)return;e.preventDefault();e.stopPropagation();var p=b.closest('#tbk-ed');p.dataset.pgtipo=b.dataset.pgtipo;
+ [].forEach.call(p.querySelectorAll('[data-pgtipo]'),function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on));});
+ var t=p.querySelector('.tbk-t');if(t){t.placeholder=b.dataset.pgtipo==='comp'?'consulta, reunião, aniversário…':b.dataset.pgtipo==='tarefa'?'lavar louça, pagar boleto…':'o que ocupa este bloco';t.focus();}
+ var rep=p.querySelector('[data-tbkrep]');if(rep)rep.hidden=b.dataset.pgtipo!=='bloco';},true);
+tbkFechaEd=(function(f0){return function(salvar){var p=document.getElementById('tbk-ed'),tipo=p&&p.dataset.pgtipo,id=p&&p.getAttribute('data-tbkid'),r=f0.apply(this,arguments);
+ if(salvar===false||!tipo||tipo==='bloco')return r;var a=tbkAcha(id);if(!a||!a.b.t)return r;var b=a.b,B=tbkD(),k=b.a||pgArInfere(b.t);
+ B[a.d]=(B[a.d]||[]).filter(function(x){return x.id!==id;});if(!B[a.d].length)delete B[a.d];
+ if(tipo==='comp'){pgO().ev.push({id:'pe'+Date.now().toString(36),d:a.d,i:b.i,f:b.f,t:b.t,a:k});op2Salva();pgAgSync();}
+ else{mmD().chale.push({id:mmId(),t:b.t,ok:false,d:a.d,h:b.i,a:k});}
+ try{tbkSalva([a.d]);}catch(e){try{grava();}catch(z){}}try{mmSalva();}catch(e){}try{agPintaTudo();}catch(e){}pgRepinta();return r;};})(tbkFechaEd);
 
-/* ---------- ouvintes da mesa ---------- */
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pgsub],#pg-mesa button');if(!b)return;var d=b.dataset;
- if(d.pgsub){e.preventDefault();e.stopPropagation();PG.sub=d.pgsub;pgUI();pgMonta();pgPinta(true);return;}
- var Q=mmD(),hj=hoje();
- if(d.pgtipo){PG.tipo=d.pgtipo;var v=(document.querySelector('#pg-mesa [data-pgc-t]')||{}).value||'';pgPinta(true);var n=document.querySelector('#pg-mesa [data-pgc-t]');if(n){n.value=v;n.focus();}return;}
- if(d.pgcria!=null){pgCria();return;}
- if(d.pgdia!=null){var k=+d.pgdia;PG.dia=k===0?'':diaStr(diaN(pgDia())+k);pgPinta(true);return;}
- if(d.pgbX){pgBloco(d.pgbX,'x');return;}
- if(d.pgeX){var o=pgO();o.ev=o.ev.filter(function(x){return x.id!==d.pgeX;});op2Salva();pgAgSync();try{agPintaTudo();}catch(z){}pgPinta(true);return;}
- if(d.pgq){var fe=Q.feitas[hj]=Q.feitas[hj]||[],i=fe.indexOf(d.pgq);if(i>=0)fe.splice(i,1);else fe.push(d.pgq);mmSalva();pgPinta(true);return;}
- if(d.pgch){var c=Q.chale.filter(function(x){return x.id===d.pgch;})[0];if(c)c.ok=c.ok?false:hj;mmSalva();pgPinta(true);return;}
- if(d.pgqX||d.pgchX){if(!b.classList.contains('pg-certo')){b.classList.add('pg-certo');b.textContent='tirar?';setTimeout(function(){if(b.isConnected){b.classList.remove('pg-certo');b.textContent='×';}},2500);return;}
-  if(d.pgqX)Q.dia=Q.dia.filter(function(x){return x.id!==d.pgqX;});else Q.chale=Q.chale.filter(function(x){return x.id!==d.pgchX;});mmSalva();pgPinta(true);return;}
- if(d.pgtq!=null){var t=rtD().toques[+d.pgtq];if(t){t.on=!t.on;pgToques();}return;}
- if(d.pgtqX!=null){if(!b.classList.contains('pg-certo')){b.classList.add('pg-certo');b.textContent='tirar?';setTimeout(function(){if(b.isConnected){b.classList.remove('pg-certo');b.textContent='×';}},2500);return;}
-  rtD().toques.splice(+d.pgtqX,1);pgToques();return;}
- if(d.pgtqNovo!=null){pgToqueNovo();return;}});
-function pgToqueNovo(){var m=document.getElementById('pg-mesa'),h=m.querySelector('[data-pgtq-nh]'),n=m.querySelector('[data-pgtq-nn]');if(!h||!n)return;var v=n.value.trim();if(!v){n.focus();return;}if(!/^\d{2}:\d{2}$/.test(h.value)){h.focus();return;}
- rtD().toques.push({h:h.value,n:v.slice(0,60),on:true});pgToques();}
-document.addEventListener('change',function(e){var s=e.target;if(!s.closest||!s.closest('#pg-mesa'))return;var d=s.dataset,Q=mmD();
- if(d.pgbI)pgBloco(d.pgbI,'i',s.value);else if(d.pgbF)pgBloco(d.pgbF,'f',s.value);else if(d.pgbT)pgBloco(d.pgbT,'t',s.value);
- else if(d.pgqT){var q=Q.dia.filter(function(x){return x.id===d.pgqT;})[0];if(q&&s.value.trim()){q.t=s.value.trim().slice(0,80);mmSalva();}}
- else if(d.pgchT){var c=Q.chale.filter(function(x){return x.id===d.pgchT;})[0];if(c&&s.value.trim()){c.t=s.value.trim().slice(0,80);mmSalva();}}
- else if(d.pgtqH!=null){var t=rtD().toques[+d.pgtqH];if(t&&/^\d{2}:\d{2}$/.test(s.value)){t.h=s.value;pgToques();}}
- else if(d.pgtqN!=null){var t2=rtD().toques[+d.pgtqN];if(t2&&s.value.trim()){t2.n=s.value.trim().slice(0,60);pgToques();}}});
-document.addEventListener('keydown',function(e){var s=e.target;if(e.key!=='Enter'||!s.closest||!s.closest('#pg-mesa'))return;var d=s.dataset;
- if(d.pgadd){e.preventDefault();var v=s.value.trim();if(!v)return;var Q=mmD();if(d.pgadd==='q')Q.dia.push({id:mmId(),t:v.slice(0,80)});else Q.chale.push({id:mmId(),t:v.slice(0,80),ok:false});mmSalva();pgPinta(true);
-  var n=document.querySelector('#pg-mesa [data-pgadd="'+d.pgadd+'"]');if(n)n.focus();return;}
- if(d.pgcT!=null||d.pgcI!=null||d.pgcF!=null||d.pgcD!=null){e.preventDefault();pgCria();return;}
- if(d.pgtqNn!=null){e.preventDefault();pgToqueNovo();return;}
- if(s.tagName==='INPUT'){e.preventDefault();s.blur();}});
 
 /* ======================= 4 · Toda coisa da Programação tem uma área =======================
    As áreas são as do Cheguei (AREAS_V, 46): Gabinete, Tática, Oficina, Família, Corpo e descanso.
@@ -240,44 +280,11 @@ function pgArT(){var o=opx();if(!o.arT||typeof o.arT!=='object')o.arT={};return 
 function pgArSel(attr,id,cur,titulo){var ef=cur||pgArInfere(titulo),inf=!cur&&!!ef,c=pgArCor(ef);
  return '<select class="pg-ar'+(inf?' pg-ar-inf':'')+(ef?'':' pg-ar-vz')+'" '+attr+'="'+esc(id)+'" style="--ar:'+(c||'#b9ab92')+'" aria-label="área" title="'+(inf?'área deduzida pelo nome · escolha para confirmar':'área')+'">'+
   (ef?'':'<option value="" selected>área?</option>')+pgAreas().map(function(a){return '<option value="'+a[0]+'"'+(a[0]===ef?' selected':'')+'>'+esc(a[1])+'</option>';}).join('')+'</select>';}
-function pgArChips(){var k=PG.ar||'';return '<div class="pg-ars" role="group" aria-label="área">'+pgAreas().map(function(a){var on=k===a[0];
- return '<button type="button" data-pgar="'+a[0]+'" class="'+(on?'on':'')+'" aria-pressed="'+on+'" style="--ar:'+a[2]+'"><i></i>'+esc(a[1])+'</button>';}).join('')+'</div>';}
-function pgArChipsSinc(){var m=document.getElementById('pg-mesa');if(!m)return;var t=(m.querySelector('[data-pgc-t]')||{}).value||'',k=PG.arMan?PG.ar:pgArInfere(t);if(!PG.arMan)PG.ar=k;
- [].forEach.call(m.querySelectorAll('[data-pgar]'),function(b){var on=b.dataset.pgar===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});}
-/* o formulário Criar ganha a linha das áreas (obrigatória) */
-pgAgendaHTML=(function(f0){return function(){var h=f0.apply(this,arguments);return h.replace('<button type="button" class="pg-ok" data-pgcria>','<div class="pg-f"><span>área</span>'+pgArChips()+'</div><button type="button" class="pg-ok" data-pgcria>');};})(pgAgendaHTML);
-/* criar: sem área escolhida, usa a deduzida; sem nenhuma, pede */
-pgCria=(function(f0){return function(){var m=document.getElementById('pg-mesa'),t=((m&&m.querySelector('[data-pgc-t]'))||{}).value||'',k=PG.ar||pgArInfere(t);
- if(t.trim()&&!k){pgMsg('escolha a área');var c=m.querySelector('.pg-ars');if(c)c.classList.add('fv-falta');return;}
- var Q=mmD(),B=tbkD(),o=pgO(),n0={ch:Q.chale.length,q:Q.dia.length,ev:o.ev.length},ids={};Object.keys(B).forEach(function(d){(B[d]||[]).forEach(function(b){ids[b.id]=1;});});
- var r=f0.apply(this,arguments);
- if(Q.chale.length>n0.ch)Q.chale[Q.chale.length-1].a=k;if(Q.dia.length>n0.q)Q.dia[Q.dia.length-1].a=k;if(o.ev.length>n0.ev)o.ev[o.ev.length-1].a=k;
- Object.keys(B).forEach(function(d){(B[d]||[]).forEach(function(b){if(!ids[b.id]&&!b.a)b.a=k;});});
- PG.arMan=false;PG.ar='';try{grava();}catch(e){}pgPinta(true);var msg=document.querySelector('#pg-mesa .pg-msg');if(msg&&!msg.textContent)msg.textContent='criado';return r;};})(pgCria);
-/* área em cada linha da agenda do dia e das tarefas */
-pgPinta=(function(f0){return function(forca){var r=f0.apply(this,arguments),m=document.getElementById('pg-mesa');if(!m||PG.sub==='grade')return r;
- var d=pgDia(),B={};try{tbkDoDia(d).forEach(function(b){B[b.id]=b;});}catch(e){}var Q=mmD(),E={};pgO().ev.forEach(function(e){E[e.id]=e;});
- [].forEach.call(m.querySelectorAll('.pg-it'),function(li){if(li.querySelector('.pg-ar'))return;var h='',x;
-  if((x=li.querySelector('[data-pgb-x]'))){var b=B[x.dataset.pgbX];if(b)h=pgArSel('data-pgar-b',b.id,b.a,b.t);}
-  else if((x=li.querySelector('[data-pge-x]'))){var e=E[x.dataset.pgeX];if(e)h=pgArSel('data-pgar-e',e.id,e.a,e.t);}
-  else if((x=li.querySelector('[data-pgq]'))){var q=Q.dia.filter(function(y){return y.id===x.dataset.pgq;})[0];if(q)h=pgArSel('data-pgar-q',q.id,q.a,q.t);}
-  else if((x=li.querySelector('[data-pgch]'))){var c=Q.chale.filter(function(y){return y.id===x.dataset.pgch;})[0];if(c)h=pgArSel('data-pgar-ch',c.id,c.a,c.t);}
-  else if(li.classList.contains('pg-comp')||li.classList.contains('pg-bloco')){var sp=li.querySelector(':scope>span');if(sp){var t=sp.textContent;h=pgArSel('data-pgar-t',t,pgArT()[t],t);}}
-  if(h){var tmp=document.createElement('span');tmp.innerHTML=h;var s=tmp.firstChild,ref=li.querySelector('.pg-x,:scope>small');li.insertBefore(s,ref||null);}});
- return r;};})(pgPinta);
-document.addEventListener('change',function(e){var s=e.target;if(!s.closest||!s.closest('#pg-mesa')||!s.classList.contains('pg-ar'))return;var d=s.dataset,v=s.value,Q=mmD();if(!v)return;
- if(d.pgarB){var a=tbkAcha(d.pgarB);if(a)a.b.a=v;}else if(d.pgarE){pgO().ev.forEach(function(x){if(x.id===d.pgarE)x.a=v;});}
- else if(d.pgarQ){Q.dia.forEach(function(x){if(x.id===d.pgarQ)x.a=v;});}else if(d.pgarCh){Q.chale.forEach(function(x){if(x.id===d.pgarCh)x.a=v;});}
- else if(d.pgarT!=null){pgArT()[d.pgarT]=v;}
- try{grava();}catch(z){}s.classList.remove('pg-ar-inf','pg-ar-vz');s.style.setProperty('--ar',pgArCor(v));s.blur();});
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#pg-mesa [data-pgar]');if(!b)return;e.preventDefault();PG.ar=b.dataset.pgar;PG.arMan=true;
- var c=b.closest('.pg-ars');if(c)c.classList.remove('fv-falta');pgArChipsSinc();},true);
-document.addEventListener('input',function(e){if(e.target.matches&&e.target.matches('#pg-mesa [data-pgc-t]'))pgArChipsSinc();});
 /* na Grade: cada bloco (e compromisso do .ics) ganha a faixa da cor da área; no editor do bloco, as áreas para escolher */
 function pgArGrade(){var g=document.getElementById('tb-g');if(!g)return;var B=tbkD(),idx={};Object.keys(B).forEach(function(d){(B[d]||[]).forEach(function(b){idx[b.id]=b;});});
  [].forEach.call(g.querySelectorAll('.tbk-b[data-tbkb]'),function(n){var b=idx[n.getAttribute('data-tbkb')];if(!b)return;var k=b.a||pgArInfere(b.t),c=pgArCor(k);
   if(n.dataset.pgar!==k){n.dataset.pgar=k;n.classList.toggle('pg-ar-on',!!c);if(c)n.style.setProperty('--pg-ar',c);else n.style.removeProperty('--pg-ar');n.classList.toggle('pg-ar-inf',!b.a&&!!k);}});
- var T=pgArT();[].forEach.call(g.querySelectorAll('.tbk-ag,.ag-ev'),function(n){var t=(n.getAttribute('title')||n.textContent||'').trim(),k=null;Object.keys(T).some(function(x){if(t.indexOf(x)>=0){k=T[x];return true;}});k=k||pgArInfere(t);var c=pgArCor(k);
+ var T=pgArT();[].forEach.call(g.querySelectorAll('.tbk-ag,.ag-ev'),function(n){var t=(n.getAttribute('title')||n.textContent||'').trim(),k=null;if(n.dataset.pgev){var ev=pgO().ev.filter(function(z){return z.id===n.dataset.pgev;})[0];k=ev&&ev.a||null;}if(!k)Object.keys(T).some(function(x){if(t.indexOf(x)>=0){k=T[x];return true;}});k=k||pgArInfere(t);var c=pgArCor(k);
   if(n.dataset.pgar!==k){n.dataset.pgar=k;n.classList.toggle('pg-ar-on',!!c);if(c)n.style.setProperty('--pg-ar',c);}});}
 setInterval(function(){if(document.body.classList.contains('ci-open'))try{pgArGrade();}catch(e){}},900);
 tbkEdita=(function(f0){return function(id){var r=f0.apply(this,arguments),p=document.getElementById('tbk-ed'),a=tbkAcha(id);if(!p||!a)return r;var k=a.b.a||pgArInfere(a.b.t);
@@ -285,3 +292,12 @@ tbkEdita=(function(f0){return function(id){var r=f0.apply(this,arguments),p=docu
  var bt=p.querySelector('.tbk-bt');p.insertBefore(w,bt||null);return r;};})(tbkEdita);
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#tbk-ed [data-tbkar]');if(!b)return;e.preventDefault();e.stopPropagation();var p=b.closest('#tbk-ed'),a=tbkAcha(p.getAttribute('data-tbkid'));if(!a)return;
  a.b.a=b.dataset.tbkar;try{grava();}catch(z){}[].forEach.call(p.querySelectorAll('[data-tbkar]'),function(x){x.classList.toggle('on',x===b);});try{pgArGrade();}catch(z){}},true);
+
+/* ======================= 5 · Começar um bloco liga a área dele =======================
+   Combinado com a thread do rodapé (cronômetro das áreas no Instrumento de Bordo, 46/60): quando a hora entra num
+   bloco de hoje que tem área escolhida (b.a), a área dele passa a contar sozinha, uma vez por bloco. Se a pessoa trocar
+   a área à mão no meio do bloco, não se volta a mexer. */
+function pgArAuto(){try{var hj=hoje(),n=new Date(),m=n.getHours()*60+n.getMinutes(),B=(tbkD()[hj]||[]).filter(function(b){return b.a&&b.i<=m&&m<b.f;});if(!B.length)return;
+ var b=B.sort(function(p,q){return q.i-p.i;})[0],c=opx().cfg,ch=hj+':'+b.id;if(c.arAuto===ch)return;c.arAuto=ch;
+ var A=arD();if(!(A.at&&A.at.a===b.a))arLiga(b.a);else{try{grava();}catch(e){}}}catch(e){}}
+setInterval(pgArAuto,30000);setTimeout(pgArAuto,4000);
