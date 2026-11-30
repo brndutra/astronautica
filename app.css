@@ -6275,11 +6275,7 @@ html body.eg #lat-topo .lt-r0 .lt-bts>:is(#fc-tg,#mf-tg,#tv-tg,#pt-tg):hover{bac
 #lat-topo .lt-r2 #lt-dr{flex:none}
 #lat-topo .lt-r2 .op-tg{margin:0 0 0 auto!important;padding:0 9px!important;height:26px}
 /* ======================= Central: barra de abas e painel lateral como folha da central (moldura e posição no 31) ======================= */
-.ct-abas{display:flex;gap:6px;align-items:stretch}
-#ct-barra .ct-abas>button{all:unset;box-sizing:border-box!important;display:flex!important;align-items:center;width:auto!important;height:auto!important;min-height:0!important;margin:0!important;border:0!important;cursor:pointer;transition:background .15s,color .15s}
-.ct-abas svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.ct-abas span{display:flex;flex-direction:column;line-height:1.1}
-.ct-abas small{opacity:.75;margin-top:2px;text-transform:uppercase}
+/* as abas ficam no sumário lateral do templo (31) */
 /* um dos seis painéis aberto: o lateral vira folha da central, sem as abas verticais e sem a navegação antiga */
 html body #painel-dir.pd.on.central{inset:0!important;left:0!important;right:0!important;top:0!important;bottom:0!important;width:auto!important;height:auto!important;border-radius:0!important}
 #painel-dir.central>.pd-abas,#painel-dir.central .pd-nav,#painel-dir.central .pd-top .pd-pilula{display:none!important}
@@ -6297,32 +6293,45 @@ html body #painel-dir.pd.on.central .pd-corpo{position:fixed!important;max-width
 #cx.mf .mf-pg input:not([type=checkbox]),#cx.mf .mf-pg textarea,#cx.mf .mf-pg select{background:#fffdf6!important;color:#2a2116!important;border-color:rgba(90,63,44,.35)!important}
 #cx.mf .mf-pg button{color:#2a2116;border-color:rgba(90,63,44,.4)}
 #cx.mf .cx-x{color:#f4ead2}
-/* ======================= Moldura da central (43-moldura-da-central): o próprio templo do tema ======================= */
+/* ======================= Moldura da central (43-moldura-da-central): o templo do tema com abas laterais ======================= */
 #ct-fundo[hidden],#ct-barra[hidden]{display:none!important}
-/* fundo da central: escuro e liso, igual em todas as abas (o operacional não aparece por trás) */
-#ct-fundo{position:fixed;inset:0;z-index:328;background:radial-gradient(ellipse at 50% 40%,#2a2117,#120e09 75%)}
+/* fundo da central: um céu por tema atrás do telhado (no lugar do preto liso). O operacional não aparece por trás.
+   grego: noite do Egeu com estrelas e o mar no pé · nórdico: aurora sobre a noite do norte · egípcio: crepúsculo do Nilo com o disco solar */
+#ct-fundo{position:fixed;inset:0;z-index:328;overflow:hidden;
+ background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(236,196,120,.28),transparent 70%),linear-gradient(180deg,#0d1b33 0%,#16325a 46%,#1f4d6e 78%,#235a72 100%)}
+#ct-fundo>i{position:absolute;pointer-events:none}
+#ct-fundo>.ct-f1{inset:0 0 30vh;opacity:.55;background-image:radial-gradient(1.2px 1.2px at 23px 41px,#fff 98%,transparent),radial-gradient(1px 1px at 141px 17px,#fff 98%,transparent),
+ radial-gradient(1.6px 1.6px at 77px 103px,#fff8dc 98%,transparent),radial-gradient(1px 1px at 190px 131px,#fff 98%,transparent),radial-gradient(1.3px 1.3px at 211px 63px,#fff 98%,transparent),
+ radial-gradient(1px 1px at 9px 177px,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 118px 196px,#fff8dc 98%,transparent);background-size:233px 211px;
+ -webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
+#ct-fundo>.ct-f2{left:0;right:0;bottom:0;height:22vh;opacity:.5;background:url(img/acampamento/mar-ant-grego.svg) center bottom/1200px 100% repeat-x}
+#ct-fundo>.ct-f3{left:50%;top:-18vh;width:60vh;height:60vh;transform:translateX(-50%);border-radius:50%;
+ background:radial-gradient(circle,rgba(255,226,160,.35),rgba(255,226,160,0) 65%)}
+body.tv #ct-fundo{background:radial-gradient(ellipse 80% 50% at 30% 0%,rgba(63,201,160,.22),transparent 70%),linear-gradient(180deg,#071612 0%,#0d2a24 45%,#173a35 80%,#1d3f3b 100%)}
+body.tv #ct-fundo>.ct-f2{top:0;bottom:auto;height:60vh;opacity:.85;background:url(img/acampamento/vh-aurora.svg) center top/100% 100% no-repeat}
+body.tv #ct-fundo>.ct-f3{display:none}
+body.eg #ct-fundo{background:radial-gradient(ellipse 60% 45% at 50% 4%,rgba(255,190,90,.45),transparent 70%),linear-gradient(180deg,#1b1d4a 0%,#3b2d5c 35%,#8a4a3c 72%,#c9813f 100%)}
+body.eg #ct-fundo>.ct-f1{opacity:.4}
+body.eg #ct-fundo>.ct-f2{opacity:.55;background:url(img/acampamento/ra-nilo-ondas.svg) center bottom/900px 100% repeat-x}
+body.eg #ct-fundo>.ct-f3{top:-6vh;width:34vh;height:34vh;background:radial-gradient(circle,rgba(255,214,120,.75),rgba(255,170,70,.25) 45%,rgba(255,170,70,0) 70%)}
+@media (prefers-reduced-motion:no-preference){#ct-fundo>.ct-f1{animation:ctBrilho 9s ease-in-out infinite alternate}}
+@keyframes ctBrilho{from{opacity:.35}to{opacity:.6}}
 /* o templo vira a folha: fixo, sem a moldura de cartão; posição, tamanho e zoom vêm do 43 */
 html body.ct-on .wrap{position:fixed!important;z-index:329;right:auto!important;bottom:auto!important;max-width:none!important;margin:0!important;padding:0!important;
  overflow:hidden!important;border:0!important;border-radius:0!important;box-shadow:none!important;scrollbar-width:thin;
- background:linear-gradient(to bottom,transparent var(--ct-ft,0px),var(--ct-papel,#f4ead2) var(--ct-ft,0px),var(--ct-papel,#f4ead2) var(--ct-fb,100000px),transparent var(--ct-fb,100000px))!important;background-attachment:local!important}
+ background:linear-gradient(to bottom,transparent var(--ct-ft,0px),var(--ct-papel,#f4ead2) var(--ct-ft,0px))!important;background-attachment:local!important}
 html body.ct-on .wrap::before,html body.ct-on .wrap::after{display:none!important}
 html body.ct-on .wrap>#tt-indice{display:none!important}
 html body.ct-on #hero-box .nf2>.pd-pilula{visibility:hidden!important;pointer-events:none!important}
-/* da página do templo fica só o #hero-box; a grade entra só na Programação e o Rastreio só na aba dele */
-html body.ct-on .wrap>:not(#hero-box):not(.tb):not(.rt):not(#rt-base){display:none!important}
-/* (seletor reforçado: a regra da grade na Programação, no 32, é html body.tela-prog div.wrap>div.tb.tb:not(#x1):not(#x2):not(#x3)) */
-html body.ct-on:not(.tela-prog) div.wrap>div.tb.tb,html body.ct-painel div.wrap>div.tb.tb:not(#x1):not(#x2):not(#x3):not(#x4){display:none!important}
-html body.ct-on:not(.ct-rast) .wrap>:is(.rt,#rt-base){display:none!important}
-html body.ct-rast #hero-box .bn-slot>*{visibility:hidden!important}
-html body.ct-rast .wrap>div.rt.rt{position:absolute!important;left:var(--ct-rx)!important;top:var(--ct-ry)!important;width:var(--ct-rw)!important;height:var(--ct-rh)!important;
- max-width:none!important;margin:0!important;box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important}
-/* o Rastreio entra sem a moldura própria (a moldura é a do templo) */
-html body.ct-rast .wrap>div.rt.rt{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 6px!important}
-html body.ct-rast .wrap>div.rt::before,html body.ct-rast .wrap>div.rt::after,html body.ct-rast .wrap>div.rt>.col-orn{display:none!important}
-html body.ct-rast .wrap>#rt-base{position:absolute!important;left:var(--ct-rx)!important;top:var(--ct-rb)!important;width:var(--ct-rw)!important;margin:0!important;box-sizing:border-box!important}
+/* a fileira de botões do topo do templo (tema, céu, avisos) fica no Posto: no templo ela cobria o telhado e o ✕ */
+html body.ct-on #hero-box>.bn-row{display:none!important}
+/* da página do templo fica só o #hero-box */
+html body.ct-on .wrap>:not(#hero-box){display:none!important}
+html body.ct-on div.wrap>div.tb.tb:not(#x1):not(#x2):not(#x3):not(#x4){display:none!important}
 /* Manual e painéis: do templo fica só a moldura; o miolo some por baixo da folha */
 html body.ct-painel #hero-box .bn-slot>*{visibility:hidden!important}
-/* a folha da aba entre os pilares */
+html body.ct-on.ct-painel #hero-box#hero-box#hero-box > .bn-rod{display:none!important}
+/* a folha da aba: à direita do sumário, entre os pilares */
 html body.ct-painel #painel-dir.pd.on.central{z-index:331;pointer-events:none;background:transparent!important}
 html body.ct-painel #painel-dir.pd.on.central .pd-corpo{pointer-events:auto;left:var(--ct-x)!important;top:var(--ct-y)!important;width:var(--ct-w)!important;height:var(--ct-h)!important;right:auto!important;bottom:auto!important;
  border:0!important;border-radius:0!important;box-shadow:none!important}
@@ -6331,32 +6340,58 @@ html body.ct-painel #cx.mf.on{z-index:331;pointer-events:none;background:transpa
 html body.ct-painel #cx.mf .mf-bx{pointer-events:auto;position:fixed!important;left:var(--ct-x)!important;top:var(--ct-y)!important;width:var(--ct-w)!important;height:var(--ct-h)!important;
  border:0!important;border-radius:0!important;box-shadow:none!important}
 html body.ct-painel #cx.mf .cx-x{display:none!important}
-/* A faixa de navegação do dia é exibida na Clepsidra. */
-html body.ct-on.ct-painel #hero-box#hero-box#hero-box > .bn-rod{display:none!important}
-/* barra de abas na cornija do frontão, com a cara da placa do tema */
+/* ---------- o diálogo: sumário com as abas verticais, ↗ e ✕ ---------- */
 #ct-barra{position:fixed;inset:0;z-index:333;pointer-events:none}
-/* centrada entre as bordas da moldura (left/right + margin auto: com left:50% a largura disponível seria só a metade da tela) */
-#ct-barra>.ct-abas{position:absolute;left:var(--ct-L);right:var(--ct-L);width:fit-content;margin:0 auto;top:var(--ct-by);transform:translateY(-50%);pointer-events:auto;flex-wrap:wrap;justify-content:center;align-items:center;gap:0;
- max-width:calc(100% - 2 * var(--ct-L) - 16px);padding:3px 8px;background:var(--placa-bg,#f4ead2);border:1.5px solid var(--placa-k,#8a5a14);border-radius:var(--placa-raio,2px);
- box-shadow:0 0 0 3px var(--placa-ring,#f4ead2),0 0 0 4.5px var(--placa-aro,#8a5a14),0 6px 12px -6px rgba(40,30,20,.45)}
-#ct-barra .ct-abas>button{padding:5px 10px 5px 8px!important;gap:7px;border-radius:0!important;color:var(--placa-sub,#9a6b3a)!important;background:transparent!important}
-#ct-barra .ct-abas>button+button{border-left:1px solid color-mix(in srgb,var(--placa-k,#8a5a14) 45%,transparent)!important}
-#ct-barra .ct-abas>button:hover{background:color-mix(in srgb,var(--placa-k,#8a5a14) 12%,transparent)!important}
-#ct-barra .ct-abas>button[aria-selected="true"]{color:var(--placa-tx,#2a2418)!important;background:color-mix(in srgb,var(--placa-k,#8a5a14) 16%,transparent)!important}
-#ct-barra .ct-abas svg{width:17px;height:17px;color:var(--placa-ic,#5a3f2c)}
-#ct-barra .ct-abas b{font:400 13.5px Georgia,serif;font-variant:small-caps;letter-spacing:.03em;white-space:nowrap}
-#ct-barra .ct-abas button[aria-selected="true"] b{font-weight:700}
-#ct-barra .ct-abas small{font:600 8px var(--mono,monospace);letter-spacing:.1em;white-space:nowrap}
-#ct-barra>.ct-tx{position:absolute;top:14px;right:var(--ct-L);width:36px;height:36px;border-radius:50%;pointer-events:auto;cursor:pointer;
- border:1.5px solid var(--placa-k,#8a5a14);background:var(--placa-bg,#f4ead2);color:var(--placa-tx,#2a2418);font:600 15px var(--sans,system-ui)}
-/* ↗ abre o painel numa aba própria do navegador (42/43) */
-#ct-barra>.ct-ab{position:absolute;top:14px;right:calc(var(--ct-L) + 44px);width:36px;height:36px;box-sizing:border-box;border-radius:50%;pointer-events:auto;display:grid;place-items:center;text-decoration:none;
- border:1.5px solid var(--placa-k,#8a5a14);background:var(--placa-bg,#f4ead2);color:var(--placa-tx,#2a2418);font:600 16px var(--sans,system-ui)}
-#ct-barra>.ct-ab[hidden]{display:none}
-#ct-barra>.ct-ab:hover,#ct-barra>.ct-tx:hover{background:color-mix(in srgb,var(--placa-k,#8a5a14) 14%,var(--placa-bg,#f4ead2))}
-@media(max-width:1380px){#ct-barra .ct-abas small{display:none}#ct-barra .ct-abas>button{padding:5px 8px!important}}
-@media(max-width:1120px){#ct-barra .ct-abas svg{display:none}#ct-barra .ct-abas b{font-size:12px;letter-spacing:0}#ct-barra .ct-abas>button{padding:5px 6px!important}}
-@media(max-width:860px){#ct-barra .ct-abas b{display:none}#ct-barra .ct-abas svg{display:block}#ct-barra>.ct-abas{max-width:calc(100vw - 60px)}}
+#ct-barra>.ct-lado{position:absolute;left:var(--ct-sx);top:var(--ct-sy);width:var(--ct-sw);height:var(--ct-sh);box-sizing:border-box;pointer-events:auto;
+ display:flex;flex-direction:column;gap:10px;padding:14px 0 10px;overflow:auto;scrollbar-width:thin;
+ background:var(--placa-bg,#f4ead2);border:1.5px solid var(--placa-k,#8a5a14);border-radius:min(var(--placa-raio,2px),14px);
+ box-shadow:0 0 0 3px var(--placa-ring,#f4ead2),0 0 0 4.5px var(--placa-aro,#8a5a14),0 10px 24px -14px rgba(40,30,20,.55)}
+#ct-barra .ct-cab{padding:0 16px 10px;border-bottom:1px solid color-mix(in srgb,var(--placa-k,#8a5a14) 35%,transparent)}
+#ct-barra .ct-cab small,#ct-barra .ct-rota>small{display:block;font:600 9px var(--mono,monospace);letter-spacing:.22em;text-transform:uppercase;color:var(--placa-sub,#9a6b3a)}
+#ct-barra .ct-cab b{display:block;margin-top:4px;font:700 17px Georgia,serif;font-variant:small-caps;letter-spacing:.06em;color:var(--placa-tx,#2a2418);line-height:1.15}
+#ct-barra .ct-abas{display:flex;flex-direction:column;gap:2px;padding:0 8px}
+#ct-barra .ct-dia{display:flex;flex-direction:column;gap:0;padding:4px 8px 0}
+#ct-barra .ct-rota{margin-top:auto;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--placa-k,#8a5a14) 35%,transparent)}
+#ct-barra .ct-rota>small{padding:0 16px}
+#ct-barra .ct-lado button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:9px;width:100%;cursor:pointer;border-radius:3px;color:var(--placa-sub,#9a6b3a);transition:background .15s,color .15s}
+#ct-barra .ct-abas>button{position:relative;padding:8px 10px 8px 8px;min-height:46px}
+#ct-barra .ct-dia>button{padding:5px 10px 5px 8px;min-height:30px;opacity:.85}
+#ct-barra .ct-lado button:hover{background:color-mix(in srgb,var(--placa-k,#8a5a14) 11%,transparent);color:var(--placa-tx,#2a2418)}
+#ct-barra .ct-lado button:focus-visible{outline:2px solid var(--placa-k,#8a5a14);outline-offset:-2px}
+#ct-barra .ct-abas>button[aria-selected="true"]{color:var(--placa-tx,#2a2418);background:color-mix(in srgb,var(--placa-k,#8a5a14) 17%,transparent)}
+#ct-barra .ct-abas>button[aria-selected="true"]::before{content:"";position:absolute;left:-8px;top:6px;bottom:6px;width:4px;border-radius:0 3px 3px 0;background:var(--placa-k,#8a5a14)}
+#ct-barra .ct-n{flex:none;width:24px;font:600 9.5px var(--mono,monospace);font-style:normal;letter-spacing:.04em;text-align:right;opacity:.7}
+#ct-barra .ct-lado svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:var(--placa-ic,#5a3f2c)}
+#ct-barra .ct-dia svg{width:15px;height:15px;margin-left:33px}
+#ct-barra .ct-lado span{display:flex;flex-direction:column;min-width:0;line-height:1.12}
+#ct-barra .ct-lado b{font:400 14.5px Georgia,serif;font-variant:small-caps;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ct-barra .ct-dia b{font-size:12.5px}
+#ct-barra .ct-abas>button[aria-selected="true"] b{font-weight:700}
+#ct-barra .ct-lado small{font:600 8px var(--mono,monospace);letter-spacing:.1em;text-transform:uppercase;opacity:.8;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ct-barra .ct-pe{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px 0;border-top:1px solid color-mix(in srgb,var(--placa-k,#8a5a14) 35%,transparent);
+ font:600 9px var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--placa-sub,#9a6b3a)}
+#ct-barra .ct-ab{display:inline-flex;align-items:center;gap:6px;color:var(--placa-tx,#2a2418);text-decoration:none;padding:4px 8px;margin-left:-8px;border-radius:3px}
+#ct-barra .ct-ab span{font:600 14px var(--sans,system-ui)}
+#ct-barra .ct-ab em{font-style:normal}
+#ct-barra .ct-ab:hover{background:color-mix(in srgb,var(--placa-k,#8a5a14) 12%,transparent)}
+/* ✕ no canto de cima, por cima do céu (a fileira do templo saiu dali) */
+#ct-barra>.ct-tx{position:absolute;top:calc(var(--ct-fy,12px) + 4px);right:var(--ct-fr,16px);width:38px;height:38px;border-radius:50%;pointer-events:auto;cursor:pointer;
+ border:1.5px solid var(--placa-k,#8a5a14);background:var(--placa-bg,#f4ead2);color:var(--placa-tx,#2a2418);font:600 15px var(--sans,system-ui);box-shadow:0 4px 12px -4px rgba(0,0,0,.5)}
+#ct-barra>.ct-tx:hover{background:color-mix(in srgb,var(--placa-k,#8a5a14) 14%,var(--placa-bg,#f4ead2))}
+#ct-barra>.ct-tx:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* tela baixa: o sumário aperta */
+@media (max-height:720px){#ct-barra .ct-abas>button{min-height:38px;padding:5px 8px}#ct-barra .ct-cab b{font-size:15px}#ct-barra .ct-lado small{display:none}}
+/* celular: o sumário vira um trilho só de ícones (o nome aparece no title e no leitor de tela) */
+@media (max-width:760px){
+ #ct-barra>.ct-lado{padding:8px 0;gap:6px;box-shadow:0 0 0 2px var(--placa-ring,#f4ead2),0 0 0 3px var(--placa-aro,#8a5a14)}
+ #ct-barra .ct-cab,#ct-barra .ct-pe em,#ct-barra .ct-esc,#ct-barra .ct-rota>small,#ct-barra .ct-n,#ct-barra .ct-lado span{display:none}
+ #ct-barra .ct-abas,#ct-barra .ct-dia{padding:0 4px}
+ #ct-barra .ct-lado button{justify-content:center;padding:0!important;min-height:44px}
+ #ct-barra .ct-dia svg{margin-left:0}
+ #ct-barra .ct-abas>button[aria-selected="true"]::before{left:-4px}
+ #ct-barra .ct-pe{justify-content:center;padding:6px 0 0}
+ #ct-barra .ct-ab{margin:0}
+ #ct-barra>.ct-tx{top:6px;right:6px}}
 /* ======================= Posto (44): placar do campista, Píthos sob chamada e NPC ao lado =======================
    Três velas no convés, na largura toda. Os medalhões do casco abrem o registro rápido no lugar de sempre (07/10/13).
    Com um NPC em cena (body.op-npc, posto pelo 44), a coluna da direita abre e a embarcação (convés e casco) recua
@@ -8666,3 +8701,78 @@ html body.tv.op-on #modo-op .op-g>.op-templo.tv-ok>.tv-rodape{display:block;posi
 #lm-clep .civ-pt{position:absolute;left:50%;width:8px;height:8px;margin:-4px 0 0 -4px;transform:rotate(45deg);z-index:2;border-radius:1px}
 #lm-clep .civ-pt-reg{background:#f3e9cf;box-shadow:0 0 0 1px rgba(20,50,64,.6)}
 #lm-clep .civ-pt-flagra{background:#e0523f;box-shadow:0 0 0 1px rgba(60,10,5,.6),0 0 6px rgba(224,82,63,.6)}
+/* ======================= Templo com abas laterais: o conteúdo de cada aba no novo formato (moldura no 31) =======================
+   Com o sumário à esquerda, a folha ganha a altura toda do miolo. O nome da aba já está no sumário, então o cabeçalho de
+   cada painel fica baixo e o espaço vai para o conteúdo. */
+/* sem o vão do antigo topo (pd-top com as abas e o ✕, que não aparece na central) */
+html body.ct-painel #painel-dir.pd.on.central .pd-corpo{padding:14px 20px 28px!important;scrollbar-width:thin;scrollbar-gutter:stable}
+html body.ct-painel #cx.mf .mf-bx{padding:14px 20px 24px!important;overflow:auto!important;scrollbar-width:thin}
+/* cabeçalho de cada painel: uma faixa baixa */
+html body.ct-painel #painel-dir.central .pd-cab{padding:30px 32px 20px!important;min-height:0!important}
+html body.ct-painel #painel-dir.central .pd-cab .pd-medal{width:46px!important;height:46px!important}
+html body.ct-painel #painel-dir.central .pd-cab .pd-medal svg{width:24px;height:24px}
+html body.ct-painel #painel-dir.central .pd-cab h2{font-size:25px!important;line-height:1.1!important;margin:2px 0 0!important}
+html body.ct-painel #painel-dir.central .pd-cab .pd-marca{transform:scale(.6);transform-origin:right center;opacity:.55;top:50%!important;bottom:auto!important;margin-top:-59px!important}
+/* Instruções: a gravura da Decodificação vira uma faixa baixa, e o painel de trabalho sobe */
+html body.ct-painel #painel-dir.central #fr-fx.fr.faixa{height:170px!important;min-height:0!important;max-height:170px!important;overflow:hidden!important}
+html body.ct-painel #painel-dir.central #fr-fx.fr.faixa img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 35%!important}
+/* celular: folha com respiro menor e cabeçalho em coluna */
+@media (max-width:760px){
+ html body.ct-painel #painel-dir.pd.on.central .pd-corpo{padding:10px 10px 24px!important}
+ html body.ct-painel #cx.mf .mf-bx{padding:10px!important}
+ html body.ct-painel #painel-dir.central .pd-cab{padding:28px 16px 16px!important}
+ html body.ct-painel #painel-dir.central .pd-cab h2{font-size:21px!important}
+ html body.ct-painel #painel-dir.central .pd-cab .pd-marca{display:none!important}}
+/* ---------- Finanças: a barra Mês · Previsão · Planejar · Metas fica presa no topo com fundo próprio
+   (antes ela flutuava transparente por cima da planilha). O miolo do Mês é arrumado dentro do AxisHub pelo 66. */
+html body.ct-painel #painel-dir.central #pd-fin{top:-14px!important;z-index:5;margin:0 -20px 10px!important;padding:10px 20px!important;
+ background:var(--ct-papel,#f4ead2)!important;border-bottom:1px solid rgba(90,63,44,.18);box-shadow:0 8px 12px -12px rgba(40,30,20,.5)}
+/* ---------- Instruções (Decodificação Estrutural) ---------- */
+/* gráficos do Painel: três quadros soltos, sem a moldura escura em volta */
+html body.ct-painel #painel-dir.central .lpbody .gr3{gap:12px!important;background:transparent!important;border:0!important}
+html body.ct-painel #painel-dir.central .lpbody .gr3>.gr{border:1px solid rgba(90,63,44,.22);border-radius:8px}
+/* cartões dos idiomas: grade que se ajusta à largura (sem a célula vazia escura no fim) e placa pequena ao lado do nome */
+html body.ct-painel #painel-dir.central .lcards{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important;gap:12px!important;background:transparent!important;border:0!important;padding:0!important}
+html body.ct-painel #painel-dir.central .lcards>.lc{display:grid!important;grid-template-columns:76px minmax(0,1fr);column-gap:14px;row-gap:6px;align-content:start;
+ border:1px solid rgba(90,63,44,.22)!important;border-radius:8px;padding:12px 14px!important;min-height:0!important;height:auto!important}
+html body.ct-painel #painel-dir.central .lcards>.lc>.limg{grid-column:1;grid-row:1/span 6;width:76px!important;height:100px!important;min-height:0!important;margin:0!important;align-self:start}
+html body.ct-painel #painel-dir.central .lcards>.lc>:not(.limg){grid-column:2;margin-top:0!important;margin-bottom:0!important;min-width:0}
+html body.ct-painel #painel-dir.central .lcards>.lc>.top{flex-wrap:wrap!important;align-items:baseline;gap:4px 8px;height:auto!important}
+html body.ct-painel #painel-dir.central .lcards>.lc>.top>*{max-width:100%;white-space:normal!important;overflow-wrap:anywhere}
+html body.ct-painel #painel-dir.central .lcards>.lc>.rm{justify-self:start}
+@media (max-width:760px){html body.ct-painel #painel-dir.central .lcards{grid-template-columns:minmax(0,1fr)!important}
+ html body.ct-painel #painel-dir.central .lpbody .gr3{grid-template-columns:minmax(0,1fr)!important}}
+/* celular: nada mais largo que a folha (o cabeçalho com "ir para" quebra em duas linhas) */
+@media (max-width:760px){
+ html body.ct-painel #painel-dir.central .pd-pane,html body.ct-painel #painel-dir.central .pd-pane>*,html body.ct-painel #painel-dir.central .eum>*,html body.ct-painel #painel-dir.central .eu-pg>*{min-width:0!important;max-width:100%!important;box-sizing:border-box}
+ html body.ct-painel #painel-dir.central .pd-cab{flex-wrap:wrap!important;row-gap:8px}
+ html body.ct-painel #painel-dir.central .pd-cab .eu-cab-ac{margin-left:0!important;flex:1 1 100%;max-width:100%}
+ html body.ct-painel #painel-dir.central .pd-cab .eu-cab-ac .eu-selw{max-width:100%;width:100%!important;box-sizing:border-box}}
+/* ---------- sem cabeçalho repetido: o nome da aba já está no sumário e no cabeçalho do painel ---------- */
+/* "ir para" troca entre Concurso, Instruções e Leitura, que agora são abas do sumário */
+html body.ct-painel #painel-dir.central .pd-cab .eu-cab-ac{display:none!important}
+/* Leitura: o cartão "A estante · Eumátheia" repetia o cabeçalho do painel */
+html body.ct-painel #painel-dir.central .eu-box.ler-cab{display:none!important}
+/* Concurso e Instruções: a faixa de título da seção repetia o cabeçalho (TRF3 já aparece no cartão do edital) */
+html body.ct-painel #painel-dir.central :is(#h-conc,#h-lp).sec{display:none!important}
+/* ---------- Enfermaria no papel do templo: os mesmos painéis do Manual (creme, borda fina, cantos redondos),
+   sem as gregas em cada quadro e com a cor da placa do tema nos rótulos ---------- */
+html body.ct-painel #painel-dir.central [data-pane="enf"] .ctn,
+html body.ct-painel #painel-dir.central [data-pane="enf"] .corpo>div{background:#fbf3df!important;border:1px solid rgba(150,115,60,.35)!important;border-radius:14px!important;box-shadow:none!important;padding:16px 18px!important}
+html body.ct-painel #painel-dir.central [data-pane="enf"] :is(.ctn,.corpo>div)::before,
+html body.ct-painel #painel-dir.central [data-pane="enf"] :is(.ctn,.corpo>div)::after{display:none!important}
+html body.ct-painel #painel-dir.central [data-pane="enf"] .ctn{gap:14px!important;margin-bottom:12px!important}
+html body.ct-painel #painel-dir.central [data-pane="enf"] .ctn>.idx{background:transparent!important;padding:4px 0!important;border:0!important}
+html body.ct-painel #painel-dir.central [data-pane="enf"] .ctn>.quat{background:transparent!important;gap:8px!important;padding:0!important;border:0!important}
+html body.ct-painel #painel-dir.central [data-pane="enf"] .ctn>.quat>div{background:#fffdf6!important;border:1px solid rgba(150,115,60,.3)!important;border-radius:10px!important}
+html body.ct-painel #painel-dir.central [data-pane="enf"] .corpo{gap:12px!important}
+html body.ct-painel #painel-dir.central [data-pane="enf"] :is(.k5,.eu-k){color:var(--placa-k,#8a5a14)!important}
+html body.ct-painel #painel-dir.central [data-pane="enf"] .sub2{font:400 14px var(--sans,system-ui)!important;letter-spacing:0!important;text-transform:none!important;color:#6b5a44!important}
+html body.ct-painel #painel-dir.central [data-pane="enf"] .bb4{background:rgba(150,115,60,.18)!important;border-radius:3px}
+html body.ct-painel #painel-dir.central [data-pane="enf"] .st6{background:var(--placa-k,#8a5a14)!important;color:var(--placa-bg,#f4ead2)!important;border-radius:4px}
+html body.ct-painel #painel-dir.central [data-pane="enf"] :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#fffdf6!important;border:1px solid rgba(90,63,44,.35)!important;border-radius:8px!important;color:#2a2116!important}
+html body.ct-painel #painel-dir.central [data-pane="enf"] button:not(.pd-x){border-radius:8px!important}
+/* o cabeçalho da Finanças e da Enfermaria ganha a cor da placa do tema (antes cada painel tinha a sua) */
+html body.ct-painel #painel-dir.central :is([data-pane="enf"],[data-pane="fin"]) .pd-cab :is(.eu-k,.pd-medal,.pd-marca){color:var(--placa-k,#8a5a14)!important}
+html body.ct-painel #painel-dir.central :is([data-pane="enf"],[data-pane="fin"]) .pd-cab .pd-medal em{background:var(--placa-k,#8a5a14)!important}
+@media (max-width:760px){html body.ct-painel #painel-dir.central #pd-fin{top:-10px!important;margin:0 -10px 10px!important;padding:8px 10px!important}}
