@@ -8620,3 +8620,22 @@ html body.tv.op-on #modo-op .op-g>.op-templo.tv-ok>.op-vira{top:calc(var(--tv-vt
 /* vela de baixo presa: o conteúdo passa por baixo dela */
 html body.tv.op-on #modo-op .op-g>.op-templo.tv-ok>.tv-rodape{display:block;position:sticky;bottom:0;z-index:6;flex:none;align-self:stretch;height:var(--vb,60px);margin-top:auto;pointer-events:none;
  background:var(--v-base) 0 100%/100% 100% no-repeat}
+/* ================= Agenda única (67): blocos e compromissos numa faixa só, cor pela origem ================= */
+/* Instrumento de Bordo vertical: agenda · diário · marcos */
+#lm-clep .civ-cols,#lm-clep .civ-corpo{grid-template-columns:24px minmax(0,1.5fr) minmax(0,.7fr) minmax(0,1.25fr)}
+#lm-clep .civ-agenda{grid-column:2}#lm-clep .civ-real{grid-column:3}#lm-clep .civ-marcos{grid-column:4}
+#lm-clep .civ-agenda .civ-s{right:auto}
+/* compromisso do calendário: azul, para se distinguir do bloco dourado da Grade */
+#lm-clep .civ-s.e{background:linear-gradient(180deg,#9fd0e6,#5f9fc0);border:0;color:#0d2a38;box-shadow:0 0 0 1px rgba(20,60,85,.45)}
+/* Clepsidra horizontal */
+:is(#modo-op,#lm-clep) .cl-agenda-una .cl-bar-agenda{border:1px solid #3f7894;background:linear-gradient(180deg,#bfe0ef,#7fb4cf);color:#0f2d3b}
+:is(#modo-op,#lm-clep) .cl-legend .ag{background:#7fb4cf;border:1px solid #3f7894}
+/* Linha do mar: uma faixa de agenda em cima, o diário embaixo */
+#argo-mar .lm-ag{top:2px;height:9px}
+/* o compromisso corre por dentro da mesma faixa, mais fino: o bloco dourado continua aparecendo em volta */
+#argo-mar .lm-ag.lm-agenda{top:4px;height:5px;z-index:1;border:0;background:linear-gradient(180deg,#bfe0ef,#6fa9c6);box-shadow:0 0 0 1px rgba(10,40,58,.6),0 1px 3px rgba(0,0,0,.25)}
+#argo-mar .lm-real{top:13px;height:7px}
+/* pontos do diário no Instrumento: anotação (creme) e flagra do recolher (vermelho) */
+#lm-clep .civ-pt{position:absolute;left:50%;width:8px;height:8px;margin:-4px 0 0 -4px;transform:rotate(45deg);z-index:2;border-radius:1px}
+#lm-clep .civ-pt-reg{background:#f3e9cf;box-shadow:0 0 0 1px rgba(20,50,64,.6)}
+#lm-clep .civ-pt-flagra{background:#e0523f;box-shadow:0 0 0 1px rgba(60,10,5,.6),0 0 6px rgba(224,82,63,.6)}
