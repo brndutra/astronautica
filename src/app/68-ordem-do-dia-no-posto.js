@@ -66,7 +66,7 @@ function odAgHTML(){var L=[],a=opMin(),F=odFeitos(),tot=0,nx=-1,K={agenda:'agend
  h+='<div class="od-ag-cab"><span class="op-k">'+esc(new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'}))+'</span><span class="od-feito-p" title="tempo feito de verdade hoje">feito <b>'+odMin(tot)+'</b></span></div>';
  var sem=F.filter(function(f){return f.m<0;});
  h+=T.length||sem.length?'<ol class="od-ag">'+T.map(function(x,i){if(x.k==='feito')return '<li class="od-fei"><time>'+esc(x.h)+'</time><span>'+esc(x.t)+'<em>'+esc(x.f.h)+'–'+esc(x.f.fimH)+' · '+odMin(x.f.min)+'</em></span><small>feito '+(x.f.man?'✎':'⏱')+'</small></li>';
-   return '<li class="'+(i===nx?'od-agora':(x.m<a&&!x.dia?'od-foi':''))+'"><time>'+esc(x.h)+'</time><span>'+esc(x.t)+'</span><small>'+K[x.k]+'</small></li>';}).join('')+
+   return '<li class="'+(i===nx?'od-agora':(x.h!=='dia todo'&&x.m<a?'od-foi':''))+'"><time'+(x.h==='dia todo'?' class="od-tdia" title="dia todo"':'')+'>'+esc(x.h==='dia todo'?'dia':x.h)+'</time><span>'+esc(x.t)+'</span><small>'+K[x.k]+'</small></li>';}).join('')+
    sem.map(function(f){return '<li class="od-fei"><time>—</time><span>'+esc(f.t)+'<em>'+odMin(f.min)+'</em></span><small>feito ⏱</small></li>';}).join('')+'</ol>'
   :'<p class="op-vz">Nenhum compromisso, toque ou horário registrado para hoje.</p>';
  var d=new Date(),hh=odHM(d.getTime()-30*60000),ag=odHM(d.getTime());
@@ -120,7 +120,10 @@ function odHTML(arena){var o=opx(),hj=hoje(),fogOn=OD.fogo||op2FogModo(),apagada
   '<div class="od-corpo od-a-'+OD.aba+'">'+corpo+'</div>'+odHabHTML();}
 opFazerHTML=(function(f0){return function(){var h=f0.apply(this,arguments);try{return odHTML(h.replace(/^\s*<header class="op-cab"[\s\S]*?<\/header>/,''));}catch(e){console.error('Ordem do Dia:',e);return h;}};})(opFazerHTML);
 /* o cartão do meio ganha a classe da Ordem do Dia (para o CSS) */
-opPinta=(function(f0){return function(){var r=f0.apply(this,arguments);var c=document.querySelector('#modo-op .op-fazer');if(c&&!c.classList.contains('op-ordem'))c.classList.add('op-ordem');var t=c&&c.closest('.op-templo');if(t)t.classList.add('od-templo');try{odPrende(c);}catch(e){}return r;};})(opPinta);
+opPinta=(function(f0){return function(){var r=f0.apply(this,arguments);var c=document.querySelector('#modo-op .op-fazer');if(c&&!c.classList.contains('op-ordem'))c.classList.add('op-ordem');var t=c&&c.closest('.op-templo');if(t)t.classList.add('od-templo');odEncaixa(c);return r;};})(opPinta);
+/* ao repintar, o cabeçalho novo nasce fora do frontão/vela até o próximo quadro; encaixa já, para não aparecer em dobro */
+function odEncaixa(c){if(!c)return;try{var cab=c.querySelector(':scope>.op-cab');if(cab&&(c.classList.contains('fb-ok')||c.classList.contains('tv-ok'))&&!cab.style.transform)fbTudo();}catch(e){}try{odPrende(c);}catch(e){}
+ if(typeof MutationObserver==='function'&&!c._odMO){c._odMO=new MutationObserver(function(){odEncaixa(c);});c._odMO.observe(c,{childList:true});}}
 /* o sub-cabeçalho e as abas grudam logo abaixo do cabeçalho do cartão; os hábitos, logo acima da base */
 function odPrende(c){if(!c)return;var cab=c.querySelector(':scope>.op-cab'),sub=c.querySelector(':scope>.od-sub'),rod=c.querySelector(':scope>:is(.fb-rodape,.tv-rodape)');if(!sub)return;
  var cr=c.getBoundingClientRect(),st=getComputedStyle(cab||c),top=0;

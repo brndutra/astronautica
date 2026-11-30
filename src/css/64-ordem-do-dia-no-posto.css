@@ -55,6 +55,7 @@
 #modo-op .op-ordem :is(.od-ag,.od-reg){list-style:none;margin:0;padding:0}
 #modo-op .op-ordem :is(.od-ag,.od-reg) li{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:4px 2px;border-bottom:1px solid var(--od-lin);font-size:13px;color:var(--od-ink)}
 #modo-op .op-ordem :is(.od-ag,.od-reg) time{font-variant-numeric:tabular-nums;font-weight:600;color:var(--od-mut)}
+#modo-op .op-ordem :is(.od-ag,.od-reg) time{white-space:nowrap}
 #modo-op .op-ordem :is(.od-ag,.od-reg) em{display:block;font-style:normal;font-size:11.5px;color:var(--od-mut)}
 #modo-op .op-ordem .od-ag li.od-foi{opacity:.5}
 #modo-op .op-ordem .od-ag li.od-agora{background:#fff3d4;border-radius:6px;font-weight:600}
@@ -118,7 +119,7 @@ html body.ci-open[data-ci-tab=plano] .rtg tr.rt-habit td.c.on5{background:var(--
 html body.ci-open[data-ci-tab=plano] .rtg tr.rt-habit td.c.hoje2{box-shadow:inset 0 0 0 1px var(--ci-ink)!important}
 html body.ci-open[data-ci-tab=plano] .rtg tr.rt-habit td.r2 b{color:var(--rt-habit-color)!important}
 @media (max-width:850px){
- html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto!important;overflow-y:auto!important}
+ html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important;grid-auto-rows:max-content!important;align-content:start!important;overflow-y:auto!important}
  html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap>#lm-clep{grid-row:auto!important;min-height:560px!important;overflow:visible!important}
  html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap>div.rt.rt,html body.ci-open[data-ci-tab=plano] #rod-apps .wrap.wrap>#rt-base{grid-column:1!important;grid-row:auto!important;max-height:none!important;overflow:visible!important}
 }
