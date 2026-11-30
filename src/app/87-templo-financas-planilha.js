@@ -60,7 +60,9 @@ function fpKpis(o){var R=o.inP;
   '<span class="fp-kpi"><small>Resultado previsto</small><b class="'+(o.resP>=0?'fp-pos':'fp-neg')+'">'+fpR(o.resP)+'</b><em>rec. − inv. − desp.</em></span>'+
   '<span class="fp-regra"><small>Regra 50 · 30 · 20 <em>sobre '+fpR(R)+'</em></small>'+b('Necessidades',o.need,50,'#2d8aa0')+b('Desejos',o.want,30,'#c0338f')+b('Futuro',o.fut,20,'#2f6f4e',true)+'</span></div>';}
 /* opções de categoria de uma natureza (grupo|sub), na taxonomia do AxisHub */
-function fpCats(t,sel){var G=(AX.fin.TAX[t]||{grupos:{}}).grupos,h='';Object.keys(G).forEach(function(g){h+='<optgroup label="'+esc(g)+'">'+G[g].map(function(s){var v=g+'|'+s;return '<option value="'+esc(v)+'"'+(v===sel?' selected':'')+'>'+esc(s)+'</option>';}).join('')+'</optgroup>';});return h;}
+function fpCats(t,sel){var G=(AX.fin.TAX[t]||{grupos:{}}).grupos,h='',sp=String(sel||'').split('|');
+ /* categoria fora da taxonomia (ex.: Gastos diários): fica como primeira opção, para salvar sem reclassificar */
+ if(sp[0]&&!(G[sp[0]]&&G[sp[0]].indexOf(sp[1])>=0))h+='<option value="'+esc(sel)+'" selected>'+esc(sp[0]+(sp[1]&&sp[1]!==sp[0]?' › '+sp[1]:''))+'</option>';Object.keys(G).forEach(function(g){h+='<optgroup label="'+esc(g)+'">'+G[g].map(function(s){var v=g+'|'+s;return '<option value="'+esc(v)+'"'+(v===sel?' selected':'')+'>'+esc(s)+'</option>';}).join('')+'</optgroup>';});return h;}
 function fpFormas(L){var f={};L.forEach(function(r){if(r.meio)f[r.meio]=1;});((AX.st().entries)||[]).forEach(function(e){if(e.meio)f[e.meio]=1;});return Object.keys(f).sort(function(a,b){return a.localeCompare(b,'pt');});}
 function fpNum(v){return v==null||v===''?'':String(v).replace('.',',');}
 /* linha em edição (ou nova): os campos de um lançamento na própria linha */
@@ -183,7 +185,10 @@ document.addEventListener('change',function(e){var t=e.target;if(!t.closest||!t.
  if(t.hasAttribute('data-fpforma'))return fpMuda(function(){FP.forma=t.value;});
  if(t.hasAttribute('data-fpagr'))return fpMuda(function(){FP.agr=t.checked;if(t.checked){FP.ord='';FP.dir=1;}});
  /* trocar a natureza da linha nova troca as categorias */
- if(t.getAttribute('data-fpf')==='tipo'){var tr=t.closest('tr'),cs=tr.querySelector('[data-fpf="cat"]');if(cs)cs.innerHTML=fpCats(t.value,'');}});
+ if(t.getAttribute('data-fpf')==='tipo'){var tr=t.closest('tr'),cs=tr.querySelector('[data-fpf="cat"]');if(cs)cs.innerHTML=fpCats(t.value,'');
+  /* investimento tem situação (Previsto/Realizado/Atrasado); os outros têm data de pagamento */
+  var dc=tr.querySelector('[data-fpf="dReal"],[data-fpf="status"]'),td=dc&&dc.parentNode,inv=t.value==='investimento';
+  if(td&&inv!==(dc.getAttribute('data-fpf')==='status'))td.innerHTML=inv?'<select data-fpf="status"><option>Previsto</option><option>Realizado</option><option>Atrasado</option></select>':'<input type="date" data-fpf="dReal" aria-label="Pago em">';}});
 document.addEventListener('keydown',function(e){var t=e.target;if(!t.closest)return;var tr=t.closest('#fp tr.fp-ed');if(!tr)return;
  if(e.key==='Enter'&&t.tagName!=='TEXTAREA'){e.preventDefault();fpGravaLinha(tr);}
  else if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();FP.ed=null;FP.novo=false;fpPinta(true);}},true);
