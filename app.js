@@ -786,14 +786,14 @@ function pintaAbertura(){
   '<div><span class="v2">'+(S.cap.length)+'</span><span class="k7">na caixa</span></div>';
 }
 function pintaHab(){
- var h="",i,j,H=S.hab;
+ var alvo=el("hb-l");if(!alvo)return;var h="",i,j,H=S.hab;
  for(i=0;i<H.length;i++){ var x=H[i], st=seq(x.hist), feito=(x.hist||[]).indexOf(hoje())>=0, g="";
   for(j=6;j>=0;j--) g+='<i class="'+(((x.hist||[]).indexOf(diaStr(hojeN()-j))>=0)?"on2":"")+'"></i>';
   h+='<div class="hb"><span class="n6">'+esc(x.nome)+'</span><span class="grid7">'+g+'</span>'+
      '<span class="sq" title="dias feitos nos últimos 7">'+jan7(x.hist)+'/7</span>'+
      '<button data-hb="'+i+'"'+(feito?' disabled':'')+'>'+(feito?"feito":"marcar")+'</button>'+
      '<button class="x4" data-hx="'+i+'">✕</button></div>'; }
- el("hb-l").innerHTML=h||'<div class="travado" style="color:var(--line2)">nenhum hábito registrado</div>';
+ alvo.innerHTML=h||'<div class="travado" style="color:var(--line2)">nenhum hábito registrado</div>';
  lig("b-hab",function(){ var v=el("hb-in").value.trim(); if(!v)return;
   S.hab.push({id:"h"+Date.now(),nome:v,hist:[]}); el("hb-in").value=""; pinta();});
  var n=document.querySelectorAll("[data-hb]");
@@ -1526,11 +1526,13 @@ function pintaSB(){
   if(novo) move(0,4,"Ciclo registrado no di\u00e1rio. O que foi absorvido virou texto.",false,-8,1,0);
   else pinta(); });
 }
+var HAB_CORES=['#d6a14b','#5d9d91','#8294c8','#b57a9e','#bd7658','#8c9c5b','#5793b5','#b0a06a'];
+function habCor(x,i){if(x&&x.cor)return x.cor;return HAB_CORES[(i||0)%HAB_CORES.length];}
 function pintaRastro(){
  if(!RTM) RTM=hoje().slice(0,7);
  var Y=+RTM.slice(0,4), M=+RTM.slice(5,7), dias=new Date(Y,M,0).getDate();
- el("rt-mes").textContent=MESES[M-1]+" "+Y;
- if(!S.hab.length){ el("rt-w").innerHTML='<div class="vzr">nenhum h\u00e1bito ainda \u2014 crie o primeiro no campo acima e marque os dias na grade</div>'; el("rt-kpi").innerHTML=""; return; }
+ var mesLabel=MESES[M-1]+" "+Y,mesEl=el("rt-mes");if(mesEl&&mesEl.textContent!==mesLabel)mesEl.textContent=mesLabel;
+ if(!S.hab.length){var empty=el("rt-w"),kpi0=el("rt-kpi"),emptyHTML='<div class="vzr">nenhum hábito ainda — use o checklist no Plano de Navegação</div>';if(empty&&empty._rtHTML!==emptyHTML){empty.innerHTML=emptyHTML;empty._rtHTML=emptyHTML;}if(kpi0&&kpi0.innerHTML){kpi0.innerHTML="";kpi0._rtHTML="";}return;}
  var i,d,h='<table class="rtg"><thead><tr><th class="h">H\u00e1bito</th>';
  for(d=1;d<=dias;d++){ var dw=new Date(Y,M-1,d).getDay();
   h+='<th class="d'+((dw===0||dw===6)?" fds":"")+'">'+d+'</th>'; }
@@ -1539,11 +1541,11 @@ function pintaRastro(){
  for(d=1;d<=dias;d++) colT.push(0);
  var hojeStr=hoje(), hn=hojeN();
  for(i=0;i<S.hab.length;i++){ var x=S.hab[i], H=x.hist||[], n=0;
-  h+='<tr><td class="h">'+esc(x.nome)+'</td>';
+  h+='<tr class="rt-habit" style="--rt-habit-color:'+habCor(x,i)+'"><td class="h"><span class="rt-habit-name">'+esc(x.nome)+'</span></td>';
   for(d=1;d<=dias;d++){
    var ds=RTM+"-"+String(d).padStart(2,"0"), on=H.indexOf(ds)>=0, fut=diaN(ds)>hn;
    if(on){ n++; colT[d-1]++; }
-   h+='<td class="c'+(on?" on5":"")+(ds===hojeStr?" hoje2":"")+(fut?" fut":"")+'"'+(fut?"":' data-rc="'+i+'|'+ds+'"')+'></td>';
+   h+='<td class="c'+(on?" on5":"")+(ds===hojeStr?" hoje2":"")+(fut?" fut":"")+'" style="--rt-habit-color:'+habCor(x,i)+'"'+(fut?"":' data-rc="'+i+'|'+ds+'"')+'></td>';
   }
   var poss=Math.min(dias, (RTM===hojeStr.slice(0,7))?+hojeStr.slice(8):dias);
   feitosT+=n; possT+=poss;
@@ -1553,17 +1555,18 @@ function pintaRastro(){
  for(d=1;d<=dias;d++){ var q=colT[d-1], cl=q===0?"q1":(q>=S.hab.length?"q3":"q2");
   h+='<td class="'+cl+'">'+(q||"")+'</td>'; }
  h+='<td class="r2"></td></tr></tbody></table>';
- el("rt-w").innerHTML=h;
+ var rtW=el("rt-w");if(rtW&&rtW._rtHTML!==h){rtW.innerHTML=h;rtW._rtHTML=h;}
  var cem=0;
  for(d=0;d<dias;d++) if(colT[d]===S.hab.length&&S.hab.length) cem++;
  var melhor=0;
  for(i=0;i<S.hab.length;i++){ var ord=(S.hab[i].hist||[]).slice().sort(), run=0, prev=null, j;
   for(j=0;j<ord.length;j++){ var dn=diaN(ord[j]); run=(prev!==null&&dn===prev+1)?run+1:1; if(run>melhor) melhor=run; prev=dn; } }
- el("rt-kpi").innerHTML=
-  '<div><span class="v4">'+(possT?Math.round(feitosT/possT*100):0)+'%</span><span class="l4">do m\u00eas</span></div>'+
-  '<div><span class="v4">'+feitosT+'</span><span class="l4">marca\u00e7\u00f5es</span></div>'+
+ var kpiHTML=
+  '<div><span class="v4">'+(possT?Math.round(feitosT/possT*100):0)+'%</span><span class="l4">do mês</span></div>'+
+  '<div><span class="v4">'+feitosT+'</span><span class="l4">marcações</span></div>'+
   '<div><span class="v4">'+cem+'</span><span class="l4">dias 100%</span></div>'+
-  '<div><span class="v4">'+melhor+'</span><span class="l4">melhor sequ\u00eancia</span></div>';
+  '<div><span class="v4">'+melhor+'</span><span class="l4">melhor sequência</span></div>';
+ var kpiEl=el("rt-kpi");if(kpiEl&&kpiEl._rtHTML!==kpiHTML){kpiEl.innerHTML=kpiHTML;kpiEl._rtHTML=kpiHTML;}
  var c=document.querySelectorAll("[data-rc]");
  for(i=0;i<c.length;i++) c[i].addEventListener("click",function(){
   var q2=this.getAttribute("data-rc").split("|"), x2=S.hab[+q2[0]], ds2=q2[1];
@@ -7787,11 +7790,13 @@ function wsPinta(){var tb=document.querySelector('.wrap > .tb');if(!tb)return;va
    if(t.dataset.wsMk){var p=t.dataset.wsMk.split(':'),mk=W.mk[Q.mes]=W.mk[Q.mes]||{},row=mk[p[0]]=mk[p[0]]||{};row[p[1]]=!row[p[1]];}
    else if(t.dataset.wsDel){W.sem=W.sem.filter(function(h){return h.id!==t.dataset.wsDel;});}
    else{var inp=b.querySelector('[data-ws-in]'),v=inp.value.trim();if(!v)return;W.sem.push({id:'w'+Date.now().toString(36),n:v.slice(0,40)});}
-   grava();b.innerHTML=wsHTML();});
+   grava();b.innerHTML=wsHTML();b._wsHTML=b.innerHTML;});
   b.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.hasAttribute('data-ws-in')){e.preventDefault();var a=b.querySelector('[data-ws-add]');if(a)a.click();}});
   b.addEventListener('change',function(e){var k=e.target.dataset.wsMes;if(!k)return;var W=wsD(),m=wsSemanas().mes;W.mes[m]=W.mes[m]||{};W.mes[m][k]=e.target.value.slice(0,600);grava();});}
- b.dataset.vxHidden='false';var rt=document.querySelector('.wrap > div.rt');if(rt){if(b.parentNode!==rt)rt.appendChild(b);}else if(b.previousElementSibling!==tb)tb.parentNode.insertBefore(b,tb.nextSibling);
- var a=document.activeElement;if(!(a&&b.contains(a)))b.innerHTML=wsHTML();}
+ b.dataset.vxHidden='false';var host=document.getElementById('ci-habitos-dia');
+ if(host){if(b.parentNode!==host)host.appendChild(b);}
+ else{var rt=document.querySelector('.wrap > div.rt');if(rt){if(b.parentNode!==rt)rt.appendChild(b);}else if(b.previousElementSibling!==tb)tb.parentNode.insertBefore(b,tb.nextSibling);}
+ var a=document.activeElement,html=wsHTML();if(!(a&&b.contains(a))&&b._wsHTML!==html){b.innerHTML=html;b._wsHTML=html;}}
 
 /* ---------- Ferramentas: o que é para mexer e passar o tempo fica num menu, aberto pelo ícone no índice ---------- */
 LAT_IC.runa='<svg viewBox="0 0 24 24"><path d="M8 3.5v17M8 7.5l7-4M8 11.5l7-4"/></svg>';
@@ -8470,7 +8475,7 @@ function tbkRaias(L){var out=[],grupo=[],fimG=-1;function fecha(){var raias=[];g
 function tbkPinta(){var g=el('tb-g');if(!g)return;var dias=tbSemana(),hj=hoje();if(tbkSincroniza(dias)){try{grava();}catch(e){}}
  g.classList.add('tbk');var H0=TBK.ini,H1=TBK.fim,alt=g.clientHeight;TBK.px=alt>260?Math.max(18,Math.min(36,Math.floor((alt-44)/((H1-H0)/60)))):26;
  var px=TBK.px,y=function(m){return Math.round((m-H0)/60*px);},h='',agora=new Date(),am=agora.getHours()*60+agora.getMinutes();
- h+='<div class="tbk-cab"><span></span>'+dias.map(function(d,i){var tod=[];try{tod=agDoDia(d).filter(function(x){return x.dia;});}catch(e){}
+ h+='<div class="tbk-toolbar"><span>GRADE SEMANAL</span><button type="button" data-ci-programacao>Missão e prioridades</button></div><div class="tbk-cab"><span></span>'+dias.map(function(d,i){var tod=[];try{tod=agDoDia(d).filter(function(x){return x.dia;});}catch(e){}
   var tr=tbkTr(d),pas=d<hj;return '<div class="tbk-dh'+(d===hj?' hoje':'')+(tr?' tr':'')+'">'+(pas?'':'<button type="button" class="tbk-lk'+(tr?' on':'')+'" data-tbklock="'+d+'" title="'+(tr?'dia trancado · replanejar':'trancar o dia')+'" aria-label="'+(tr?'replanejar o dia':'trancar o dia')+'">'+(tr?TBK_LOCK:TBK_OPEN)+'</button>')+'<small>'+TBD[i]+(d===hj?' · hoje':'')+'</small><b>'+(+d.slice(8))+'</b>'+(tod.length?'<i title="'+esc(tod.map(function(x){return x.t;}).join(' · '))+'">'+esc(tod.length===1?tod[0].t:tod.length+' eventos')+'</i>':'')+'</div>';}).join('')+'</div>';
  h+='<div class="tbk-corpo" style="height:'+y(H1)+'px;--tbk-h:'+px+'px"><div class="tbk-eixo">';
  TD_H.forEach(function(H){var s=+H*60;h+='<div class="tbk-fx fx-'+tbkTurno(H)+'" style="top:'+y(s)+'px;height:'+(y(Math.min(H1,s+180))-y(s))+'px"><b>'+H+'</b><small>'+esc(tdFaixaNome(H))+'</small></div>';});
@@ -16928,7 +16933,7 @@ function pzCeu(){var k=document.querySelector('#modo-op .op-top .op-k');if(!k)re
 document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('[data-pzlua]'))return;e.preventDefault();var t=document.getElementById('tema-ic');if(t)t.click();});
 /* Integração da Clepsidra: reaproveita as estruturas vivas da aplicação. */
 (function(){
-var tab='plano',day=null,open=false,root=null,origin=null;
+var tab='plano',day=null,open=false,root=null,origin=null,missionOpen=null;
 var tabs=[['plano','Plano de Navegação'],['prog','Programação'],['rast','Rastreio']];
 var allowed=function(k){return tabs.some(function(t){return t[0]===k;});};
 var originalVai=ctVai, originalAbre=ctTemploAbre;
@@ -16945,7 +16950,7 @@ D.prioridades.forEach(function(p,i){if(!p.t)return;if(L.some(function(x){return 
 var dur=Math.max(15,Math.min(240,+p.min||60)),t=start;while(t+dur<=1440&&occupied.some(function(x){return t<x[1]&&t+dur>x[0];}))t+=15;
 if(t+dur>1440){missing.push('P'+(i+1)+' sem horário');return;}L.push({id:tbkId(),i:t,f:t+dur,t:p.t,ciPriority:i+1,tema:clTemaAtual()});occupied.push([t,t+dur]);count++;});
 if(count)tbkSalva([d]);return count+' bloco(s) criado(s). '+missing.join(' · ');}
-function renderMission(){var box=document.getElementById('ci-mission');if(!box)return;if(!box._init){box.innerHTML=missionForm();box._init=true;box.addEventListener('submit',function(e){e.preventDefault();var D=daily(),F=new FormData(box);D.m=String(F.get('mission')||'').trim();D.prioridades=[0,1,2].map(function(i){return {t:String(F.get('p'+i)||'').trim(),min:Math.max(15,Math.min(240,+F.get('m'+i)||60))};});grava();var out=box.querySelector('output');out.textContent=e.submitter&&e.submitter.value==='plan'?plan(D):'Definições guardadas.';refresh();});}}
+function renderMission(){var box=document.getElementById('ci-mission'),panel=document.getElementById('ci-mission-panel');if(!box||!panel)return;var D=daily(),has=!!(D.m&&D.m.trim())||D.prioridades.some(function(p){return p&&p.t&&p.t.trim();});if(missionOpen===null)missionOpen=!has;panel.classList.toggle('expanded',!!missionOpen);var toggle=panel.querySelector('[data-ci-mission-toggle]');if(toggle){toggle.setAttribute('aria-expanded',String(!!missionOpen));var summary=panel.querySelector('[data-ci-mission-summary]');if(summary)summary.textContent=has?(D.m||D.prioridades.filter(function(p){return p&&p.t;}).map(function(p){return p.t;}).join(' · ')):'Ainda sem prioridades definidas';}box.hidden=!missionOpen;if(!box._init){box.innerHTML=missionForm();box._init=true;box.addEventListener('submit',function(e){e.preventDefault();var D=daily(),F=new FormData(box);D.m=String(F.get('mission')||'').trim();D.prioridades=[0,1,2].map(function(i){return {t:String(F.get('p'+i)||'').trim(),min:Math.max(15,Math.min(240,+F.get('m'+i)||60))};});grava();var out=box.querySelector('output');out.textContent=e.submitter&&e.submitter.value==='plan'?plan(D):'Definições guardadas.';missionOpen=true;refresh();});}}
 function view(k){if(!allowed(k))k='plano';tab=k;open=true;try{ctFecha();}catch(e){}document.body.classList.add('ci-open');document.body.dataset.ciTab=k;try{pzHero();}catch(e){}
 try{bnTelaSet(k==='prog'?'prog':'visao');}catch(e){}
 try{if(k==='prog')tbkPinta();if(k==='rast')pinta();}catch(e){}refresh();}
@@ -17012,12 +17017,11 @@ var planPanel=document.getElementById('lm-clep');
 if(!planPanel){
  planPanel=document.createElement('section');
  planPanel.id='lm-clep';
- planPanel.innerHTML='<div class="ci-linha-detalhe"></div><form id="ci-mission"></form><section id="ci-rotina" aria-label="Programação de hoje">'+
-  '<div class="ci-toques"></div><div class="ci-toque-bar"><span class="ci-proximo"></span><button type="button" data-ci-toques aria-expanded="false">Ajustar toques</button></div>'+
-  '<div class="ci-editor-toques" hidden></div><div id="ci-hoje" class="hj-grade"></div></section>'+
-  '<div id="ci-periodos"><div class="ci-registro-bar"><button type="button" data-brg="sem">Semana</button><button type="button" data-brg="mes">Mês</button>'+
-  '<form data-ci-registro><input name="t" maxlength="400" required placeholder="O que aconteceu agora?" aria-label="Anotação rápida"><button type="submit">Registrar</button></form>'+
-  '<button type="button" data-ci-registros>Registros</button><span class="ci-status" role="status"></span></div></div>';
+ planPanel.innerHTML='<section class="ci-linha-detalhe"></section>'+
+  '<section id="ci-rotina" aria-label="Marcos e toques do dia"><div class="ci-toques"></div><div class="ci-toque-bar"><span class="ci-proximo"></span><button type="button" data-ci-toques aria-expanded="false">Ajustar marcos</button></div><div class="ci-editor-toques" hidden></div><div id="ci-hoje" class="hj-grade"></div></section>'+
+  '<aside id="ci-mission-panel" class="ci-mission-panel"><button type="button" class="ci-mission-toggle" data-ci-mission-toggle aria-expanded="false"><span><small>COMANDO DO DIA</small><b>Missão e prioridades</b><em data-ci-mission-summary>Defina o foco e as prioridades</em></span><i aria-hidden="true">⌄</i></button><form id="ci-mission" hidden></form></aside>'+
+  '<section id="ci-habitos-dia" class="ci-habitos-dia" aria-label="Checklist de hábitos diários e semanais"></section>'+
+  '<div id="ci-periodos"><div class="ci-registro-bar"><button type="button" data-brg="sem">Semana</button><button type="button" data-brg="mes">Mês</button><form data-ci-registro><input name="t" maxlength="400" required placeholder="O que aconteceu agora?" aria-label="Anotação rápida"><button type="submit">Registrar</button></form><button type="button" data-ci-registros>Registros</button><span class="ci-status" role="status"></span></div></div>';
  wr.prepend(planPanel);
 }
 if(open&&tab==='plano'){renderPlan(planPanel);renderMission();}
@@ -17025,6 +17029,7 @@ if(open&&tab==='plano'){renderPlan(planPanel);renderMission();}
 window.lmPainelAtivo=function(){return open;};
 window.lmAlternaPainel=function(){if(open)close();else view(tab);argoMarPinta();};
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ci-tab],[data-ci-area],[data-ci-day],[data-ci-arrive]');if(!b)return;e.preventDefault();if(b.dataset.ciTab)view(b.dataset.ciTab);else if(b.dataset.ciArea)arLiga(b.dataset.ciArea);else if(b.hasAttribute('data-ci-arrive')){var A=arD(),D=A.d[hoje()]||(A.d[hoje()]={});if(!D.ch){D.ch=arAgoraHM();try{cxDiario('Cheguei no gabinete às '+D.ch+'.');}catch(z){}}if(!A.at||A.at.a!=='gab'){arPara();A.at={a:'gab',i:Date.now(),tema:clTemaAtual()};}grava();refresh();}else{day=dateShift(day||hoje(),+b.dataset.ciDay);refresh();}},true);
+document.addEventListener('click',function(e){var mt=e.target.closest('[data-ci-mission-toggle]');if(mt){missionOpen=!missionOpen;renderMission();return;}});
 document.addEventListener('click',function(e){
  var b=e.target.closest('[data-ci-toques],[data-ci-registros]');if(!b)return;
  if(b.hasAttribute('data-ci-registros')){close();argoMarPinta();opPithos(true);paAba('reg',true);return;}
@@ -17044,5 +17049,191 @@ document.addEventListener('submit',function(e){
 document.addEventListener('change',function(e){if(e.target.matches('[data-ci-date]')){day=e.target.value||hoje();e.target.blur();refresh();}});
 document.addEventListener('keydown',function(e){if(open&&e.key==='Escape'&&!document.querySelector('dialog[open]'))window.lmAlternaPainel();});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',refresh,{once:true});setInterval(refresh,1000);
+})();
+/* Clepsidra · operação diária integrada
+   Programação por data + checklist diário usando os registros já existentes. */
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s);};
+var hojeISO=function(){return typeof hoje==='function'?hoje():new Date().toISOString().slice(0,10);};
+var dataAtiva=hojeISO();
+var escx=function(s){return typeof esc==='function'?esc(String(s==null?'':s)):String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+function ensureUI(){
+ var host=$('#lm-clep'),form;
+ if(!host)return;
+ form=document.getElementById('ci-programacao-dia');
+ if(!form){
+  form=document.createElement('section');form.id='ci-programacao-dia';form.className='ci-programacao-dia';
+  form.setAttribute('role','dialog');form.setAttribute('aria-modal','true');form.setAttribute('aria-labelledby','ci-pd-title');form.hidden=true;form.innerHTML='<div class="ci-pd-card"><header class="ci-pd-head"><div><small>PROGRAMAÇÃO ANTECIPADA</small><h2 id="ci-pd-title">Missões e prioridades</h2><p>Planeje o dia selecionado na Grade semanal.</p></div><label>Dia de planejamento<input type="date" id="ci-pd-date"></label><button type="button" class="ci-pd-close" data-ci-pd-close aria-label="Fechar">×</button></header><form id="ci-pd-form"><label class="ci-pd-mission">Missão do dia<input name="mission" maxlength="140" placeholder="Qual é o principal objetivo deste dia?"></label>'+
+   '<div class="ci-pd-priorities">'+[1,2,3].map(function(n){return '<label><span>PRIORIDADE 0'+n+'</span><input name="p'+n+'" maxlength="140" placeholder="Defina a prioridade '+n+'"><small>Duração estimada</small><select name="m'+n+'"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>1 hora</option><option value="90">1h30</option><option value="120">2 horas</option><option value="180">3 horas</option></select></label>';}).join('')+'</div>'+
+   '<footer><output id="ci-pd-status" aria-live="polite"></output><div><button type="submit" class="ci-pd-save">Guardar programação</button><button type="button" id="ci-pd-generate">Gerar blocos na Grade</button></div></footer></form></div>';
+  var grid=document.getElementById('tb-g');if(grid)grid.appendChild(form);
+  $('#ci-pd-date',form).value=dataAtiva;
+  $('#ci-pd-date',form).addEventListener('change',function(){dataAtiva=this.value||hojeISO();loadDay();});
+  $('#ci-pd-form',form).addEventListener('submit',function(e){e.preventDefault();saveDay();});
+  $('#ci-pd-generate',form).addEventListener('click',generateBlocks);
+ }
+ var habits=$('#ci-habitos-dia',host);
+ if(!habits){habits=document.createElement('section');habits.id='ci-habitos-dia';habits.className='ci-habitos-dia';host.appendChild(habits);}
+}
+function getDay(d){
+ var A=arD(),D=A.d[d]||(A.d[d]={});
+ D.prioridades=Array.isArray(D.prioridades)?D.prioridades:[];
+ while(D.prioridades.length<3)D.prioridades.push({t:'',min:60});
+ return D;
+}
+function loadDay(){
+ var f=$('#ci-pd-form');if(!f)return;
+ var D=getDay(dataAtiva);
+ f.elements.mission.value=D.m||'';
+ [1,2,3].forEach(function(n){var p=D.prioridades[n-1]||{};f.elements['p'+n].value=p.t||'';f.elements['m'+n].value=String(+p.min||60);});
+ var out=$('#ci-pd-status');if(out)out.textContent=dataAtiva===hojeISO()?'Planejando o dia de hoje.':'Planejamento de '+new Date(dataAtiva+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})+'.';
+}
+function saveDay(){
+ var f=$('#ci-pd-form');if(!f)return;
+ var D=getDay(dataAtiva);D.m=f.elements.mission.value.trim();
+ D.prioridades=[1,2,3].map(function(n){return {t:f.elements['p'+n].value.trim(),min:Math.max(15,Math.min(240,+f.elements['m'+n].value||60))};});
+ D.top=D.prioridades.map(function(p,i){return {t:p.t,ok:!!(D.top&&D.top[i]&&D.top[i].ok)};});
+ try{grava();}catch(e){}
+ var out=$('#ci-pd-status');if(out)out.textContent='Programação guardada para '+new Date(dataAtiva+'T12:00:00').toLocaleDateString('pt-BR')+'.';
+}
+function generateBlocks(){
+ saveDay();
+ var d=dataAtiva,D=getDay(d),B=tbkD(),L=B[d]||(B[d]=[]);
+ if(typeof tbkTr==='function'&&tbkTr(d)){setStatus('Esta data está bloqueada na Grade. Desbloqueie-a antes de gerar blocos.');return;}
+ var busy=L.map(function(x){return [x.i,x.f];});
+ try{agDoDia(d).forEach(function(x){if(x.dia)return;busy.push([x.ini.getHours()*60+x.ini.getMinutes(),x.fim.getHours()*60+x.fim.getMinutes()]);});}catch(e){}
+ var start=d===hojeISO()?Math.max(360,Math.ceil((new Date().getHours()*60+new Date().getMinutes())/15)*15):360;
+ var made=0,miss=[];
+ D.prioridades.forEach(function(p,i){
+  if(!p.t)return;
+  if(L.some(function(x){return x.ciPriority===i+1;})){miss.push('P'+(i+1)+' já gerada');return;}
+  var dur=Math.max(15,Math.min(240,+p.min||60)),t=start,guard=0;
+  while(t+dur<=1440&&guard++<100&&busy.some(function(x){return t<x[1]&&t+dur>x[0];}))t+=15;
+  if(t+dur>1440){miss.push('P'+(i+1)+' sem espaço');return;}
+  L.push({id:typeof tbkId==='function'?tbkId():'ci'+Date.now()+i,i:t,f:t+dur,t:p.t,ciPriority:i+1});
+  busy.push([t,t+dur]);made++;
+ });
+ if(made&&typeof tbkSalva==='function')tbkSalva([d]);
+ try{if(typeof pintaTb==='function')pintaTb();}catch(e){}
+ setStatus(made+' bloco(s) criado(s) na Grade.'+(miss.length?' '+miss.join(' · '):''));
+}
+function setStatus(t){var o=$('#ci-pd-status');if(o)o.textContent=t;}
+function habitColor(h,i){var palette=['#d6a14b','#5d9d91','#8294c8','#b57a9e','#bd7658','#8c9c5b','#5793b5','#b0a06a'];if(h&&!h.cor)h.cor=palette[i%palette.length];return h&&h.cor||palette[i%palette.length];}
+function renderHabitChecklist(){
+ var host=$('#ci-habitos-dia');if(!host)return;
+ var list=Array.isArray(S.hab)?S.hab:[],changed=false,d=hojeISO();
+ list.forEach(function(h,i){if(!h.cor){h.cor=habitColor(h,i);changed=true;}});
+ if(changed){try{grava();}catch(e){}}
+ var html='<section id="ci-habitos-casco" class="ci-habitos-casco"><header><div><small>HÁBITOS DO DIA</small><b>Checklist pessoal</b><span>'+list.filter(function(h){return (h.hist||[]).indexOf(d)>=0;}).length+'/'+list.length+' concluídos</span></div><label class="ci-habit-add"><input id="ci-habit-new" maxlength="34" placeholder="Adicionar hábito diário"><button type="button" data-ci-habit-add>Incluir</button></label></header><div class="ci-habit-list">'+
+ (list.map(function(h,i){var done=(h.hist||[]).indexOf(d)>=0,streak=typeof jan7==='function'?jan7(h.hist):0;return '<article class="ci-habit-item'+(done?' done':'')+'" style="--habit-color:'+habitColor(h,i)+'"><button type="button" class="ci-habit-check" data-ci-habit-toggle="'+i+'" aria-pressed="'+done+'" aria-label="'+(done?'Desmarcar ':'Concluir ')+escx(h.nome)+'">'+(done?'✓':'')+'</button><span class="ci-habit-name">'+escx(h.nome)+'</span><small>'+streak+'/7</small><button type="button" class="ci-habit-remove" data-ci-habit-remove="'+i+'" aria-label="Remover '+escx(h.nome)+'">×</button></article>';}).join('')||
+ '<p class="ci-habit-empty">Nenhum hábito cadastrado. Adicione aqui os hábitos que deseja acompanhar diariamente.</p>')+'</div></section>';
+ var node=document.getElementById('ci-habitos-casco');
+ if(!node){var tmp=document.createElement('div');tmp.innerHTML=html;var fresh=tmp.firstElementChild,anchor=host.querySelector(':scope > .hj-mis')||host.querySelector(':scope > #ws-box');if(anchor)host.insertBefore(fresh,anchor);else host.appendChild(fresh);node=fresh;}
+ else if(node._html!==html){
+  var active=node.contains(document.activeElement)?document.activeElement:null;
+  if(active&&active.matches('input,textarea,select'))return;
+  var focusType=active&&active.getAttribute('data-ci-habit-toggle')!=null?'toggle':active&&active.hasAttribute('data-ci-habit-add')?'add':null;
+  var focusIndex=focusType==='toggle'?active.getAttribute('data-ci-habit-toggle'):null;
+  node.innerHTML=html;node._html=html;
+  var next=focusType==='toggle'?node.querySelector('[data-ci-habit-toggle="'+focusIndex+'"]'):focusType==='add'?node.querySelector('[data-ci-habit-add]'):null;
+  if(!next&&active)next=node.querySelector('[data-ci-habit-add]');
+  if(next)next.focus({preventScroll:true});
+ }
+ if(node)node._html=html;
+}
+function handleHabitAction(e){
+ var add=e.target.closest&&e.target.closest('[data-ci-habit-add]');
+ if(add){var inp=document.getElementById('ci-habit-new'),v=inp&&inp.value.trim();if(!v)return true;S.hab=S.hab||[];S.hab.push({id:'h'+Date.now(),nome:v.slice(0,34),hist:[],cor:habitColor(null,S.hab.length)});try{grava();}catch(z){}renderChecklist();renderHabitChecklist();return true;}
+ var rem=e.target.closest&&e.target.closest('[data-ci-habit-remove]');
+ if(rem){var ri=+rem.getAttribute('data-ci-habit-remove');if(S.hab&&S.hab[ri])S.hab.splice(ri,1);try{grava();}catch(z){}renderChecklist();renderHabitChecklist();try{pintaRastro();}catch(z){}return true;}
+ var toggle=e.target.closest&&e.target.closest('[data-ci-habit-toggle]');
+ if(toggle){var i=+toggle.getAttribute('data-ci-habit-toggle'),h=S.hab&&S.hab[i];if(!h)return true;h.hist=h.hist||[];var d=hojeISO(),at=h.hist.indexOf(d);
+  if(at>=0){h.hist.splice(at,1);try{grava();}catch(z){}}
+  else{h.hist.push(d);var streak=typeof jan7==='function'?jan7(h.hist):0,bonus=typeof habBonus==='function'?habBonus(h,streak):0;try{move(0,3+bonus,'Hábito: '+escx(h.nome)+' — '+streak+' de 7 dias'+(bonus?', semana cumprida.':'.'),false,0,0,0);}catch(z){try{grava();}catch(q){}}}
+  renderChecklist();renderHabitChecklist();try{pintaRastro();}catch(z){}return true;
+ }
+ return false;
+}
+function checklistHTML(){
+ if(typeof hojeHTML!=='function')return '<p class="ci-hab-empty">Checklist diário indisponível.</p>';
+ var tmp=document.createElement('div');tmp.innerHTML=hojeHTML();
+ var source=$('.hj-mis',tmp);
+ return source?source.outerHTML:'<p class="ci-hab-empty">Nenhum hábito diário configurado.</p>';
+}
+function renderChecklist(){
+ var host=$('#ci-habitos-dia');if(!host)return;
+ var h=checklistHTML(),tmp=document.createElement('div');tmp.innerHTML=h;var fresh=tmp.firstElementChild;
+ var head=$(':scope > header',host);
+ if(!head){head=document.createElement('header');head.innerHTML='<div><small>ROTINA DO DIA</small><h3>Checklist de hábitos</h3><p>Marque cada hábito à medida que concluir.</p></div>';host.prepend(head);}
+ var old=host.querySelector(':scope > .hj-mis');
+ if(fresh&&(!old||old.outerHTML!==fresh.outerHTML)){if(old)old.replaceWith(fresh);else head.insertAdjacentElement('afterend',fresh);}
+}
+function toggleChecklist(btn){
+ var d=hojeISO(),P,Q;
+ if(btn.hasAttribute('data-hjtop')){
+  P=plDia(d);var i=+btn.getAttribute('data-hjtop');if(P.top&&P.top[i])P.top[i].ok=!P.top[i].ok;
+ }else if(btn.hasAttribute('data-hjq')){
+  Q=mmD();Q.feitas=Q.feitas||{};var a=Q.feitas[d]||(Q.feitas[d]=[]),id=btn.getAttribute('data-hjq'),ix=a.indexOf(id);if(ix>=0)a.splice(ix,1);else a.push(id);
+ }else if(btn.hasAttribute('data-hjch')){
+  Q=mmD();var id2=btn.getAttribute('data-hjch'),c=(Q.chale||[]).find(function(x){return x.id===id2;});if(c)c.ok=c.ok===d?false:d;
+ }else return false;
+ try{grava();}catch(e){}
+ renderChecklist();return true;
+}
+document.addEventListener('click',function(e){if(handleHabitAction(e)){e.preventDefault();return;}});
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('#ci-habitos-dia [data-hjtop],#ci-habitos-dia [data-hjq],#ci-habitos-dia [data-hjch]');
+ if(b){e.preventDefault();toggleChecklist(b);}
+});
+function abreProgramacao(d){var box=document.getElementById('ci-programacao-dia'),date=document.getElementById('ci-pd-date'),grid=document.getElementById('tb-g');if(!box||!grid)return;if(box.parentNode!==grid)grid.appendChild(box);dataAtiva=d||hojeISO();if(date)date.value=dataAtiva;loadDay();box.hidden=false;box.setAttribute('data-open','1');var first=box.querySelector('[name="mission"]');if(first)first.focus();}
+function fechaProgramacao(){var box=document.getElementById('ci-programacao-dia');if(box){box.hidden=true;box.removeAttribute('data-open');}}
+document.addEventListener('click',function(e){var open=e.target.closest&&e.target.closest('[data-ci-programacao]');if(open){e.preventDefault();abreProgramacao(hojeISO());return;}if(e.target.closest&&e.target.closest('[data-ci-pd-close]')){e.preventDefault();fechaProgramacao();return;}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){var box=document.getElementById('ci-programacao-dia');if(box&&!box.hidden)fechaProgramacao();}});
+function update(){
+ ensureUI();
+ var grid=document.getElementById('tb-g'),dialog=document.getElementById('ci-programacao-dia');
+ if(grid&&dialog&&dialog.parentNode!==grid)grid.appendChild(dialog);
+ if(!dialog)return;
+ var tab=document.body.dataset.ciTab||'plano';
+ if(tab==='prog'){
+  var date=$('#ci-pd-date');if(date&&date.value!==dataAtiva&&!document.getElementById('ci-programacao-dia').hidden){dataAtiva=date.value||hojeISO();loadDay();}
+ }
+ if(tab==='plano'){renderChecklist();renderHabitChecklist();}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',update,{once:true});
+setInterval(update,700);
+})();
+/* Clepsidra · integra o spread semanal ao mesmo painel dos hábitos diários.
+   Mantém o nó #ws-box e seus listeners originais; apenas muda sua posição visual. */
+(function(){
+ 'use strict';
+ function integrar(){
+  var host=document.getElementById('ci-habitos-dia');if(!host)return;
+  try{if(typeof wsPinta==='function')wsPinta();}catch(e){}
+  var box=document.getElementById('ws-box');if(!box)return;
+  if(box.parentNode!==host)host.appendChild(box);
+  box.setAttribute('aria-label','Hábitos semanais');
+  var card=box.querySelector('.ws-hab');
+  if(card){
+   card.setAttribute('aria-label','Hábitos realizados uma vez por semana');
+   var label=card.querySelector(':scope > .k9');
+   if(label)label.textContent='Hábitos semanais';
+   var add=card.querySelector('.ws-add');
+   if(add){var input=add.querySelector('[data-ws-in]');if(input)input.placeholder='Adicionar hábito semanal…';var button=add.querySelector('[data-ws-add]');if(button)button.textContent='Adicionar';}
+   var empty=card.querySelector('.lat-n');
+   if(empty)empty.textContent='Nenhum hábito semanal cadastrado. Adicione um hábito para acompanhar sua realização.';
+  }
+ }
+ function observar(){
+  integrar();
+  var host=document.getElementById('ci-habitos-dia');
+  if(host&&!host.dataset.wsObserve){
+   host.dataset.wsObserve='1';
+   new MutationObserver(function(){integrar();}).observe(host,{childList:true});
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',observar,{once:true});
+ setInterval(observar,250);
 })();
 })();
