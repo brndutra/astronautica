@@ -18059,4 +18059,12 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
  if(d.p3gb!=null){try{gabBusca(true);}catch(z){}p3Repinta();setTimeout(p3Repinta,2500);return;}});
 document.addEventListener('keydown',function(e){var t=e.target;if(e.key!=='Enter'||!t.matches||!t.matches('#modo-op .op-estudo [data-p3pa]'))return;e.preventDefault();
  var v=(t.value||'').trim();if(!v)return;var Q=mmD(),p=Q.prof.filter(function(x){return x.id===t.dataset.p3pa;})[0];if(!p)return;p.passos=p.passos||[];p.passos.push({t:v.slice(0,80),ok:false});grava();try{mmPinta();}catch(z){}t.value='';p3Repinta();});
+/* ======================= Nomes do painel Foco (decididos em 2026-11-29, 22h) =======================
+   O cartão do cronômetro passa a se chamar Harpe (grego), Gungnir (nórdico) e Ureu (egípcio),
+   no lugar de Escudo de Aquiles, Escudo de Odin e Olho de Hórus. Só o título do cartão muda. */
+function focoNome(){return TV_ON?'Gungnir':EG_ON?'Ureu':'Harpe';}
+function focoRenomeia(){var o=document.getElementById('modo-op');if(!o)return;var n=focoNome();
+ o.querySelectorAll('.op-col1>.op-cab .op-cabt>b, .op-foco>.op-cab .op-cabt>b').forEach(function(b){if(b.textContent!==n)b.textContent=n;});}
+opPinta=(function(f0){return function(){var r=f0.apply(this,arguments);try{focoRenomeia();}catch(e){}return r;};})(opPinta);
+(function(){var m0=opMonta;opMonta=function(){var x=m0.apply(this,arguments);try{focoRenomeia();}catch(e){}return x;};})();
 })();
