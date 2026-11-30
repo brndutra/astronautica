@@ -16753,7 +16753,7 @@ function fdPinta(topo){var ds=fdMonta();if(!ds)return;
  if(topo){var on=ds.querySelector('.fo-dsfolhas>.fd-on');if(on)on.scrollTop=0;ds.scrollTop=0;}}
 /* abre a ficha na aba Dossiê, na parte pedida */
 function fdDossie(id){if(id)FD_DS=id;try{localStorage.setItem('astro_fi_dossie',FD_DS);}catch(e){}
- LV_MODO='ficha';if(!CF.chave)FD_QUER='ficha';fiAba('dossie');try{lvEstado();}catch(e){}return true;}
+ LV_MODO='ficha';if(!CF.chave)FD_QUER='ficha';fiAba('dossie');try{lvEstado();}catch(e){}try{fdPinta(true);}catch(e){}return true;}
 
 fiReinoPinta=(function(f0){return function(){if(FI_ABA==='dossie')return;return f0.apply(this,arguments);};})(fiReinoPinta);
 fiAbasPinta=(function(f0){return function(){var r=f0.apply(this,arguments);var fo=document.getElementById('fo');if(!fo)return r;
@@ -16816,6 +16816,12 @@ window.addEventListener('click',function(e){var b=e.target.closest&&e.target.clo
  e.preventDefault();e.stopImmediatePropagation();var d=document.getElementById('fc-dlg');if(d&&d.open){try{d.close();}catch(z){d.removeAttribute('open');}}},true);
 /* ao abrir o diário (já destrancado ou logo depois da senha), a mesma animação da capa que o antigo botão do folheto mostrava */
 lvEstado=(function(e0){return function(){var era=FD_QUER==='diario'&&!!CF.chave;var r=e0.apply(this,arguments);if(era)setTimeout(function(){try{evLivro();evCapaAbre();}catch(e){}},30);return r;};})(lvEstado);
+
+/* verso do cartão-postal do banner: "abrir a ficha" abre a ficha (antes passava pelo botão do diário) e ganha "abrir o diário" ao lado */
+window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cpficha],[data-cpdiario]');if(!b)return;
+ e.preventDefault();e.stopImmediatePropagation();fdAbre(b.hasAttribute('data-cpdiario')?'diario':'ficha');},true);
+cpVerso=(function(f0){return function(){var r=f0.apply(this,arguments);try{var fi=document.querySelector('#hero-box .cp-postal .cp-verso [data-cpficha]');
+ if(fi&&!fi.parentNode.querySelector('[data-cpdiario]')){var d=document.createElement('button');d.type='button';d.className='cpv-fi cpv-di';d.setAttribute('data-cpdiario','');d.setAttribute('data-notr','');d.innerHTML='abrir o diário';fi.insertAdjacentElement('afterend',d);}}catch(e){}return r;};})(cpVerso);
 /* ======================= Painelzinho do Dia (antes Paiol, 52) =======================
    O painel ao lado do convés reúne o mural inicial, a agenda de hoje e os registros rápidos.
    · Cabeçalho fixo, em todas as abas: título, campo "O que aconteceu?" e o botão Anotar.
