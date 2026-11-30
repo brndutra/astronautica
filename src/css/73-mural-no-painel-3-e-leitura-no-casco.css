@@ -1,0 +1,47 @@
+/* ======================= Mural no painel 3, Leitura e Palavras no casco, Painelzinho de registros (2026-11-30) ======================= */
+/* painel 3: o Mural ocupa o corpo; o cartão rola */
+#modo-op .op-estudo .p3-a-mural{padding-top:4px}
+#modo-op .op-estudo #pz-ini.p3-mural{display:block!important}
+#modo-op .op-estudo #pz-ini #hero-box .cp-postal{width:min(100%,230px)!important}
+#modo-op .op-estudo #pz-ini #hero-box .bn-tit h2{font-size:22px!important}
+
+/* casco: o balão de Leitura e Palavras */
+.cp-reg .cr-pop .cr-f{display:flex;flex-direction:column;gap:6px;margin-top:4px;min-width:250px}
+.cp-reg .cr-pop .cr-f .cr-row{display:flex;gap:6px;flex-wrap:nowrap}
+.cp-reg .cr-pop .cr-f :is(input,select){flex:1 1 0;min-width:0;width:auto!important;box-sizing:border-box;padding:5px 7px;border:1px solid rgba(120,85,40,.35);border-radius:6px;background:#fffdf6;color:#2e2418;font:12.5px/1.2 system-ui,sans-serif}
+.cp-reg .cr-pop .cr-f>.cr-t{align-self:flex-start}
+.cp-reg .cr-pop .cr-ok{margin:6px 0 0;color:#2f6b3a;font-size:12px}
+.cp-reg .cr-pop .cr-ult{margin:6px 0 0;opacity:.75;font-size:11.5px}
+
+/* Painelzinho: Dia, Semana e Mês */
+#modo-op>.op-lat-d.pz .pz-nav{display:flex;align-items:center;gap:6px;margin:0 0 8px}
+#modo-op>.op-lat-d.pz .pz-nav b{flex:1;text-align:center;font:600 13px/1.2 Georgia,serif;color:#2e2418}
+#modo-op>.op-lat-d.pz .pz-nav button{width:auto;min-height:0;margin:0;padding:2px 9px;border:1px solid rgba(120,85,40,.35);border-radius:999px;background:#fffdf6;color:#5a3f2c;font:600 12px/1.3 system-ui,sans-serif;cursor:pointer}
+#modo-op>.op-lat-d.pz .pz-nav button:disabled{opacity:.35;cursor:default}
+#modo-op>.op-lat-d.pz .pz-tp{font:600 9px/1 var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase;font-style:normal;color:#8a5a14;margin-right:2px}
+#modo-op>.op-lat-d.pz .pz-barras{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;height:78px;margin:6px 0 10px}
+#modo-op>.op-lat-d.pz .pz-barras button{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;width:auto;min-height:0;margin:0;padding:0 0 15px;border:0;border-radius:4px;background:rgba(120,85,40,.07);cursor:pointer}
+#modo-op>.op-lat-d.pz .pz-barras button:disabled{cursor:default;opacity:.5}
+#modo-op>.op-lat-d.pz .pz-barras i{display:block;width:62%;min-height:2px;border-radius:3px 3px 0 0;background:#b98d3b}
+#modo-op>.op-lat-d.pz .pz-barras .hj i{background:#8a3b2a}
+#modo-op>.op-lat-d.pz .pz-barras small{position:absolute;bottom:2px;font:600 9px/1 var(--mono,monospace);text-transform:uppercase;color:#6b5140}
+#modo-op>.op-lat-d.pz .pz-barras b{position:absolute;top:2px;font:600 10px/1 system-ui,sans-serif;color:#2e2418}
+#modo-op>.op-lat-d.pz .pz-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:6px 0 10px}
+#modo-op>.op-lat-d.pz .pz-cal>i{font:600 9px/1.4 var(--mono,monospace);text-transform:uppercase;text-align:center;font-style:normal;color:#8a6f55}
+#modo-op>.op-lat-d.pz .pz-cal button{aspect-ratio:1;width:auto;min-height:0;margin:0;padding:0;border:1px solid rgba(120,85,40,.18);border-radius:5px;cursor:pointer;
+ background:color-mix(in srgb,#b98d3b calc(var(--n,0) * 16%),#fffdf6);color:#2e2418;font:600 11px/1 system-ui,sans-serif}
+#modo-op>.op-lat-d.pz .pz-cal button.hj{outline:2px solid #8a3b2a;outline-offset:-2px}
+#modo-op>.op-lat-d.pz .pz-cal button:disabled{opacity:.4;cursor:default}
+/* celular: o balão do casco fica fixo acima dele (posição calculada no 73) */
+.cp-reg .cr-pop.cr-pop-fixo{position:fixed!important;right:8px!important;bottom:auto!important;width:auto!important;max-width:none!important;z-index:120!important}
+.cp-reg .cr-pop.cr-pop-fixo .cr-f{min-width:0}
+/* os dois mostradores novos do casco: cor e, no nórdico, o escudo */
+.cp-reg .cr-ler{--cr:#5b6f9a}.cp-reg .cr-pal{--cr:#7c4d6e}
+html body.tv.op-on #rod-apps #rod-reg .cr-p.cr-ler{--esc:url("img/acampamento/dk-escudo-anais.svg?v=1")}
+html body.tv.op-on #rod-apps #rod-reg .cr-p.cr-pal{--esc:url("img/acampamento/dk-escudo-palavras.svg?v=1")}
+/* o calendário do mês, mais baixo */
+#modo-op>.op-lat-d.pz .pz-cal button{aspect-ratio:auto;height:30px}
+/* egípcio: os selos iam pela posição (1 a 8); com dez mostradores, cada um passa a ter o selo pela chave */
+html body.eg.op-on #rod-apps #rod-reg .cr-p.cr-ler{--selo:url("img/acampamento/ra-selo-03.svg?v=1")}
+html body.eg.op-on #rod-apps #rod-reg .cr-p.cr-pal{--selo:url("img/acampamento/ra-selo-05.svg?v=1")}
+html body.eg.op-on #rod-apps #rod-reg .cr-p.cr-hab{--selo:url("img/acampamento/ra-selo-08.svg?v=1")}
