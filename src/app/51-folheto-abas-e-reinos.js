@@ -73,7 +73,7 @@ function fiEspelhoHTML(){var st=fiSt();if(!st)return null;var E=(st.espelho=st.e
   fiSec('Distribuição do mapa','<div class="fr-linhas">'+
   c('Casas com concentração','houses','2 · 7 · 9 · 11')+
   c('Signos com concentração','signClusters','Sagitário · Aquário')+
-  c('Regente da Casa 2','house2Ruler','Vênus')+
+  c('Posição do regente da Casa 2','house2Ruler','Casa 11 · Aquário')+
   c('Ativam a Casa 2','house2Activators','Júpiter · Saturno')+
   c('Ativa a Casa 10','house10Activator','Netuno')+'</div>')+
   fiSec('Leitura do céu',t('Síntese astrológica','astralRead','O mapa reúne uma distribuição planetária ampla, com ênfase nas casas 2, 7, 9 e 11 e nos signos de Sagitário e Aquário. Os eixos de Áries e Capricórnio combinam iniciativa com construção gradual de responsabilidade. A leitura deve considerar os posicionamentos e aspectos do desenho natal em conjunto, sem reduzir o mapa a um único signo.',5))+
@@ -108,6 +108,7 @@ function fiNumerologiaHTML(){if(!fiSt())return null;
 }
 
 /* ---------- Vocação: conteúdo do Mapa Profissional Personare ---------- */
+/* O relatório especifica o regente da Casa 2 na Casa 11 e em Aquário; não atribui aqui um planeta regente nominal. */
 function fiVocacaoHTML(){var st=fiSt();if(!st)return null;var V=(st.vocacao=st.vocacao||{});var vc=function(rot,k,d){return fiCampo(rot,'data-frvoc="'+k+'"',V[k]||d);};
  var d1=fiSec('Dados do mapa profissional','<div class="fr-linhas">'+
   vc('Nascimento','birth','20/12/2000')+
@@ -115,7 +116,7 @@ function fiVocacaoHTML(){var st=fiSt();if(!st)return null;var V=(st.vocacao=st.v
   vc('Local','place','Colíder · Brasil')+
   vc('Sol / Ascendente','sunAsc','Sagitário / Áries')+
   vc('Meio do Céu','mc','Capricórnio')+
-  vc('Regente da Casa 2','r2','Vênus')+
+  vc('Posição do regente da Casa 2','r2','Casa 11 · Aquário')+
   vc('Casas concentradas','houses','2 · 7 · 9 · 11')+
   vc('Signos concentrados','signs','Sagitário · Aquário')+
   vc('Ativadores da Casa 2','act2','Júpiter · Saturno')+
