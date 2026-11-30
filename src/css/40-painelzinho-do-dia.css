@@ -12,21 +12,10 @@ body.op-pithos #modo-op>.op-lat-d.pz{display:flex;flex-direction:column;overflow
 #modo-op>.op-lat-d.pz .pa-nav{flex:none;flex-wrap:wrap;border-radius:12px}
 #modo-op>.op-lat-d.pz .pa-nav button{flex:1 1 auto;padding:0 7px;font-size:9.5px;letter-spacing:.05em}
 
-/* Agenda do Dia */
-#modo-op .pz-prox{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid #c69c51;border-left:4px solid #b4463a;border-radius:8px;background:#fff7e3}
-#modo-op .pz-prox small{font:700 9px var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase;color:#b4463a}
-#modo-op .pz-prox b{font:600 15px/1.3 Georgia,serif;color:#2e2418}
-#modo-op .pz-prox b time{font:700 14px var(--mono,monospace);color:#8a2f1f;margin-right:4px}
-#modo-op .pz-prox span{font:9px var(--mono,monospace);letter-spacing:.1em;text-transform:uppercase;color:#8a6f55}
-#modo-op .pz-prox.pz-fim{border-left-color:#8a6f55}
-#modo-op .pz-ag,#modo-op .pz-reg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-#modo-op .pz-ag li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:6px 2px;border-bottom:1px dashed rgba(120,85,40,.25)}
-#modo-op .pz-ag time,#modo-op .pz-reg time{font:700 11px var(--mono,monospace);color:#8a6f55}
-#modo-op .pz-ag span,#modo-op .pz-reg span{font:13.5px/1.35 Georgia,serif;color:#2e2418;overflow-wrap:anywhere}
-#modo-op .pz-ag small{font:8.5px var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:#a18e72}
-#modo-op .pz-ag li.pz-foi{opacity:.5}
-#modo-op .pz-ag li.pz-agora{background:rgba(180,70,58,.07)}
-#modo-op .pz-ag li.pz-agora time{color:#b4463a}
+/* Registros */
+#modo-op .pz-reg{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+#modo-op .pz-reg time{font:700 11px var(--mono,monospace);color:#8a6f55}
+#modo-op .pz-reg span{font:13.5px/1.35 Georgia,serif;color:#2e2418;overflow-wrap:anywhere}
 
 /* Registros */
 #modo-op .pz-reg li.pz-dia{padding:8px 2px 3px;font:700 9px var(--mono,monospace);letter-spacing:.16em;text-transform:uppercase;color:#9a4a30}

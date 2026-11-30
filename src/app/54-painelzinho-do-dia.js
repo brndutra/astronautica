@@ -1,17 +1,18 @@
 /* ======================= Painelzinho do Dia (antes Paiol, 52) =======================
-   O painel ao lado do convés reúne o mural inicial, a agenda de hoje e os registros rápidos.
+   O painel ao lado do convés reúne o mural inicial e os registros rápidos.
    · Cabeçalho fixo, em todas as abas: título, campo "O que aconteceu?" e o botão Anotar.
    · Inicial (padrão): o painel "Uma flecha de cada vez" do Mural (a .vx-hero da Casa Grande, com o
      cartão-postal, o quadro Em andamento e os atalhos + nota, + lista e + foto). Enquanto o Posto está
      aberto, a peça viva mora aqui; ao voltar ao templo, ela volta para o #hero-box. Os itens de
      + nota, + lista e + foto continuam no mural (é o mesmo componente).
-   · Agenda do Dia: a Agenda de Bordo de hoje, com o próximo compromisso em destaque.
+   · A Agenda do Dia saiu daqui (2026-11-30): a programação do dia mora na aba Hoje da Ordem do Dia (69),
+     e o "próximo" virou a faixa minimizável no topo dela.
    · Registros: as anotações feitas pelo Anotar (S.pzReg, com texto, dia e hora). Ao anotar, a aba abre.
    · Leitura e Palavras continuam como estavam no 52.
    Sai a aba Captura (e com ela o bloco Tênis Alados · Trajeto). */
 PAIOL_NOME='Painelzinho do Dia';
 paRotulo=function(){return PAIOL_NOME;};
-PA_ABAS=[['ini','Inicial'],['ag','Agenda do Dia'],['reg','Registros'],['ler','Leitura'],['pal','Palavras']];
+PA_ABAS=[['ini','Inicial'],['reg','Registros'],['ler','Leitura'],['pal','Palavras']];
 if(!PA_ABAS.some(function(a){return a[0]===PA_AB;}))PA_AB='ini';
 var PZ_NOVO=null;
 
@@ -21,7 +22,7 @@ var PZ_NOVO=null;
 function pzReg(){return (S.pzReg=Array.isArray(S.pzReg)?S.pzReg:[]);}
 
 /* o Panteão: a linha do Paiol passa a ter o nome novo */
-(function(){try{var g=PANTEAO[2][1];g.forEach(function(r){if(r[0]==='Paiol'||r[1]==='Porão da Argo'){r[0]=PAIOL_NOME;r[1]=r[2]=r[3]=PAIOL_NOME;r[4]='painel ao lado do convés · mural inicial, agenda de hoje e registros rápidos';}});}catch(e){}})();
+(function(){try{var g=PANTEAO[2][1];g.forEach(function(r){if(r[0]==='Paiol'||r[1]==='Porão da Argo'){r[0]=PAIOL_NOME;r[1]=r[2]=r[3]=PAIOL_NOME;r[4]='painel ao lado do convés · mural inicial e registros rápidos';}});}catch(e){}})();
 
 /* ---------- montagem ---------- */
 opLatMonta=function(o){var v=o.querySelector(':scope>.op-lat-d');if(v&&v.classList.contains('pz'))return;
@@ -38,10 +39,8 @@ opLatMonta=function(o){var v=o.querySelector(':scope>.op-lat-d');if(v&&v.classLi
 opLatPinta=function(set){var o=document.getElementById('modo-op');if(!o)return;opLatMonta(o);
  var g=o.querySelector('.op-g'),t=g?Math.round(g.getBoundingClientRect().top):76,B=document.body.style;
  if(t>0&&B.getPropertyValue('--ol-t')!==t+'px')B.setProperty('--ol-t',t+'px');
- if(PA_AB==='ag')set('.op-lat-d [data-papg="ag"]',pzAgHTML());
  pzHero();opNpcPinta(set);};
 paAba=(function(f0){return function(k,sem){f0(k,sem);
- if(k==='ag'){var p=document.querySelector('#modo-op [data-papg="ag"]');if(p)p.innerHTML=pzAgHTML();}
  if(k==='reg')pzRegPinta();if(k==='ini')pzHero();};})(paAba);
 
 /* ---------- Inicial: o painel do Mural ----------
@@ -62,18 +61,6 @@ function pzDevolveHero(){var pg=document.getElementById('pz-ini'),hb=document.ge
 (function(){var l0=latGradeTopo;latGradeTopo=function(){var r=l0.apply(this,arguments);try{pzHero();}catch(e){}return r;};})();
 (function(){var ct=null;try{new MutationObserver(function(){var B=document.body.classList,on=[B.contains('ct-templo'),B.contains('ct-on'),B.contains('ct-painel'),B.contains('op-on')].join('|');if(on!==ct){ct=on;try{pzHero();}catch(e){}}}).observe(document.body,{attributes:true,attributeFilter:['class']});}catch(e){}})();
 opModo=(function(f0){return function(on){var r=f0.apply(this,arguments);try{if(document.body.classList.contains('op-on'))pzHero();else pzDevolveHero();}catch(e){}return r;};})(opModo);
-
-/* ---------- Agenda do Dia ---------- */
-function pzEm(q){return q>=60?Math.floor(q/60)+'h'+String(q%60).padStart(2,'0'):q+' min';}
-function pzAgHTML(){var L=[],a=opMin(),nx=-1,h='';try{L=clAgendaHoje();}catch(e){}
- var K={agenda:'compromisso',concha:'toque',grade:'bloco'};
- L.forEach(function(x,i){if(nx<0&&x.m>=a&&!(x.k==='agenda'&&x.m===0&&/dia/.test(x.h)))nx=i;});
- if(nx>=0){var p=L[nx];h+='<div class="pz-prox"><small>próximo · em '+pzEm(p.m-a)+'</small><b><time>'+esc(p.h)+'</time> '+esc(p.t)+'</b><span>'+K[p.k]+'</span></div>';}
- else if(L.length)h+='<div class="pz-prox pz-fim"><small>agenda de hoje</small><b>nada mais por hoje</b></div>';
- h+='<div class="op-grp"><span class="op-k">'+esc(new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'}))+'</span>';
- h+=L.length?'<ol class="pz-ag">'+L.map(function(x,i){return '<li class="'+(i===nx?'pz-agora':(x.m<a&&i!==nx&&!(x.m===0&&/dia/.test(x.h))?'pz-foi':''))+'"><time>'+esc(x.h)+'</time><span>'+esc(x.t)+'</span><small>'+K[x.k]+'</small></li>';}).join('')+'</ol>'
-  :'<p class="pa-vz">Nenhum compromisso, toque ou horário registrado para hoje.</p>';
- return h+'</div>';}
 
 /* ---------- Registros ---------- */
 function pzDiaTx(d){if(d===hoje())return 'hoje';var p=String(d).split('-');return p.length===3?p[2]+'/'+p[1]:d;}
@@ -96,7 +83,7 @@ document.addEventListener('submit',function(e){var f=e.target;if(f.matches&&f.ma
 
 /* ---------- o botão do topo leva o nome novo ---------- */
 opTopR=(function(f0){return function(){f0.apply(this,arguments);var b=document.querySelector('#modo-op .op-topr .op-pith');
- if(b){if(b.textContent!==PAIOL_NOME)b.textContent=PAIOL_NOME;b.title=PAIOL_NOME+' · mural, agenda de hoje e registros rápidos';}};})(opTopR);
+ if(b){if(b.textContent!==PAIOL_NOME)b.textContent=PAIOL_NOME;b.title=PAIOL_NOME+' · mural e registros rápidos';}};})(opTopR);
 setTimeout(function(){try{var o=document.getElementById('modo-op');if(o)opLatMonta(o);pzHero();}catch(e){}},0);
 
 /* ---------- Header do Posto: lua (tema claro/escuro) e clima numa pill, na linha "posto de comando · chalé" ---------- */

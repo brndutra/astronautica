@@ -17042,19 +17042,20 @@ window.addEventListener('click',function(e){var b=e.target.closest&&e.target.clo
 cpVerso=(function(f0){return function(){var r=f0.apply(this,arguments);try{var fi=document.querySelector('#hero-box .cp-postal .cp-verso [data-cpficha]');
  if(fi&&!fi.parentNode.querySelector('[data-cpdiario]')){var d=document.createElement('button');d.type='button';d.className='cpv-fi cpv-di';d.setAttribute('data-cpdiario','');d.setAttribute('data-notr','');d.innerHTML='abrir o diário';fi.insertAdjacentElement('afterend',d);}}catch(e){}return r;};})(cpVerso);
 /* ======================= Painelzinho do Dia (antes Paiol, 52) =======================
-   O painel ao lado do convés reúne o mural inicial, a agenda de hoje e os registros rápidos.
+   O painel ao lado do convés reúne o mural inicial e os registros rápidos.
    · Cabeçalho fixo, em todas as abas: título, campo "O que aconteceu?" e o botão Anotar.
    · Inicial (padrão): o painel "Uma flecha de cada vez" do Mural (a .vx-hero da Casa Grande, com o
      cartão-postal, o quadro Em andamento e os atalhos + nota, + lista e + foto). Enquanto o Posto está
      aberto, a peça viva mora aqui; ao voltar ao templo, ela volta para o #hero-box. Os itens de
      + nota, + lista e + foto continuam no mural (é o mesmo componente).
-   · Agenda do Dia: a Agenda de Bordo de hoje, com o próximo compromisso em destaque.
+   · A Agenda do Dia saiu daqui (2026-11-30): a programação do dia mora na aba Hoje da Ordem do Dia (69),
+     e o "próximo" virou a faixa minimizável no topo dela.
    · Registros: as anotações feitas pelo Anotar (S.pzReg, com texto, dia e hora). Ao anotar, a aba abre.
    · Leitura e Palavras continuam como estavam no 52.
    Sai a aba Captura (e com ela o bloco Tênis Alados · Trajeto). */
 PAIOL_NOME='Painelzinho do Dia';
 paRotulo=function(){return PAIOL_NOME;};
-PA_ABAS=[['ini','Inicial'],['ag','Agenda do Dia'],['reg','Registros'],['ler','Leitura'],['pal','Palavras']];
+PA_ABAS=[['ini','Inicial'],['reg','Registros'],['ler','Leitura'],['pal','Palavras']];
 if(!PA_ABAS.some(function(a){return a[0]===PA_AB;}))PA_AB='ini';
 var PZ_NOVO=null;
 
@@ -17064,7 +17065,7 @@ var PZ_NOVO=null;
 function pzReg(){return (S.pzReg=Array.isArray(S.pzReg)?S.pzReg:[]);}
 
 /* o Panteão: a linha do Paiol passa a ter o nome novo */
-(function(){try{var g=PANTEAO[2][1];g.forEach(function(r){if(r[0]==='Paiol'||r[1]==='Porão da Argo'){r[0]=PAIOL_NOME;r[1]=r[2]=r[3]=PAIOL_NOME;r[4]='painel ao lado do convés · mural inicial, agenda de hoje e registros rápidos';}});}catch(e){}})();
+(function(){try{var g=PANTEAO[2][1];g.forEach(function(r){if(r[0]==='Paiol'||r[1]==='Porão da Argo'){r[0]=PAIOL_NOME;r[1]=r[2]=r[3]=PAIOL_NOME;r[4]='painel ao lado do convés · mural inicial e registros rápidos';}});}catch(e){}})();
 
 /* ---------- montagem ---------- */
 opLatMonta=function(o){var v=o.querySelector(':scope>.op-lat-d');if(v&&v.classList.contains('pz'))return;
@@ -17081,10 +17082,8 @@ opLatMonta=function(o){var v=o.querySelector(':scope>.op-lat-d');if(v&&v.classLi
 opLatPinta=function(set){var o=document.getElementById('modo-op');if(!o)return;opLatMonta(o);
  var g=o.querySelector('.op-g'),t=g?Math.round(g.getBoundingClientRect().top):76,B=document.body.style;
  if(t>0&&B.getPropertyValue('--ol-t')!==t+'px')B.setProperty('--ol-t',t+'px');
- if(PA_AB==='ag')set('.op-lat-d [data-papg="ag"]',pzAgHTML());
  pzHero();opNpcPinta(set);};
 paAba=(function(f0){return function(k,sem){f0(k,sem);
- if(k==='ag'){var p=document.querySelector('#modo-op [data-papg="ag"]');if(p)p.innerHTML=pzAgHTML();}
  if(k==='reg')pzRegPinta();if(k==='ini')pzHero();};})(paAba);
 
 /* ---------- Inicial: o painel do Mural ----------
@@ -17105,18 +17104,6 @@ function pzDevolveHero(){var pg=document.getElementById('pz-ini'),hb=document.ge
 (function(){var l0=latGradeTopo;latGradeTopo=function(){var r=l0.apply(this,arguments);try{pzHero();}catch(e){}return r;};})();
 (function(){var ct=null;try{new MutationObserver(function(){var B=document.body.classList,on=[B.contains('ct-templo'),B.contains('ct-on'),B.contains('ct-painel'),B.contains('op-on')].join('|');if(on!==ct){ct=on;try{pzHero();}catch(e){}}}).observe(document.body,{attributes:true,attributeFilter:['class']});}catch(e){}})();
 opModo=(function(f0){return function(on){var r=f0.apply(this,arguments);try{if(document.body.classList.contains('op-on'))pzHero();else pzDevolveHero();}catch(e){}return r;};})(opModo);
-
-/* ---------- Agenda do Dia ---------- */
-function pzEm(q){return q>=60?Math.floor(q/60)+'h'+String(q%60).padStart(2,'0'):q+' min';}
-function pzAgHTML(){var L=[],a=opMin(),nx=-1,h='';try{L=clAgendaHoje();}catch(e){}
- var K={agenda:'compromisso',concha:'toque',grade:'bloco'};
- L.forEach(function(x,i){if(nx<0&&x.m>=a&&!(x.k==='agenda'&&x.m===0&&/dia/.test(x.h)))nx=i;});
- if(nx>=0){var p=L[nx];h+='<div class="pz-prox"><small>próximo · em '+pzEm(p.m-a)+'</small><b><time>'+esc(p.h)+'</time> '+esc(p.t)+'</b><span>'+K[p.k]+'</span></div>';}
- else if(L.length)h+='<div class="pz-prox pz-fim"><small>agenda de hoje</small><b>nada mais por hoje</b></div>';
- h+='<div class="op-grp"><span class="op-k">'+esc(new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'}))+'</span>';
- h+=L.length?'<ol class="pz-ag">'+L.map(function(x,i){return '<li class="'+(i===nx?'pz-agora':(x.m<a&&i!==nx&&!(x.m===0&&/dia/.test(x.h))?'pz-foi':''))+'"><time>'+esc(x.h)+'</time><span>'+esc(x.t)+'</span><small>'+K[x.k]+'</small></li>';}).join('')+'</ol>'
-  :'<p class="pa-vz">Nenhum compromisso, toque ou horário registrado para hoje.</p>';
- return h+'</div>';}
 
 /* ---------- Registros ---------- */
 function pzDiaTx(d){if(d===hoje())return 'hoje';var p=String(d).split('-');return p.length===3?p[2]+'/'+p[1]:d;}
@@ -17139,7 +17126,7 @@ document.addEventListener('submit',function(e){var f=e.target;if(f.matches&&f.ma
 
 /* ---------- o botão do topo leva o nome novo ---------- */
 opTopR=(function(f0){return function(){f0.apply(this,arguments);var b=document.querySelector('#modo-op .op-topr .op-pith');
- if(b){if(b.textContent!==PAIOL_NOME)b.textContent=PAIOL_NOME;b.title=PAIOL_NOME+' · mural, agenda de hoje e registros rápidos';}};})(opTopR);
+ if(b){if(b.textContent!==PAIOL_NOME)b.textContent=PAIOL_NOME;b.title=PAIOL_NOME+' · mural e registros rápidos';}};})(opTopR);
 setTimeout(function(){try{var o=document.getElementById('modo-op');if(o)opLatMonta(o);pzHero();}catch(e){}},0);
 
 /* ---------- Header do Posto: lua (tema claro/escuro) e clima numa pill, na linha "posto de comando · chalé" ---------- */
@@ -17798,8 +17785,8 @@ function ctFinInst(){var on=document.body.classList.contains('ct-on'),h=document
      toques e o feito de verdade; em hoje, também a bússola e as tarefas com filtros) e Registros (tudo o que foi anotado hoje: Diário de Bordo, leituras e palavras);
    · rodapé preso: os hábitos do dia (S.hab), que saem do Plano de Navegação. */
 var OD={aba:'hoje',f:'',rf:'',fogo:false,ora:''};
-(function(){try{var o=JSON.parse(localStorage.getItem('astro_od')||'{}');if(o.aba)OD.aba=o.aba;if(o.f!=null)OD.f=o.f;if(o.rf!=null)OD.rf=o.rf;if(o.fogoX)OD.fogoX=o.fogoX;}catch(e){}})();
-function odSalva(){try{localStorage.setItem('astro_od',JSON.stringify({aba:OD.aba,f:OD.f,rf:OD.rf,fogoX:OD.fogoX||''}));}catch(e){}}
+(function(){try{var o=JSON.parse(localStorage.getItem('astro_od')||'{}');if(o.aba)OD.aba=o.aba;if(o.f!=null)OD.f=o.f;if(o.rf!=null)OD.rf=o.rf;if(o.fogoX)OD.fogoX=o.fogoX;OD.px=!!o.px;}catch(e){}})();
+function odSalva(){try{localStorage.setItem('astro_od',JSON.stringify({aba:OD.aba,f:OD.f,rf:OD.rf,fogoX:OD.fogoX||'',px:OD.px?1:0}));}catch(e){}}
 /* a runa do dia fica guardada com o resto do estado (o normaliza joga fora o que não conhece) */
 (function(){var n0=normaliza;normaliza=function(p){var b=n0(p);if(p&&p.runaDia&&typeof p.runaDia==='object')b.runaDia=p.runaDia;return b;};})();
 (function(){try{var r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.runaDia&&!S.runaDia)S.runaDia=r.runaDia;}catch(e){}})();
@@ -17819,13 +17806,23 @@ function odDia(){var A=arD(),d=hoje();A.d[d]=A.d[d]||{};var D=A.d[d];D.prioridad
 /* ---------- sub-cabeçalho: prioridades + arcano e runa ---------- */
 function odPrioHTML(){var D=odDia();
  return '<div class="od-prio"><span class="op-k">3 prioridades</span><ol>'+[0,1,2].map(function(i){var p=D.prioridades[i]||{},t=(p.t||'').trim(),ok=!!(D.top[i]&&D.top[i].ok);
-  if(!t)return '<li class="od-vz"><i>'+(i+1)+'</i><button type="button" class="od-def" data-ci-programacao>definir prioridade</button></li>';
+  if(!t)return '<li class="od-vz"><i>'+(i+1)+'</i><button type="button" class="od-def" data-ci-programacao title="definir a prioridade '+(i+1)+' na Programação">a definir</button></li>';
   return '<li class="'+(ok?'ok':'')+'"><i>'+(i+1)+'</i><button type="button" class="op-ck" data-odp="'+i+'" aria-pressed="'+ok+'" aria-label="'+(ok?'desmarcar ':'concluir ')+esc(t)+'">'+(ok?'✓':'')+'</button>'+
    '<span title="'+esc(t)+'">'+esc(t)+'</span>'+(ok?'':'<button type="button" class="od-mira" data-odmira="'+i+'" title="começar um foco com esta prioridade no Escudo" aria-label="começar um foco com '+esc(t)+'">→◎</button>')+'</li>';}).join('')+'</ol></div>';}
 function odOra(){var hj=hoje(),T=S.tarot||{},R=S.runaDia||{},c=T.dia===hj&&AC_ARCANOS[T.i],r=R.dia===hj&&OD_RUNAS[R.i];return {c:c||null,r:r||null};}
 function odOraHTML(){var O=odOra(),bt=function(k,x,ic,lab,nome,tit){return '<button type="button" class="od-ora'+(x?' vira':'')+(OD.ora===k?' on':'')+'" data-odora="'+k+'" aria-pressed="'+(OD.ora===k)+'" title="'+esc(tit)+'"><i>'+ic+'</i><span><small>'+lab+'</small><b>'+nome+'</b></span></button>';};
  return '<div class="od-oraculo">'+bt('arc',O.c,O.c?esc(O.c[2]):'✦','arcano',O.c?esc(O.c[1]):'tirar',O.c?O.c[1]+' · '+O.c[3]:'arcano do dia · tira uma vez, muda à meia-noite')+
-  bt('run',O.r,O.r?O.r[0]:'ᚱ','runa',O.r?esc(O.r[1]):'tirar',O.r?O.r[1]+' · '+O.r[2]:'runa do dia · tira uma vez, muda à meia-noite')+'</div>';}
+  bt('run',O.r,O.r?O.r[0]:'ᚱ','runa',O.r?esc(O.r[1]):'tirar',O.r?O.r[1]+' · '+O.r[2]:'runa do dia · tira uma vez, muda à meia-noite')+
+  (OD.px?'<button type="button" class="od-ora od-px-ab" data-odpx title="mostrar o próximo" aria-label="mostrar o próximo"><i>⏱</i></button>':'')+'</div>';}
+/* faixa "próximo" (veio da Agenda do Dia do Painelzinho): o que vem a seguir hoje; minimizável */
+function odProx(){var hj=hoje(),a=opMin(),L=[],ag=null,nx=null;try{L=odProg(hj);}catch(e){}
+ L.forEach(function(x){if(x.k==='feito'||x.i<0)return;if(!ag&&x.k!=='toque'&&x.i<=a&&x.f>a)ag=x;if(!nx&&x.i>a)nx=x;});return {ag:ag,nx:nx};}
+function odProxHTML(){if(OD.px)return '';var P=odProx(),a=opMin(),K={bloco:'bloco',compromisso:'agenda',toque:'toque'},h='';
+ if(P.nx)h+='<span class="od-px-k">próximo · em '+esc(pzEmOD(P.nx.i-a))+'</span><b><time>'+odHM2(P.nx.i)+'</time> <span title="'+esc(P.nx.t)+'">'+esc(P.nx.t)+'</span></b><small>'+K[P.nx.k]+'</small>';
+ else h+='<span class="od-px-k">próximo</span><b><span>nada mais por hoje</span></b>';
+ if(P.ag)h+='<em title="'+esc(P.ag.t)+'">agora: '+esc(P.ag.t)+' · até '+odHM2(P.ag.f)+'</em>';
+ return '<div class="od-px">'+h+'<button type="button" class="od-px-x" data-odpx title="minimizar o próximo" aria-label="minimizar o próximo">–</button></div>';}
+function pzEmOD(q){return q>=60?Math.floor(q/60)+'h'+String(q%60).padStart(2,'0'):q+' min';}
 function odOraMsg(){var O=odOra();if(OD.ora==='arc'&&O.c)return '<p class="od-ora-msg"><b>'+esc(O.c[1])+' ('+esc(O.c[0])+')</b> '+esc(O.c[3])+'</p>';
  if(OD.ora==='run'&&O.r)return '<p class="od-ora-msg"><b>'+O.r[0]+' '+esc(O.r[1])+'</b> '+esc(O.r[2])+'</p>';return '';}
 
@@ -17934,7 +17931,7 @@ function odHTML(arena){var o=opx(),hj=hoje(),fogOn=odFogAberto(),apagada=!!o.fog
   :'<div class="od-fogo">'+op2FogHTML()+'</div>';}
  if(OD.aba!=='reg')OD.aba='hoje';var corpo=OD.aba==='reg'?odRegHTML():odHojeHTML(arena);
  return opCab('balanca','Ordem do Dia','prioridades · tarefas · hábitos',extra)+fogo+
-  '<div class="od-sub">'+odPrioHTML()+odOraHTML()+odOraMsg()+'</div>'+
+  '<div class="od-sub">'+odPrioHTML()+odOraHTML()+odProxHTML()+odOraMsg()+'</div>'+
   '<div class="od-abas" role="tablist">'+OD_ABAS.map(function(a){return '<button type="button" role="tab" data-odaba="'+a[0]+'" aria-selected="'+(OD.aba===a[0])+'"'+(OD.aba===a[0]?' class="on"':'')+'>'+a[1]+'</button>';}).join('')+'</div>'+
   '<div class="od-corpo od-a-'+OD.aba+'">'+corpo+'</div>'+odHabHTML();}
 opFazerHTML=(function(f0){return function(){var h=f0.apply(this,arguments);try{return odHTML(h.replace(/^\s*<header class="op-cab"[\s\S]*?<\/header>/,''));}catch(e){console.error('Ordem do Dia:',e);return h;}};})(opFazerHTML);
@@ -17961,8 +17958,9 @@ window.addEventListener('resize',function(){try{odPrende(document.querySelector(
 /* ---------- cliques e teclas ---------- */
 /* o opPinta não mexe num cartão com campo de texto em foco; depois de guardar algo, solta o foco para o cartão repintar */
 function odRepinta(){var c=document.querySelector('#modo-op .op-fazer'),a=document.activeElement;if(c){c._h=null;if(a&&c.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))a.blur();}opPinta();}
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#modo-op [data-odp],#modo-op [data-odmira],#modo-op [data-odora],#modo-op [data-odaba],#modo-op [data-odf],#modo-op [data-odrf],#modo-op [data-odfogo],#modo-op [data-odman],#modo-op [data-odman-ok],#modo-op [data-odreg-ok],#modo-op [data-odhab-add],#modo-op [data-oddia],#modo-op [data-odgrade],#modo-op [data-odantes],#modo-op [data-odnb],#modo-op [data-odb-ok],#modo-op [data-odbx],#modo-op [data-odbf],#modo-op .op-fazer [data-ci-habit-toggle],#modo-op .op-fazer [data-ci-programacao]');if(!t)return;
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#modo-op [data-odp],#modo-op [data-odpx],#modo-op [data-odmira],#modo-op [data-odora],#modo-op [data-odaba],#modo-op [data-odf],#modo-op [data-odrf],#modo-op [data-odfogo],#modo-op [data-odman],#modo-op [data-odman-ok],#modo-op [data-odreg-ok],#modo-op [data-odhab-add],#modo-op [data-oddia],#modo-op [data-odgrade],#modo-op [data-odantes],#modo-op [data-odnb],#modo-op [data-odb-ok],#modo-op [data-odbx],#modo-op [data-odbf],#modo-op .op-fazer [data-ci-habit-toggle],#modo-op .op-fazer [data-ci-programacao]');if(!t)return;
  var d=t.dataset,hj=hoje();
+ if(d.odpx!=null){OD.px=!OD.px;odSalva();odRepinta();return;}
  if(d.odp!=null){var D=odDia(),i=+d.odp;D.top[i]=D.top[i]||{t:'',ok:false};D.top[i].t=(D.prioridades[i]||{}).t||'';D.top[i].ok=!D.top[i].ok;grava();if(D.top[i].ok)try{op2XP(5,e);}catch(z){}odRepinta();return;}
  if(d.odmira!=null){var D2=odDia(),p=D2.prioridades[+d.odmira]||{};if(!(p.t||'').trim())return;if(tdD().foco){try{op2XP(0,e,'já há um foco no Escudo');}catch(z){}return;}var dur=25;try{dur=op2Dur()||25;}catch(z){}tdFocoIni(dur,p.t,-1);try{tdDisco(true);}catch(z){}odRepinta();return;}
  if(d.odora){var k=d.odora;if(k==='arc'&&(S.tarot||{}).dia!==hj){S.tarot={dia:hj,i:acCartaIdx(hj)};grava();var c=AC_ARCANOS[S.tarot.i];try{acLouros(c[0]+' · '+c[1],'a carta de hoje');}catch(z){}OD.ora='arc';}
