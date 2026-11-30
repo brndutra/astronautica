@@ -199,3 +199,6 @@ html body.ci-open[data-ci-tab=rast] .rtg tr.rt-habit td.h{border-left:3px solid 
 html body.ci-open[data-ci-tab=rast] .rtg tr.rt-habit td.c.on5{background:var(--rt-habit-color)!important}
 html body.ci-open[data-ci-tab=rast] .rtg tr.rt-habit td.c.hoje2{box-shadow:inset 0 0 0 1px var(--ci-ink)!important}
 html body.ci-open[data-ci-tab=rast] .rtg tr.rt-habit td.r2 b{color:var(--rt-habit-color)!important}
+
+/* O menu de recarga ocupa a largura útil depois da remoção do antigo gerenciador de hábitos. */
+.op3.op3-recarga{grid-template-columns:minmax(0,1fr)!important}
