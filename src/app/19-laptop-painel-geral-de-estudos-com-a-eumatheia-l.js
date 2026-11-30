@@ -364,7 +364,7 @@ var LV_FOLHAS=[
  {id:'registro',sec:'Registro',cap:'Capítulo I',t:'Registro do campista'},
  {id:'atrib',sec:'Atributos',cap:'Capítulo II',t:'Atributos'},
  {id:'dons',sec:'Dons',cap:'Capítulo III',t:'Dons e atividades'},
- {id:'destino',sec:'Destino',cap:'Capítulo IV',t:'Falha, matriz e missão'},
+ {id:'destino',sec:'Destino',cap:'Capítulo IV',t:'Falha, matriz e campo'},
  {id:'diario',sec:'Diário',cap:'Capítulo V',t:'Diário do Semideus'},
  {id:'folha',sec:'Diário',cap:'Capítulo V',t:'Folha livre'},
  {id:'reinos',sec:'Reinos',cap:'Capítulo VI',t:'Reinos da árvore',dupla:true}];
@@ -532,7 +532,6 @@ function lvDossieEncaixa(){
  titulo('h-painel','Fogo interno','energia, domínio e ações do ciclo');
  titulo('h-lim','Ponto fraco','limiar de sentido e drenos');
  titulo('h-diag','Oráculo','ECO · registro secundário · caminhos não escolhidos');
- try{if(typeof dossieCamp==='function')dossieCamp();}catch(e){}
 }
 function lvBestHost(){
  var c=lvCorpo('destino');if(!c)return null;
@@ -560,7 +559,10 @@ function lvMonta(){var lv=lvEstrutura();if(!lv)return;lvCofre();
  var rs=axReinosSec();if(rs&&lvCorpo('reinos')&&rs.parentNode!==lvCorpo('reinos'))lvCorpo('reinos').appendChild(rs);
  lvDossieEncaixa();
  lvBestHost();
- lvEstado();}
+ lvEstado();
+ try{if(typeof dossieCamp==='function')dossieCamp();}catch(e){}
+ try{lvBestPinta();}catch(e){}
+}
 function lvFolhas(){return LV_FOLHAS.filter(function(f){if(f.id==='reinos'){var c=lvCorpo(f.id);return c&&c.children.length>0;}return true;});}
 function lvSpreads(){var L=lvFolhas(),r=[],i=0;
  if(LV_ESTREITO.matches)return L.map(function(f){return [f.id];});
