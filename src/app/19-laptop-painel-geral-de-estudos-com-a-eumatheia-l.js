@@ -392,7 +392,7 @@ function lvBestHTML(){if(typeof ANTAG==='undefined')return '';var A=(typeof antD
 function lvBestHost(){
  var c=lvCorpo('destino');if(!c)return null;
  var s=document.getElementById('fi-bestiario');
- if(!s){s=document.createElement('section');s.id='fi-bestiario';s.className='fi-bestiario';
+ if(!s){s=document.createElement('section');s.id='fi-bestiario';s.className='fi-bestiario fi-dossie-integrado';
   s.innerHTML='<h2 class="sec">Bestiário <span>// criaturas, desafios e registro das caçadas</span></h2><div id="fi-bestiario-body"></div>';
   c.appendChild(s);
  }else if(s.parentNode!==c)c.appendChild(s);
@@ -485,18 +485,18 @@ function lvDossieEncaixa(){
   filhos.forEach(function(n){
    if(LV_DOS_CORTE[n.id])alvo=LV_DOS_CORTE[n.id];
    var c=lvCorpo(alvo);if(!c)return;
-   n.dataset.vxHidden='false';if(n.parentNode!==c)c.appendChild(n);
+   n.dataset.vxHidden='false';n.classList.add('fi-dossie-integrado');if(n.parentNode!==c)c.appendChild(n);
   });
   arq.hidden=true;
  }
  /* Compatibilidade com versões em que os blocos antigos não vieram agrupados no arquivo. */
  Object.keys(LV_DOS_CORTE).forEach(function(id){
   var n=document.getElementById(id),c=lvCorpo(LV_DOS_CORTE[id]);
-  if(n&&c&&!c.contains(n)){n.dataset.vxHidden='false';c.appendChild(n);}
+  if(n&&c&&!c.contains(n)){n.dataset.vxHidden='false';n.classList.add('fi-dossie-integrado');c.appendChild(n);}
  });
  var hs=document.getElementById('h-sec');
  if(hs){
-  hs.classList.add('on');hs.dataset.vxHidden='false';
+  hs.classList.add('on','fi-dossie-integrado');hs.dataset.vxHidden='false';
   var x=hs.querySelector('.fpx');if(x)x.hidden=true;
   var k=hs.querySelector('.fpcab .k9'),sub=hs.querySelector('.fpcab .fpsub');
   if(k)k.textContent='Dons e técnicas';
@@ -516,7 +516,7 @@ function lvDossieEncaixa(){
 function lvBestHost(){
  var c=lvCorpo('destino');if(!c)return null;
  var s=document.getElementById('fi-bestiario');
- if(!s){s=document.createElement('section');s.id='fi-bestiario';s.className='fi-bestiario';
+ if(!s){s=document.createElement('section');s.id='fi-bestiario';s.className='fi-bestiario fi-dossie-integrado';
   s.innerHTML='<h2 class="sec">Bestiário <span>// criaturas, desafios e registro das caçadas</span></h2><div id="fi-bestiario-body"></div>';
   c.appendChild(s);
  }else if(s.parentNode!==c)c.appendChild(s);
@@ -608,7 +608,7 @@ axReinosSec=function(){var s=document.getElementById('fc-reinos');
  var c=lvCorpo('reinos');if(c&&s.parentNode!==c)c.appendChild(s);s.hidden=false;return s;};
 (function(){var t0=cfTela;cfTela=function(){t0.apply(this,arguments);if(!CF.chave)lvFolhaLimpa();try{lvEstado();}catch(e){}};})();
 /* o Dossiê saiu do <details>: a tradução para o acampamento percorre as páginas dele */
-dossieCamp=function(){Array.prototype.forEach.call(document.querySelectorAll('#lv .lv-folha[data-folha^="dos-"] .lv-corpo'),function(root){
+dossieCamp=function(){Array.prototype.forEach.call(document.querySelectorAll('#fo .fi-dossie-integrado, #lv .lv-folha[data-folha^="dos-"] .lv-corpo'),function(root){
  var tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),n;
  while((n=tw.nextNode())){var v=n.nodeValue;if(!v||!v.trim())continue;var nv=dsTraduz(v);if(nv!==v)n.nodeValue=nv;}
  Array.prototype.forEach.call(root.querySelectorAll('[placeholder]'),function(i){var v=i.getAttribute('placeholder'),nv=dsTraduz(v);if(nv!==v)i.setAttribute('placeholder',nv);});});};
