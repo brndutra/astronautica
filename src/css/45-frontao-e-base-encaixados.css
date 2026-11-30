@@ -1,0 +1,36 @@
+/* ===== Frontão e base encaixados (temas grego e egípcio) =====
+   O 58-frontao-e-base-encaixados.js refaz o frontão e a base na largura do cartão (--fb-cab, --fb-rod) e recorta o
+   cartão pelo contorno deles (clip-path). Aqui as duas imagens passam a cobrir a borda do cartão (border-box), e somem
+   a borda de cima e de baixo, os cantos redondos e o anel creme de cima e de baixo, que deixavam o desenho por dentro. */
+html body:not(.tv):not(.eg).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok{
+ border-top:0!important;border-bottom:0!important;border-radius:0!important;
+ box-shadow:inset 3px 0 0 #f9edcf,inset -3px 0 0 #f9edcf!important;
+ background:var(--fb-cab) 0 0/100% var(--ah) no-repeat border-box,var(--fb-rod) 0 100%/100% var(--af) no-repeat border-box,
+  repeating-linear-gradient(90deg,rgba(255,255,255,0) 0 8px,rgba(176,138,69,.06) 9px 10px),
+  linear-gradient(90deg,#e7d2a7 0%,#faf2dc 9%,#fff8e8 50%,#faf2dc 91%,#e7d2a7 100%)!important}
+html body.eg:not(.tv).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok{
+ border-top:0!important;border-bottom:0!important;border-radius:0!important;
+ box-shadow:inset 2px 0 0 #e8c98c,inset -2px 0 0 #e8c98c!important;
+ background:var(--fb-cab) 0 0/100% var(--ah) no-repeat border-box,var(--fb-rod) 0 100%/100% var(--af) no-repeat border-box,
+  repeating-linear-gradient(90deg,rgba(255,255,255,0) 0 7px,rgba(184,140,66,.06) 8px 9px),
+  linear-gradient(90deg,#ecd7ae,#fff9e9 10%,#fbf2d9 50%,#fff9e9 90%,#ecd7ae)!important}
+/* cabeçalho dentro do frontão: título e subtítulo à esquerda do medalhão, contador à direita.
+   O 58 põe top e transform; aqui ele perde a caixa, a foto e o medalhão (o frontão já tem o seu). */
+html body:not(.tv).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok .op-cab{position:sticky!important;z-index:6;height:var(--ah)!important;min-height:0!important;margin-top:0!important;margin-bottom:calc(-1 * var(--ah))!important;
+ padding:var(--fb-ty,30px) calc(3% + 12px) 0 calc(5% + 12px)!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ background:var(--fb-cab) 0 0/100% 100% no-repeat!important;display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:0!important;overflow:visible!important;pointer-events:none}
+html body:not(.tv).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok .op-cab::before,
+html body:not(.tv).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok .op-cab::after{content:none!important;display:none!important}
+html body:not(.tv).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok .op-cab>.op-med{display:none!important}
+html body:not(.tv).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok .op-cab>*{pointer-events:auto}
+html body:not(.tv).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok .op-cabt{flex:0 1 calc(50% - 42px)!important;max-width:calc(50% - 42px)!important;min-width:0!important;margin:0!important;padding:0!important;background:none!important;text-align:left}
+html body:not(.tv).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok .op-cabt b{display:block!important;font:400 12px/1.05 Georgia,serif!important;font-variant:small-caps!important;letter-spacing:.03em!important;color:#fff3d4!important;
+ text-shadow:0 1px 1px rgba(40,16,4,.55)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body:not(.tv).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok .op-cabt small{display:block!important;margin-top:2px!important;font:600 7.5px/1.2 var(--mono,monospace)!important;letter-spacing:.12em!important;text-transform:uppercase!important;
+ color:#f6dfa8!important;opacity:.95;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body:not(.tv).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok .op-cab>:is(.op-cont,.op-cd){margin:0 0 0 auto!important;flex:none!important;align-self:flex-start;background:rgba(255,243,212,.92)!important;border:1px solid #f6dfa8!important;
+ color:var(--t-k)!important;box-shadow:none!important;min-height:0!important;padding:1px 7px!important;border-radius:999px!important;font-size:11px!important;line-height:1.2!important;display:inline-flex!important;gap:4px;align-items:baseline}
+html body:not(.tv).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok .op-cab>.op-cd b{font-size:13px!important;line-height:1!important}
+html body:not(.tv).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok .op-cab>.op-cd small{font-size:7.5px!important;letter-spacing:.1em!important}
+/* o botão do verso ficava no canto de cima, que agora é telhado (e é recortado): desce para o lado direito do tímpano */
+html body:not(.tv):not(.eg).op-on #modo-op.op-grego .op-g>.op-templo.fb-ok>.op-vira{top:calc(var(--ah) * .46)!important;right:5%!important;z-index:7}
