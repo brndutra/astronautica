@@ -19,7 +19,7 @@ var FD_SECS=Object.keys(FD_LIVRO).map(function(k){return FD_LIVRO[k][0];});
 LV_FOLHAS.forEach(function(f){var x=FD_LIVRO[f.id];if(x){f.sec=x[0];f.cap=x[1];}});
 /* O Dossiê foi absorvido pela Ficha. Estes destinos preservam atalhos antigos do sumário. */
 var FD_LEGADO={
- 'dos-id':{page:'registro',face:'frente'},
+ 'dos-id':{page:'registro',face:'frente',target:'fi-dossie-identidade'},
  'dos-ficha':{page:'dons',face:'frente',target:'h-sec'},
  'dos-painel':{page:'atrib',face:'frente',target:'h-painel'},
  'dos-lim':{page:'destino',face:'frente',target:'h-lim'},
