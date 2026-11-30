@@ -8,9 +8,7 @@ html body.ci-open #lm-clep{
   display:none!important;box-sizing:border-box;min-width:0;min-height:0;
   padding:0!important;margin:0!important;border:0!important;background:transparent!important;
 }
-html body.ci-open[data-ci-tab=plano] #lm-clep,
-html body.ci-open[data-ci-tab=prog] #lm-clep,
-html body.ci-open[data-ci-tab=rast] #lm-clep{display:grid!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}
+html body.ci-open[data-ci-tab=plano] #lm-clep{display:grid!important;flex:1 1 auto!important;min-height:0!important}
 html body.ci-open[data-ci-tab=plano] #lm-clep{
   grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);
   grid-template-rows:auto minmax(0,1fr);column-gap:12px;row-gap:8px;
@@ -42,15 +40,6 @@ html body.ci-open[data-ci-tab=plano] #lm-clep #ci-habitos-dia{
 #ci-habitos-dia .hj-mis li.ok>span{text-decoration:line-through;opacity:.65}
 #ci-habitos-dia .hj-mis button.hj-ck{width:18px!important;height:18px!important;padding:0!important;display:grid;place-items:center;border:1px solid var(--ci-edge)!important;background:transparent!important;color:var(--ci-ink)!important;border-radius:4px}
 #ci-habitos-dia .hj-mis button.hj-ck.on{background:var(--ci-mark)!important;color:var(--ci-dark)!important}
-html body.ci-open[data-ci-tab=prog] #lm-clep{
-  display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:6px;
-}
-html body.ci-open[data-ci-tab=prog] #lm-clep .ci-linha-detalhe,
-html body.ci-open[data-ci-tab=prog] #lm-clep #ci-rotina,
-html body.ci-open[data-ci-tab=prog] #lm-clep #ci-habitos-dia,
-html body.ci-open[data-ci-tab=prog] #lm-clep #ci-periodos,
-html body.ci-open[data-ci-tab=prog] #lm-clep #ci-mission{display:none!important}
-html body.ci-open[data-ci-tab=prog] #lm-clep #ci-programacao-dia{display:block!important;min-width:0;padding:8px 12px;background:var(--ci-lane);border:1px solid var(--ci-line);border-radius:7px}
 #ci-programacao-dia .ci-pd-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
 #ci-programacao-dia h2{margin:2px 0;color:var(--ci-ink);font:700 21px/1.1 Georgia,serif}
 #ci-programacao-dia p{margin:2px 0;color:var(--ci-muted);font:italic 11px Georgia,serif}
@@ -89,11 +78,7 @@ html body.ci-open[data-ci-tab=rast] .wrap>#rt-base{flex:0 0 auto!important}
 }
 
 /* Ajustes de encaixe: a programação ocupa o topo; a Grade recebe o restante. */
-html body.ci-open[data-ci-tab=prog] #lm-clep{flex:0 0 auto!important;grid-template-rows:auto!important}
 html body.ci-open[data-ci-tab=prog] .wrap>.tb{flex:1 1 0!important;min-height:0!important}
-html body.ci-open[data-ci-tab=plano] #lm-clep #ci-habitos-dia{overflow:hidden!important}
-html body.ci-open[data-ci-tab=rast] .wrap>.rt{overflow:hidden!important}
-html body.ci-open[data-ci-tab=rast] .wrap>.rt #rt-w{max-height:100%!important;overflow:hidden!important}
 
 /* A Grade cabe na área disponível: sem segunda rolagem vertical dentro da aba. */
 html body.ci-open[data-ci-tab=prog] .wrap>.tb #tb-g{overflow-x:auto!important;overflow-y:visible!important}
@@ -203,52 +188,6 @@ html body.ci-open[data-ci-tab=rast] .rtg tr.rt-habit td.r2 b{color:var(--rt-habi
 /* O menu de recarga ocupa a largura útil depois da remoção do antigo gerenciador de hábitos. */
 .op3.op3-recarga{grid-template-columns:minmax(0,1fr)!important}
 
-/* CORREÇÃO 2026-11 · Clepsidra: painéis das três abas integrados e sem clipping. */
-html body.ci-open[data-ci-tab=prog] #lm-clep{
- display:grid!important;grid-template-columns:minmax(0,1fr)!important;
- grid-template-rows:minmax(0,1fr)!important;gap:0!important;
- min-height:0!important;overflow:hidden!important;
-}
-html body.ci-open[data-ci-tab=prog] #lm-clep>.tb{
- display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
- min-width:0!important;min-height:0!important;width:100%!important;max-height:none!important;
- margin:0!important;padding:0 0 4px!important;overflow:hidden!important;
-}
-html body.ci-open[data-ci-tab=prog] #lm-clep>.tb #tb-g{
- display:block!important;flex:1 1 auto!important;width:100%!important;min-height:0!important;
- max-height:none!important;overflow:auto!important;
-}
-html body.ci-open[data-ci-tab=prog] #lm-clep>.tb #tb-g .tbk-corpo{
- max-height:none!important;overflow:visible!important;
-}
-html body.ci-open[data-ci-tab=prog] #lm-clep>.tb #tb-g .tbk-toolbar{position:sticky;top:0;z-index:10}
-html body.ci-open[data-ci-tab=rast] #lm-clep{
- display:grid!important;grid-template-columns:minmax(0,1fr)!important;
- grid-template-rows:minmax(0,1fr) auto!important;gap:6px!important;
- min-height:0!important;overflow:hidden!important;
-}
-html body.ci-open[data-ci-tab=rast] #lm-clep>.rt{
- display:block!important;position:relative!important;flex:1 1 auto!important;
- width:100%!important;min-width:0!important;min-height:0!important;max-height:none!important;
- margin:0!important;padding:8px 10px!important;overflow:auto!important;
- background:var(--ci-surface)!important;color:var(--ci-ink)!important;
-}
-html body.ci-open[data-ci-tab=rast] #lm-clep>#rt-base{
- display:flex!important;position:relative!important;flex:0 0 auto!important;
- width:100%!important;min-width:0!important;max-height:28vh!important;
- margin:0!important;padding:6px 10px!important;overflow:auto!important;
-}
-html body.ci-open[data-ci-tab=plano] #lm-clep{
- grid-template-rows:minmax(0,1fr) minmax(0,.58fr)!important;
-}
-html body.ci-open[data-ci-tab=plano] #lm-clep #ci-habitos-dia{overflow:auto!important}
-@media(max-width:850px){
- html body.ci-open[data-ci-tab=plano] #lm-clep{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(220px,1fr) auto minmax(220px,.8fr)!important;overflow:auto!important}
- html body.ci-open[data-ci-tab=plano] #lm-clep #lm-clep .ci-linha-detalhe{grid-row:1}
- html body.ci-open[data-ci-tab=plano] #lm-clep #ci-mission-panel{grid-row:2}
- html body.ci-open[data-ci-tab=plano] #lm-clep #ci-rotina{grid-row:3}
- html body.ci-open[data-ci-tab=plano] #lm-clep #ci-habitos-dia{grid-row:4}
-}
 /* A programação é um diálogo real, fora da Grade que se redesenha. */
  #ci-programacao-dia.ci-programacao-dia:not([hidden]){
  position:fixed!important;inset:0!important;z-index:100500!important;
