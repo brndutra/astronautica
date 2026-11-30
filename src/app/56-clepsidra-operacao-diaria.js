@@ -67,6 +67,33 @@ function generateBlocks(){
  setStatus(made+' bloco(s) criado(s) na Grade.'+(miss.length?' '+miss.join(' · '):''));
 }
 function setStatus(t){var o=$('#ci-pd-status');if(o)o.textContent=t;}
+function habitColor(h,i){var palette=['#d6a14b','#5d9d91','#8294c8','#b57a9e','#bd7658','#8c9c5b','#5793b5','#b0a06a'];if(h&&!h.cor)h.cor=palette[i%palette.length];return h&&h.cor||palette[i%palette.length];}
+function renderHabitChecklist(){
+ var host=$('#ci-habitos-dia');if(!host)return;
+ var list=Array.isArray(S.hab)?S.hab:[],changed=false,d=hojeISO();
+ list.forEach(function(h,i){if(!h.cor){h.cor=habitColor(h,i);changed=true;}});
+ if(changed){try{grava();}catch(e){}}
+ var html='<section id="ci-habitos-casco" class="ci-habitos-casco"><header><div><small>HÁBITOS DO DIA</small><b>Checklist pessoal</b><span>'+list.filter(function(h){return (h.hist||[]).indexOf(d)>=0;}).length+'/'+list.length+' concluídos</span></div><label class="ci-habit-add"><input id="ci-habit-new" maxlength="34" placeholder="Adicionar hábito diário"><button type="button" data-ci-habit-add>Incluir</button></label></header><div class="ci-habit-list">'+
+ (list.map(function(h,i){var done=(h.hist||[]).indexOf(d)>=0,streak=typeof jan7==='function'?jan7(h.hist):0;return '<article class="ci-habit-item'+(done?' done':'')+'" style="--habit-color:'+habitColor(h,i)+'"><button type="button" class="ci-habit-check" data-ci-habit-toggle="'+i+'" aria-pressed="'+done+'" aria-label="'+(done?'Desmarcar ':'Concluir ')+escx(h.nome)+'">'+(done?'✓':'')+'</button><span class="ci-habit-name">'+escx(h.nome)+'</span><small>'+streak+'/7</small><button type="button" class="ci-habit-remove" data-ci-habit-remove="'+i+'" aria-label="Remover '+escx(h.nome)+'">×</button></article>';}).join('')||
+ '<p class="ci-habit-empty">Nenhum hábito cadastrado. Adicione aqui os hábitos que deseja acompanhar diariamente.</p>')+'</div></section>';
+ var node=document.getElementById('ci-habitos-casco');
+ if(!node){var tmp=document.createElement('div');tmp.innerHTML=html;var fresh=tmp.firstElementChild,anchor=host.querySelector(':scope > .hj-mis')||host.querySelector(':scope > #ws-box');if(anchor)host.insertBefore(fresh,anchor);else host.appendChild(fresh);node=fresh;}
+ else if(node._html!==html&&!node.contains(document.activeElement)){node.outerHTML=html;node=document.getElementById('ci-habitos-casco');}
+ if(node)node._html=html;
+}
+function handleHabitAction(e){
+ var add=e.target.closest&&e.target.closest('[data-ci-habit-add]');
+ if(add){var inp=document.getElementById('ci-habit-new'),v=inp&&inp.value.trim();if(!v)return true;S.hab=S.hab||[];S.hab.push({id:'h'+Date.now(),nome:v.slice(0,34),hist:[],cor:habitColor(null,S.hab.length)});try{grava();}catch(z){}renderChecklist();renderHabitChecklist();return true;}
+ var rem=e.target.closest&&e.target.closest('[data-ci-habit-remove]');
+ if(rem){var ri=+rem.getAttribute('data-ci-habit-remove');if(S.hab&&S.hab[ri])S.hab.splice(ri,1);try{grava();}catch(z){}renderChecklist();renderHabitChecklist();try{pintaRastro();}catch(z){}return true;}
+ var toggle=e.target.closest&&e.target.closest('[data-ci-habit-toggle]');
+ if(toggle){var i=+toggle.getAttribute('data-ci-habit-toggle'),h=S.hab&&S.hab[i];if(!h)return true;h.hist=h.hist||[];var d=hojeISO(),at=h.hist.indexOf(d);
+  if(at>=0){h.hist.splice(at,1);try{grava();}catch(z){}}
+  else{h.hist.push(d);var streak=typeof jan7==='function'?jan7(h.hist):0,bonus=typeof habBonus==='function'?habBonus(h,streak):0;try{move(0,3+bonus,'Hábito: '+escx(h.nome)+' — '+streak+' de 7 dias'+(bonus?', semana cumprida.':'.'),false,0,0,0);}catch(z){try{grava();}catch(q){}}}
+  renderChecklist();renderHabitChecklist();try{pintaRastro();}catch(z){}return true;
+ }
+ return false;
+}
 function checklistHTML(){
  if(typeof hojeHTML!=='function')return '<p class="ci-hab-empty">Checklist diário indisponível.</p>';
  var tmp=document.createElement('div');tmp.innerHTML=hojeHTML();
@@ -93,6 +120,7 @@ function toggleChecklist(btn){
  try{grava();}catch(e){}
  renderChecklist();return true;
 }
+document.addEventListener('click',function(e){if(handleHabitAction(e)){e.preventDefault();return;}});
 document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('#ci-habitos-dia [data-hjtop],#ci-habitos-dia [data-hjq],#ci-habitos-dia [data-hjch]');
  if(b){e.preventDefault();toggleChecklist(b);}
@@ -110,7 +138,7 @@ function update(){
  if(tab==='prog'){
   var date=$('#ci-pd-date');if(date&&date.value!==dataAtiva&&!document.getElementById('ci-programacao-dia').hidden){dataAtiva=date.value||hojeISO();loadDay();}
  }
- if(tab==='plano')renderChecklist();
+ if(tab==='plano'){renderChecklist();renderHabitChecklist();}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',update,{once:true});
 setInterval(update,700);
