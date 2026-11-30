@@ -158,7 +158,7 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
  if(d.odman!=null){e.preventDefault();OD.man=!OD.man;odRepinta();if(OD.man)setTimeout(function(){var n=document.querySelector('#modo-op [data-odman-t]');if(n)n.focus();},30);return;}
  if(d.odmanOk!=null){odManual();return;}
  if(d.odregOk!=null){odRegGuarda();return;}
- if(d.odhabAdd!=null){var inp=document.querySelector('#modo-op [data-odhab-in]'),v=inp&&inp.value.trim();if(!v){if(inp)inp.focus();return;}S.hab=S.hab||[];S.hab.push({id:'h'+Date.now(),nome:v.slice(0,34),hist:[]});grava();odRepinta();return;}
+ if(d.odhabAdd!=null){var inp=document.querySelector('#modo-op [data-odhab-in]'),v=inp&&inp.value.trim();if(!v){if(inp)inp.focus();return;}S.hab=S.hab||[];S.hab.push({id:'h'+Date.now(),nome:v.slice(0,34),hist:[]});grava();try{pintaRastro();}catch(z){}odRepinta();return;}
  /* hábitos e "definir prioridade" usam os tratadores da Clepsidra (56); depois, só repinta o cartão */
  setTimeout(odRepinta,0);},false);
 document.addEventListener('keydown',function(e){if(e.key!=='Enter'||!e.target.closest||!e.target.closest('#modo-op .op-fazer'))return;var t=e.target;

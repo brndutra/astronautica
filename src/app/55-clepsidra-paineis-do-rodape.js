@@ -22,7 +22,7 @@ function renderMission(){var box=document.getElementById('ci-mission'),panel=doc
  box.hidden=false;updateHTML(box,h);}
 function view(k){if(!allowed(k))k='plano';tab=k;open=true;try{ctFecha();}catch(e){}document.body.classList.add('ci-open');document.body.dataset.ciTab=k;try{pzHero();}catch(e){}
 try{bnTelaSet(k==='prog'?'prog':'visao');}catch(e){}
-try{if(k==='prog')tbkPinta();if(k==='rast')pinta();}catch(e){}refresh();}
+try{if(k==='prog')tbkPinta();if(k==='rast'||k==='plano')pinta();}catch(e){}refresh();}
 function close(){open=false;document.body.classList.remove('ci-open');delete document.body.dataset.ciTab;try{pzHero();}catch(e){}try{bnTelaSet('visao');}catch(e){}refresh();}
 ctVai=function(k){if(k==='mural'||k==='rast')k='plano';if(allowed(k)){view(k);return;}if(open)close();return originalVai.apply(this,arguments);};
 ctTemploAbre=function(k){if(k==='mural'||k==='rast')k='plano';if(allowed(k))return view(k);return originalAbre.apply(this,arguments);};
