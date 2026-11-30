@@ -7165,7 +7165,7 @@ function lvDossieEncaixa(){
  if(arq){
   var g=document.getElementById('lv-guarda');if(g&&arq.parentNode!==g)g.appendChild(arq);
   var filhos=Array.prototype.filter.call(arq.children,function(n){return n.tagName!=='SUMMARY';});
-  var box=lvDossieGrupo('identidade','registro','Origem e linhagem','Arquivo Σ · ascendência, símbolos e identidade ampliada',null,false);
+  var box=filhos.length&&!LV_DOS_CORTE[filhos[0].id]?lvDossieGrupo('identidade','registro','Origem e linhagem','Arquivo Σ · ascendência, símbolos e identidade ampliada',null,false):null;
   filhos.forEach(function(n){
    if(n.id==='h-sec'){
     box=lvCorpo('dons');n.classList.add('fi-dossie-integrado');if(box)box.appendChild(n);return;
