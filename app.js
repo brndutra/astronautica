@@ -17845,7 +17845,9 @@ function odFeitos(d){var hj=d||hoje(),F=[];
   var mi=ini?new Date(ini).getHours()*60+new Date(ini).getMinutes():-1;F.push({i:mi,f:mi>=0?mi+m:-1,t:(s.result||s.task||'foco').replace(/<[^>]*>/g,''),min:m,man:/^odm/.test(String(s.id))});});}catch(e){}
  return F;}
 function odHM2(m){m=Math.max(0,Math.min(1440,Math.round(m)));return String(Math.floor(m/60)%24===0&&m===1440?24:Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
-function odProg(d){var L=[];
+/* traz para S.blk o que o dia já tinha em S.tb (a Grade só sincroniza a semana atual) */
+function odSinc(d){try{if(tbkSincroniza([d]))grava();}catch(e){}}
+function odProg(d){odSinc(d);var L=[];
  try{agendaDoDia(d).forEach(function(x){L.push({i:x.dia?-1:x.i,f:x.dia?-1:x.f,t:x.t+(x.loc?' · '+x.loc:''),k:x.origem==='bloco'?'bloco':'compromisso',id:x.id,dia:x.dia});});}catch(e){}
  /* agendaDoDia não devolve o id do bloco: casa pelo início, fim e título */
  try{var B=tbkDoDia(d);L.forEach(function(x){if(x.k!=='bloco')return;var b=B.filter(function(y){return Math.max(0,y.i)===x.i&&Math.min(1440,y.f)===x.f&&(y.t||'Bloco')===x.t&&!y._usado;})[0];if(b){b._usado=1;x.id=b.id;}});B.forEach(function(y){delete y._usado;});}catch(e){}
@@ -17866,17 +17868,18 @@ function odProgHTML(){var d=odDiaSel(),hj=hoje(),R=odDiaRot(d),eh=d===hj,a=eh?op
    return (eh&&i===nAntes0?'<li class="od-antes"><button type="button" data-odantes>'+(OD.antes?'▾ esconder o que já passou':'▸ '+nAntes+' '+(nAntes===1?'item':'itens')+' antes de agora')+'</button></li>':'')+'<li class="'+c+'"><time>'+hr+'</time><span>'+esc(x.t)+(x.k==='feito'?'<em>'+odMin(x.min)+(x.man?' · à mão':' · cronômetro')+'</em>':'')+'</span><small>'+K[x.k]+'</small>'+(ac?'<span class="od-ac">'+ac+'</span>':'')+'</li>';}).join('')+'</ol>'
   :'<p class="op-vz">Nada programado para '+esc(R.nome)+'.</p>';
  /* programar um bloco aqui mesmo */
- if(!tr){var ult=L.filter(function(x){return x.k==='bloco';}).reduce(function(m,x){return Math.max(m,x.f);},0),ini=eh?Math.max(Math.ceil(a/15)*15,ult):(ult||8*60);ini=Math.min(ini,1380);
-  h+='<details class="od-man od-nb"'+(OD.nb?' open':'')+'><summary data-odnb>+ programar bloco'+(eh?'':' para '+esc(R.nome))+'</summary><div class="od-man-c"><input data-odb-t maxlength="80" placeholder="o que vai fazer"><div class="od-man-h"><input type="time" data-odb-i value="'+odHM2(ini)+'" aria-label="início"><span>até</span><input type="time" data-odb-f value="'+odHM2(Math.min(1440,ini+60)%1440)+'" aria-label="fim"><button type="button" class="op-pri" data-odb-ok>programar</button></div></div></details>';}
+ if(!tr){var ult=L.filter(function(x){return x.k==='bloco';}).reduce(function(m,x){return Math.max(m,x.f);},0),ini=eh?Math.max(Math.ceil(a/15)*15,ult):(ult||8*60);ini=Math.max(TBK.ini,Math.min(ini,1380));
+  h+='<details class="od-man od-nb"'+(OD.nb?' open':'')+'><summary data-odnb>+ programar bloco'+(eh?'':' para '+esc(R.nome))+'</summary><div class="od-man-c"><input data-odb-t maxlength="80" placeholder="o que vai fazer"><div class="od-man-h"><input type="time" data-odb-i min="'+odHM2(TBK.ini)+'" value="'+odHM2(ini)+'" aria-label="início"><span>até</span><input type="time" data-odb-f value="'+odHM2(Math.min(1440,ini+60)%1440)+'" aria-label="fim"><button type="button" class="op-pri" data-odb-ok>programar</button></div></div></details>';}
  else if(d>=hj)h+='<p class="od-nota">Dia trancado: para mudar, replaneje na <button type="button" class="od-lk" data-odgrade>Programação</button>.</p>';
  if(eh){var hh=odHM(Date.now()-30*60000),ag2=odHM(Date.now());
   h+='<details class="od-man"'+(OD.man?' open':'')+'><summary data-odman>✎ registrar feito à mão</summary><div class="od-man-c"><input data-odman-t maxlength="120" placeholder="o que fez"><div class="od-man-h"><input type="time" data-odman-i value="'+hh+'" aria-label="início"><span>até</span><input type="time" data-odman-f value="'+ag2+'" aria-label="fim"><button type="button" class="op-pri" data-odman-ok>registrar</button></div></div></details>';}
  return '<section class="od-prog">'+h+'</section>';}
 function odBlocoNovo(){var o=document.getElementById('modo-op'),q=function(s){return o&&o.querySelector(s);},t=q('[data-odb-t]'),i=q('[data-odb-i]'),f=q('[data-odb-f]');if(!t||!i||!f)return;
  var v=t.value.trim();if(!v){t.focus();return;}var a=tbkMin(i.value),b=tbkMin(f.value);if(b===0)b=1440;if(a==null||b==null||b<=a){f.focus();return;}
- var d=odDiaSel();if(tbkTr(d))return;var B=tbkD();(B[d]=B[d]||[]).push({id:tbkId(),i:a,f:b,t:v.slice(0,80)});OD.nb=false;t.value='';try{tbkSalva([d]);}catch(e){try{grava();}catch(z){}}
+ if(a<TBK.ini){try{op2XP(0,null,'a grade da Programação começa às '+odHM2(TBK.ini));}catch(e){}i.focus();return;}
+ var d=odDiaSel();if(tbkTr(d))return;odSinc(d);var B=tbkD();(B[d]=B[d]||[]).push({id:tbkId(),i:a,f:b,t:v.slice(0,80)});OD.nb=false;t.value='';try{tbkSalva([d]);}catch(e){try{grava();}catch(z){}}
  try{op2XP(0,null,'bloco programado · '+odHM2(a)+'–'+odHM2(b));}catch(e){}odRepinta();}
-function odBlocoTira(id){var d=odDiaSel();if(tbkTr(d))return;var B=tbkD();if(!B[d])return;B[d]=B[d].filter(function(b){return b.id!==id;});if(!B[d].length)delete B[d];try{tbkSalva([d]);}catch(e){try{grava();}catch(z){}}odRepinta();}
+function odBlocoTira(id){var d=odDiaSel();if(tbkTr(d))return;odSinc(d);var B=tbkD();if(!B[d])return;B[d]=B[d].filter(function(b){return b.id!==id;});if(!B[d].length)delete B[d];try{tbkSalva([d]);}catch(e){try{grava();}catch(z){}}odRepinta();}
 function odHojeHTML(arena){var prog=odProgHTML();if(odDiaSel()!==hoje())return prog;
  var i=arena.indexOf('<div class="op-tudo-c">'),grupos=arena,topo='';
  if(i>=0){var j=arena.lastIndexOf('</div></details>');grupos=arena.slice(i+23,j>i?j:arena.length);var k=arena.indexOf('<details class="op-tudo"');var ig=arena.indexOf('<div class="op-bus'),ifo=arena.indexOf('<div class="op-fog');var a0=Math.min.apply(null,[ig,ifo].filter(function(x){return x>=0&&x<k;}).concat([k]));topo=arena.slice(a0,k);}
@@ -17942,6 +17945,9 @@ function odEncaixa(c){if(!c)return;try{var cab=c.querySelector(':scope>.op-cab')
  if(typeof MutationObserver==='function'&&!c._odMO){c._odMO=new MutationObserver(function(){odEncaixa(c);});c._odMO.observe(c,{childList:true});}}
 /* o sub-cabeçalho e as abas grudam logo abaixo do cabeçalho do cartão; os hábitos, logo acima da base */
 function odPrende(c){if(!c)return;var cab=c.querySelector(':scope>.op-cab'),sub=c.querySelector(':scope>.od-sub'),rod=c.querySelector(':scope>:is(.fb-rodape,.tv-rodape)');if(!sub)return;
+ /* cartão baixo ou estreito (zoom 100% em telas comuns, com o Painelzinho aberto): compacta; muito baixo: só as abas grudam */
+ var ch=c.clientHeight,cw=c.clientWidth,tg=function(k,on){if(c.classList.contains(k)!==on)c.classList.toggle(k,on);};
+ tg('od-h1',ch<760);tg('od-h2',ch<470);tg('od-estreito',cw<340);
  var cr=c.getBoundingClientRect(),st=getComputedStyle(cab||c),top=0;
  var cs=getComputedStyle(c),bt=parseFloat(cs.borderTopWidth)||0,pt=parseFloat(cs.paddingTop)||0,bb=parseFloat(cs.borderBottomWidth)||0,pb=parseFloat(cs.paddingBottom)||0;
  /* o "top" de um sticky conta a partir da borda do conteúdo (dentro do padding) do cartão que rola */
@@ -17949,7 +17955,7 @@ function odPrende(c){if(!c)return;var cab=c.querySelector(':scope>.op-cab'),sub=
  var bot=0;if(rod){var rr=rod.getBoundingClientRect();bot=(cr.bottom-bb-pb)-rr.top;}
  top=Math.max(-pt,top);bot=Math.max(-pb,bot);
  var v=function(k,n){var s=n.toFixed(0)+'px';if(c.style.getPropertyValue(k)!==s)c.style.setProperty(k,s);};
- v('--od-top',top);v('--od-top2',top+sub.offsetHeight);v('--od-bot',bot);}
+ v('--od-top',top);v('--od-top2',c.classList.contains('od-h2')?top:top+sub.offsetHeight);v('--od-bot',bot);}
 window.addEventListener('resize',function(){try{odPrende(document.querySelector('#modo-op .op-fazer'));}catch(e){}});
 
 /* ---------- cliques e teclas ---------- */
