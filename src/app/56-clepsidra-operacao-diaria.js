@@ -15,7 +15,7 @@ function ensureUI(){
   form.setAttribute('role','dialog');form.setAttribute('aria-modal','true');form.setAttribute('aria-labelledby','ci-pd-title');form.hidden=true;form.innerHTML='<div class="ci-pd-card"><header class="ci-pd-head"><div><small>PROGRAMAÇÃO ANTECIPADA</small><h2 id="ci-pd-title">Missões e prioridades</h2><p>Planeje o dia selecionado na Grade semanal.</p></div><label>Dia de planejamento<input type="date" id="ci-pd-date"></label><button type="button" class="ci-pd-close" data-ci-pd-close aria-label="Fechar">×</button></header><form id="ci-pd-form"><label class="ci-pd-mission">Missão do dia<input name="mission" maxlength="140" placeholder="Qual é o principal objetivo deste dia?"></label>'+
    '<div class="ci-pd-priorities">'+[1,2,3].map(function(n){return '<label><span>PRIORIDADE 0'+n+'</span><input name="p'+n+'" maxlength="140" placeholder="Defina a prioridade '+n+'"><small>Duração estimada</small><select name="m'+n+'"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>1 hora</option><option value="90">1h30</option><option value="120">2 horas</option><option value="180">3 horas</option></select></label>';}).join('')+'</div>'+
    '<footer><output id="ci-pd-status" aria-live="polite"></output><div><button type="submit" class="ci-pd-save">Guardar programação</button><button type="button" id="ci-pd-generate">Gerar blocos na Grade</button></div></footer></form></div>';
-  var grid=document.getElementById('tb-g');if(grid)grid.appendChild(form);
+  document.body.appendChild(form);
   $('#ci-pd-date',form).value=dataAtiva;
   $('#ci-pd-date',form).addEventListener('change',function(){dataAtiva=this.value||hojeISO();loadDay();});
   $('#ci-pd-form',form).addEventListener('submit',function(e){e.preventDefault();saveDay();});
@@ -134,14 +134,13 @@ document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('#ci-habitos-dia [data-hjtop],#ci-habitos-dia [data-hjq],#ci-habitos-dia [data-hjch]');
  if(b){e.preventDefault();toggleChecklist(b);}
 });
-function abreProgramacao(d){var box=document.getElementById('ci-programacao-dia'),date=document.getElementById('ci-pd-date'),grid=document.getElementById('tb-g');if(!box||!grid)return;if(box.parentNode!==grid)grid.appendChild(box);dataAtiva=d||hojeISO();if(date)date.value=dataAtiva;loadDay();box.hidden=false;box.setAttribute('data-open','1');var first=box.querySelector('[name="mission"]');if(first)first.focus();}
+function abreProgramacao(d){ensureUI();var box=document.getElementById('ci-programacao-dia'),date=document.getElementById('ci-pd-date');if(!box)return;if(box.parentNode!==document.body)document.body.appendChild(box);dataAtiva=d||hojeISO();if(date)date.value=dataAtiva;loadDay();box.hidden=false;box.setAttribute('data-open','1');var first=box.querySelector('[name="mission"]');if(first)first.focus();}
 function fechaProgramacao(){var box=document.getElementById('ci-programacao-dia');if(box){box.hidden=true;box.removeAttribute('data-open');}}
 document.addEventListener('click',function(e){var open=e.target.closest&&e.target.closest('[data-ci-programacao]');if(open){e.preventDefault();abreProgramacao(hojeISO());return;}if(e.target.closest&&e.target.closest('[data-ci-pd-close]')){e.preventDefault();fechaProgramacao();return;}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){var box=document.getElementById('ci-programacao-dia');if(box&&!box.hidden)fechaProgramacao();}});
 function update(){
  ensureUI();
- var grid=document.getElementById('tb-g'),dialog=document.getElementById('ci-programacao-dia');
- if(grid&&dialog&&dialog.parentNode!==grid)grid.appendChild(dialog);
+ var dialog=document.getElementById('ci-programacao-dia');
  if(!dialog)return;
  var tab=document.body.dataset.ciTab||'plano';
  if(tab==='prog'){
