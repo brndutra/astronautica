@@ -78,7 +78,7 @@ pdPilula=function(){var n=document.getElementById('tt-indice');var p=document.qu
  var q=function(sel){return (p&&p.querySelector(sel))||(n&&n.querySelector(sel));};
  var fin=q('[data-tt="fin"]'),b9=q('[data-ic="b9"]'),lap=q('[data-ic="laptop"]'),enf=q('[data-ic="enf"]');if(!fin&&!b9&&!enf)return;
  if(!p){if(!n)return;p=document.createElement('div');p.className='pd-pilula';p.setAttribute('role','group');p.setAttribute('aria-label','Painéis');n.insertBefore(p,fin||b9||enf);}
- var tt={fin:'Bolsa de Dracmas · finanças',b9:'Bunker 9 · projetos',enf:'Enfermaria · saúde'};
+ var tt={fin:'Bolsa de Dracmas · finanças',b9:'Bunker 9 · projetos',enf:'Saúde'};
  [[fin,'fin'],[b9,'b9'],[enf,'enf']].forEach(function(x){if(x[0]){x[0].title=tt[x[1]];x[0].setAttribute('aria-label',tt[x[1]]);}});
  var eus=EU_BTS.map(function(e){var b=p.querySelector('[data-eusolo="'+e[0]+'"]');if(!b){b=document.createElement('button');b.type='button';b.className='tt-ic eu-bt';b.dataset.eusolo=e[0];b.innerHTML=e[2];}b.title=e[1];b.setAttribute('aria-label',e[1]);return b;});
  var tel=p.querySelector('.bn-telas');
