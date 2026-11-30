@@ -9912,10 +9912,10 @@ html body.eg.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-pins{
   radial-gradient(ellipse at 70% 30%,rgba(255,245,215,.45),transparent 65%),linear-gradient(170deg,#ead8a8,#d9c08a);
  box-shadow:inset 0 0 0 2px #1f4f8a,inset 0 0 0 3px #e9d9ac,inset 0 3px 10px rgba(80,55,15,.3),0 4px 12px rgba(80,55,15,.2)}
 /* quadro vazio */
-html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-pins.mu-vazio{display:grid!important;place-items:center;min-height:96px}
-html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-pins.mu-vazio::before{content:"prenda aqui uma nota, uma lista ou uma foto";grid-column:1/-1;
+html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-pins:empty{display:grid!important;place-items:center;min-height:96px}
+html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-pins:empty::before{content:"prenda aqui uma nota, uma lista ou uma foto";grid-column:1/-1;
  padding:6px 14px;font:20px/1.2 "Caveat","Segoe Print",cursive;color:rgba(255,248,232,.9);text-shadow:0 1px 2px rgba(0,0,0,.35)}
-html body.eg.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-pins.mu-vazio::before{color:#6b4c1e;text-shadow:none}
+html body.eg.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-pins:empty::before{color:#6b4c1e;text-shadow:none}
 
 /* os cartões no quadro: alinhados, leve inclinação, tacha no alto */
 html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .cp-pins>.cp-pin{position:relative!important;left:auto!important;top:auto!important;width:auto!important;max-width:none!important;
@@ -10014,6 +10014,97 @@ body.eg #cx .cdx-ind .cdx-estante{background-image:repeating-linear-gradient(180
  #cx .cdx-ind .cdx-livro,#cx .cdx-ind .cdx-novo{min-height:130px;height:auto}
  #cx .cdx-ind .cdx-lv-t b{font-size:24px}
 }
+/* ======================= Cabeçalho temático e painel de Ajustes (2026-11-30, com o 79) =======================
+   · Data na letra do tema (IM Fell no Grego, IM Fell SC no Nórdico, Cinzel no Egito); friso de baixo com o
+     ornamento de cada tema (meandro, entrelaçado, lótus), o mesmo dos Cadernos.
+   · Placar e navegação viram duas placas de papel com filete dourado, botões com ícone e letra do tema.
+   · "baixar extensão" sai da barra (vai para Ajustes); o botão Ajustes fecha a fila. */
+
+#modo-op{--cb-ac:#2f5f93;--cb-ouro:#b8893a;--cb-ink:#2a2418;--cb-pap:#fffaf0;--cb-pap2:#f6ead0}
+body.tv #modo-op{--cb-ac:#2c5a55;--cb-ouro:#a88542;--cb-ink:#1f2a26;--cb-pap:#fbf8ef;--cb-pap2:#efe6d0}
+body.eg #modo-op{--cb-ac:#1d6f73;--cb-ouro:#c49a35;--cb-ink:#1b2a44;--cb-pap:#fffaea;--cb-pap2:#f3e7c6}
+#cab-aj{--cb-ac:#2f5f93;--cb-ouro:#b8893a;--cb-ink:#2a2418;--cb-mut:#6b5a44;--cb-pap:#fffaf0;--cb-pap2:#f6ead0}
+body.tv #cab-aj{--cb-ac:#2c5a55;--cb-ouro:#a88542;--cb-ink:#1f2a26;--cb-mut:#5c6a64;--cb-pap:#fbf8ef;--cb-pap2:#efe6d0}
+body.eg #cab-aj{--cb-ac:#1d6f73;--cb-ouro:#c49a35;--cb-ink:#1b2a44;--cb-mut:#5d6680;--cb-pap:#fffaea;--cb-pap2:#f3e7c6}
+
+/* ---------- lado esquerdo: rótulo e data ---------- */
+html body #modo-op>.op-top>div:first-child>.op-k{color:var(--cb-ac)!important;letter-spacing:.2em}
+html body #modo-op>.op-top .op-dt{font:400 25px/1.1 "IM Fell English",Georgia,serif!important;letter-spacing:0;color:var(--cb-ink)!important}
+html body.tv #modo-op>.op-top .op-dt{font:400 24px/1.1 "IM Fell English SC",Georgia,serif!important;letter-spacing:.02em}
+html body.eg #modo-op>.op-top .op-dt{font:600 21px/1.15 Cinzel,Georgia,serif!important;letter-spacing:.03em}
+/* friso por tema (o Grego continua com o meandro do 15) */
+html body.tv #modo-op.op-grego>.op-top::after,html body.eg #modo-op.op-grego>.op-top::after{background:var(--cb-ac)!important;opacity:.5!important;
+ -webkit-mask:var(--cdx-friso) repeat-x left center;mask:var(--cdx-friso) repeat-x left center}
+
+/* ---------- lado direito: duas placas ---------- */
+@media (min-width:701px){
+ html body #modo-op .op-topr{align-items:center;gap:10px!important}
+ html body #modo-op .op-topr>.op-pill{height:34px;border:1px solid var(--cb-ouro);border-radius:8px;background:linear-gradient(180deg,var(--cb-pap),var(--cb-pap2));
+  box-shadow:inset 0 0 0 2px var(--cb-pap),inset 0 0 0 3px color-mix(in srgb,var(--cb-ouro) 40%,transparent),0 2px 6px -2px rgba(60,40,10,.25)}
+ html body #modo-op .op-topr>.op-pill>:is(button,a){padding:0 13px;color:var(--cb-ink);font:400 15px/1 "IM Fell English SC",Georgia,serif;letter-spacing:.03em;text-transform:none}
+ html body.eg #modo-op .op-topr>.op-pill>:is(button,a){font:600 12px/1 Cinzel,Georgia,serif;letter-spacing:.06em}
+ html body #modo-op .op-topr>.op-pill>:is(button,a)+:is(button,a){border-left:1px solid color-mix(in srgb,var(--cb-ouro) 45%,transparent)}
+ html body #modo-op .op-topr>.op-pill>:is(button,a):hover,html body #modo-op .op-topr>.op-pill>:is(button,a):focus-visible{background:color-mix(in srgb,var(--cb-ac) 12%,transparent);color:var(--cb-ac)}
+ /* placar: nível e dracmas no mesmo tom */
+ html body #modo-op .op-topr>.op-hud .oh-nv b{font:400 15px/1 "IM Fell English SC",Georgia,serif!important;color:var(--cb-ink)!important}
+ html body #modo-op .op-topr>.op-hud .oh-bar{background:color-mix(in srgb,var(--cb-ouro) 25%,transparent)!important}
+ html body #modo-op .op-topr>.op-hud .oh-bar i{background:linear-gradient(90deg,var(--cb-ouro),var(--cb-ac))!important}
+ html body #modo-op .op-topr>.op-hud :is(.oh-emb,.oh-dr,.oh-luz){font-family:var(--mono,monospace)}
+ /* navegação com ícones */
+ html body #modo-op .op-topr>.op-pill-nav>:is(.cx-mfb,.op-pith,.op-sair)::before{content:"";flex:none;width:15px;height:15px;background:currentColor;opacity:.8;
+  -webkit-mask:var(--cb-ic) center/contain no-repeat;mask:var(--cb-ic) center/contain no-repeat}
+ html body #modo-op .op-topr>.op-pill-nav>.cx-mfb{--cb-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M4 5.5c2.5-1.2 5-1.2 8 .5v13c-3-1.7-5.5-1.7-8-.5zM20 5.5c-2.5-1.2-5-1.2-8 .5v13c3-1.7 5.5-1.7 8-.5z'/%3E%3C/svg%3E")}
+ html body #modo-op .op-topr>.op-pill-nav>.op-pith{--cb-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='16' height='16' rx='2'/%3E%3Cpath d='M8 9h8M8 13h8M8 17h5'/%3E%3C/svg%3E")}
+ html body #modo-op .op-topr>.op-pill-nav>.op-sair{--cb-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18'/%3E%3C/svg%3E")}
+ html body #modo-op .op-topr>.op-pill-nav>.op-ext{display:none!important}
+}
+/* a extensão também sai do menu do celular (está em Ajustes) */
+html body.cab-menu-on #modo-op .op-topr>.op-pill-nav>.op-ext{display:none!important}
+
+/* ---------- botão Ajustes ---------- */
+html body #modo-op .op-topr>.cab-aj-bt{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:8px;cursor:pointer;
+ background:var(--cb-ac);color:#fffaf0;font:400 15px/1 "IM Fell English SC",Georgia,serif;letter-spacing:.04em;
+ box-shadow:inset 0 0 0 2px var(--cb-ac),inset 0 0 0 3px color-mix(in srgb,var(--cb-ouro) 70%,transparent),0 2px 6px -2px rgba(30,20,5,.35);transition:filter .15s}
+html body.eg #modo-op .op-topr>.cab-aj-bt{font:600 12px/1 Cinzel,Georgia,serif;letter-spacing:.06em}
+html body #modo-op .op-topr>.cab-aj-bt:hover,html body #modo-op .op-topr>.cab-aj-bt[aria-expanded=true]{filter:brightness(1.12)}
+html body #modo-op .op-topr>.cab-aj-bt:focus-visible{outline:2px solid var(--cb-ouro);outline-offset:2px}
+html body #modo-op .op-topr>.cab-aj-bt svg{width:17px;height:17px}
+html body #modo-op .op-topr>.cab-aj-bt.cab-aj-nova::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#c0502e;box-shadow:0 0 0 2px var(--cb-pap)}
+@media (max-width:700px){html body #modo-op .op-topr>.cab-aj-bt{height:32px;padding:0 10px}html body #modo-op .op-topr>.cab-aj-bt span{display:none}}
+
+/* ---------- painel de Ajustes ---------- */
+#cab-aj{position:fixed;z-index:420;width:min(380px,calc(100vw - 16px));box-sizing:border-box;max-height:calc(100vh - 90px);overflow:auto;padding:14px 16px 14px;
+ border:1px solid var(--cb-ouro);border-radius:10px;background:linear-gradient(180deg,var(--cb-pap),var(--cb-pap2));color:var(--cb-ink);
+ box-shadow:inset 0 0 0 3px var(--cb-pap),inset 0 0 0 4px color-mix(in srgb,var(--cb-ouro) 40%,transparent),0 18px 40px -12px rgba(30,20,5,.45);font:14px/1.35 Archivo,system-ui,sans-serif}
+#cab-aj[hidden]{display:none}
+#cab-aj header{display:flex;align-items:baseline;gap:10px;margin:0 0 6px;padding:2px 0 8px;border-bottom:1px solid color-mix(in srgb,var(--cb-ouro) 45%,transparent)}
+#cab-aj .ca-k{font:600 9px var(--mono,"IBM Plex Mono",monospace);letter-spacing:.2em;text-transform:uppercase;color:var(--cb-ac)}
+#cab-aj header b{flex:1;font:400 22px/1 "IM Fell English SC",Georgia,serif;color:var(--cb-ink)}
+#cab-aj .ca-x{all:unset;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid color-mix(in srgb,var(--cb-ouro) 60%,transparent);font:18px/1 Georgia,serif;color:var(--cb-mut);cursor:pointer}
+#cab-aj .ca-x:hover{background:var(--cb-ac);color:#fffaf0;border-color:var(--cb-ac)}
+#cab-aj section{margin:10px 0 0}
+#cab-aj h5{margin:0 0 6px;font:600 9.5px var(--mono,"IBM Plex Mono",monospace);letter-spacing:.18em;text-transform:uppercase;color:var(--cb-ac)}
+#cab-aj button{font:inherit;color:inherit;cursor:pointer}
+#cab-aj .ca-temas{display:flex;flex-direction:column;gap:6px}
+#cab-aj .ca-temas button{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;border:1px solid color-mix(in srgb,var(--cb-ouro) 40%,transparent);border-radius:8px;background:rgba(255,255,255,.55);text-align:left!important;justify-content:flex-start!important}
+#cab-aj .ca-temas button:hover{border-color:var(--cb-ac)}
+#cab-aj .ca-temas button.on{border-color:var(--cb-ac);box-shadow:inset 0 0 0 1px var(--cb-ac);background:color-mix(in srgb,var(--cb-ac) 8%,#fff)}
+#cab-aj .ca-temas img{flex:none;width:36px;height:36px;object-fit:contain}
+#cab-aj .ca-temas span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+#cab-aj .ca-temas b{font:400 16px/1.1 "IM Fell English",Georgia,serif}
+#cab-aj .ca-temas small{font:11px/1.2 var(--mono,"IBM Plex Mono",monospace);color:var(--cb-mut)}
+#cab-aj .ca-temas i{font:600 9px var(--mono,"IBM Plex Mono",monospace);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:var(--cb-ac)}
+#cab-aj .ca-seg{display:grid;grid-template-columns:1fr 1fr;padding:3px;gap:3px;border:1px solid color-mix(in srgb,var(--cb-ouro) 40%,transparent);border-radius:8px;background:rgba(255,255,255,.45)}
+#cab-aj .ca-seg button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;border:0;border-radius:6px;background:transparent;font:500 13px Archivo,system-ui,sans-serif}
+#cab-aj .ca-seg button svg{width:15px;height:15px}
+#cab-aj .ca-seg button.on{background:var(--cb-ac);color:#fffaf0}
+#cab-aj .ca-lista{display:flex;flex-direction:column;border:1px solid color-mix(in srgb,var(--cb-ouro) 40%,transparent);border-radius:8px;overflow:hidden;background:rgba(255,255,255,.45)}
+#cab-aj .ca-lista button{display:flex;flex-direction:column;align-items:flex-start!important;gap:2px;padding:8px 12px;border:0;background:transparent;text-align:left!important}
+#cab-aj .ca-lista button+button{border-top:1px solid color-mix(in srgb,var(--cb-ouro) 30%,transparent)}
+#cab-aj .ca-lista button:hover{background:color-mix(in srgb,var(--cb-ac) 9%,transparent)}
+#cab-aj .ca-lista b{font:600 13.5px Archivo,system-ui,sans-serif}
+#cab-aj .ca-lista small{font:11.5px/1.3 Archivo,system-ui,sans-serif;color:var(--cb-mut)}
+#cab-aj .ca-lista .ca-nova b::after{content:"versão nova";margin-left:8px;padding:1px 6px;border-radius:999px;background:#c0502e;color:#fff;font:600 9px var(--mono,monospace);letter-spacing:.06em;vertical-align:2px}
 /* ======================= Templo · Saúde (app 86) =======================
    No papel do templo, com os mesmos painéis creme da antiga Enfermaria (63): borda fina, cantos redondos,
    rótulos na cor da placa do tema (--placa-k). A faixa do topo junta os atalhos e as medições fixadas;

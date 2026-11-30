@@ -41,10 +41,10 @@ html body.eg.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-pins{
   radial-gradient(ellipse at 70% 30%,rgba(255,245,215,.45),transparent 65%),linear-gradient(170deg,#ead8a8,#d9c08a);
  box-shadow:inset 0 0 0 2px #1f4f8a,inset 0 0 0 3px #e9d9ac,inset 0 3px 10px rgba(80,55,15,.3),0 4px 12px rgba(80,55,15,.2)}
 /* quadro vazio */
-html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-pins.mu-vazio{display:grid!important;place-items:center;min-height:96px}
-html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-pins.mu-vazio::before{content:"prenda aqui uma nota, uma lista ou uma foto";grid-column:1/-1;
+html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-pins:empty{display:grid!important;place-items:center;min-height:96px}
+html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-pins:empty::before{content:"prenda aqui uma nota, uma lista ou uma foto";grid-column:1/-1;
  padding:6px 14px;font:20px/1.2 "Caveat","Segoe Print",cursive;color:rgba(255,248,232,.9);text-shadow:0 1px 2px rgba(0,0,0,.35)}
-html body.eg.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-pins.mu-vazio::before{color:#6b4c1e;text-shadow:none}
+html body.eg.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-pins:empty::before{color:#6b4c1e;text-shadow:none}
 
 /* os cartões no quadro: alinhados, leve inclinação, tacha no alto */
 html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .cp-pins>.cp-pin{position:relative!important;left:auto!important;top:auto!important;width:auto!important;max-width:none!important;
