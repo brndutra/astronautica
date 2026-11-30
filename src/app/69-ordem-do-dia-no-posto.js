@@ -136,10 +136,25 @@ function odRegGuarda(){var o=document.getElementById('modo-op'),i=o&&o.querySele
  try{grava();}catch(e){}try{pintaRegDia();}catch(e){}try{clRenderDaily();}catch(e){}i.value='';odRepinta();setTimeout(function(){var n=o.querySelector('[data-odreg-t]');if(n)n.focus();},30);}
 
 /* ---------- rodapé: hábitos do dia ---------- */
-function odHabHTML(){var L=Array.isArray(S.hab)?S.hab:[],d=hoje(),n=L.filter(function(h){return (h.hist||[]).indexOf(d)>=0;}).length;
- return '<div class="od-hab"><div class="od-hab-cab"><span class="op-k">hábitos de hoje</span><b>'+n+'/'+L.length+'</b></div><div class="od-hab-l">'+
-  (L.length?L.map(function(h,i){var on=(h.hist||[]).indexOf(d)>=0;return '<button type="button" class="od-hb'+(on?' on':'')+'" data-ci-habit-toggle="'+i+'" aria-pressed="'+on+'" style="--hb:'+esc(h.cor||'#b98d3b')+'">'+(on?'✓ ':'○ ')+'<span>'+esc(h.nome)+'</span></button>';}).join(''):'')+
-  '<label class="od-hab-add"><input data-odhab-in maxlength="34" placeholder="+ hábito"><button type="button" data-odhab-add aria-label="incluir hábito">+</button></label></div></div>';}
+/* hábitos de contagem (da prévia): a Água é a mesma do casco (S.agua, meta 8); um hábito com meta (ex.: "Questões 20")
+   sobe a cada toque, em h.cnt[dia], e só fica feito (h.hist) quando chega na meta. Clique direito tira 1. */
+function odHabMeta(h){return (h&&+h.meta>1)?+h.meta:0;}
+/* a marcação no Rastreio (h.hist) manda: feito lá conta como meta; desmarcado lá não passa de meta-1 */
+function odHabCnt(h,d){var m=odHabMeta(h),c=((h.cnt||{})[d])|0,on=(h.hist||[]).indexOf(d)>=0;return on?m:Math.min(c,m-1);}
+function odHabHTML(){var L=Array.isArray(S.hab)?S.hab:[],d=hoje(),n=L.filter(function(h){return (h.hist||[]).indexOf(d)>=0;}).length,ag=(S.agua&&S.agua[d])||0;
+ var agua='<button type="button" class="od-hb od-hc'+(ag>=8?' on':'')+'" data-odagua title="água · toque soma 1 copo (clique direito tira 1) · a mesma do casco" style="--hb:#3d7fa6">💧 <span>Água</span> <b>'+ag+'/8</b></button>';
+ return '<div class="od-hab"><div class="od-hab-cab"><span class="op-k">hábitos de hoje</span><b>'+n+'/'+L.length+'</b></div><div class="od-hab-l">'+agua+
+  (L.length?L.map(function(h,i){var on=(h.hist||[]).indexOf(d)>=0,m=odHabMeta(h);
+   if(m){var c=odHabCnt(h,d);return '<button type="button" class="od-hb od-hc'+(on?' on':'')+'" data-odhc="'+i+'" title="'+esc(h.nome)+' · toque soma 1 (clique direito tira 1)" style="--hb:'+esc(h.cor||'#b98d3b')+'">'+(on?'✓ ':'')+'<span>'+esc(h.nome)+'</span> <b>'+c+'/'+m+'</b></button>';}
+   return '<button type="button" class="od-hb'+(on?' on':'')+'" data-ci-habit-toggle="'+i+'" aria-pressed="'+on+'" style="--hb:'+esc(h.cor||'#b98d3b')+'">'+(on?'✓ ':'○ ')+'<span>'+esc(h.nome)+'</span></button>';}).join(''):'')+
+  '<label class="od-hab-add"><input data-odhab-in maxlength="40" placeholder="+ hábito" title="um número no fim vira meta de contagem (ex.: Questões 20)"><button type="button" data-odhab-add aria-label="incluir hábito">+</button></label></div></div>';}
+function odHabConta(i,dl){var h=(S.hab||[])[i],m=odHabMeta(h);if(!m)return;var d=hoje();h.cnt=h.cnt&&typeof h.cnt==='object'?h.cnt:{};
+ var c=Math.max(0,Math.min(m,odHabCnt(h,d)+dl));h.cnt[d]=c;Object.keys(h.cnt).forEach(function(k){if(k<gabMaisOD(d,-60))delete h.cnt[k];});
+ h.hist=Array.isArray(h.hist)?h.hist:[];var k=h.hist.indexOf(d);if(c>=m&&k<0){h.hist.push(d);try{op2XP(5);}catch(z){}}else if(c<m&&k>=0)h.hist.splice(k,1);
+ grava();try{pintaRastro();}catch(z){}odRepinta();}
+function gabMaisOD(d,n){var x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10);}
+function odAgua(dl){var d=hoje(),a=(S.agua&&S.agua[d])||0;try{agDef(a+dl);}catch(z){S.agua=S.agua||{};S.agua[d]=Math.max(0,Math.min(12,a+dl));grava();}try{opPinta();}catch(z){}odRepinta();}
+document.addEventListener('contextmenu',function(e){var t=e.target.closest&&e.target.closest('#modo-op [data-odhc],#modo-op [data-odagua]');if(!t)return;e.preventDefault();if(t.hasAttribute('data-odagua'))odAgua(-1);else odHabConta(+t.dataset.odhc,-1);});
 
 /* ---------- o cartão inteiro ---------- */
 var OD_ABAS=[['hoje','Hoje'],['reg','Registros']];
@@ -180,8 +195,10 @@ window.addEventListener('resize',function(){try{odPrende(document.querySelector(
 /* ---------- cliques e teclas ---------- */
 /* o opPinta não mexe num cartão com campo de texto em foco; depois de guardar algo, solta o foco para o cartão repintar */
 function odRepinta(){var c=document.querySelector('#modo-op .op-fazer'),a=document.activeElement;if(c){c._h=null;if(a&&c.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))a.blur();}opPinta();}
-document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#modo-op [data-odp],#modo-op [data-odpx],#modo-op [data-odmira],#modo-op [data-odora],#modo-op [data-odaba],#modo-op [data-odf],#modo-op [data-odrf],#modo-op [data-odfogo],#modo-op [data-odman],#modo-op [data-odman-ok],#modo-op [data-odreg-ok],#modo-op [data-odhab-add],#modo-op [data-oddia],#modo-op [data-odgrade],#modo-op [data-odantes],#modo-op [data-odnb],#modo-op [data-odb-ok],#modo-op [data-odbx],#modo-op [data-odbf],#modo-op .op-fazer [data-ci-habit-toggle],#modo-op .op-fazer [data-ci-programacao]');if(!t)return;
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#modo-op [data-odp],#modo-op [data-odpx],#modo-op [data-odhc],#modo-op [data-odagua],#modo-op [data-odmira],#modo-op [data-odora],#modo-op [data-odaba],#modo-op [data-odf],#modo-op [data-odrf],#modo-op [data-odfogo],#modo-op [data-odman],#modo-op [data-odman-ok],#modo-op [data-odreg-ok],#modo-op [data-odhab-add],#modo-op [data-oddia],#modo-op [data-odgrade],#modo-op [data-odantes],#modo-op [data-odnb],#modo-op [data-odb-ok],#modo-op [data-odbx],#modo-op [data-odbf],#modo-op .op-fazer [data-ci-habit-toggle],#modo-op .op-fazer [data-ci-programacao]');if(!t)return;
  var d=t.dataset,hj=hoje();
+ if(d.odhc!=null){odHabConta(+d.odhc,1);return;}
+ if(t.hasAttribute('data-odagua')){odAgua(1);return;}
  if(d.odpx!=null){OD.px=!OD.px;odSalva();odRepinta();return;}
  if(d.odp!=null){var D=odDia(),i=+d.odp;D.top[i]=D.top[i]||{t:'',ok:false};D.top[i].t=(D.prioridades[i]||{}).t||'';D.top[i].ok=!D.top[i].ok;grava();if(D.top[i].ok)try{op2XP(5,e);}catch(z){}odRepinta();return;}
  if(d.odmira!=null){var D2=odDia(),p=D2.prioridades[+d.odmira]||{};if(!(p.t||'').trim())return;if(tdD().foco){try{op2XP(0,e,'já há um foco no Escudo');}catch(z){}return;}var dur=25;try{dur=op2Dur()||25;}catch(z){}tdFocoIni(dur,p.t,-1);try{tdDisco(true);}catch(z){}odRepinta();return;}
@@ -203,7 +220,7 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
  if(d.odbx!=null){odBlocoTira(d.odbx);return;}
  if(d.odbf!=null){var bb=(tbkDoDia(hj).filter(function(x){return x.id===d.odbf;})[0]);if(!bb)return;if(tdD().foco){try{op2XP(0,e,'já há um foco no Escudo');}catch(z){}return;}var du=Math.max(5,Math.min(90,bb.f-Math.max(bb.i,opMin())));tdFocoIni(du,bb.t,-1);try{tdDisco(true);}catch(z){}odRepinta();return;}
  if(d.odregOk!=null){odRegGuarda();return;}
- if(d.odhabAdd!=null){var inp=document.querySelector('#modo-op [data-odhab-in]'),v=inp&&inp.value.trim();if(!v){if(inp)inp.focus();return;}S.hab=S.hab||[];S.hab.push({id:'h'+Date.now(),nome:v.slice(0,34),hist:[]});grava();try{pintaRastro();}catch(z){}odRepinta();return;}
+ if(d.odhabAdd!=null){var inp=document.querySelector('#modo-op [data-odhab-in]'),v=inp&&inp.value.trim();if(!v){if(inp)inp.focus();return;}S.hab=S.hab||[];var mm=v.match(/^(.*?)\s*\/?\s*(\d{1,3})$/),hn={id:'h'+Date.now(),nome:(mm&&+mm[2]>1&&mm[1].trim()?mm[1].trim():v).slice(0,34),hist:[]};if(mm&&+mm[2]>1&&mm[1].trim())hn.meta=+mm[2];S.hab.push(hn);grava();try{pintaRastro();}catch(z){}odRepinta();return;}
  /* hábitos e "definir prioridade" usam os tratadores da Clepsidra (56); depois, só repinta o cartão */
  setTimeout(odRepinta,0);},false);
 document.addEventListener('keydown',function(e){if(e.key!=='Enter'||!e.target.closest||!e.target.closest('#modo-op .op-fazer'))return;var t=e.target;
