@@ -78,7 +78,16 @@ function renderHabitChecklist(){
  '<p class="ci-habit-empty">Nenhum hábito cadastrado. Adicione aqui os hábitos que deseja acompanhar diariamente.</p>')+'</div></section>';
  var node=document.getElementById('ci-habitos-casco');
  if(!node){var tmp=document.createElement('div');tmp.innerHTML=html;var fresh=tmp.firstElementChild,anchor=host.querySelector(':scope > .hj-mis')||host.querySelector(':scope > #ws-box');if(anchor)host.insertBefore(fresh,anchor);else host.appendChild(fresh);node=fresh;}
- else if(node._html!==html&&!node.contains(document.activeElement)){node.outerHTML=html;node=document.getElementById('ci-habitos-casco');}
+ else if(node._html!==html){
+  var active=node.contains(document.activeElement)?document.activeElement:null;
+  if(active&&active.matches('input,textarea,select'))return;
+  var focusType=active&&active.getAttribute('data-ci-habit-toggle')!=null?'toggle':active&&active.hasAttribute('data-ci-habit-add')?'add':null;
+  var focusIndex=focusType==='toggle'?active.getAttribute('data-ci-habit-toggle'):null;
+  node.innerHTML=html;node._html=html;
+  var next=focusType==='toggle'?node.querySelector('[data-ci-habit-toggle="'+focusIndex+'"]'):focusType==='add'?node.querySelector('[data-ci-habit-add]'):null;
+  if(!next&&active)next=node.querySelector('[data-ci-habit-add]');
+  if(next)next.focus({preventScroll:true});
+ }
  if(node)node._html=html;
 }
 function handleHabitAction(e){
