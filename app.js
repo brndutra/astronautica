@@ -16888,7 +16888,7 @@ function lmCtl(onde){var r=document.getElementById('rod-apps'),on=window.lmPaine
 argoMarGR=function(){var hj=hoje(),tb=S.tb||{},a=opMin(),p=Math.max(0,Math.min(100,a/14.4));
  var hm=clHM(a),barco=document.body.classList.contains('eg')?'a barca está aqui':document.body.classList.contains('tv')?'o drakkar está aqui':'a Argo está aqui';
  var li=lmTurnos().map(function(H){var m0=+H*60,m1=m0+180,st=a>=m1?' passou':(a>=m0?' agora':''),nm=lmNome(H),tx=(tb[hj+'|'+H]||'').trim()||(+H<6?'sono':'livre');
-  return '<div class="rg-li'+st+'" title="'+esc(H+'–'+String(+H+3).padStart(2,'0')+'h · '+nm+' · '+tx)+'"><small>'+H+'h · '+esc(nm)+(st===' agora'?' · agora':'')+'</small><span>'+esc(tx)+'</span>'+(st===' agora'?'<i>'+barco+' · '+hm+'</i>':'')+'</div>';}).join('');
+  return '<div class="rg-li'+st+'" title="'+esc(H+'–'+String(+H+3).padStart(2,'0')+'h · '+nm+' · '+tx)+'"><small>'+H+'h · '+esc(nm)+'</small><span>'+esc(tx)+'</span>'+(st===' agora'?'<i>'+barco+' · '+hm+'</i>':'')+'</div>';}).join('');
  var px=null;try{px=clepProx();}catch(e){}
  var q=px?Math.max(0,px.m-a):0,em=px?(q>=60?Math.floor(q/60)+'h'+String(q%60).padStart(2,'0'):q+' min'):'';
  return '<div class="rg-box"><span class="rg-med"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 19c3-1 4-4 6-7s4-5 8-6"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="6" r="1.6"/></svg></span><span><b>Rota da travessia</b><small>'+Math.round(p)+'% do dia · resta '+Math.round(100-p)+'%</small></span></div>'+
@@ -17678,6 +17678,16 @@ function civPontos(hj){var P=[],mm=function(h){var m=/(\d{1,2}):(\d{2})/.exec(St
   (F[hj]||[]).forEach(function(m){if(m>=300)P.push({m:m,k:'flagra',tip:clHM(m)+' · flagra depois do recolher'});});
   (F[ontem]||[]).forEach(function(m){if(m<300)P.push({m:m,k:'flagra',tip:clHM(m)+' · flagra depois do recolher'});});}catch(e){}
  return P.filter(function(x){return x.m>=0&&x.m<=1440;}).map(function(x){return '<i class="civ-pt civ-pt-'+x.k+'" style="top:'+ciVertPct(x.m)+'%" title="'+esc(x.tip)+'"></i>';}).join('');}
+/* cronômetro das áreas (46), que saiu do cabeçalho: fica junto da faixa DIÁRIO, que é o que ele preenche */
+function civAreasHTML(){var A,at,T={},tot=0;try{A=arD();at=A.at;var d0=new Date();d0.setHours(0,0,0,0);T=arSoma(d0.getTime(),Date.now());}catch(e){return '';}
+ AREAS_V.forEach(function(x){tot+=T[x[0]]||0;});
+ var bts=AREAS_V.map(function(x){var on=at&&at.a===x[0],v=T[x[0]]||0;
+  return '<button type="button" class="civ-ar'+(on?' on':'')+'" data-civ-ar="'+x[0]+'" style="--ar:'+x[2]+'" title="'+esc(x[1]+(on?' · ligada desde '+clHM((at.i-d0ms())/6e4)+' (toque para desligar)':' (toque para ligar)')+(v?' · hoje '+arHM(v):''))+'"><i></i><span>'+esc(x[1].split(' ')[0])+'</span>'+(on?'<b>'+arRel(Date.now()-at.i)+'</b>':'')+'</button>';}).join('');
+ var bar=tot?AREAS_V.map(function(x){var v=T[x[0]]||0;return v?'<i style="flex:'+v+';background:'+x[2]+'" title="'+esc(x[1]+' · '+arHM(v))+'"></i>':'';}).join(''):'<i class="vz"></i>';
+ return '<div class="civ-areas" aria-label="Áreas: cronômetro do dia"><div class="civ-ar-bts">'+bts+'</div><div class="civ-ar-dia" title="hoje'+(tot?' · '+arHM(tot):'')+'">'+bar+'</div></div>';}
+function d0ms(){var d=new Date();d.setHours(0,0,0,0);return d.getTime();}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-civ-ar]');if(!b)return;e.preventDefault();try{arLiga(b.getAttribute('data-civ-ar'));}catch(z){}
+ var c=b.closest('.civ-areas');if(c)c.outerHTML=civAreasHTML();});
 function ciVertHTML(){
  var hj=hoje(),a=opMin(),B=[],E=[],R=[],T=[],tot=0,nx=null;
  try{agendaDoDia(hj).forEach(function(x){if(x.dia)return;if(x.origem==='bloco'){B.push(x);tot+=Math.max(0,x.f-x.i);}else E.push(x);});}catch(e){}
@@ -17694,6 +17704,7 @@ function ciVertHTML(){
  return '<section class="civ" aria-label="Instrumento de bordo: o dia de 00h a 24h">'+
   '<header class="civ-cab"><span class="cl-emblem" aria-hidden="true">⌛</span><div><small>INSTRUMENTO DE BORDO</small><b>Clepsidra</b></div>'+
    '<p><span><b>'+(B.length+E.length)+'</b> na agenda · '+(tot/60).toFixed(1).replace('.',',')+' h planejadas</span><span><b>'+(real/60).toFixed(1).replace('.',',')+' h</b> registradas</span></p></header>'+
+  civAreasHTML()+
   '<div class="civ-cols" aria-hidden="true"><span></span><span>agenda</span><span>diário</span><span>marcos</span></div>'+
   '<div class="civ-corpo">'+horas+
    '<div class="civ-f civ-agenda">'+civAgenda(B,E)+'</div>'+
@@ -18129,4 +18140,19 @@ function focoRenomeia(){var o=document.getElementById('modo-op');if(!o)return;va
  o.querySelectorAll('.op-col1>.op-cab .op-cabt>b, .op-foco>.op-cab .op-cabt>b').forEach(function(b){if(b.textContent!==n)b.textContent=n;});}
 opPinta=(function(f0){return function(){var r=f0.apply(this,arguments);try{focoRenomeia();}catch(e){}return r;};})(opPinta);
 (function(){var m0=opMonta;opMonta=function(){var x=m0.apply(this,arguments);try{focoRenomeia();}catch(e){}return x;};})();
+/* ======================= Cabeçalho do Posto mais limpo =======================
+   O Cheguei e as bolinhas das áreas saíram do cabeçalho (o cronômetro das áreas mora agora no
+   Instrumento de Bordo, junto da faixa DIÁRIO, 60). Fica um só botão de claro/escuro (o do placar).
+   No celular, o menu (manual, Painelzinho, extensão, templo) vira um botão "menu" que abre a lista. */
+function cabMenuTg(){var t=document.querySelector('#modo-op .op-topr');if(!t)return;var nav=t.querySelector('.op-pill-nav');if(!nav)return;
+ var b=t.querySelector('.cab-menu-tg');
+ if(!b){b=document.createElement('button');b.type='button';b.className='cab-menu-tg';b.setAttribute('data-cab-menu','');b.setAttribute('aria-label','Abrir o menu');
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>menu</span>';}
+ if(b.nextElementSibling!==nav)t.insertBefore(b,nav);
+ b.setAttribute('aria-expanded',document.body.classList.contains('cab-menu-on')?'true':'false');}
+opTopR=(function(f0){return function(){var r=f0.apply(this,arguments);try{cabMenuTg();}catch(e){}return r;};})(opTopR);
+setTimeout(function(){try{cabMenuTg();}catch(e){}},0);
+document.addEventListener('click',function(e){if(!e.target.closest)return;
+ if(e.target.closest('[data-cab-menu]')){e.preventDefault();document.body.classList.toggle('cab-menu-on');cabMenuTg();return;}
+ if(document.body.classList.contains('cab-menu-on')){document.body.classList.remove('cab-menu-on');cabMenuTg();}});
 })();
