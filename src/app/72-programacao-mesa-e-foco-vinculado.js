@@ -214,6 +214,7 @@ function pgPopVal(s){var p=document.getElementById('pg-pop'),n=p&&p.querySelecto
 function pgPopAdd(){var d=PGP.arg,tp=PGP.tipo||'tarefa',t=String(pgPopVal('[data-pgp-t]')).trim();if(!t){var n=document.querySelector('#pg-pop [data-pgp-t]');if(n)n.focus();return;}
  var a=pgPopVal('[data-pgp-ar]')||pgArInfere(t),h=tbkMin(pgPopVal('[data-pgp-h]')),Q=mmD();
  if(!a){var s=document.querySelector('#pg-pop [data-pgp-ar]');if(s){s.classList.add('fv-falta');s.focus();}return;}
+ if(tp==='bloco'){var tr=false;try{tr=tbkTr(d);}catch(z){}if(tr){try{tdAvisa(d<hoje()?'Dia que já passou':'Dia trancado',d<hoje()?'Blocos de dias passados não mudam.':'Para mudar os blocos, abra o cadeado (replanejar).',null,false);}catch(z){}return;}}
  if(tp!=='tarefa'){var f=tbkMin(pgPopVal('[data-pgp-f]'));if(f===0)f=1440;if(h==null||f==null||f<=h){var fi=document.querySelector('#pg-pop '+(h==null?'[data-pgp-h]':'[data-pgp-f]'));if(fi){fi.classList.add('fv-falta');fi.focus();}return;}
   if(tp==='comp'){pgO().ev.push({id:'pe'+Date.now().toString(36),d:d,i:h,f:f,t:t.slice(0,80),a:a});op2Salva();pgAgSync();try{agPintaTudo();}catch(z){}}
   else{var B=tbkD();(B[d]=B[d]||[]).push({id:tbkId(),i:h,f:f,t:t.slice(0,60),a:a});try{tbkSalva([d]);}catch(z){try{grava();}catch(y){}}}
@@ -339,10 +340,14 @@ function pgPrInfo(ref,d){var k=String(ref).split(':')[0],id=String(ref).slice(k.
  if(k==='q'){var q=Q.dia.filter(function(x){return x.id===id;})[0];return q&&{t:q.t,min:30,ok:(Q.feitas[d]||[]).indexOf(id)>=0};}
  return null;}
 function pgPrPinta(){try{pgGrade(true);}catch(e){}try{pgPopRe();}catch(e){}try{pgBlTarRe();}catch(e){}try{odRepinta();}catch(e){try{opPinta();}catch(z){}}}
-function pgPrToggle(ref,d){var x=pgPrD(d),i=pgPrIdx(d,ref);
+function pgPrToggle(ref,d){try{pgPrTitulos(d);}catch(e){}var x=pgPrD(d),i=pgPrIdx(d,ref);
  if(i>=0){x.D.prioridades[i]={t:'',min:60};x.D.top[i]={t:'',ok:false};x.R[i]=null;}
  else{var inf=pgPrInfo(ref,d);if(!inf||!inf.t)return;var j=-1;for(var n=0;n<3;n++)if(!((x.D.prioridades[n]||{}).t||'').trim()){j=n;break;}
-  if(j<0){try{tdAvisa('Já há 3 prioridades neste dia','Tire a estrela de uma para marcar outra.',null,false);}catch(e){}return;}
+  if(j<0){var sv=-1;for(var m=0;m<3;m++){if(!x.R[m]){sv=m;break;}}
+   if(sv<0){try{tdAvisa('Já há 3 prioridades neste dia','Tire a estrela de uma para marcar outra.',null,false);}catch(e){}return;}
+   /* prioridade antiga, sem item na grade: oferece trocar (senão ela ocuparia a vaga para sempre) */
+   var vt=String((x.D.prioridades[sv]||{}).t||'').slice(0,60);
+   try{tdAvisa('Já há 3 prioridades neste dia','"'+vt+'" não está ligada a nenhum item da grade. Trocar por "'+String(inf.t).slice(0,60)+'"?',[['trocar',function(){x.D.prioridades[sv]={t:'',min:60};x.D.top[sv]={t:'',ok:false};x.R[sv]=null;pgPrToggle(ref,d);}],['deixar',null]],false);}catch(e){}return;}
   x.D.prioridades[j]={t:String(inf.t).slice(0,140),min:Math.max(15,Math.min(240,inf.min||60))};while(x.D.top.length<=j)x.D.top.push({t:'',ok:false});
   x.D.top[j]={t:x.D.prioridades[j].t,ok:!!inf.ok};x.R[j]=ref;}
  try{grava();}catch(e){}pgPrPinta();}
@@ -354,6 +359,8 @@ function pgPrParaTarefas(d){var x=pgPrLe(d);if(!x)return;var Q=mmD(),mud=false;x
  if(k==='q'){var fe=Q.feitas[d]=Q.feitas[d]||[],p=fe.indexOf(id);if(ok&&p<0){fe.push(id);mud=true;}if(!ok&&p>=0){fe.splice(p,1);mud=true;}}});if(mud)mmSalva();}
 /* se o item mudou de nome, a prioridade acompanha */
 function pgPrTitulos(d){var x=pgPrLe(d);if(!x)return;var mud=false;x.R.forEach(function(ref,i){var P=x.D.prioridades[i];if(!ref||!P||!P.t)return;var inf=pgPrInfo(ref,d);
+ /* o item foi apagado: a vaga volta a ficar livre */
+ if(!inf){x.D.prioridades[i]={t:'',min:60};if(x.D.top[i])x.D.top[i]={t:'',ok:false};x.R[i]=null;mud=true;return;}
  if(inf&&inf.t&&inf.t!==P.t){P.t=String(inf.t).slice(0,140);if(x.D.top[i])x.D.top[i].t=P.t;mud=true;}});if(mud){try{grava();}catch(e){}}}
 fvFeito=(function(f0){return function(k){var r=f0.apply(this,arguments);try{if(/^pl:/.test(k))pgPrParaTarefas(hoje());else pgPrDeTarefas(hoje());}catch(e){}return r;};})(fvFeito);
 document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
