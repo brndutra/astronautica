@@ -16935,6 +16935,17 @@ document.addEventListener('click',function(e){if(!e.target.closest||!e.target.cl
 (function(){
 var tab='plano',day=null,open=false,root=null,origin=null,missionOpen=null;
 var tabs=[['plano','Plano de Navegação'],['prog','Programação'],['rast','Rastreio']];
+var docked=[];
+function restoreDocked(){docked.forEach(function(x){if(x.mark.parentNode){x.mark.parentNode.insertBefore(x.el,x.mark);x.mark.remove();}});docked=[];}
+function dockActiveContent(panel){
+ restoreDocked();
+ if(!open||!panel)return;
+ var wrap=document.querySelector('.wrap');
+ function moveInto(el){if(!el||el===panel||panel.contains(el))return;var mark=document.createComment('posição original '+(el.id||el.className||el.tagName));el.parentNode.insertBefore(mark,el);docked.push({el:el,mark:mark});panel.appendChild(el);}
+ if(tab==='prog'){moveInto(wrap&&wrap.querySelector(':scope > .tb'));}
+ if(tab==='rast'){moveInto(wrap&&wrap.querySelector(':scope > .rt'));moveInto(wrap&&wrap.querySelector(':scope > #rt-base'));}
+}
+
 var allowed=function(k){return tabs.some(function(t){return t[0]===k;});};
 var originalVai=ctVai, originalAbre=ctTemploAbre;
 function dateShift(d,n){var x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
@@ -16954,7 +16965,7 @@ function renderMission(){var box=document.getElementById('ci-mission'),panel=doc
 function view(k){if(!allowed(k))k='plano';tab=k;open=true;try{ctFecha();}catch(e){}document.body.classList.add('ci-open');document.body.dataset.ciTab=k;try{pzHero();}catch(e){}
 try{bnTelaSet(k==='prog'?'prog':'visao');}catch(e){}
 try{if(k==='prog')tbkPinta();if(k==='rast')pinta();}catch(e){}refresh();}
-function close(){open=false;document.body.classList.remove('ci-open');delete document.body.dataset.ciTab;try{pzHero();}catch(e){}try{bnTelaSet('visao');}catch(e){}refresh();}
+function close(){restoreDocked();open=false;document.body.classList.remove('ci-open');delete document.body.dataset.ciTab;try{pzHero();}catch(e){}try{bnTelaSet('visao');}catch(e){}refresh();}
 ctVai=function(k){if(k==='mural')k='plano';if(allowed(k)){view(k);return;}if(open)close();return originalVai.apply(this,arguments);};
 ctTemploAbre=function(k){if(k==='mural')k='plano';if(allowed(k))return view(k);return originalAbre.apply(this,arguments);};
 function areaHTML(){var A=arD(),d=hoje(),D=A.d[d]||{},a=A.at;return '<div class="ci-area-buttons"><button type="button" data-ci-arrive>'+esc(D.ch?'Chegada '+D.ch:'Cheguei ao Gabinete')+'</button>'+AREAS_V.map(function(x){return '<button type="button" data-ci-area="'+x[0]+'" aria-pressed="'+!!(a&&a.a===x[0])+'" style="--area:'+x[2]+'">'+esc(x[1])+(a&&a.a===x[0]?' · '+arRel(Date.now()-a.i):'')+'</button>';}).join('')+'</div>';}
@@ -17024,6 +17035,7 @@ if(!planPanel){
   '<div id="ci-periodos"><div class="ci-registro-bar"><button type="button" data-brg="sem">Semana</button><button type="button" data-brg="mes">Mês</button><form data-ci-registro><input name="t" maxlength="400" required placeholder="O que aconteceu agora?" aria-label="Anotação rápida"><button type="submit">Registrar</button></form><button type="button" data-ci-registros>Registros</button><span class="ci-status" role="status"></span></div></div>';
  wr.prepend(planPanel);
 }
+dockActiveContent(planPanel);
 if(open&&tab==='plano'){renderPlan(planPanel);renderMission();}
 }mountAreas();}catch(e){console.warn('Clepsidra:',e);}}
 window.lmPainelAtivo=function(){return open;};
@@ -17067,7 +17079,7 @@ function ensureUI(){
   form.setAttribute('role','dialog');form.setAttribute('aria-modal','true');form.setAttribute('aria-labelledby','ci-pd-title');form.hidden=true;form.innerHTML='<div class="ci-pd-card"><header class="ci-pd-head"><div><small>PROGRAMAÇÃO ANTECIPADA</small><h2 id="ci-pd-title">Missões e prioridades</h2><p>Planeje o dia selecionado na Grade semanal.</p></div><label>Dia de planejamento<input type="date" id="ci-pd-date"></label><button type="button" class="ci-pd-close" data-ci-pd-close aria-label="Fechar">×</button></header><form id="ci-pd-form"><label class="ci-pd-mission">Missão do dia<input name="mission" maxlength="140" placeholder="Qual é o principal objetivo deste dia?"></label>'+
    '<div class="ci-pd-priorities">'+[1,2,3].map(function(n){return '<label><span>PRIORIDADE 0'+n+'</span><input name="p'+n+'" maxlength="140" placeholder="Defina a prioridade '+n+'"><small>Duração estimada</small><select name="m'+n+'"><option value="30">30 min</option><option value="45">45 min</option><option value="60" selected>1 hora</option><option value="90">1h30</option><option value="120">2 horas</option><option value="180">3 horas</option></select></label>';}).join('')+'</div>'+
    '<footer><output id="ci-pd-status" aria-live="polite"></output><div><button type="submit" class="ci-pd-save">Guardar programação</button><button type="button" id="ci-pd-generate">Gerar blocos na Grade</button></div></footer></form></div>';
-  var grid=document.getElementById('tb-g');if(grid)grid.appendChild(form);
+  document.body.appendChild(form);
   $('#ci-pd-date',form).value=dataAtiva;
   $('#ci-pd-date',form).addEventListener('change',function(){dataAtiva=this.value||hojeISO();loadDay();});
   $('#ci-pd-form',form).addEventListener('submit',function(e){e.preventDefault();saveDay();});
@@ -17186,14 +17198,13 @@ document.addEventListener('click',function(e){
  var b=e.target.closest&&e.target.closest('#ci-habitos-dia [data-hjtop],#ci-habitos-dia [data-hjq],#ci-habitos-dia [data-hjch]');
  if(b){e.preventDefault();toggleChecklist(b);}
 });
-function abreProgramacao(d){var box=document.getElementById('ci-programacao-dia'),date=document.getElementById('ci-pd-date'),grid=document.getElementById('tb-g');if(!box||!grid)return;if(box.parentNode!==grid)grid.appendChild(box);dataAtiva=d||hojeISO();if(date)date.value=dataAtiva;loadDay();box.hidden=false;box.setAttribute('data-open','1');var first=box.querySelector('[name="mission"]');if(first)first.focus();}
+function abreProgramacao(d){ensureUI();var box=document.getElementById('ci-programacao-dia'),date=document.getElementById('ci-pd-date');if(!box)return;if(box.parentNode!==document.body)document.body.appendChild(box);dataAtiva=d||hojeISO();if(date)date.value=dataAtiva;loadDay();box.hidden=false;box.setAttribute('data-open','1');var first=box.querySelector('[name="mission"]');if(first)first.focus();}
 function fechaProgramacao(){var box=document.getElementById('ci-programacao-dia');if(box){box.hidden=true;box.removeAttribute('data-open');}}
 document.addEventListener('click',function(e){var open=e.target.closest&&e.target.closest('[data-ci-programacao]');if(open){e.preventDefault();abreProgramacao(hojeISO());return;}if(e.target.closest&&e.target.closest('[data-ci-pd-close]')){e.preventDefault();fechaProgramacao();return;}});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){var box=document.getElementById('ci-programacao-dia');if(box&&!box.hidden)fechaProgramacao();}});
 function update(){
  ensureUI();
- var grid=document.getElementById('tb-g'),dialog=document.getElementById('ci-programacao-dia');
- if(grid&&dialog&&dialog.parentNode!==grid)grid.appendChild(dialog);
+ var dialog=document.getElementById('ci-programacao-dia');
  if(!dialog)return;
  var tab=document.body.dataset.ciTab||'plano';
  if(tab==='prog'){
