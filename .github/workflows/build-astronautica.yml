@@ -1,0 +1,39 @@
+name: Build Astronautica
+
+on:
+  push:
+    branches:
+      - main
+      - unificado
+    paths:
+      - 'src/**'
+      - 'index.html'
+      - 'build.py'
+      - '.github/workflows/build-astronautica.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Rebuild generated bundles
+        run: python build.py
+      - name: Commit generated bundles when changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app.js app.css index.html
+          if git diff --cached --quiet; then
+            echo "Generated bundles are already current."
+          else
+            git commit -m "Build generated Astronautica bundles"
+            git push
+          fi
