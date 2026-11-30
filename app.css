@@ -8007,7 +8007,7 @@ html body.ci-open[data-ci-tab=plano] #lm-clep{
 html body.ci-open[data-ci-tab=plano] #lm-clep #ci-habitos-dia{overflow:auto!important}
 @media(max-width:850px){
  html body.ci-open[data-ci-tab=plano] #lm-clep{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(220px,1fr) auto minmax(220px,.8fr)!important;overflow:auto!important}
- html body.ci-open[data-ci-tab=plano] #lm-clep #ci-linha-detalhe{grid-row:1}
+ html body.ci-open[data-ci-tab=plano] #lm-clep #lm-clep .ci-linha-detalhe{grid-row:1}
  html body.ci-open[data-ci-tab=plano] #lm-clep #ci-mission-panel{grid-row:2}
  html body.ci-open[data-ci-tab=plano] #lm-clep #ci-rotina{grid-row:3}
  html body.ci-open[data-ci-tab=plano] #lm-clep #ci-habitos-dia{grid-row:4}

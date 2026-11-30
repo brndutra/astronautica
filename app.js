@@ -16935,15 +16935,17 @@ document.addEventListener('click',function(e){if(!e.target.closest||!e.target.cl
 (function(){
 var tab='plano',day=null,open=false,root=null,origin=null,missionOpen=null;
 var tabs=[['plano','Plano de Navegação'],['prog','Programação'],['rast','Rastreio']];
-var docked=[];
-function restoreDocked(){docked.forEach(function(x){if(x.mark.parentNode){x.mark.parentNode.insertBefore(x.el,x.mark);x.mark.remove();}});docked=[];}
+var docked=[],dockedTab=null;
+function restoreDocked(){docked.forEach(function(x){if(x.mark.parentNode){x.mark.parentNode.insertBefore(x.el,x.mark);x.mark.remove();}});docked=[];dockedTab=null;}
 function dockActiveContent(panel){
+ if(!open||!panel){restoreDocked();return;}
+ if(dockedTab===tab)return;
  restoreDocked();
- if(!open||!panel)return;
  var wrap=document.querySelector('.wrap');
  function moveInto(el){if(!el||el===panel||panel.contains(el))return;var mark=document.createComment('posição original '+(el.id||el.className||el.tagName));el.parentNode.insertBefore(mark,el);docked.push({el:el,mark:mark});panel.appendChild(el);}
  if(tab==='prog'){moveInto(wrap&&wrap.querySelector(':scope > .tb'));}
  if(tab==='rast'){moveInto(wrap&&wrap.querySelector(':scope > .rt'));moveInto(wrap&&wrap.querySelector(':scope > #rt-base'));}
+ dockedTab=tab;
 }
 
 var allowed=function(k){return tabs.some(function(t){return t[0]===k;});};
