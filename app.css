@@ -8128,6 +8128,71 @@ html body.ci-open[data-ci-tab=plano] #lm-clep #ci-habitos-dia{
   grid-template-rows:minmax(200px,1fr) auto minmax(170px,.7fr) auto!important;
  }
 }
+
+
+/* PLANO DE NAVEGAÇÃO · instrumento à esquerda + comando e hábitos na lateral direita.
+   Este bloco final prevalece sobre as regras históricas de largura total. */
+html body.ci-open[data-ci-tab=plano] #lm-clep{
+ display:grid!important;
+ grid-template-columns:minmax(0,1.12fr) minmax(360px,.88fr)!important;
+ grid-template-rows:minmax(0,1fr) minmax(160px,.42fr)!important;
+ grid-template-areas:"instrument mission" "routine habits"!important;
+ align-items:stretch!important;
+ gap:10px 12px!important;
+ width:100%!important;min-width:0!important;min-height:0!important;
+ height:100%!important;max-height:100%!important;
+ overflow:hidden!important;
+}
+html body.ci-open[data-ci-tab=plano] #lm-clep>.ci-linha-detalhe{
+ grid-area:instrument!important;display:block!important;
+ min-width:0!important;min-height:0!important;max-height:none!important;
+ width:100%!important;height:100%!important;overflow:auto!important;
+}
+html body.ci-open[data-ci-tab=plano] #lm-clep>.ci-linha-detalhe>.cl-card{
+ width:100%!important;height:100%!important;min-height:0!important;
+ box-sizing:border-box!important;overflow:auto!important;
+}
+html body.ci-open[data-ci-tab=plano] #lm-clep>#ci-rotina{
+ grid-area:routine!important;display:block!important;
+ min-width:0!important;min-height:0!important;max-height:none!important;
+ width:100%!important;height:100%!important;overflow:auto!important;
+ box-sizing:border-box!important;
+}
+html body.ci-open[data-ci-tab=plano] #lm-clep>#ci-mission-panel{
+ grid-area:mission!important;display:flex!important;flex-direction:column!important;
+ min-width:0!important;min-height:0!important;max-height:none!important;
+ width:100%!important;height:100%!important;overflow:hidden!important;
+ box-sizing:border-box!important;
+}
+html body.ci-open[data-ci-tab=plano] #lm-clep>#ci-mission-panel>.ci-mission-toggle{
+ flex:0 0 auto!important;min-width:0!important;
+}
+html body.ci-open[data-ci-tab=plano] #lm-clep>#ci-mission-panel>#ci-mission{
+ flex:1 1 auto!important;min-height:0!important;max-height:none!important;
+ overflow:auto!important;overscroll-behavior:contain!important;
+}
+html body.ci-open[data-ci-tab=plano] #lm-clep>#ci-habitos-dia{
+ grid-area:habits!important;display:block!important;
+ min-width:0!important;min-height:0!important;max-height:none!important;
+ width:100%!important;height:100%!important;overflow:auto!important;
+ box-sizing:border-box!important;overscroll-behavior:contain!important;
+}
+html body.ci-open[data-ci-tab=plano] #lm-clep>#ci-periodos{display:none!important}
+@media(max-width:1050px){
+ html body.ci-open[data-ci-tab=plano] #lm-clep{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(260px,auto) minmax(180px,auto) minmax(150px,auto) minmax(260px,auto)!important;
+  grid-template-areas:"instrument" "mission" "routine" "habits"!important;
+  height:auto!important;max-height:none!important;overflow:auto!important;
+ }
+ html body.ci-open[data-ci-tab=plano] #lm-clep>.ci-linha-detalhe,
+ html body.ci-open[data-ci-tab=plano] #lm-clep>#ci-rotina,
+ html body.ci-open[data-ci-tab=plano] #lm-clep>#ci-mission-panel,
+ html body.ci-open[data-ci-tab=plano] #lm-clep>#ci-habitos-dia{
+  height:auto!important;min-height:0!important;max-height:none!important;
+ }
+ html body.ci-open[data-ci-tab=plano] #lm-clep>.ci-linha-detalhe>.cl-card{height:auto!important;min-height:260px!important}
+}
 /* Clepsidra · hábitos diários e semanais como uma única área de acompanhamento */
 html body.ci-open[data-ci-tab=plano] #lm-clep #ci-habitos-dia{
   display:flex!important;flex-direction:column;gap:8px;min-width:0;min-height:0;
