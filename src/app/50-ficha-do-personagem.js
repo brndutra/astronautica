@@ -9,7 +9,7 @@
 var FICHA_NOME='Ficha do Personagem';
 var FICHA_ROTULO={grego:'Ficha do Campista',nordico:'Registro do Einherji',egipcio:'Papiro do Iniciado'};
 /* páginas do livro que agora moram no verso da ficha (e por isso saem do livro) */
-var FI_VERSO_IDS=['profecia','dos-ficha','fi-ae'];
+var FI_VERSO_IDS=['profecia','fi-ae'];
 var FI_FACE='frente';try{if(localStorage.getItem('astro_fo_face')==='verso')FI_FACE='verso';}catch(e){}
 
 /* o Panteão ganha a linha da ficha, com o nome canônico no lugar do "Papel" */
@@ -79,9 +79,9 @@ function fiMonta(){var fo=document.getElementById('fo');if(!fo)return;
  var pr=document.querySelector('#lv .lv-folha[data-folha="profecia"]');if(pr)fiPoe(p5,pr);
  /* dobra 6 · como se chama: designações em vigor e escolha de títulos */
  var f6=fiFolha('dos-fi-desig','Designações e títulos');fiPoe(p6,f6);
- var hs=document.getElementById('h-sec'),cl=document.querySelector('table.classif'),pt=document.getElementById('prot'),dg=document.querySelector('.desigbox');
+ var cl=document.querySelector('table.classif'),pt=document.getElementById('prot'),dg=document.querySelector('.desigbox');
  if(pt){pt.dataset.vxHidden='false';fiPoe(fd.querySelector('.lv-corpo'),pt);}
- [hs,cl,dg].forEach(function(n){if(n){n.dataset.vxHidden='false';fiPoe(f6.querySelector('.lv-corpo'),n);}});
+ [cl,dg].forEach(function(n){if(n){n.dataset.vxHidden='false';fiPoe(f6.querySelector('.lv-corpo'),n);}});
  fiRotulos(cl);fiFace();}
 
 /* a tabela de designações vira linhas de ficha: cada célula leva o nome da coluna */
