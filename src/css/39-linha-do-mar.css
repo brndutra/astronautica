@@ -1,0 +1,85 @@
+/* ================= Linha do mar (53): oito fases 00–24h, linha do dia e Clepsidra expandida no mesmo mar ================= */
+/* O #mt-enc está oculto no Posto: o mar não precisa mais reservar o espaço dele embaixo */
+html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar{padding-bottom:12px!important;padding-top:14px!important}
+html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar .lm-sc{position:relative;min-width:0;height:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar .lm-sc::-webkit-scrollbar{display:none}
+html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar .lm-in{position:relative;height:100%;min-width:100%}
+html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar .lm-ol{grid-template-columns:repeat(8,minmax(0,1fr))!important;box-sizing:border-box!important;padding-top:24px!important}
+html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar .lm-ol .rg-li{padding:14px 8px 8px!important}
+html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar .lm-ol .rg-li span{font-size:12.5px!important}
+
+/* a linha: planejado em cima, agenda sobre a linha, registrado embaixo, pontos no minuto exato */
+#argo-mar .lm-rail{position:absolute;left:0;right:0;top:0;height:22px;z-index:3;pointer-events:none}
+#argo-mar .lm-base,#argo-mar .lm-feito{position:absolute;left:0;top:10px;height:2px;border-radius:2px}
+#argo-mar .lm-base{right:0;background:rgba(243,233,207,.38)}
+#argo-mar .lm-feito{background:#f4d486;box-shadow:0 0 6px rgba(244,212,134,.55)}
+#argo-mar .lm-tk{position:absolute;top:5px;width:1px;height:12px;background:rgba(243,233,207,.35)}
+#argo-mar .lm-s{position:absolute;display:block;box-sizing:border-box;min-width:3px;border-radius:3px;pointer-events:auto;cursor:pointer}
+#argo-mar .lm-plano{top:1px;height:6px;background:linear-gradient(180deg,#f7dfaa,#e2b867);box-shadow:0 0 0 1px rgba(120,80,30,.35)}
+#argo-mar .lm-agenda{top:7px;height:8px;border:1.5px solid #f3f8f6;background:rgba(220,236,234,.22)}
+#argo-mar .lm-real{top:15px;height:6px;background:linear-gradient(180deg,#cfe9c8,#8fc49a);box-shadow:0 0 0 1px rgba(30,70,40,.35)}
+#argo-mar .lm-pt{position:absolute;top:6px;width:9px;height:9px;margin-left:-4.5px;transform:rotate(45deg);border:1.5px solid #fff6dc;box-sizing:border-box;pointer-events:auto;cursor:pointer;z-index:2}
+#argo-mar .lm-pt-registro{background:#c0503c}
+#argo-mar .lm-pt-toque{background:#d39a3e}
+#argo-mar .lm-s:hover,#argo-mar .lm-pt:hover{filter:brightness(1.15);outline:1px solid #fff3d4;outline-offset:1px}
+#argo-mar .lm-agora{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#e8604a;box-shadow:0 0 0 1px rgba(255,243,212,.55),0 0 8px rgba(232,96,74,.6);z-index:4;pointer-events:none}
+#argo-mar .lm-tip{position:absolute;top:24px;z-index:6;transform:translateX(-50%);max-width:260px;padding:4px 8px;border:1px solid #d3b579;border-radius:5px;background:#fbf5e6;color:#30271d;font:600 11px/1.3 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .15s}
+#argo-mar .lm-tip.on{opacity:1}
+
+/* botões no próprio mar: Diário de Bordo e expandir/recolher */
+#argo-mar .lm-ctl{position:absolute;top:6px;right:2.2%;z-index:7;display:flex;gap:6px}
+#argo-mar .lm-ctl button{margin:0;padding:5px 10px;border:1px solid #d3b579;border-radius:5px;background:rgba(23,59,73,.92);color:#ffe8b0;font:600 11px/1.2 system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;white-space:nowrap}
+#argo-mar .lm-ctl button:hover,#argo-mar .lm-ctl button:focus-visible{background:#1f5367;outline:2px solid #e8bd70;outline-offset:1px}
+#argo-mar .lm-ctl [data-lm-exp][aria-expanded="true"]{background:#e8bd70;color:#183a52;border-color:#fff3d4}
+/* a Vigia desce um pouco para dar lugar aos botões */
+html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar>.rg-box:last-of-type{align-self:end!important}
+
+/* o Diário de Bordo sai do casco no Posto (estava esticado por cima dos medalhões); fora dele, tamanho do texto */
+html body.op-on #rod-apps#rod-apps #cl-bordo-rod{display:none!important}
+html body #rod-apps#rod-apps #cl-bordo-rod{width:auto!important;max-width:max-content!important;flex:0 0 auto!important}
+html body.op-on #rod-apps#rod-apps #rod-reg{flex:1 1 auto!important;min-width:0!important}
+
+/* expandido: a Clepsidra completa é o mar crescendo para cima, no mesmo azul */
+#lm-clep[hidden]{display:none!important}
+#lm-clep{margin:12px -14px -14px;padding:0}
+#lm-clep .cl-card{--cl-accent:#e8bd70;--cl-line:rgba(164,195,182,.45);--cl-ink:#fff3d4;border:0!important;border-top:3px double #a6d6cf!important;border-radius:0!important;background:linear-gradient(180deg,#3a8193,#2a6a80)!important;color:#fff3d4;box-shadow:none!important;padding:14px 4.5% 12px!important}
+body.eg #lm-clep .cl-card,body.tv #lm-clep .cl-card{--cl-accent:#e8bd70;--cl-line:rgba(164,195,182,.45);--cl-ink:#fff3d4}
+#lm-clep .cl-title span,#lm-clep .cl-stats span,#lm-clep .cl-foot,#lm-clep .cl-ticks span,#lm-clep .cl-track-empty{color:#cfe3dc!important}
+#lm-clep .cl-stats b,#lm-clep .cl-title b{color:#fff3d4!important}
+#lm-clep .cl-emblem{background:rgba(255,255,255,.1)!important;color:#f4d486!important}
+#lm-clep .cl-actions button{background:rgba(23,59,73,.85)!important;color:#ffe8b0!important;border-color:#d3b579!important}
+#lm-clep .cl-actions .cl-casco{background:#e8bd70!important;color:#183a52!important}
+#lm-clep .cl-trackbar{border-color:rgba(164,195,182,.35)!important;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0,rgba(255,255,255,.07) 1px,transparent 1px,transparent 12.5%),rgba(16,52,72,.35)!important}
+#lm-clep .cl-meridiano{border-left:2px solid #e8604a!important}
+#lm-clep .cl-meridiano b{background:#e8604a!important}
+#lm-clep .cl-stats{border-bottom-color:rgba(164,195,182,.3)!important}
+#lm-clep .cl-head{border-bottom-color:rgba(164,195,182,.3)!important}
+
+/* ---------- celular e tablet estreito ---------- */
+@media (max-width:1000px){
+ html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar{grid-template-columns:minmax(0,1fr)!important;padding-left:10px!important;padding-right:10px!important;padding-top:34px!important}
+ html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar>.rg-box{display:none!important}
+ html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar .lm-in{width:max(100%,880px)}
+ #argo-mar .lm-ctl{top:5px;left:10px;right:10px;justify-content:space-between}
+ #argo-mar .lm-ctl button{padding:5px 9px;font-size:11.5px}
+ html body.op-on #rod-apps#rod-apps #rod-reg{overflow-x:auto!important;scrollbar-width:none}
+ #lm-clep .cl-card{padding:12px 10px!important}
+ #lm-clep .cl-tracks,#lm-clep .cl-axis{min-width:640px}
+ #lm-clep .cl-card{overflow-x:auto!important}
+}
+@media (max-width:700px){
+ html body.op-on #rod-apps.aberto .rod-corpo{max-height:calc(100vh - var(--a-mar-h,160px) - 110px)!important}
+ #lm-clep .cl-head{grid-template-columns:34px minmax(0,1fr)!important}
+ #lm-clep .cl-actions{grid-column:1/-1;justify-content:flex-start!important}
+}
+/* os botões do cabeçalho da Clepsidra ficam em linha (regras gerais do rodapé esticavam cada um) */
+#rod-apps #lm-clep .cl-actions{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:flex-end!important}
+#rod-apps #lm-clep .cl-actions button{width:auto!important;min-width:0!important;flex:0 0 auto!important;margin:0!important}
+/* no celular, peças do templo (frontão, mural, painel direito) por trás do Posto alargavam a página para ~495px */
+@media (max-width:1000px){html:has(body.op-on),html body.op-on{overflow-x:clip!important;max-width:100vw}}
+#rod-apps #argo-mar .lm-ctl button{width:auto!important;flex:0 0 auto!important;min-width:0!important}
+/* o cartão das integrações (Caduceu de Hermes / pontes.js) sai do rodapé expandido */
+#rod-apps #pz-pontes{display:none!important}
+/* expandir/recolher como ícone (seta) */
+#rod-apps #argo-mar .lm-ctl .lm-ico{display:grid!important;place-items:center;width:30px!important;height:28px;padding:0!important}
+#rod-apps #argo-mar .lm-ctl .lm-ico svg{width:16px;height:16px}

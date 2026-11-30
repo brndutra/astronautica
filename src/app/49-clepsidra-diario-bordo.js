@@ -54,7 +54,7 @@ function clBarHTML(x,kind){
  var a=Math.max(0,x.i),b=Math.min(1440,x.f);
  if(b<=a)return '';
  var w=clMinPct(b)-clMinPct(a),top=5+(x.lane||0)*22;
- return '<span class="cl-bar cl-bar-'+kind+'" style="left:'+clMinPct(a)+'%;width:'+Math.max(.7,w)+'%;top:'+top+'px" title="'+esc(x.tip||x.t||'')+'">'+'<b>'+esc(x.t||'')+'</b>'+'</span>';
+ return '<span class="cl-bar cl-bar-'+kind+'" style="left:'+clMinPct(a)+'%;width:'+Math.max(.7,w)+'%;top:'+top+'px" title="'+esc(x.tip||x.t||'')+'">'+(w>5?'<b>'+esc(x.t||'')+'</b>':'')+'</span>';
 }
 function clDotHTML(x){
  if(x.m<0||x.m>1440)return '';
@@ -179,7 +179,21 @@ function clAbreRegistros(){
  try{fcAbreDlg();}catch(e){CL_IR=null;return;}
  setTimeout(function(){if(CF.chave){var p=document.getElementById('cf-registros-dia');if(p)p.scrollIntoView({behavior:'smooth',block:'start'});}},180);
 }
-function clTimelineHTML(logged,marine){
+/* Períodos de fato registrados (Cheguei e áreas, 46): o que aconteceu, ao lado do que foi planejado. */
+function clReal(d){
+ var L=[];
+ try{
+  var A=arD(),a=+new Date(d+'T00:00:00'),b=a+864e5,seg=A.seg.slice();
+  if(A.at)seg.push({a:A.at.a,i:A.at.i,f:Math.floor(Date.now()/6e4)*6e4});/* arredonda ao minuto: a linha só muda uma vez por minuto */
+  seg.forEach(function(x){
+   var i=Math.max(a,x.i),f=Math.min(b,x.f);if(f<=i)return;
+   var ar=arArea(x.a),mi=(i-a)/6e4,mf=(f-a)/6e4;
+   L.push({i:mi,f:mf,t:ar[1],tip:clHM(mi)+'–'+clHM(mf)+' · '+ar[1]});
+  });
+ }catch(e){}
+ return L;
+}
+function clTimelineHTML(){
  var hj=hoje(),a=opMin(),B=[],E=[],D=[],tot=0;
  try{B=tbkDoDia(hj).map(function(x){var b={i:x.i,f:x.f,t:x.t||'Bloco',tip:clHM(x.i)+'–'+clHM(x.f)+' · '+x.t};tot+=Math.max(0,x.f-x.i);return b;});}catch(e){}
  try{agDoDia(hj).forEach(function(x){
@@ -189,17 +203,17 @@ function clTimelineHTML(logged,marine){
   if(f<=s)f=Math.min(1440,s+30);
   E.push({i:s,f:f,t:x.t||'Compromisso',tip:(x.dia?'dia todo':agHora(x))+' · '+x.t+(x.loc?' · '+x.loc:'')});
  });}catch(e){}
+ var R=clLane(clReal(hj)),rtot=R.reduce(function(n,x){return n+Math.max(0,x.f-x.i);},0);
  B=clLane(B);E=clLane(E);
- var diary=clLane(logged||[]);
- var diaryHeight=diary.length?Math.max(56,30+(Math.max.apply(null,diary.map(function(x){return x.lane;}))+1)*22):(marine?30:48);
- var diaryBars=diary.map(function(x){return clBarHTML(x,'diario');}).join('');
- var planHeight=Math.max(marine?32:56,(marine?8:12)+(B.length?Math.max.apply(null,B.map(function(x){return x.lane;}))+1:1)*22);
- var agHeight=Math.max(marine?32:56,(marine?8:12)+(E.length?Math.max.apply(null,E.map(function(x){return x.lane;}))+1:1)*22);
+ var realHeight=Math.max(48,12+(R.length?Math.max.apply(null,R.map(function(x){return x.lane;}))+1:1)*22);
+ var real=R.map(function(x){return clBarHTML(x,'real');}).join('');
+ var planHeight=Math.max(56,12+(B.length?Math.max.apply(null,B.map(function(x){return x.lane;}))+1:1)*22);
+ var agHeight=Math.max(56,12+(E.length?Math.max.apply(null,E.map(function(x){return x.lane;}))+1:1)*22);
  var plan=B.map(function(x){return clBarHTML(x,'plano');}).join('');
  var agenda=E.map(function(x){return clBarHTML(x,'agenda');}).join('');
  try{rtD().toques.forEach(function(x){if(x.on)D.push({m:rtMin(x.h),h:x.h,t:x.n,k:'toque'});});}catch(e){}
  try{rtGradeHoje().forEach(function(x){D.push({m:x.m,h:x.h,t:x.t,k:'grade'});});}catch(e){}
- try{(S.log||[]).filter(function(x){return x&&x.dia===hj;}).slice(0,20).forEach(function(x){
+ try{(S.log||[]).filter(function(x){return x&&x.dia===hj&&!x.pz;}).slice(0,20).forEach(function(x){
   var m=String(x.t||'').match(/(\d{1,2}):(\d{2})/);if(m)D.push({m:+m[1]*60+(+m[2]),h:x.t,t:x.d||'Registro',k:'registro'});
  });}catch(e){}
  D.sort(function(x,y){return x.m-y.m;});
@@ -210,28 +224,14 @@ function clTimelineHTML(logged,marine){
  var nowLabel=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
  var prox='';try{var p=rtProx();if(p)prox='próximo toque · '+p.h+' · '+p.n;}catch(e){}
  var icon='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 3h10M11 29h10M12 3c0 6 4 7 4 13s-4 7-4 13M20 3c0 6-4 7-4 13s4 7 4 13" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12.5 9h7M12.5 23h7" stroke="currentColor" stroke-width="1.3"/><path d="M13 10c.5 3 2 3.5 3 6 1-2.5 2.5-3 3-6M13 22c.5-3 2-3.5 3-6 1 2.5 2.5 3 3 6" fill="currentColor" opacity=".22"/></svg>';
- var waves=marine?'<div class="cl-water rg-ol">'+['00','03'].concat(TD_H).map(function(hour){
-  var start=Number(hour)*60,end=start+180;
-  var name=start<360?'Madrugada':tdFaixaNome(hour);
-  var status=a>=end?' passou':a>=start?' agora':'';
-  return '<div class="rg-li'+status+'"'+(status===' agora'?' aria-current="time"':'')+' title="'+clHM(start)+'–'+clHM(end)+' · '+esc(name)+'"><small>'+esc(name)+'</small></div>';
- }).join('')+'</div>':'';
- var actions=marine?'':'<div class="cl-actions"><button type="button" data-cl-agenda>Agenda</button><button type="button" data-cl-open>Registros do Dia</button><button type="button" class="cl-casco" data-cl-quick>Casco · anotar</button></div>';
- var stats='<div class="cl-stats"><span><b>'+blockCount+'</b> blocos planejados</span><span><b>'+hours+' h</b> de duração</span><span><b>'+evCount+'</b> compromissos</span><span><b>'+D.length+'</b> pontos registrados</span></div>';
- var chart=
-  '<div class="cl-chart"><div class="cl-surface">'+waves+
+ return '<section class="cl-card"><header class="cl-head"><span class="cl-emblem">'+icon+'</span><div class="cl-title"><small>INSTRUMENTO DE BORDO</small><b>Clepsidra</b><span>Plano de Navegação · '+esc(nowLabel)+'</span></div></header>'+
+  '<div class="cl-stats"><span><b>'+blockCount+'</b> blocos planejados</span><span><b>'+hours+' h</b> de duração</span><span><b>'+evCount+'</b> compromissos</span><span><b>'+(rtot/60).toFixed(1).replace('.',',')+' h</b> registradas</span><span><b>'+D.length+'</b> pontos registrados</span></div>'+
   '<div class="cl-axis"><span></span><div class="cl-ticks">'+ticks+'</div></div>'+
   '<div class="cl-tracks"><div class="cl-track"><span class="cl-track-label">NAVEGAÇÃO</span><div class="cl-trackbar cl-plan" style="height:'+planHeight+'px">'+(plan||'<em class="cl-track-empty">sem blocos planejados</em>')+'</div></div>'+
   '<div class="cl-track"><span class="cl-track-label">AGENDA</span><div class="cl-trackbar cl-events" style="height:'+agHeight+'px">'+(agenda||'<em class="cl-track-empty">sem compromissos com duração</em>')+'</div></div>'+
-  '<div class="cl-track"><span class="cl-track-label">DIÁRIO</span><div class="cl-trackbar cl-points" style="height:'+diaryHeight+'px">'+(diaryBars+dots||'<em class="cl-track-empty">sem registros</em>')+'</div></div></div>'+mer+'</div></div>';
- var foot=
-  '<footer class="cl-foot"><span class="cl-now-label"><i></i> MERIDIANO · '+clHM(a)+'</span><span>'+(prox?esc(prox):'o tempo do dia, em uma só rota')+'</span><span class="cl-legend"><i class="pl"></i> plano <i class="ag"></i> agenda <i class="pt"></i> ponto</span></footer>';
- if(marine){
-  return {chart:'<section class="cl-card" aria-label="Plano de Navegação">'+chart+'</section>',
-   indicators:'<div class="ci-indicators">'+stats+foot+'</div>'};
- }
- return '<section class="cl-card"><header class="cl-head"><span class="cl-emblem">'+icon+'</span><div class="cl-title"><small>Clepsidra · Rota da Travessia</small><b>'+(marine?'Plano de Navegação':'Clepsidra')+'</b><span>'+esc(marine?prox||nowLabel:'Plano de Navegação · '+nowLabel)+'</span></div>'+actions+'</header>'+
-  stats+chart+foot+'</section>';
+  '<div class="cl-track"><span class="cl-track-label">DIÁRIO</span><div class="cl-trackbar cl-real" style="height:'+realHeight+'px">'+(real||'<em class="cl-track-empty">nenhum período registrado no Cheguei</em>')+'</div></div>'+
+  '<div class="cl-track"><span class="cl-track-label">PONTOS</span><div class="cl-trackbar cl-points">'+(dots||'<em class="cl-track-empty">sem pontos registrados</em>')+'</div></div>'+mer+'</div>'+
+  '<footer class="cl-foot"><span class="cl-now-label"><i></i> MERIDIANO · '+clHM(a)+'</span><span>'+(prox?esc(prox):'o tempo do dia, em uma só rota')+'</span><span class="cl-legend"><i class="pl"></i> plano <i class="ag"></i> agenda <i class="rl"></i> diário <i class="pt"></i> ponto</span></footer></section>';
 }
 /* Substitui apenas a renderização da Clepsidra; os demais cartões e comandos do Posto permanecem iguais. */
 opLinhaHTML=function(){return clTimelineHTML();};
@@ -248,3 +248,24 @@ document.addEventListener('keydown',function(e){
  if(e.key==='Enter'&&e.ctrlKey&&e.target&&e.target.id==='cl-quick-input'){e.preventDefault();var b=document.querySelector('[data-cl-save-quick]');if(b)b.click();}
 });
 setTimeout(function(){try{clMountBordo();}catch(e){}},0);
+
+
+/* Acesso permanente ao diário no rodapé real do site, independente do cartão .op-l. */
+(function(){
+ var style=document.createElement('style');
+ style.textContent='#rod-apps #cl-bordo-rod{position:relative;z-index:8;display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 auto;align-self:center;gap:4px;padding:7px 10px;border:1px solid #b69551;border-radius:4px;background:#f6e8c7;color:#392b1f;font:700 12px Georgia,serif;cursor:pointer;white-space:nowrap} #rod-apps #cl-bordo-rod:hover,#rod-apps #cl-bordo-rod:focus-visible{background:#ffedba;outline:2px solid #b69551;outline-offset:2px} body.tv #rod-apps #cl-bordo-rod{background:#392c24;color:#f6e0ac} body.eg #rod-apps #cl-bordo-rod{background:#17385d;color:#f6e0ac} @media(max-width:700px){#rod-apps #cl-bordo-rod{padding:5px;font-size:10px;white-space:normal}}';
+ document.head.appendChild(style);
+ function montaBordoRod(){
+  var rod=document.getElementById('rod-apps'),top=rod&&rod.querySelector('.rod-top');
+  if(!top)return;
+  var b=document.getElementById('cl-bordo-rod');
+  if(!b){b=document.createElement('button');b.type='button';b.id='cl-bordo-rod';b.textContent='Diário de Bordo';b.setAttribute('aria-haspopup','dialog');b.title='Ficha do Personagem, Registros do Dia e Diário do Semideus';
+   b.addEventListener('click',function(e){e.preventDefault();CL_IR=null;fcAbreDlg();try{clMountBordo();}catch(z){}});
+  }
+  if(b.parentNode!==top)top.appendChild(b);
+ }
+ var paint=opPinta;
+ opPinta=function(){var r=paint.apply(this,arguments);montaBordoRod();return r;};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',montaBordoRod,{once:true});
+ montaBordoRod();setTimeout(montaBordoRod,500);
+})();

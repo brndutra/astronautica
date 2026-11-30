@@ -32,8 +32,8 @@ html body.ct-painel #cx.mf.on{z-index:331;pointer-events:none;background:transpa
 html body.ct-painel #cx.mf .mf-bx{pointer-events:auto;position:fixed!important;left:var(--ct-x)!important;top:var(--ct-y)!important;width:var(--ct-w)!important;height:var(--ct-h)!important;
  border:0!important;border-radius:0!important;box-shadow:none!important}
 html body.ct-painel #cx.mf .cx-x{display:none!important}
-/* gavetas da faixa da base (semana, mês, registros) abrem por cima do miolo: a folha sai da frente enquanto estão abertas */
-html body.ct-painel:has(#hero-box .bn-rod.ver, #rod-pan:not([hidden])) :is(#painel-dir.central .pd-corpo,#cx.mf .mf-bx){visibility:hidden!important}
+/* A faixa de navegação do dia é exibida na Clepsidra. */
+html body.ct-on.ct-painel #hero-box#hero-box#hero-box > .bn-rod{display:none!important}
 /* barra de abas na cornija do frontão, com a cara da placa do tema */
 #ct-barra{position:fixed;inset:0;z-index:333;pointer-events:none}
 /* centrada entre as bordas da moldura (left/right + margin auto: com left:50% a largura disponível seria só a metade da tela) */
