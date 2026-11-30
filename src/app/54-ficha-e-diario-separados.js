@@ -37,7 +37,7 @@ function fdDossieRola(req){
  if(!el)return;
  var folha=el.closest('.lv-folha');
  if(folha&&folha.closest('#fo')){
-  try{fiAba('ficha');fiFace(cfg.face||'frente');}catch(e){}
+  try{fiAba('ficha');fiFace(req.face||cfg.face||'frente');}catch(e){}
   var panel=folha.closest('.fo-p');
   if(panel){
    var delta=el.getBoundingClientRect().top-panel.getBoundingClientRect().top;
@@ -84,7 +84,7 @@ lvIrEl=(function(f0){return function(elId){
  var el=document.getElementById(elId),s=el&&el.closest('.lv-folha');
  if(el&&el.closest('#fo')){
   var verso=!!(s&&s.closest('.fo-verso'));
-  FD_DESTINO_PENDENTE={id:'dos-id',elId:elId};FD_QUER='ficha';LV_MODO='ficha';
+  FD_DESTINO_PENDENTE={id:'dos-id',elId:elId,face:verso?'verso':'frente'};FD_QUER='ficha';LV_MODO='ficha';
   if(!CF.chave){fdAbre('ficha');return true;}
   try{fiAba('ficha');fiFace(verso?'verso':'frente');lvEstado();}catch(e){}
   return true;
