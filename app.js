@@ -16935,18 +16935,6 @@ document.addEventListener('click',function(e){if(!e.target.closest||!e.target.cl
 (function(){
 var tab='plano',day=null,open=false,root=null,origin=null,missionOpen=null;
 var tabs=[['plano','Plano de Navegação'],['prog','Programação'],['rast','Rastreio']];
-var docked=[],dockedTab=null;
-function restoreDocked(){docked.forEach(function(x){if(x.mark.parentNode){x.mark.parentNode.insertBefore(x.el,x.mark);x.mark.remove();}});docked=[];dockedTab=null;}
-function dockActiveContent(panel){
- if(!open||!panel){restoreDocked();return;}
- if(dockedTab===tab)return;
- restoreDocked();
- var wrap=document.querySelector('.wrap');
- function moveInto(el){if(!el||el===panel||panel.contains(el))return;var mark=document.createComment('posição original '+(el.id||el.className||el.tagName));el.parentNode.insertBefore(mark,el);docked.push({el:el,mark:mark});panel.appendChild(el);}
- if(tab==='prog'){moveInto(wrap&&wrap.querySelector(':scope > .tb'));}
- if(tab==='rast'){moveInto(wrap&&wrap.querySelector(':scope > .rt'));moveInto(wrap&&wrap.querySelector(':scope > #rt-base'));}
- dockedTab=tab;
-}
 
 var allowed=function(k){return tabs.some(function(t){return t[0]===k;});};
 var originalVai=ctVai, originalAbre=ctTemploAbre;
@@ -16967,7 +16955,7 @@ function renderMission(){var box=document.getElementById('ci-mission'),panel=doc
 function view(k){if(!allowed(k))k='plano';tab=k;open=true;try{ctFecha();}catch(e){}document.body.classList.add('ci-open');document.body.dataset.ciTab=k;try{pzHero();}catch(e){}
 try{bnTelaSet(k==='prog'?'prog':'visao');}catch(e){}
 try{if(k==='prog')tbkPinta();if(k==='rast')pinta();}catch(e){}refresh();}
-function close(){restoreDocked();open=false;document.body.classList.remove('ci-open');delete document.body.dataset.ciTab;try{pzHero();}catch(e){}try{bnTelaSet('visao');}catch(e){}refresh();}
+function close(){open=false;document.body.classList.remove('ci-open');delete document.body.dataset.ciTab;try{pzHero();}catch(e){}try{bnTelaSet('visao');}catch(e){}refresh();}
 ctVai=function(k){if(k==='mural')k='plano';if(allowed(k)){view(k);return;}if(open)close();return originalVai.apply(this,arguments);};
 ctTemploAbre=function(k){if(k==='mural')k='plano';if(allowed(k))return view(k);return originalAbre.apply(this,arguments);};
 function areaHTML(){var A=arD(),d=hoje(),D=A.d[d]||{},a=A.at;return '<div class="ci-area-buttons"><button type="button" data-ci-arrive>'+esc(D.ch?'Chegada '+D.ch:'Cheguei ao Gabinete')+'</button>'+AREAS_V.map(function(x){return '<button type="button" data-ci-area="'+x[0]+'" aria-pressed="'+!!(a&&a.a===x[0])+'" style="--area:'+x[2]+'">'+esc(x[1])+(a&&a.a===x[0]?' · '+arRel(Date.now()-a.i):'')+'</button>';}).join('')+'</div>';}
@@ -17037,7 +17025,6 @@ if(!planPanel){
   '<div id="ci-periodos"><div class="ci-registro-bar"><button type="button" data-brg="sem">Semana</button><button type="button" data-brg="mes">Mês</button><form data-ci-registro><input name="t" maxlength="400" required placeholder="O que aconteceu agora?" aria-label="Anotação rápida"><button type="submit">Registrar</button></form><button type="button" data-ci-registros>Registros</button><span class="ci-status" role="status"></span></div></div>';
  wr.prepend(planPanel);
 }
-dockActiveContent(planPanel);
 if(open&&tab==='plano'){renderPlan(planPanel);renderMission();}
 }mountAreas();}catch(e){console.warn('Clepsidra:',e);}}
 window.lmPainelAtivo=function(){return open;};
