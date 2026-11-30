@@ -112,7 +112,6 @@ html body.ci-open:not([data-ci-tab=rast]) .wrap :is(.rt, #rt-base) {
   #ci-tabs button { font-size: 11px !important; padding: 5px 6px !important }
 }
 #lm-clep {display:none;margin:0}
-html body.ci-open[data-ci-tab=plano] #rod-apps .wrap>#lm-clep {display:block!important}
 @media(max-width:650px){
   #ci-tabs .ci-pane-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
   #ci-tabs .ci-pane-tabs button {min-width:0;font-size:11px!important;padding:5px 3px!important}
