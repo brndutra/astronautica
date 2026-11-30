@@ -9970,3 +9970,47 @@ html body.op-on #modo-op .p3-andam #orb-mural #orbp .ob input::placeholder{color
  html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-postal{position:relative!important;inset:auto!important;align-self:center;zoom:.8}
 }
 html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .bn-visao>.bv-af{width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin-left:0!important;margin-right:0!important;left:auto!important;right:auto!important}
+/* ======================= Índice dos Cadernos como estante (2026-11-30) =======================
+   O índice (#cx .cdx-ind) tinha um cabeçalho de ponta a ponta e dois cartões pequenos encostados à esquerda,
+   com a tela quase toda vazia. Agora: coluna central, cabeçalho mais baixo e os cadernos em pé numa estante,
+   maiores, com uma prateleira de madeira (ou de pedra dourada no Egito) embaixo de cada fileira.
+   Só estilo: as classes e os cliques do 74 continuam iguais. */
+
+#cx .cdx-ind .cad-main{padding:26px 30px 60px}
+#cx .cdx-ind .cad-main>.cdx-cab,#cx .cdx-ind .cad-main>.cdx-estante{box-sizing:border-box;width:100%;max-width:1180px;margin-left:auto;margin-right:auto}
+#cx .cdx-ind .cdx-cab{padding-top:30px;padding-bottom:16px;text-align:center}
+#cx .cdx-ind .cdx-cab p{margin-left:auto!important;margin-right:auto!important}
+
+/* a estante: fileiras de 236px com uma prateleira embaixo de cada uma */
+#cx .cdx-ind .cdx-estante{grid-template-columns:repeat(auto-fill,320px);justify-content:center;grid-auto-rows:236px;gap:46px 30px;margin-top:34px;padding:0 24px 30px;position:relative;
+ background-image:repeating-linear-gradient(180deg,transparent 0 250px,rgba(60,35,12,.35) 250px,transparent 262px 282px),
+  repeating-linear-gradient(180deg,transparent 0 236px,#a4713f 236px,#7c5129 243px,#5c3a1c 250px,transparent 250px 282px)}
+body.tv #cx .cdx-ind .cdx-estante{background-image:repeating-linear-gradient(180deg,transparent 0 250px,rgba(20,25,22,.35) 250px,transparent 262px 282px),
+  repeating-linear-gradient(180deg,transparent 0 236px,#6b5a45 236px,#4a3d2e 243px,#2e261c 250px,transparent 250px 282px)}
+body.eg #cx .cdx-ind .cdx-estante{background-image:repeating-linear-gradient(180deg,transparent 0 250px,rgba(80,60,20,.3) 250px,transparent 262px 282px),
+  repeating-linear-gradient(180deg,transparent 0 236px,#e2c27a 236px,#c9a23a 241px,#1e3a6e 244px,#152b52 250px,transparent 250px 282px)}
+
+/* os cadernos: maiores, em pé, com sombra no pé */
+#cx .cdx-ind .cdx-livro{min-height:0;height:100%;border-radius:3px 12px 12px 3px;box-shadow:0 2px 0 rgba(0,0,0,.06),0 14px 22px -14px rgba(40,25,8,.55)}
+#cx .cdx-ind .cdx-livro:hover{transform:translateY(-4px)}
+#cx .cdx-ind .cdx-lombo{width:58px}
+#cx .cdx-ind .cdx-lombo i{width:34px;height:34px;font-size:12px}
+#cx .cdx-ind .cdx-lv{gap:18px}
+#cx .cdx-ind .cdx-lv-t{justify-content:center;gap:5px;padding:18px 0 34px}
+#cx .cdx-ind .cdx-lv-t em{font-size:9.5px}
+#cx .cdx-ind .cdx-lv-t b{font-size:30px}
+#cx .cdx-ind .cdx-lv-t small{font-size:11.5px}
+#cx .cdx-ind .cdx-lv-t>span{font-size:14px;-webkit-line-clamp:3}
+#cx .cdx-ind .cdx-lv-u{font-size:11px}
+/* o "+ caderno" vira um caderno em branco na estante */
+#cx .cdx-ind .cdx-novo{height:100%;min-height:0;border-radius:3px 12px 12px 3px;border:1.5px dashed var(--cd-ln);
+ background:repeating-linear-gradient(180deg,transparent 0 27px,color-mix(in srgb,var(--cd-ln) 55%,transparent) 27px 28px) 0 18px/100% auto,color-mix(in srgb,var(--cd-card) 55%,transparent)}
+#cx .cdx-ind .cdx-novo:hover{border-style:solid;background-color:var(--cd-card)}
+#cx .cdx-ind .cdx-novo b{font-size:26px!important}
+#cx .cdx-ind .cdx-novo small{font-size:12.5px!important}
+
+@media (max-width:760px){
+ #cx .cdx-ind .cdx-estante{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;gap:14px;padding:0 0 10px;background:none}
+ #cx .cdx-ind .cdx-livro,#cx .cdx-ind .cdx-novo{min-height:130px;height:auto}
+ #cx .cdx-ind .cdx-lv-t b{font-size:24px}
+}
