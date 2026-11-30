@@ -9100,3 +9100,76 @@ html body.eg.op-on #modo-op .op-g>.op-templo.fb-ok>.op-vira{top:calc(var(--ah) *
 @media (min-width:1001px) and (max-height:980px){
  html body.tv.op-on #modo-op .op-g>.op-templo{--vt:min(110px,12.5vh)!important;--vb:min(78px,8.8vh)!important}
 }
+/* ================= Cabeçalho limpo (80) e correções do rodapé publicadas em 2026-11-30 ================= */
+/* Cheguei e áreas saem do cabeçalho; o cronômetro das áreas está no Instrumento de Bordo */
+html body #modo-op>.op-top>.op-areas{display:none!important}
+/* um só botão de claro/escuro: fica o do placar */
+html body #modo-op .op-top .pz-ceu>.pz-lua,html body #modo-op .op-top .pz-ceu>.pz-sep{display:none!important}
+.cab-menu-tg{display:none}
+
+/* ---------- Áreas no Instrumento de Bordo ---------- */
+#lm-clep .civ-areas{display:flex;flex-direction:column;gap:4px;padding:6px 0 4px;border-bottom:1px solid var(--ci-line)}
+#lm-clep .civ-ar-bts{display:flex;flex-wrap:wrap;gap:4px}
+html body #lm-clep .civ-ar{display:inline-flex!important;align-items:center;gap:5px;width:auto!important;min-width:0!important;margin:0!important;padding:3px 8px!important;border:1px solid rgba(164,195,182,.3)!important;border-radius:999px!important;background:rgba(16,52,72,.35)!important;color:#e9efe9!important;font:600 10.5px/1.2 var(--sans,system-ui)!important;cursor:pointer;box-shadow:none!important}
+#lm-clep .civ-ar i{width:8px;height:8px;border-radius:50%;background:var(--ar)}
+#lm-clep .civ-ar b{font:700 10px var(--mono,monospace);color:#fff}
+html body #lm-clep .civ-ar.on{background:var(--ar)!important;border-color:var(--ar)!important;color:#fff!important}
+html body #lm-clep .civ-ar.on i{background:#fff}
+#lm-clep .civ-ar-dia{display:flex;height:4px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.12)}
+#lm-clep .civ-ar-dia .vz{flex:1;background:transparent}
+
+/* ---------- Linha do dia dentro do mar também em tela baixa ----------
+   (o mar encolhe em 65; a linha presa a 108px do topo ficava fora e era cortada) */
+@media (min-width:1001px) and (max-height:980px){
+ #argo-mar .lm-rail{top:auto!important;bottom:3px;height:14px}
+ #argo-mar .lm-base,#argo-mar .lm-feito{top:6px}
+ #argo-mar .lm-tk{top:3px;height:8px}
+ #argo-mar .lm-ag{top:0;height:7px}
+ #argo-mar .lm-ag.lm-agenda{top:2px;height:3px}
+ #argo-mar .lm-real{top:8px;height:5px}
+ #argo-mar .lm-pt{top:3px;width:8px;height:8px;margin-left:-4px}
+ html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar .lm-ol .rg-li{padding-bottom:13px!important}
+}
+
+/* ---------- Casco mais fino em tela baixa (inclusive no nórdico) ---------- */
+@media (min-width:1001px) and (max-height:980px){
+ html body.tv.op-on #rod-apps#rod-apps .rod-top{height:74px!important;min-height:74px!important}
+}
+@media (min-width:1001px) and (max-height:720px){
+ html body.op-on:not(.cab-x) #rod-apps#rod-apps .rod-top{height:58px!important;min-height:58px!important}
+ html body.op-on #rod-apps#rod-apps #rod-reg .cp-reg{zoom:.66}
+}
+
+/* ---------- Rastreio no rodapé: mesmo fundo escuro em todos os temas; sem o ícone sobre o mês ---------- */
+html body.ci-open #rod-apps#rod-apps#rod-apps#rod-apps .wrap>div.rt.rt{background:var(--ci-lane,rgba(16,52,72,.55))!important;color:#f3e9cf}
+html body.ci-open #rod-apps#rod-apps#rod-apps#rod-apps .wrap>div.rt.rt>.cab{background:transparent!important}
+html body.ci-open #rod-apps#rod-apps#rod-apps#rod-apps .wrap>div.rt.rt>.cab .sec,html body.ci-open #rod-apps#rod-apps#rod-apps#rod-apps .wrap>div.rt.rt>.cab .mes{color:#f6ead0!important;-webkit-text-fill-color:#f6ead0!important;text-shadow:none!important}
+html body.ci-open #rod-apps#rod-apps#rod-apps#rod-apps .wrap>div.rt.rt .vzr{color:#cfe3dc!important}
+html body.ci-open #rod-apps#rod-apps#rod-apps#rod-apps .wrap>div.rt.rt .ws-card{background:rgba(16,52,72,.45)!important;color:#cfe3dc!important}
+html body.ci-open[data-ci-tab] #rod-apps .wrap>.rt .co-sim{display:none!important}
+
+/* ---------- Celular: medalhões roláveis e menu num botão ---------- */
+@media (max-width:700px){
+ html body.op-on #rod-apps#rod-apps #rod-reg{overflow-x:auto!important;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ html body.op-on #rod-apps#rod-apps #rod-reg::-webkit-scrollbar{display:none}
+ html body.op-on #rod-apps#rod-apps #rod-reg .cp-reg{flex-wrap:nowrap!important;width:max-content!important;max-width:none!important}
+ html body #modo-op .op-topr{position:relative}
+ html body #modo-op .op-topr .cab-menu-tg{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:600 12px var(--sans,system-ui);cursor:pointer}
+ html body #modo-op .op-topr .cab-menu-tg svg{width:16px;height:16px}
+ html body:not(.cab-menu-on) #modo-op .op-topr>.op-pill-nav{display:none!important}
+ html body.cab-menu-on #modo-op .op-topr>.op-pill-nav{position:absolute;top:calc(100% + 6px);right:0;z-index:60;display:flex!important;flex-direction:column;align-items:stretch;width:auto;min-width:200px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+ html body.cab-menu-on #modo-op .op-topr>.op-pill-nav>*{border-left:0!important;text-align:left}
+}
+/* o "···" do cabeçalho era o histórico das falas do guardião; ele já fala na coluna ao lado da embarcação */
+html body #modo-op .op-top .npc-fora{display:none!important}
+
+/* ---------- Meridiano do agora: só na altura da linha do dia, sem cortar o rótulo da faixa ---------- */
+#argo-mar .lm-agora{top:100px}
+@media(max-width:1000px){#argo-mar .lm-agora{top:84px}}
+@media (min-width:1001px) and (max-height:980px){#argo-mar .lm-agora{top:auto;bottom:0;height:22px}}
+/* tela bem baixa (1366×650): a fase mostra só o rótulo; o que está planejado aparece na linha do dia */
+@media (min-width:1001px) and (max-height:720px){
+ html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar .lm-ol .rg-li>span{display:none!important}
+}
+/* nórdico no celular, expandido: os medalhões passam da altura do casco e a barra de abas ficava por cima */
+@media (max-width:700px){html body.tv.ci-open #rod-apps#rod-apps>.rod-top{height:auto!important;min-height:86px!important;overflow:visible}}

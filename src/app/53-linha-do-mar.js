@@ -41,7 +41,7 @@ function lmCtl(onde){var r=document.getElementById('rod-apps'),on=window.lmPaine
 argoMarGR=function(){var hj=hoje(),tb=S.tb||{},a=opMin(),p=Math.max(0,Math.min(100,a/14.4));
  var hm=clHM(a),barco=document.body.classList.contains('eg')?'a barca está aqui':document.body.classList.contains('tv')?'o drakkar está aqui':'a Argo está aqui';
  var li=lmTurnos().map(function(H){var m0=+H*60,m1=m0+180,st=a>=m1?' passou':(a>=m0?' agora':''),nm=lmNome(H),tx=(tb[hj+'|'+H]||'').trim()||(+H<6?'sono':'livre');
-  return '<div class="rg-li'+st+'" title="'+esc(H+'–'+String(+H+3).padStart(2,'0')+'h · '+nm+' · '+tx)+'"><small>'+H+'h · '+esc(nm)+(st===' agora'?' · agora':'')+'</small><span>'+esc(tx)+'</span>'+(st===' agora'?'<i>'+barco+' · '+hm+'</i>':'')+'</div>';}).join('');
+  return '<div class="rg-li'+st+'" title="'+esc(H+'–'+String(+H+3).padStart(2,'0')+'h · '+nm+' · '+tx)+'"><small>'+H+'h · '+esc(nm)+'</small><span>'+esc(tx)+'</span>'+(st===' agora'?'<i>'+barco+' · '+hm+'</i>':'')+'</div>';}).join('');
  var px=null;try{px=clepProx();}catch(e){}
  var q=px?Math.max(0,px.m-a):0,em=px?(q>=60?Math.floor(q/60)+'h'+String(q%60).padStart(2,'0'):q+' min'):'';
  return '<div class="rg-box"><span class="rg-med"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 19c3-1 4-4 6-7s4-5 8-6"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="6" r="1.6"/></svg></span><span><b>Rota da travessia</b><small>'+Math.round(p)+'% do dia · resta '+Math.round(100-p)+'%</small></span></div>'+
