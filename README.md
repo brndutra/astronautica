@@ -34,6 +34,7 @@ Os projetos `astronautica` e `astronautica-i67c` da Vercel estão ligados a este
 - Modos: popup, painel lateral do Chrome (largura ajustável na borda) ou janela solta (move e redimensiona; volta no mesmo lugar). A− e A+ mudam o tamanho. Na engrenagem dá para escolher o que o clique no ícone abre.
 
 - Instalar: `chrome://extensions` → ativar **Modo do desenvolvedor** → **Carregar sem compactação** → escolher a pasta `extensao`.
+- Atualizar sem baixar zip na mão (Windows): rode `downloads/atualizar-extensao.bat` (também em `oargonauta.pro/downloads/atualizar-extensao.bat`). Na primeira vez ele pergunta a pasta da extensão e lembra dela (em `%APPDATA%\Astronautica`); depois baixa a pasta `extensao/` do ramo `unificado`, copia por cima sem apagar nada que seja só seu, e pede para recarregar em `chrome://extensions`. Para escolher outra pasta: `atualizar-extensao.bat /trocar`.
 - Atalho: **Alt+Shift+A** abre o registro rápido.
 - Visual do Acampamento Meio-Sangue, em três abas:
   - **Arena**: faixa de agora na grade, timer de foco de 25 ou 50 min com pausa e retomada, pausa de 5 min, e o ciclo de estudos do app ("treinar a da vez" abre 50 min na disciplina da vez e, ao terminar, fecha o bloco; "pular" passa a vez).
