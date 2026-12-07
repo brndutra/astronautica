@@ -175,7 +175,6 @@ body[data-vx-view="op"] #rail{display:block}
 
 /* diálogo da ficha */
 .fc-dlg{width:min(1040px,94vw);max-height:92vh;padding:0;border:0;border-radius:16px;background:var(--bg);box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:auto}
-.fc-dlg::backdrop{background:rgba(20,26,18,.55);backdrop-filter:blur(2px)}
 .fc-dlg-c{padding:22px}
 .fc-dlg .fc,.fc-dlg .cf-dia{margin-bottom:16px}
 .fc-x{position:sticky;top:10px;float:right;margin:10px 10px 0 0;z-index:2;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--bone);font:700 16px var(--sans);cursor:pointer}

@@ -155,7 +155,6 @@ document.addEventListener('change',function(e){var a=e.target;if(!a||!a.matches|
  importar(f,1400,function(url){S.fundos=S.fundos||{};S.fundos[alvo]=url;try{grava();}catch(z){}fdAplica();fdPoe();});});
 (function(){var st=document.createElement('style');st.id='om-hist-pt-fd-css';st.textContent=[
  '#om-hist{width:min(640px,94vw);max-height:86vh;padding:0;border:1.5px solid #8a5a14;border-radius:4px;background:#fbf5e6;color:#3b2a1d;box-shadow:0 0 0 3px #fbf5e6,0 0 0 4px #c99a3d,0 24px 60px -18px rgba(30,20,10,.6)}',
- '#om-hist::backdrop{background:rgba(30,20,10,.45)}',
  '#om-hist>header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:14px 18px 10px;background:#fbf5e6;border-bottom:1px solid #c99a3d}',
  '#om-hist .omh-k{display:block;font:700 8.5px var(--mono,monospace);letter-spacing:.22em;text-transform:uppercase;color:#9a6b3a}',
  '#om-hist header b{font:700 20px Georgia,serif}',

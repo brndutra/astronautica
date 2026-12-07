@@ -40,7 +40,7 @@
 
 /* ---------- cérebro como diálogo ---------- */
 .cerhd{display:none}
-.cerbk{position:fixed;inset:0;z-index:88;background:rgba(0,0,0,.62);opacity:0;pointer-events:none;transition:opacity .18s}
+.cerbk{position:fixed;inset:0;z-index:88;background:var(--mar-fundo);opacity:0;pointer-events:none;transition:opacity .18s}
 .cerbk.on{opacity:1;pointer-events:auto}
 .cerbox.aberto{position:fixed;inset:3vh 3vw;z-index:90;overflow-y:auto;background:var(--bg);
  border:1px solid var(--red);padding:0 18px 22px;box-shadow:0 20px 60px rgba(0,0,0,.6)}

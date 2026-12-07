@@ -33,7 +33,7 @@ function ctMoldura(){var at=ctAba(),B=document.body,on=!!at,w=document.querySele
  var fd=document.getElementById('ct-fundo'),br=document.getElementById('ct-barra');
  try{ctFoco(on);}catch(e){}
  if(!on){if(fd)fd.hidden=true;if(br)br.hidden=true;ctSlotSolta(hb);if(w&&w._ctz){w._ctz=0;['zoom','left','top','width','height'].forEach(function(p){w.style.removeProperty(p);});}return;}
- if(!fd){fd=document.createElement('div');fd.id='ct-fundo';fd.innerHTML='<i class="ct-f1"></i><i class="ct-f2"></i><i class="ct-f3"></i>';document.body.appendChild(fd);fd.addEventListener('click',ctFecha);}
+ if(!fd){fd=document.createElement('div');fd.id='ct-fundo';document.body.appendChild(fd);fd.addEventListener('click',ctFecha);}
  br=ctBarraMonta();fd.hidden=false;br.hidden=false;
  var nav=br.querySelector('.ct-abas'),h=ctAbasHTML(at);if(nav._h!==h){nav.innerHTML=h;nav._h=h;}
  var dia=br.querySelector('.ct-dia'),hd=ctDiaHTML();if(dia._h!==hd){dia.innerHTML=hd;dia._h=hd;}

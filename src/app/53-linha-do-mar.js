@@ -3,7 +3,8 @@
    Por cima das ondas corre uma linha única, de ponta a ponta, na mesma escala da Clepsidra (49):
    · em cima, os blocos planejados (time blocking, 21);
    · na linha, os compromissos da agenda;
-   · embaixo, os períodos de fato registrados no Cheguei (46);
+   · embaixo, os períodos de fato registrados nas áreas (46);
+   · o marco do Cheguei (88): o botão no agora antes da chegada, a bandeira na hora da chegada depois;
    · losangos nos minutos dos registros do dia e dos toques da concha;
    · o meridiano marca o agora.
    O botão de expandir/recolher fica no próprio mar (a Clepsidra é só navegação: sem vínculo com o Diário de Bordo) (o #rod-bar morava no #mt-enc,
@@ -32,7 +33,7 @@ function lmRail(){var a=opMin(),X=lmDados(),h='';
  h+=X.R.map(function(x){return lmSeg(x,'lm-real');}).join('');
  h+=X.D.filter(function(x){return x.m>=0&&x.m<=1440;}).map(function(x){return '<b class="lm-pt lm-pt-'+x.k+'" style="left:'+lmPct(x.m)+'%" data-lm="'+esc(x.tip)+'" title="'+esc(x.tip)+'"></b>';}).join('');
  var lbl=(X.P.length+X.E.length)+' na agenda ('+X.P.length+' blocos, '+X.E.length+' compromissos) · '+X.R.length+' períodos registrados · '+X.D.length+' pontos';
- return '<div class="lm-rail" role="img" aria-label="Linha do dia: '+esc(lbl)+'">'+h+'</div><i class="lm-agora" style="left:'+lmPct(a)+'%"></i>';}
+ return '<div class="lm-rail" role="img" aria-label="Linha do dia: '+esc(lbl)+'">'+h+'</div><i class="lm-agora" style="left:'+lmPct(a)+'%"></i>'+chMarcoHTML();}
 function lmCtl(onde){var r=document.getElementById('rod-apps'),on=window.lmPainelAtivo?window.lmPainelAtivo():!!(r&&r.classList.contains('aberto'));
  return '<div class="lm-ctl'+(onde?' lm-ctl-'+onde:'')+'">'+
   '<button type="button" class="lm-ico" data-lm-exp aria-controls="ci-tabs" aria-expanded="'+on+'" aria-label="'+(on?'Recolher a Clepsidra':'Expandir a Clepsidra')+'" title="'+(on?'Recolher a Clepsidra':'Expandir a Clepsidra')+'">'+

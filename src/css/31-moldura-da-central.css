@@ -1,26 +1,7 @@
 /* ======================= Moldura da central (43-moldura-da-central): o templo do tema com abas laterais ======================= */
 #ct-fundo[hidden],#ct-barra[hidden]{display:none!important}
-/* fundo da central: um céu por tema atrás do telhado (no lugar do preto liso). O operacional não aparece por trás.
-   grego: noite do Egeu com estrelas e o mar no pé · nórdico: aurora sobre a noite do norte · egípcio: crepúsculo do Nilo com o disco solar */
-#ct-fundo{position:fixed;inset:0;z-index:328;overflow:hidden;
- background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(236,196,120,.28),transparent 70%),linear-gradient(180deg,#0d1b33 0%,#16325a 46%,#1f4d6e 78%,#235a72 100%)}
-#ct-fundo>i{position:absolute;pointer-events:none}
-#ct-fundo>.ct-f1{inset:0 0 30vh;opacity:.55;background-image:radial-gradient(1.2px 1.2px at 23px 41px,#fff 98%,transparent),radial-gradient(1px 1px at 141px 17px,#fff 98%,transparent),
- radial-gradient(1.6px 1.6px at 77px 103px,#fff8dc 98%,transparent),radial-gradient(1px 1px at 190px 131px,#fff 98%,transparent),radial-gradient(1.3px 1.3px at 211px 63px,#fff 98%,transparent),
- radial-gradient(1px 1px at 9px 177px,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 118px 196px,#fff8dc 98%,transparent);background-size:233px 211px;
- -webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
-#ct-fundo>.ct-f2{left:0;right:0;bottom:0;height:22vh;opacity:.5;background:url(img/acampamento/mar-ant-grego.svg) center bottom/1200px 100% repeat-x}
-#ct-fundo>.ct-f3{left:50%;top:-18vh;width:60vh;height:60vh;transform:translateX(-50%);border-radius:50%;
- background:radial-gradient(circle,rgba(255,226,160,.35),rgba(255,226,160,0) 65%)}
-body.tv #ct-fundo{background:radial-gradient(ellipse 80% 50% at 30% 0%,rgba(63,201,160,.22),transparent 70%),linear-gradient(180deg,#071612 0%,#0d2a24 45%,#173a35 80%,#1d3f3b 100%)}
-body.tv #ct-fundo>.ct-f2{top:0;bottom:auto;height:60vh;opacity:.85;background:url(img/acampamento/vh-aurora.svg) center top/100% 100% no-repeat}
-body.tv #ct-fundo>.ct-f3{display:none}
-body.eg #ct-fundo{background:radial-gradient(ellipse 60% 45% at 50% 4%,rgba(255,190,90,.45),transparent 70%),linear-gradient(180deg,#1b1d4a 0%,#3b2d5c 35%,#8a4a3c 72%,#c9813f 100%)}
-body.eg #ct-fundo>.ct-f1{opacity:.4}
-body.eg #ct-fundo>.ct-f2{opacity:.55;background:url(img/acampamento/ra-nilo-ondas.svg) center bottom/900px 100% repeat-x}
-body.eg #ct-fundo>.ct-f3{top:-6vh;width:34vh;height:34vh;background:radial-gradient(circle,rgba(255,214,120,.75),rgba(255,170,70,.25) 45%,rgba(255,170,70,0) 70%)}
-@media (prefers-reduced-motion:no-preference){#ct-fundo>.ct-f1{animation:ctBrilho 9s ease-in-out infinite alternate}}
-@keyframes ctBrilho{from{opacity:.35}to{opacity:.6}}
+/* fundo da central: o mar (--mar-fundo, 90), o mesmo do rodapé do Posto, em todos os temas */
+#ct-fundo{position:fixed;inset:0;z-index:328;overflow:hidden;background:var(--mar-fundo)}
 /* o templo vira a folha: fixo, sem a moldura de cartão; posição, tamanho e zoom vêm do 43 */
 html body.ct-on .wrap{position:fixed!important;z-index:329;right:auto!important;bottom:auto!important;max-width:none!important;margin:0!important;padding:0!important;
  overflow:hidden!important;border:0!important;border-radius:0!important;box-shadow:none!important;scrollbar-width:thin;

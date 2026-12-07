@@ -11,8 +11,7 @@
  html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar .lm-ol .rg-li{padding:6px 8px 4px!important}
  html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar>.rg-box{zoom:.82;max-height:calc(var(--a-mar-h) - 10px);overflow:hidden;align-self:center!important}
 }
-/* entre 1001 e 1379px o "Cheguei" desce para uma linha própria: com o rádio ligado, os dois dividem essa linha */
+/* entre 1001 e 1379px o rádio desce para uma linha própria */
 @media (min-width:1001px) and (max-width:1379px){
- html body.pz-com-ticker #modo-op>.op-top>.op-areas{flex:0 0 auto;padding:6px 14px 0 0;margin:0}
  html body.pz-com-ticker #modo-op>.op-top>#pz-ticker.pz-no-topo{flex:1 1 0!important;order:4;align-self:center;margin-top:6px!important}
 }

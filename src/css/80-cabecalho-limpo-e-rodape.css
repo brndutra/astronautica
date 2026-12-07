@@ -1,6 +1,4 @@
 /* ================= Cabeçalho limpo (80) e correções do rodapé publicadas em 2026-11-30 ================= */
-/* Cheguei e áreas saem do cabeçalho; o cronômetro das áreas está no Instrumento de Bordo */
-html body #modo-op>.op-top>.op-areas{display:none!important}
 /* um só botão de claro/escuro: fica o do placar */
 html body #modo-op .op-top .pz-ceu>.pz-lua,html body #modo-op .op-top .pz-ceu>.pz-sep{display:none!important}
 .cab-menu-tg{display:none}

@@ -1,0 +1,24 @@
+/* ======================= O mar de fundo e o casco entre a popa e a proa =======================
+   1. --mar-fundo: o padrão do mar do rodapé (ondas claras sobre o azul fundo) é o fundo de tudo o que abre por cima
+      do Posto: o Templo (#ct-fundo, 31), os cadernos (70), os diálogos (dialog::backdrop) e o fundo das janelas
+      antigas (.cerbk, 04). Um valor só, para os três temas: o mar é o mesmo, o que muda é o barco.
+   2. O casco vai da popa até a proa. Antes, a faixa do casco corria a largura toda, por trás da popa e da proa,
+      e aparecia de novo depois delas. Agora a caixa do casco (.rod-top) começa onde a popa termina e acaba onde
+      a proa começa; a popa e a proa ficam penduradas nas pontas. O rodapé (#rod-apps) não tem fundo próprio:
+      embaixo do casco só há o mar, na largura toda, com ou sem NPC (só o barco recua --op-lat-d, 32). */
+body{--mar-fundo:url("img/acampamento/mar-fundo.svg?v=1") 0 0/240px 96px repeat,
+ radial-gradient(ellipse 90% 55% at 50% 100%,rgba(86,170,182,.3),transparent 72%),
+ linear-gradient(180deg,rgba(15,44,60,.96) 0%,rgba(24,69,88,.96) 55%,rgba(33,95,116,.96) 100%)}
+dialog::backdrop{background:var(--mar-fundo)}
+
+html body.op-on #rod-apps#rod-apps.rod{background:transparent!important;box-shadow:none!important}
+@media (min-width:901px){
+ body.op-on{--casco-e:var(--a-pw);--casco-d:var(--a-rw)}
+ html body.tv.op-on{--casco-e:var(--v-aft);--casco-d:var(--v-prow)}
+ /* 2px de sobra de cada lado, por baixo da popa e da proa, para não abrir fresta */
+ html body.op-on #rod-apps#rod-apps .rod-top{margin-left:calc(var(--casco-e) - 2px)!important;margin-right:calc(var(--op-lat-d,0px) + var(--casco-d) - 2px)!important;
+  padding-left:10px!important;padding-right:8px!important;transition:margin-right .28s ease}
+ html body.tv.op-on #rod-apps#rod-apps .rod-top{padding-left:8px!important;padding-right:8px!important}
+ html body.op-on #rod-apps#rod-apps .rod-top::before{left:calc(2px - var(--casco-e))!important}
+ html body.op-on #rod-apps#rod-apps .rod-top::after{right:calc(2px - var(--casco-d))!important}
+}

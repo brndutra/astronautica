@@ -14384,7 +14384,6 @@ document.addEventListener('change',function(e){var a=e.target;if(!a||!a.matches|
  importar(f,1400,function(url){S.fundos=S.fundos||{};S.fundos[alvo]=url;try{grava();}catch(z){}fdAplica();fdPoe();});});
 (function(){var st=document.createElement('style');st.id='om-hist-pt-fd-css';st.textContent=[
  '#om-hist{width:min(640px,94vw);max-height:86vh;padding:0;border:1.5px solid #8a5a14;border-radius:4px;background:#fbf5e6;color:#3b2a1d;box-shadow:0 0 0 3px #fbf5e6,0 0 0 4px #c99a3d,0 24px 60px -18px rgba(30,20,10,.6)}',
- '#om-hist::backdrop{background:rgba(30,20,10,.45)}',
  '#om-hist>header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;padding:14px 18px 10px;background:#fbf5e6;border-bottom:1px solid #c99a3d}',
  '#om-hist .omh-k{display:block;font:700 8.5px var(--mono,monospace);letter-spacing:.22em;text-transform:uppercase;color:#9a6b3a}',
  '#om-hist header b{font:700 20px Georgia,serif}',
@@ -15565,7 +15564,7 @@ function ctMoldura(){var at=ctAba(),B=document.body,on=!!at,w=document.querySele
  var fd=document.getElementById('ct-fundo'),br=document.getElementById('ct-barra');
  try{ctFoco(on);}catch(e){}
  if(!on){if(fd)fd.hidden=true;if(br)br.hidden=true;ctSlotSolta(hb);if(w&&w._ctz){w._ctz=0;['zoom','left','top','width','height'].forEach(function(p){w.style.removeProperty(p);});}return;}
- if(!fd){fd=document.createElement('div');fd.id='ct-fundo';fd.innerHTML='<i class="ct-f1"></i><i class="ct-f2"></i><i class="ct-f3"></i>';document.body.appendChild(fd);fd.addEventListener('click',ctFecha);}
+ if(!fd){fd=document.createElement('div');fd.id='ct-fundo';document.body.appendChild(fd);fd.addEventListener('click',ctFecha);}
  br=ctBarraMonta();fd.hidden=false;br.hidden=false;
  var nav=br.querySelector('.ct-abas'),h=ctAbasHTML(at);if(nav._h!==h){nav.innerHTML=h;nav._h=h;}
  var dia=br.querySelector('.ct-dia'),hd=ctDiaHTML();if(dia._h!==hd){dia.innerHTML=hd;dia._h=hd;}
@@ -15903,17 +15902,14 @@ window.addEventListener('hashchange',cadHash);setTimeout(cadHash,600);
 /* a nuvem pode trocar o registro inteiro: o caderno aberto se redesenha */
 setInterval(function(){if(!CAD.id)return;var a=document.activeElement;if(a&&a.closest&&a.closest('#cad')&&a.matches('input,textarea'))return;if(!cadAtual()){cadFecha();return;}
  var c=cadAtual();if(CAD._up!==c.up){CAD._up=c.up;cadPinta();}},3000);
-/* ======================= Posto: "Cheguei no gabinete" e as cinco áreas da vida, cronometradas =======================
-   No cabeçalho do Posto, entre a data e o placar:
-     Cheguei   marca a hora de chegada ao gabinete, liga a área Gabinete e pergunta a missão do dia (uma frase).
-               Depois mostra "no gabinete desde 08:12" e a missão (clique para rever ou trocar).
-     Áreas     Gabinete, Tática, Oficina, Família, Corpo e descanso. Um toque liga a área (e desliga a que estava
-               ligada); outro toque na mesma desliga. A ligada mostra o tempo correndo.
-     Semana    a faixa fina embaixo é a distribuição da semana (seg a dom) por área; clique para ver as horas.
+/* ======================= "Cheguei no gabinete" e as cinco áreas da vida, cronometradas: os dados =======================
+   Aqui ficam só os dados e as funções comuns. Quem desenha:
+     Cheguei   marco na linha do mar (88): antes da chegada, um botão no agora; depois, a bandeira na hora da chegada.
+     Áreas     no Instrumento de Bordo (60) e nos painéis da Clepsidra (55); Gabinete no painel 3 (76).
+   Áreas: Gabinete, Tática, Oficina, Família, Corpo e descanso. Uma ligada por vez.
    Dados em S.area (vão para a nuvem pelo grava): {at:{a,i}|null, seg:[{a,i,f}], d:{'AAAA-MM-DD':{ch:'HH:MM',m:'missão'}}}.
    Segmentos de mais de 70 dias saem sozinhos. */
 var AREAS_V=[['gab','Gabinete','#426b94'],['tat','Tática','#a64f3c'],['ofi','Oficina','#806d91'],['fam','Família','#4f7a35'],['cor','Corpo e descanso','#b5762a']];
-var AR={pop:null};
 function arD(){var A=S.area&&typeof S.area==='object'?S.area:(S.area={});if(!Array.isArray(A.seg))A.seg=[];if(!A.d||typeof A.d!=='object')A.d={};if(A.at&&!A.at.a)A.at=null;return A;}
 function arArea(k){return AREAS_V.filter(function(x){return x[0]===k;})[0]||AREAS_V[0];}
 function arHM(ms){var m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60);return h?h+'h'+(m%60?String(m%60).padStart(2,'0'):''):m+'min';}
@@ -15921,47 +15917,22 @@ function arRel(ms){var s=Math.max(0,Math.floor(ms/1000)),h=Math.floor(s/3600),m=
 function arAgoraHM(){var n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');}
 function arPara(){var A=arD();if(!A.at)return;var f=Date.now();if(f-A.at.i>=30000)A.seg.push({a:A.at.a,i:A.at.i,f:f});A.at=null;
  var lim=f-70*864e5;A.seg=A.seg.filter(function(s){return s.f>lim;});}
-function arLiga(k){var A=arD();if(A.at&&A.at.a===k){arPara();}else{arPara();A.at={a:k,i:Date.now()};}try{grava();}catch(e){}arPinta(1);}
+function arLiga(k){var A=arD();if(A.at&&A.at.a===k){arPara();}else{arPara();A.at={a:k,i:Date.now()};}try{grava();}catch(e){}}
 /* início da semana (segunda, 00:00) */
 function arSemIni(){var n=new Date();n.setHours(0,0,0,0);var w=(n.getDay()+6)%7;n.setDate(n.getDate()-w);return n.getTime();}
 /* minutos por área num intervalo [a,b) — com a área ligada contando até agora */
 function arSoma(a,b){var A=arD(),T={},L=A.seg.slice();if(A.at)L.push({a:A.at.a,i:A.at.i,f:Date.now()});
  L.forEach(function(s){var i=Math.max(s.i,a),f=Math.min(s.f,b);if(f>i)T[s.a]=(T[s.a]||0)+(f-i);});return T;}
-function arSemanaHTML(){var ini=arSemIni(),T=arSoma(ini,ini+7*864e5),tot=0;AREAS_V.forEach(function(x){tot+=T[x[0]]||0;});
- return '<button type="button" class="ar-sem" data-arsem title="distribuição da semana'+(tot?' · '+arHM(tot):'')+'">'+(tot?AREAS_V.map(function(x){var v=T[x[0]]||0;return v?'<i style="flex:'+v+';background:'+x[2]+'"></i>':'';}).join(''):'<i class="vz"></i>')+'</button>';}
-function arHTML(){var A=arD(),hj=hoje(),D=A.d[hj]||{},at=A.at;
- var ch=D.ch?'<button type="button" class="ar-ch ok" data-archm title="'+esc(D.m?'missão: '+D.m:'escrever a missão do dia')+'"><small>no gabinete desde</small><b>'+esc(D.ch)+'</b>'+(D.m?'':'<em>missão?</em>')+'</button>':
-  '<button type="button" class="ar-ch" data-arch title="marca a hora, liga o Gabinete e pergunta a missão do dia">cheguei</button>';
- var bts=AREAS_V.map(function(x){var on=at&&at.a===x[0];return '<button type="button" class="ar-a'+(on?' on':'')+'" data-ar="'+x[0]+'" style="--ar:'+x[2]+'" title="'+esc(x[1])+(on?' · ligada desde '+new Date(at.i).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' (toque para desligar)':' (toque para ligar)')+'">'+
-  '<i aria-hidden="true"></i><span>'+esc(x[0]==='cor'?'Corpo':x[1])+'</span>'+(on?'<b data-arrel>'+arRel(Date.now()-at.i)+'</b>':'')+'</button>';}).join('');
- return ch+'<span class="ar-g"><span class="ar-bts" role="group" aria-label="áreas da vida">'+bts+'</span>'+arSemanaHTML()+'</span>';}
-function arPopHTML(){var A=arD(),hj=hoje(),D=A.d[hj]||{};
- if(AR.pop==='m')return '<div class="ar-pop ar-pm"><small>missão do dia · '+esc(D.ch?'chegada '+D.ch:'hoje')+'</small><b>Qual é a única coisa que, feita hoje, faz o dia valer?</b>'+
-  '<input data-armi maxlength="140" placeholder="uma frase, um verbo no começo" value="'+esc(D.m||'')+'"><span class="ar-pb"><button type="button" class="ar-ok" data-armok>guardar</button><button type="button" data-arpx>depois</button></span></div>';
- if(AR.pop==='s'){var ini=arSemIni(),T=arSoma(ini,ini+7*864e5),tot=0,DS=['seg','ter','qua','qui','sex','sáb','dom'],mx=0,dias=[];AREAS_V.forEach(function(x){tot+=T[x[0]]||0;});
-  for(var i=0;i<7;i++){var t=arSoma(ini+i*864e5,ini+(i+1)*864e5),s=0;AREAS_V.forEach(function(x){s+=t[x[0]]||0;});mx=Math.max(mx,s);dias.push([t,s]);}
-  return '<div class="ar-pop ar-ps"><small>semana · '+arHM(tot)+' registradas</small><ul>'+AREAS_V.map(function(x){var v=T[x[0]]||0;return '<li style="--ar:'+x[2]+'"><i></i><span>'+esc(x[1])+'</span><b>'+(v?arHM(v):'—')+'</b><em>'+(tot?Math.round(v/tot*100):0)+'%</em></li>';}).join('')+'</ul>'+
-   '<div class="ar-dias">'+dias.map(function(d,i){return '<span title="'+DS[i]+' · '+arHM(d[1])+'"><span class="ar-col" style="height:'+(mx?Math.max(2,Math.round(d[1]/mx*56)):2)+'px">'+AREAS_V.map(function(x){var v=d[0][x[0]]||0;return v?'<i style="flex:'+v+';background:'+x[2]+'"></i>':'';}).join('')+'</span><small>'+DS[i]+'</small></span>';}).join('')+'</div>'+
-   '<button type="button" class="ar-lk" data-arpx>fechar</button></div>';}
- return '';}
-function arPinta(forca){if(!document.body.classList.contains('op-on'))return;var t=document.querySelector('#modo-op .op-top');if(!t)return;var el=t.querySelector('.op-areas');
- if(!el){el=document.createElement('div');el.className='op-areas';el.setAttribute('data-notr','');var tr=t.querySelector('.op-topr');t.insertBefore(el,t.children[1]||tr);}
- if(el.contains(document.activeElement)&&document.activeElement.matches('input')&&!forca){var r=el.querySelector('[data-arrel]'),A=arD();if(r&&A.at)r.textContent=arRel(Date.now()-A.at.i);return;}
- var h=arHTML()+arPopHTML();if(el._h!==h){el.innerHTML=h;el._h=h;if(AR.pop==='m'){var i=el.querySelector('[data-armi]');if(i&&forca){i.focus();i.select();}}}}
-function arMissao(){var i=document.querySelector('#modo-op [data-armi]');if(!i)return;var A=arD(),hj=hoje();A.d[hj]=A.d[hj]||{};var v=i.value.trim(),era=A.d[hj].m;A.d[hj].m=v;AR.pop=null;try{grava();}catch(e){}
- if(v&&v!==era){try{cxDiario('Missão do dia: '+v);}catch(e){}}arPinta(1);}
-document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;var b;
- if(!t.closest('#modo-op .op-areas')){if(AR.pop){AR.pop=null;arPinta(1);}return;}
- if(t.closest('[data-arch]')){var A=arD(),hj=hoje();A.d[hj]=A.d[hj]||{};A.d[hj].ch=arAgoraHM();if(!A.at||A.at.a!=='gab'){arPara();A.at={a:'gab',i:Date.now()};}
-  try{cxDiario('Cheguei no gabinete às '+A.d[hj].ch+'.');}catch(z){}try{grava();}catch(z){}AR.pop='m';arPinta(1);return;}
- if(t.closest('[data-archm]')){AR.pop=AR.pop==='m'?null:'m';arPinta(1);return;}
- if(t.closest('[data-arsem]')){AR.pop=AR.pop==='s'?null:'s';arPinta(1);return;}
- if(t.closest('[data-armok]')){arMissao();return;}
- if(t.closest('[data-arpx]')){AR.pop=null;arPinta(1);return;}
- if((b=t.closest('[data-ar]'))){arLiga(b.getAttribute('data-ar'));return;}},true);
-document.addEventListener('keydown',function(e){var t=e.target;if(!t.matches||!t.matches('#modo-op [data-armi]'))return;
- if(e.key==='Enter'){e.preventDefault();arMissao();}else if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();AR.pop=null;arPinta(1);}},true);
-setInterval(function(){try{arPinta();}catch(e){}},1000);
+/* o dia de hoje no registro de chegada */
+function arHoje(){var A=arD(),hj=hoje();return A.d[hj]||(A.d[hj]={});}
+/* Cheguei: marca a hora (uma vez por dia), liga o Gabinete e anota no diário. Devolve a hora marcada. */
+function arChegou(){var A=arD(),D=arHoje();
+ if(!D.ch){D.ch=arAgoraHM();try{cxDiario('Cheguei no gabinete às '+D.ch+'.');}catch(e){}}
+ if(!A.at||A.at.a!=='gab'){arPara();A.at={a:'gab',i:Date.now()};try{if(typeof clTemaAtual==='function')A.at.tema=clTemaAtual();}catch(e){}}
+ try{grava();}catch(e){}return D.ch;}
+/* missão do dia: uma frase; a primeira vez (ou a troca) vai para o diário */
+function arMissaoGrava(v){var D=arHoje(),era=D.m;v=String(v||'').trim();D.m=v;try{grava();}catch(e){}
+ if(v&&v!==era){try{cxDiario('Missão do dia: '+v);}catch(e){}}}
 /* ======================= Calendário da Turma Regional de MS e prazos do gabinete =======================
    Sessões oficiais (Comunicado da Presidência da TRgMS de 23/11/2026, SEI 0033702-60.2026.4.03.8000: calendário 2027)
    e os prazos combinados para cada sessão, contados da data da sessão (dia não útil recua para o dia útil anterior):
@@ -16850,7 +16821,8 @@ document.addEventListener('change',function(e){var t=e.target;if(t.matches&&t.ma
    Por cima das ondas corre uma linha única, de ponta a ponta, na mesma escala da Clepsidra (49):
    · em cima, os blocos planejados (time blocking, 21);
    · na linha, os compromissos da agenda;
-   · embaixo, os períodos de fato registrados no Cheguei (46);
+   · embaixo, os períodos de fato registrados nas áreas (46);
+   · o marco do Cheguei (88): o botão no agora antes da chegada, a bandeira na hora da chegada depois;
    · losangos nos minutos dos registros do dia e dos toques da concha;
    · o meridiano marca o agora.
    O botão de expandir/recolher fica no próprio mar (a Clepsidra é só navegação: sem vínculo com o Diário de Bordo) (o #rod-bar morava no #mt-enc,
@@ -16879,7 +16851,7 @@ function lmRail(){var a=opMin(),X=lmDados(),h='';
  h+=X.R.map(function(x){return lmSeg(x,'lm-real');}).join('');
  h+=X.D.filter(function(x){return x.m>=0&&x.m<=1440;}).map(function(x){return '<b class="lm-pt lm-pt-'+x.k+'" style="left:'+lmPct(x.m)+'%" data-lm="'+esc(x.tip)+'" title="'+esc(x.tip)+'"></b>';}).join('');
  var lbl=(X.P.length+X.E.length)+' na agenda ('+X.P.length+' blocos, '+X.E.length+' compromissos) · '+X.R.length+' períodos registrados · '+X.D.length+' pontos';
- return '<div class="lm-rail" role="img" aria-label="Linha do dia: '+esc(lbl)+'">'+h+'</div><i class="lm-agora" style="left:'+lmPct(a)+'%"></i>';}
+ return '<div class="lm-rail" role="img" aria-label="Linha do dia: '+esc(lbl)+'">'+h+'</div><i class="lm-agora" style="left:'+lmPct(a)+'%"></i>'+chMarcoHTML();}
 function lmCtl(onde){var r=document.getElementById('rod-apps'),on=window.lmPainelAtivo?window.lmPainelAtivo():!!(r&&r.classList.contains('aberto'));
  return '<div class="lm-ctl'+(onde?' lm-ctl-'+onde:'')+'">'+
   '<button type="button" class="lm-ico" data-lm-exp aria-controls="ci-tabs" aria-expanded="'+on+'" aria-label="'+(on?'Recolher a Clepsidra':'Expandir a Clepsidra')+'" title="'+(on?'Recolher a Clepsidra':'Expandir a Clepsidra')+'">'+
@@ -17287,7 +17259,7 @@ if(open&&tab==='plano'){renderPlan(planPanel);renderMission();}
 }mountAreas();if(open)CI_TICK.forEach(function(f){try{f();}catch(z){}});}catch(e){console.warn('Clepsidra:',e);}}
 window.lmPainelAtivo=function(){return open;};
 window.lmAlternaPainel=function(){if(open)close();else view(tab);argoMarPinta();};
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ci-tab],[data-ci-area],[data-ci-day],[data-ci-arrive]');if(!b||b===document.body)return;e.preventDefault();if(b.dataset.ciTab)view(b.dataset.ciTab);else if(b.dataset.ciArea)arLiga(b.dataset.ciArea);else if(b.hasAttribute('data-ci-arrive')){var A=arD(),D=A.d[hoje()]||(A.d[hoje()]={});if(!D.ch){D.ch=arAgoraHM();try{cxDiario('Cheguei no gabinete às '+D.ch+'.');}catch(z){}}if(!A.at||A.at.a!=='gab'){arPara();A.at={a:'gab',i:Date.now(),tema:clTemaAtual()};}grava();refresh();}else{day=dateShift(day||hoje(),+b.dataset.ciDay);refresh();}},true);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ci-tab],[data-ci-area],[data-ci-day],[data-ci-arrive]');if(!b||b===document.body)return;e.preventDefault();if(b.dataset.ciTab)view(b.dataset.ciTab);else if(b.dataset.ciArea){arLiga(b.dataset.ciArea);refresh();}else if(b.hasAttribute('data-ci-arrive')){arChegou();refresh();try{argoMarPinta();}catch(z){}}else{day=dateShift(day||hoje(),+b.dataset.ciDay);refresh();}},true);
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ci-prio]');if(!b)return;e.preventDefault();var D=daily(),i=+b.getAttribute('data-ci-prio');D.top=Array.isArray(D.top)?D.top:[];while(D.top.length<3)D.top.push({t:'',ok:false});D.top[i]=D.top[i]||{t:'',ok:false};D.top[i].t=(D.prioridades[i]||{}).t||'';D.top[i].ok=!D.top[i].ok;grava();renderMission();});
 document.addEventListener('click',function(e){
  var b=e.target.closest('[data-ci-toques],[data-ci-registros]');if(!b)return;
@@ -19499,4 +19471,37 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 window.addEventListener('storage',function(e){if(e.key==='sfp_bruno_v4'){try{AX.recarrega();}catch(z){}fpPinta();}});
 setInterval(function(){var c=document.getElementById('fp');if(c&&!c.hidden&&c.offsetParent&&!(document.activeElement&&c.contains(document.activeElement)))fpPinta();},20000);
 window.addEventListener('resize',function(){try{fpTopo();}catch(e){}});
+/* ======================= Cheguei como marco na linha do mar =======================
+   O Cheguei sai do cabeçalho e vira um marco na linha do dia, sobre as ondas (53):
+     antes da chegada (seg a sex)  um botão "cheguei" no agora, em cima do meridiano;
+     depois                        a bandeira na hora da chegada; o título mostra a missão.
+   Tocar marca a hora (arChegou, 46), liga o Gabinete e abre a pergunta da missão do dia num balão acima do marco.
+   Tocar na bandeira abre o mesmo balão para rever ou trocar a missão. */
+var CH_SVG='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 15V2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4.8 2.6h8l-2.2 2.9 2.2 2.9h-8z" fill="currentColor"/></svg>';
+function chMin(hm){var p=String(hm||'').split(':');return +p[0]*60+(+p[1]||0);}
+/* chamado pelo lmRail (53): o marco entra na mesma faixa da linha do dia */
+function chMarcoHTML(){var D=arHoje(),w=new Date().getDay();
+ if(D.ch){var t='chegada '+D.ch+(D.m?' · missão: '+D.m:' · toque para escrever a missão do dia');
+  return '<button type="button" class="lm-ch ok'+(D.m?'':' sem-m')+'" data-ch-ver style="left:'+lmPct(chMin(D.ch))+'%" title="'+esc(t)+'" aria-label="'+esc(t)+'">'+CH_SVG+'<b>'+esc(D.ch)+'</b></button>';}
+ if(w<1||w>5)return '';
+ return '<button type="button" class="lm-ch vai" data-ch-marca style="left:'+lmPct(opMin())+'%" title="marca a hora, liga o Gabinete e pergunta a missão do dia">'+CH_SVG+'<b>cheguei</b></button>';}
+/* balão da missão, preso acima do marco */
+function chPop(){var p=document.getElementById('ch-pop');if(!p){p=document.createElement('div');p.id='ch-pop';p.setAttribute('role','dialog');p.setAttribute('aria-label','Missão do dia');p.hidden=true;document.body.appendChild(p);}return p;}
+function chPopFecha(){var p=document.getElementById('ch-pop');if(p)p.hidden=true;}
+function chPopAbre(){var p=chPop(),D=arHoje(),m=document.querySelector('#argo-mar .lm-ch');
+ p.innerHTML='<small>missão do dia · chegada '+esc(D.ch||arAgoraHM())+'</small><b>Qual é a única coisa que, feita hoje, faz o dia valer?</b>'+
+  '<input data-ch-mi maxlength="140" placeholder="uma frase, com um verbo no começo" value="'+esc(D.m||'')+'">'+
+  '<span class="ch-pb"><button type="button" data-ch-depois>depois</button><button type="button" class="ch-ok" data-ch-ok>guardar</button></span>';
+ p.hidden=false;var W=p.offsetWidth,r=m?m.getBoundingClientRect():{left:innerWidth/2,width:0,top:innerHeight-120};
+ p.style.left=Math.max(10,Math.min(innerWidth-W-10,r.left+r.width/2-W/2))+'px';p.style.bottom=(innerHeight-r.top+12)+'px';
+ var i=p.querySelector('input');i.focus();i.select();}
+function chMissaoOk(){var i=document.querySelector('#ch-pop [data-ch-mi]');if(i)arMissaoGrava(i.value);chPopFecha();try{argoMarPinta();}catch(e){}}
+document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
+ if(t.closest('[data-ch-marca]')){e.preventDefault();arChegou();try{argoMarPinta();}catch(z){}chPopAbre();return;}
+ if(t.closest('[data-ch-ver]')){e.preventDefault();var p=document.getElementById('ch-pop');if(p&&!p.hidden)chPopFecha();else chPopAbre();return;}
+ if(t.closest('[data-ch-ok]')){chMissaoOk();return;}
+ if(t.closest('[data-ch-depois]')){chPopFecha();return;}
+ if(!t.closest('#ch-pop'))chPopFecha();});
+document.addEventListener('keydown',function(e){if(!e.target.matches||!e.target.matches('#ch-pop [data-ch-mi]'))return;
+ if(e.key==='Enter'){e.preventDefault();chMissaoOk();}else if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();chPopFecha();}},true);
 })();

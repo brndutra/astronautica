@@ -1607,7 +1607,7 @@ body.claro .kover{background:linear-gradient(180deg,rgba(20,16,12,0) 18%,rgba(20
 
 /* ---------- cérebro como diálogo ---------- */
 .cerhd{display:none}
-.cerbk{position:fixed;inset:0;z-index:88;background:rgba(0,0,0,.62);opacity:0;pointer-events:none;transition:opacity .18s}
+.cerbk{position:fixed;inset:0;z-index:88;background:var(--mar-fundo);opacity:0;pointer-events:none;transition:opacity .18s}
 .cerbk.on{opacity:1;pointer-events:auto}
 .cerbox.aberto{position:fixed;inset:3vh 3vw;z-index:90;overflow-y:auto;background:var(--bg);
  border:1px solid var(--red);padding:0 18px 22px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
@@ -3162,7 +3162,6 @@ body[data-vx-view="op"] #rail{display:block}
 
 /* diálogo da ficha */
 .fc-dlg{width:min(1040px,94vw);max-height:92vh;padding:0;border:0;border-radius:16px;background:var(--bg);box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:auto}
-.fc-dlg::backdrop{background:rgba(20,26,18,.55);backdrop-filter:blur(2px)}
 .fc-dlg-c{padding:22px}
 .fc-dlg .fc,.fc-dlg .cf-dia{margin-bottom:16px}
 .fc-x{position:sticky;top:10px;float:right;margin:10px 10px 0 0;z-index:2;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--bone);font:700 16px var(--sans);cursor:pointer}
@@ -4681,7 +4680,6 @@ body.op-on #modo-op{grid-template-rows:auto minmax(0,1fr)!important;grid-templat
 dialog.ave-dlg{width:min(460px,calc(100vw - 32px));max-height:80vh;padding:0;border:1px solid #b9a77a;border-radius:6px 6px 14px 14px;background:linear-gradient(180deg,#f7eed8,#f1e4c6);color:#2a2418;box-shadow:0 24px 60px rgba(30,20,8,.45);overflow:hidden}
 dialog.ave-dlg[open]{display:flex;flex-direction:column;animation:adEntra .4s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes adEntra{from{opacity:0;transform:translateY(-16px) scale(.97)}to{opacity:1;transform:none}}
-dialog.ave-dlg::backdrop{background:rgba(42,36,24,.38);backdrop-filter:blur(1.5px)}
 dialog.ave-dlg::before{content:'';display:block;height:12px;margin:6px 8px 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='12'%3E%3Cpath d='M0 11H22M3 11V2H15V8H8V5H11' fill='none' stroke='%239a6b3a' stroke-width='1.3'/%3E%3C/svg%3E") repeat-x left center;opacity:.8}
 .ave-dlg .ad-lista{overflow:auto;padding:6px 16px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}
 .ave-dlg .ad-msg{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed #c9a45a}
@@ -6295,27 +6293,8 @@ html body #painel-dir.pd.on.central .pd-corpo{position:fixed!important;max-width
 #cx.mf .cx-x{color:#f4ead2}
 /* ======================= Moldura da central (43-moldura-da-central): o templo do tema com abas laterais ======================= */
 #ct-fundo[hidden],#ct-barra[hidden]{display:none!important}
-/* fundo da central: um céu por tema atrás do telhado (no lugar do preto liso). O operacional não aparece por trás.
-   grego: noite do Egeu com estrelas e o mar no pé · nórdico: aurora sobre a noite do norte · egípcio: crepúsculo do Nilo com o disco solar */
-#ct-fundo{position:fixed;inset:0;z-index:328;overflow:hidden;
- background:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(236,196,120,.28),transparent 70%),linear-gradient(180deg,#0d1b33 0%,#16325a 46%,#1f4d6e 78%,#235a72 100%)}
-#ct-fundo>i{position:absolute;pointer-events:none}
-#ct-fundo>.ct-f1{inset:0 0 30vh;opacity:.55;background-image:radial-gradient(1.2px 1.2px at 23px 41px,#fff 98%,transparent),radial-gradient(1px 1px at 141px 17px,#fff 98%,transparent),
- radial-gradient(1.6px 1.6px at 77px 103px,#fff8dc 98%,transparent),radial-gradient(1px 1px at 190px 131px,#fff 98%,transparent),radial-gradient(1.3px 1.3px at 211px 63px,#fff 98%,transparent),
- radial-gradient(1px 1px at 9px 177px,#fff 98%,transparent),radial-gradient(1.4px 1.4px at 118px 196px,#fff8dc 98%,transparent);background-size:233px 211px;
- -webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent)}
-#ct-fundo>.ct-f2{left:0;right:0;bottom:0;height:22vh;opacity:.5;background:url(img/acampamento/mar-ant-grego.svg) center bottom/1200px 100% repeat-x}
-#ct-fundo>.ct-f3{left:50%;top:-18vh;width:60vh;height:60vh;transform:translateX(-50%);border-radius:50%;
- background:radial-gradient(circle,rgba(255,226,160,.35),rgba(255,226,160,0) 65%)}
-body.tv #ct-fundo{background:radial-gradient(ellipse 80% 50% at 30% 0%,rgba(63,201,160,.22),transparent 70%),linear-gradient(180deg,#071612 0%,#0d2a24 45%,#173a35 80%,#1d3f3b 100%)}
-body.tv #ct-fundo>.ct-f2{top:0;bottom:auto;height:60vh;opacity:.85;background:url(img/acampamento/vh-aurora.svg) center top/100% 100% no-repeat}
-body.tv #ct-fundo>.ct-f3{display:none}
-body.eg #ct-fundo{background:radial-gradient(ellipse 60% 45% at 50% 4%,rgba(255,190,90,.45),transparent 70%),linear-gradient(180deg,#1b1d4a 0%,#3b2d5c 35%,#8a4a3c 72%,#c9813f 100%)}
-body.eg #ct-fundo>.ct-f1{opacity:.4}
-body.eg #ct-fundo>.ct-f2{opacity:.55;background:url(img/acampamento/ra-nilo-ondas.svg) center bottom/900px 100% repeat-x}
-body.eg #ct-fundo>.ct-f3{top:-6vh;width:34vh;height:34vh;background:radial-gradient(circle,rgba(255,214,120,.75),rgba(255,170,70,.25) 45%,rgba(255,170,70,0) 70%)}
-@media (prefers-reduced-motion:no-preference){#ct-fundo>.ct-f1{animation:ctBrilho 9s ease-in-out infinite alternate}}
-@keyframes ctBrilho{from{opacity:.35}to{opacity:.6}}
+/* fundo da central: o mar (--mar-fundo, 90), o mesmo do rodapé do Posto, em todos os temas */
+#ct-fundo{position:fixed;inset:0;z-index:328;overflow:hidden;background:var(--mar-fundo)}
 /* o templo vira a folha: fixo, sem a moldura de cartão; posição, tamanho e zoom vêm do 43 */
 html body.ct-on .wrap{position:fixed!important;z-index:329;right:auto!important;bottom:auto!important;max-width:none!important;margin:0!important;padding:0!important;
  overflow:hidden!important;border:0!important;border-radius:0!important;box-shadow:none!important;scrollbar-width:thin;
@@ -6394,15 +6373,14 @@ html body.ct-painel #cx.mf .cx-x{display:none!important}
  #ct-barra>.ct-tx{top:6px;right:6px}}
 /* ======================= Posto (44): placar do campista, Píthos sob chamada e NPC ao lado =======================
    Três velas no convés, na largura toda. Os medalhões do casco abrem o registro rápido no lugar de sempre (07/10/13).
-   Com um NPC em cena (body.op-npc, posto pelo 44), a coluna da direita abre e a embarcação (convés e casco) recua
-   --op-lat-d; o mar (#argo-mar) não muda: continua na largura toda. Sem NPC, --op-lat-d é zero. --ol-t é o topo do convés. */
+   Com um NPC em cena (body.op-npc, posto pelo 44), a coluna da direita abre e o convés recua --op-lat-d; o casco
+   recua junto pelo 90 (que monta o casco entre a popa e a proa); o mar (#argo-mar) não muda: continua na largura toda.
+   Sem NPC, --op-lat-d é zero. --ol-t é o topo do convés. */
 body.op-on{--op-lat-e:0px;--op-lat-d:0px}
-body.op-on #modo-op .op-g,body.op-on #rod-apps .rod-top{transition:margin-right .28s ease}
+body.op-on #modo-op .op-g{transition:margin-right .28s ease}
 @media(min-width:1100px){
  body.op-on.op-npc{--op-lat-d:clamp(250px,20vw,320px)}
- body.op-on.op-npc #modo-op .op-g,body.op-on.op-npc #rod-apps .rod-top{margin-right:var(--op-lat-d)!important}
- /* o fundo do rodapé sai de trás do vão: só o casco recua, o mar fica igual */
- html body.op-on.op-npc #rod-apps.rod{background:transparent!important;box-shadow:none!important}
+ body.op-on.op-npc #modo-op .op-g{margin-right:var(--op-lat-d)!important}
 }
 @keyframes olDir{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
 
@@ -6659,59 +6637,6 @@ html.cad-on,html.cad-on body{overflow:hidden}
 #cad .cad-mtopo ul{margin:0;padding-left:16px}#cad .cad-mtopo>ul{padding-left:4px;list-style:none}
 #cad .cad-mtopo>ul>li{margin-top:4px;font-weight:600}#cad .cad-mtopo>ul>li li{font-weight:400}
 #cad .cad-abas .cad-abamais{align-self:center;padding:6px 10px;margin-bottom:10px;border-radius:999px}
-/* ======================= Posto (46): Cheguei no gabinete e as cinco áreas cronometradas ======================= */
-#modo-op .op-areas{position:relative;flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:10px;margin:0 auto;padding:0 12px}
-#modo-op .op-areas button{width:auto;margin:0;cursor:pointer;text-align:center;box-sizing:border-box}
-#modo-op .ar-ch{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 14px;border:1.5px solid #2e2620;border-radius:999px;background:#2e2620;color:#fbf3df;
- font:700 10.5px var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;box-shadow:0 4px 10px -6px rgba(0,0,0,.5)}
-#modo-op .ar-ch:hover{filter:brightness(1.15)}
-#modo-op .ar-ch.ok{background:#fffdf6;color:#2e2620;border-color:rgba(90,63,44,.4);box-shadow:none;letter-spacing:.04em;text-transform:none;font:600 12px var(--sans,system-ui)}
-#modo-op .ar-ch.ok small{font:600 9px var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:#8a6f55}
-#modo-op .ar-ch.ok b{font:700 13px var(--mono,monospace)}
-#modo-op .ar-ch.ok em{font:italic 600 11px Georgia,serif;color:#a64f3c}
-#modo-op .ar-g{display:flex;flex-direction:column;gap:3px;min-width:0}
-#modo-op .ar-bts{display:flex;align-items:stretch;border:1px solid rgba(90,63,44,.35);border-radius:999px;background:#fffdf6;overflow:hidden;height:30px}
-#modo-op .ar-a{display:inline-flex;align-items:center;gap:6px;height:100%;border:0;border-radius:0;background:transparent;padding:0 11px;white-space:nowrap;font:600 12px var(--sans,system-ui);color:#3b2a1d;transition:background .15s}
-#modo-op .ar-a+.ar-a{border-left:1px solid rgba(90,63,44,.18)}
-#modo-op .ar-a i{width:9px;height:9px;border-radius:50%;background:var(--ar);flex:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--ar) 22%,transparent)}
-#modo-op .ar-a:hover{background:color-mix(in srgb,var(--ar) 10%,transparent)}
-#modo-op .ar-a.on{background:var(--ar);color:#fff}
-#modo-op .ar-a.on i{background:#fff;box-shadow:none;animation:arPulsa 1.6s ease-in-out infinite}
-#modo-op .ar-a b{font:700 11.5px var(--mono,monospace)}
-@keyframes arPulsa{50%{opacity:.35}}
-#modo-op .ar-sem{display:flex;height:5px;width:100%;padding:0;border:0;border-radius:3px;overflow:hidden;background:rgba(90,63,44,.12)}
-#modo-op .ar-sem i{display:block;height:100%}
-#modo-op .ar-sem i.vz{flex:1;background:transparent}
-#modo-op .ar-sem:hover{outline:2px solid rgba(90,63,44,.25);outline-offset:1px}
-#modo-op .ar-pop{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);z-index:30;width:min(380px,92vw);box-sizing:border-box;padding:14px 16px;border-radius:12px;
- background:#fffdf6;border:1px solid rgba(90,63,44,.35);box-shadow:0 18px 36px -18px rgba(40,25,10,.6);color:#2e2418;text-align:left;display:flex;flex-direction:column;gap:8px;animation:arEntra .2s ease-out both}
-@keyframes arEntra{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translateX(-50%)}}
-#modo-op .ar-pop small{font:700 9.5px var(--mono,monospace);letter-spacing:.16em;text-transform:uppercase;color:#8a6f55}
-#modo-op .ar-pop>b{font:600 17px/1.3 Georgia,serif}
-#modo-op .ar-pop input{width:100%;box-sizing:border-box;border:1px solid rgba(90,63,44,.35);border-radius:9px;padding:9px 11px;font:15px Georgia,serif;background:#fff;color:#2e2418;outline:none}
-#modo-op .ar-pop input:focus{border-color:#b5762a;box-shadow:0 0 0 3px rgba(181,118,42,.2)}
-#modo-op .ar-pb{display:flex;gap:8px;justify-content:flex-end}
-#modo-op .ar-pb button{border:1px solid rgba(90,63,44,.35);background:transparent;border-radius:999px;padding:5px 14px;font:600 12px var(--sans,system-ui)}
-#modo-op .ar-pb .ar-ok{background:#2e2620;color:#fbf3df;border-color:#2e2620}
-#modo-op .ar-ps ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
-#modo-op .ar-ps li{display:grid;grid-template-columns:12px 1fr auto 38px;align-items:center;gap:8px;font-size:13px}
-#modo-op .ar-ps li i{width:10px;height:10px;border-radius:50%;background:var(--ar)}
-#modo-op .ar-ps li b{font:700 12.5px var(--mono,monospace)}
-#modo-op .ar-ps li em{font:600 11px var(--mono,monospace);font-style:normal;color:#8a6f55;text-align:right}
-#modo-op .ar-dias{display:flex;justify-content:space-between;align-items:flex-end;gap:6px;height:80px;padding-top:6px;border-top:1px dashed rgba(90,63,44,.25)}
-#modo-op .ar-dias>span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%}
-#modo-op .ar-col{display:flex;flex-direction:column-reverse;width:100%;max-width:26px;border-radius:4px 4px 0 0;overflow:hidden;background:rgba(90,63,44,.1)}
-#modo-op .ar-col i{display:block;width:100%}
-#modo-op .ar-dias small{font:600 9px var(--mono,monospace);letter-spacing:.06em;text-transform:lowercase}
-#modo-op .ar-lk{align-self:flex-end;border:0;background:transparent;color:#a64f3c;font:600 12px var(--sans,system-ui);padding:2px}
-body.tv #modo-op .ar-ch:not(.ok),body.tv #modo-op .ar-pb .ar-ok{background:#1f2a26;border-color:#1f2a26}
-body.eg #modo-op .ar-ch:not(.ok),body.eg #modo-op .ar-pb .ar-ok{background:#1b2a44;border-color:#1b2a44}
-/* o cabeçalho é estreito: só as bolinhas (o nome fica no título) e a ligada mostra nome e tempo; em tela muito larga, todos os nomes */
-#modo-op .ar-a:not(.on) span{display:none}
-#modo-op .ar-a{padding:0 9px}
-#modo-op .ar-ch.ok small{display:none}
-@media(min-width:1760px){#modo-op .ar-a:not(.on) span{display:inline}#modo-op .ar-a{padding:0 11px}#modo-op .ar-ch.ok small{display:inline}}
-@media(max-width:1379px){#modo-op .op-top{flex-wrap:wrap}#modo-op .op-areas{order:3;flex:1 1 100%;justify-content:center;padding:6px 0 0}}
 /* ================= CLEPSIDRA · plano de navegação ================= */
 #modo-op .op-l{display:block!important;min-width:0!important;margin:0 0 12px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
 :is(#modo-op,#lm-clep) .cl-card{--cl-accent:#9a4a30;--cl-line:#d7c6a2;--cl-paper:#fbf5e6;--cl-ink:#30271d;position:relative;box-sizing:border-box;width:100%;padding:14px 16px 11px;border:1px solid var(--cl-line);border-top:3px solid var(--cl-accent);border-radius:13px;background:var(--cl-paper);color:var(--cl-ink);box-shadow:0 5px 16px rgba(52,38,22,.08);font-family:Georgia,serif}
@@ -6801,7 +6726,6 @@ body.eg :is(#modo-op,#lm-clep) .cl-card{--cl-accent:#2f827d;--cl-line:#b6c5b1;--
 #cf-dlg-c #cf-diario .cf-dh .fc-k{display:block;margin-bottom:4px;font:700 8px/1.2 var(--mono,monospace);letter-spacing:.18em;color:#9a4a30}
 #cf-dlg-c #cf-diario .cf-lista .cl-origin,#lv .rg-lista .cl-origin{margin-left:7px;vertical-align:middle}
 #cl-quick,#cl-agenda{box-sizing:border-box;width:min(620px,calc(100vw - 28px));max-width:620px;max-height:min(82vh,780px);padding:0;border:1px solid #c9b28a;border-top:4px solid #9a4a30;border-radius:14px;background:#fbf5e6;color:#30271d;box-shadow:0 22px 70px rgba(20,16,10,.3)}
-#cl-quick::backdrop,#cl-agenda::backdrop{background:rgba(25,23,20,.58);backdrop-filter:blur(3px)}
 #cl-quick .cl-modal-head,#cl-agenda .cl-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid #dfd0b0}
 #cl-quick .cl-modal-head span,#cl-agenda .cl-modal-head span{font:700 8px/1.2 var(--mono,monospace);letter-spacing:.18em;color:#9a4a30}
 #cl-quick .cl-modal-head h3,#cl-agenda .cl-modal-head h3{margin:3px 0 0;font:700 21px/1.1 Georgia,serif}
@@ -9047,9 +8971,8 @@ html body.ci-open[data-ci-tab=plano] .rtg tr.rt-habit td.r2 b{color:var(--rt-hab
  html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar .lm-ol .rg-li{padding:6px 8px 4px!important}
  html body.op-on #rod-apps#rod-apps #argo-mar#argo-mar>.rg-box{zoom:.82;max-height:calc(var(--a-mar-h) - 10px);overflow:hidden;align-self:center!important}
 }
-/* entre 1001 e 1379px o "Cheguei" desce para uma linha própria: com o rádio ligado, os dois dividem essa linha */
+/* entre 1001 e 1379px o rádio desce para uma linha própria */
 @media (min-width:1001px) and (max-width:1379px){
- html body.pz-com-ticker #modo-op>.op-top>.op-areas{flex:0 0 auto;padding:6px 14px 0 0;margin:0}
  html body.pz-com-ticker #modo-op>.op-top>#pz-ticker.pz-no-topo{flex:1 1 0!important;order:4;align-self:center;margin-top:6px!important}
 }
 /* ================= Painel 3 dedicado: abas Profecia e Gabinete (70) ================= */
@@ -9325,14 +9248,11 @@ html body.eg.op-on #modo-op .op-g>.op-templo.fb-ok>.op-vira{top:calc(var(--ah) *
 #modo-op .fv-ch button.fv-5{padding:0 8px!important}
 /* ======================= Cadernos (74 + 45): uma folha só, no visual do templo =======================
    O índice dos cadernos, o caderno TDAH (#cx.mf) e os cadernos próprios (#cad) usam a mesma folha (.cdx-folha):
-   céu do tema em volta, papel no meio, barra com as abas, friso do tema sob a barra (meandro grego, entrelaçado
+   o mar em volta (--mar-fundo, 90), papel no meio, barra com as abas, friso do tema sob a barra (meandro grego, entrelaçado
    nórdico, lótus egípcio) e índice lateral no papel da placa do tema. As cores vêm em --cd-* (por tema). */
-body{--cdx-friso:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='12'%3E%3Cpath d='M0 11H22M3 11V2H15V8H8V5H11' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E");
- --cdx-ceu:radial-gradient(ellipse 70% 55% at 50% 0%,rgba(236,196,120,.28),transparent 70%),linear-gradient(180deg,#0d1b33 0%,#16325a 46%,#1f4d6e 78%,#235a72 100%)}
-body.tv{--cdx-friso:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath d='M0 6C4 0 8 0 12 6S20 12 24 6M0 6C4 12 8 12 12 6S20 0 24 6' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E");
- --cdx-ceu:radial-gradient(ellipse 80% 50% at 30% 0%,rgba(63,201,160,.22),transparent 70%),linear-gradient(180deg,#071612 0%,#0d2a24 45%,#173a35 80%,#1d3f3b 100%)}
-body.eg{--cdx-friso:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12'%3E%3Cpath d='M0 11.3H20M5 11V7M5 7C2.6 5.4 2.6 3 5 .8C7.4 3 7.4 5.4 5 7ZM15 11V8.4M15 8.4C13.4 7.4 13.4 5.6 15 4.4C16.6 5.6 16.6 7.4 15 8.4Z' fill='none' stroke='black' stroke-width='1.3'/%3E%3C/svg%3E");
- --cdx-ceu:radial-gradient(ellipse 60% 45% at 50% 4%,rgba(255,190,90,.45),transparent 70%),linear-gradient(180deg,#1b1d4a 0%,#3b2d5c 35%,#8a4a3c 72%,#c9813f 100%)}
+body{--cdx-friso:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='12'%3E%3Cpath d='M0 11H22M3 11V2H15V8H8V5H11' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E")}
+body.tv{--cdx-friso:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath d='M0 6C4 0 8 0 12 6S20 12 24 6M0 6C4 12 8 12 12 6S20 0 24 6' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E")}
+body.eg{--cdx-friso:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12'%3E%3Cpath d='M0 11.3H20M5 11V7M5 7C2.6 5.4 2.6 3 5 .8C7.4 3 7.4 5.4 5 7ZM15 11V8.4M15 8.4C13.4 7.4 13.4 5.6 15 4.4C16.6 5.6 16.6 7.4 15 8.4Z' fill='none' stroke='black' stroke-width='1.3'/%3E%3C/svg%3E")}
 
 /* ---------- a folha e as cores por tema ---------- */
 .cdx-folha{--cd-bg:#f4ead2;--cd-card:#fffdf6;--cd-card2:#fbf3df;--cd-ink:#2a2418;--cd-mut:#6b5a44;--cd-ln:rgba(150,115,60,.35);--cd-ac:#8a5a14;--cd-ouro:#b5862a;
@@ -9345,7 +9265,7 @@ body.eg .cdx-folha{--cd-bg:#f3ecd8;--cd-card:#fffaea;--cd-card2:#f7efda;--cd-ink
  --cd-side:linear-gradient(180deg,#f8eed6,#f0e3c3);--cd-side2:rgba(30,58,110,.1);--cd-stx:#1e3a6e;--cd-smut:#2a4c86;
  --cd-bar:linear-gradient(180deg,#22427a,#16305c);--cd-btx:#f7ecd2;--cd-bmut:#e6c56e;--cd-bln:rgba(230,197,110,.45);--cd-aro:#c9a23a}
 /* em volta, o céu do tema (o mesmo do templo) */
-html body #cad.on,html body #cx.mf.on{display:block!important;padding:12px!important;overflow:hidden!important;background:var(--cdx-ceu)!important;box-sizing:border-box}
+html body #cad.on,html body #cx.mf.on{display:block!important;padding:12px!important;overflow:hidden!important;background:var(--mar-fundo)!important;box-sizing:border-box}
 html body #cx.mf.on{z-index:899}
 #cad.on>.cdx-folha,#cx.mf>.cdx-folha.mf-bx{position:relative;display:grid!important;grid-template-rows:auto auto minmax(0,1fr)!important;grid-template-columns:minmax(0,1fr)!important;gap:0!important;
  width:100%!important;max-width:none!important;height:100%!important;margin:0!important;padding:0!important;overflow:hidden!important;box-sizing:border-box;text-align:left;
@@ -9662,8 +9582,6 @@ html body.ci-open[data-ci-tab=plano] .rtg tr.rt-habit td.c[data-rc]{cursor:point
 html body.ci-open[data-ci-tab=plano] .rtg tr.rt-habit td.c[data-rc]:not(.on5):hover{background:color-mix(in srgb,var(--rt-habit-color) 45%,transparent)!important}
 html body.ci-open[data-ci-tab=plano] .rtg tr.rt-habit td.h .rt-habit-name{color:color-mix(in srgb,var(--rt-habit-color) 35%,#fff)}
 /* ================= Cabeçalho limpo (80) e correções do rodapé publicadas em 2026-11-30 ================= */
-/* Cheguei e áreas saem do cabeçalho; o cronômetro das áreas está no Instrumento de Bordo */
-html body #modo-op>.op-top>.op-areas{display:none!important}
 /* um só botão de claro/escuro: fica o do placar */
 html body #modo-op .op-top .pz-ceu>.pz-lua,html body #modo-op .op-top .pz-ceu>.pz-sep{display:none!important}
 .cab-menu-tg{display:none}
@@ -10327,3 +10245,56 @@ html body.ct-painel #painel-dir.central [data-pane="fin"].fp-on>.pd-cab{display:
  .fp-add{margin-left:0}
  .fp-tw{overflow-x:auto;-webkit-overflow-scrolling:touch}.fp-t{min-width:920px}
  .fp-t thead th{position:static}}
+/* ======================= O mar de fundo e o casco entre a popa e a proa =======================
+   1. --mar-fundo: o padrão do mar do rodapé (ondas claras sobre o azul fundo) é o fundo de tudo o que abre por cima
+      do Posto: o Templo (#ct-fundo, 31), os cadernos (70), os diálogos (dialog::backdrop) e o fundo das janelas
+      antigas (.cerbk, 04). Um valor só, para os três temas: o mar é o mesmo, o que muda é o barco.
+   2. O casco vai da popa até a proa. Antes, a faixa do casco corria a largura toda, por trás da popa e da proa,
+      e aparecia de novo depois delas. Agora a caixa do casco (.rod-top) começa onde a popa termina e acaba onde
+      a proa começa; a popa e a proa ficam penduradas nas pontas. O rodapé (#rod-apps) não tem fundo próprio:
+      embaixo do casco só há o mar, na largura toda, com ou sem NPC (só o barco recua --op-lat-d, 32). */
+body{--mar-fundo:url("img/acampamento/mar-fundo.svg?v=1") 0 0/240px 96px repeat,
+ radial-gradient(ellipse 90% 55% at 50% 100%,rgba(86,170,182,.3),transparent 72%),
+ linear-gradient(180deg,rgba(15,44,60,.96) 0%,rgba(24,69,88,.96) 55%,rgba(33,95,116,.96) 100%)}
+dialog::backdrop{background:var(--mar-fundo)}
+
+html body.op-on #rod-apps#rod-apps.rod{background:transparent!important;box-shadow:none!important}
+@media (min-width:901px){
+ body.op-on{--casco-e:var(--a-pw);--casco-d:var(--a-rw)}
+ html body.tv.op-on{--casco-e:var(--v-aft);--casco-d:var(--v-prow)}
+ /* 2px de sobra de cada lado, por baixo da popa e da proa, para não abrir fresta */
+ html body.op-on #rod-apps#rod-apps .rod-top{margin-left:calc(var(--casco-e) - 2px)!important;margin-right:calc(var(--op-lat-d,0px) + var(--casco-d) - 2px)!important;
+  padding-left:10px!important;padding-right:8px!important;transition:margin-right .28s ease}
+ html body.tv.op-on #rod-apps#rod-apps .rod-top{padding-left:8px!important;padding-right:8px!important}
+ html body.op-on #rod-apps#rod-apps .rod-top::before{left:calc(2px - var(--casco-e))!important}
+ html body.op-on #rod-apps#rod-apps .rod-top::after{right:calc(2px - var(--casco-d))!important}
+}
+/* ======================= Cheguei como marco na linha do mar (88) =======================
+   O marco fica centrado na linha do dia: em cima (tela alta, linha no topo do mar) ou embaixo (tela baixa, 80). */
+#argo-mar .lm-ch{position:absolute;top:1px;z-index:5;display:inline-flex!important;align-items:center;gap:4px;width:auto!important;min-width:0!important;height:18px;margin:0!important;
+ padding:0 8px 0 6px!important;transform:translateX(-50%);border:1px solid #fff3d4!important;border-radius:999px!important;box-shadow:0 2px 6px rgba(8,30,40,.45)!important;
+ font:700 10px/1 var(--mono,monospace)!important;letter-spacing:.06em;white-space:nowrap;cursor:pointer;pointer-events:auto}
+#argo-mar .lm-ch svg{width:11px;height:11px;flex:none}
+#argo-mar .lm-ch b{font:inherit}
+#argo-mar .lm-ch.vai{background:#e8bd70!important;color:#183a52!important;text-transform:uppercase;animation:chAcena 2.4s ease-in-out infinite}
+#argo-mar .lm-ch.ok{background:#426b94!important;color:#fff!important;padding-right:7px!important}
+#argo-mar .lm-ch.sem-m::after{content:"";width:6px;height:6px;margin-left:2px;border-radius:50%;background:#e8bd70}
+#argo-mar .lm-ch:hover,#argo-mar .lm-ch:focus-visible{filter:brightness(1.12);outline:2px solid #fff3d4;outline-offset:1px}
+@keyframes chAcena{50%{box-shadow:0 0 0 4px rgba(232,189,112,.35),0 2px 6px rgba(8,30,40,.45)}}
+@media (prefers-reduced-motion:reduce){#argo-mar .lm-ch.vai{animation:none}}
+@media (min-width:1001px) and (max-height:980px){#argo-mar .lm-ch{top:auto;bottom:1px;height:16px}}
+
+/* balão da missão do dia, acima do marco */
+#ch-pop[hidden]{display:none!important}
+#ch-pop{position:fixed;z-index:950;width:min(380px,calc(100vw - 20px));box-sizing:border-box;padding:14px 16px;display:flex;flex-direction:column;gap:8px;
+ border:1px solid rgba(90,63,44,.35);border-radius:12px;background:#fffdf6;color:#2e2418;box-shadow:0 18px 36px -14px rgba(8,30,40,.65);text-align:left;animation:chEntra .18s ease-out}
+@keyframes chEntra{from{opacity:0;transform:translateY(6px)}}
+#ch-pop small{font:700 9.5px var(--mono,monospace);letter-spacing:.16em;text-transform:uppercase;color:#8a6f55}
+#ch-pop>b{font:600 17px/1.3 Georgia,serif}
+#ch-pop input{width:100%;box-sizing:border-box;margin:0;border:1px solid rgba(90,63,44,.35);border-radius:9px;padding:9px 11px;font:15px Georgia,serif;background:#fff;color:#2e2418;outline:none}
+#ch-pop input:focus{border-color:#b5762a;box-shadow:0 0 0 3px rgba(181,118,42,.2)}
+#ch-pop .ch-pb{display:flex;gap:8px;justify-content:flex-end}
+#ch-pop .ch-pb button{width:auto!important;margin:0!important;border:1px solid rgba(90,63,44,.35);background:transparent;border-radius:999px;padding:5px 14px;font:600 12px var(--sans,system-ui);color:#2e2418;cursor:pointer}
+#ch-pop .ch-pb .ch-ok{background:#2e2620;color:#fbf3df;border-color:#2e2620}
+body.tv #ch-pop .ch-pb .ch-ok{background:#1f2a26;border-color:#1f2a26}
+body.eg #ch-pop .ch-pb .ch-ok{background:#1b2a44;border-color:#1b2a44}
