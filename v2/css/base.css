@@ -86,7 +86,9 @@ button{cursor:pointer}
 
 @media (max-width:900px){
   body{overflow:auto}
-  .app{height:auto;min-height:100vh;grid-template-rows:auto auto auto auto}
+  /* coluna única presa à largura da tela: sem isso a coluna implícita (auto) cresce até o conteúdo mais largo
+     (o cabeçalho) e empurra palco, barco e mar para fora da tela pela direita */
+  .app{height:auto;min-height:100vh;grid-template-rows:auto auto auto auto;grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
