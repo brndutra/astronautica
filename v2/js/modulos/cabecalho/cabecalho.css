@@ -53,3 +53,42 @@
 .m-cabecalho .cab-instr:focus-visible{outline:2px solid var(--pinho);outline-offset:2px}
 .m-cabecalho .cab-instr-balao{position:absolute;z-index:30;top:100%;left:0;width:min(360px,80vw);margin:6px 0 0;padding:8px 12px;border:1px solid var(--madeira);border-radius:4px;background:#fbf4e2;box-shadow:0 6px 14px rgba(40,25,10,.22);font:14px/1.35 var(--serifa);color:#2c2a26}
 .m-cabecalho .cab-instr-balao b{font:400 15px var(--versalete);color:var(--pinho);margin-right:4px}
+
+/* ---------- O céu do Firmamento ----------
+   Assim como o mar tem ondas e o barco de agora, o cabeçalho tem o céu da hora: cor por turno, nuvens que correm de dia,
+   estrelas que piscam à noite e o sol ou a lua num arco, na posição da hora. Tudo atrás do conteúdo, sem toque.
+   Madrugada 0h–5h · alvorada 5h–7h · dia 7h–17h · entardecer 17h–19h · noite 19h–24h. */
+.m-cabecalho{isolation:isolate;transition:background 2s ease}
+.m-cabecalho[data-turno="dia"]{background:linear-gradient(180deg,#d3e7f0,#e9efe4 62%,#f2e8d1)}
+.m-cabecalho[data-turno="alvorada"]{background:linear-gradient(180deg,#d9c3c9,#f1d3b6 58%,#f5e6cc)}
+.m-cabecalho[data-turno="entardecer"]{background:linear-gradient(180deg,#d99a82,#efc293 58%,#f3dfbd)}
+.m-cabecalho[data-turno="noite"]{background:linear-gradient(180deg,#14203d,#243659 64%,#33476b)}
+.m-cabecalho[data-turno="madrugada"]{background:linear-gradient(180deg,#0c142b,#1a2645 64%,#283757)}
+.m-cabecalho .cab-ceu{position:absolute;inset:0 0 14px;z-index:-1;overflow:hidden;pointer-events:none}
+.m-cabecalho .cab-ceu i{position:absolute;display:block}
+/* nuvens: duas faixas de nuvens claras correndo devagar, como as ondas do mar */
+.m-cabecalho .cab-nuvens{inset:0 -50% 0 0;opacity:0;transition:opacity 2s ease;animation:ceu-corre 150s linear infinite;
+  background:radial-gradient(60px 14px at 8% 38%,rgba(255,255,255,.75),transparent 70%),radial-gradient(90px 16px at 22% 62%,rgba(255,255,255,.6),transparent 70%),
+   radial-gradient(70px 13px at 41% 30%,rgba(255,255,255,.7),transparent 70%),radial-gradient(110px 18px at 58% 58%,rgba(255,255,255,.55),transparent 70%),
+   radial-gradient(64px 12px at 76% 34%,rgba(255,255,255,.7),transparent 70%),radial-gradient(96px 16px at 92% 60%,rgba(255,255,255,.55),transparent 70%)}
+.m-cabecalho:is([data-turno="dia"],[data-turno="alvorada"],[data-turno="entardecer"]) .cab-nuvens{opacity:1}
+.m-cabecalho[data-turno="entardecer"] .cab-nuvens{filter:sepia(.5) saturate(1.6) hue-rotate(-12deg)}
+@keyframes ceu-corre{to{transform:translateX(-33.3%)}}
+/* estrelas: dois campos que piscam em tempos diferentes */
+.m-cabecalho .cab-estrelas{inset:0;opacity:0;transition:opacity 2s ease;
+  background:radial-gradient(1.2px 1.2px at 12px 10px,#fff,transparent),radial-gradient(1px 1px at 58px 34px,#fff,transparent),radial-gradient(1.4px 1.4px at 96px 18px,#fffbe0,transparent),
+   radial-gradient(1px 1px at 131px 44px,#fff,transparent),radial-gradient(1.2px 1.2px at 170px 26px,#dfe8ff,transparent);background-size:190px 60px}
+.m-cabecalho .cab-estrelas::after{content:"";position:absolute;inset:0;animation:ceu-pisca 4.5s ease-in-out infinite alternate;
+  background:radial-gradient(1.6px 1.6px at 30px 22px,#fff,transparent),radial-gradient(1.2px 1.2px at 84px 48px,#fff7d0,transparent),radial-gradient(1.5px 1.5px at 150px 12px,#fff,transparent);background-size:230px 60px}
+.m-cabecalho:is([data-turno="noite"],[data-turno="madrugada"]) .cab-estrelas{opacity:.9}
+@keyframes ceu-pisca{from{opacity:.25}to{opacity:1}}
+/* o sol ou a lua da hora, num arco de ponta a ponta */
+.m-cabecalho .cab-astro{left:var(--astro-x,50%);top:var(--astro-y,30%);width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;transition:left 60s linear,top 60s linear}
+.m-cabecalho[data-astro="sol"] .cab-astro{background:radial-gradient(circle at 40% 38%,#fff6c8,#ffd36a 55%,#f0a83a);box-shadow:0 0 14px 6px rgba(255,205,100,.55),0 0 34px 14px rgba(255,220,150,.3)}
+.m-cabecalho[data-turno="entardecer"] .cab-astro{background:radial-gradient(circle at 40% 38%,#ffe1b0,#ff9f5a 60%,#e2643a);box-shadow:0 0 16px 7px rgba(255,140,80,.5)}
+.m-cabecalho[data-astro="lua"] .cab-astro{background:radial-gradient(circle at 38% 36%,#fbf8ec,#e7e2cf 60%,#c9c3ad);box-shadow:inset -6px -2px 0 0 rgba(20,30,60,.55),0 0 12px 3px rgba(230,236,255,.35)}
+/* à noite, o que fica direto sobre o céu passa a claro; as pílulas mantêm o papel */
+.m-cabecalho:is([data-turno="noite"],[data-turno="madrugada"]) .cab-onde{color:#f1e9d6}
+.m-cabecalho:is([data-turno="noite"],[data-turno="madrugada"]) .cab-onde .k,
+.m-cabecalho:is([data-turno="noite"],[data-turno="madrugada"]) .cab-instr{color:#a9dcc8;border-bottom-color:#a9dcc8}
+@media (prefers-reduced-motion:reduce){.m-cabecalho .cab-nuvens,.m-cabecalho .cab-estrelas::after{animation:none}.m-cabecalho .cab-astro{transition:none}}

@@ -22,6 +22,18 @@ const IC = {
   ajustes: '<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
 };
 
+/* O céu do Firmamento: a cor muda com a hora do dia, e o sol (de dia) ou a lua (de noite) andam num arco,
+   como o barco de agora anda no mar. Só desenho, atrás do conteúdo. */
+function turnoDaHora(h) { return h < 5 ? 'madrugada' : h < 7 ? 'alvorada' : h < 17 ? 'dia' : h < 19 ? 'entardecer' : 'noite'; }
+function ceu(alvo) {
+  const d = new Date(), min = d.getHours() * 60 + d.getMinutes(), dia = min >= 360 && min < 1080;
+  const x = dia ? (min - 360) / 720 : (((min - 1080) + 1440) % 1440) / 720;
+  alvo.dataset.turno = turnoDaHora(d.getHours());
+  alvo.dataset.astro = dia ? 'sol' : 'lua';
+  alvo.style.setProperty('--astro-x', (4 + x * 92).toFixed(2) + '%');
+  alvo.style.setProperty('--astro-y', (68 - 50 * Math.sin(Math.PI * x)).toFixed(1) + '%');
+}
+
 /* nível: 100 xp por nível */
 function nivel(xp) { return { n: Math.floor(xp / 100) + 1, resto: xp % 100 }; }
 
@@ -35,6 +47,7 @@ export default {
       const nv = nivel(xp);
       const moedas = estado.ler('jogador.moedas', 0);
       alvo.innerHTML = `
+        <div class="cab-ceu" aria-hidden="true"><i class="cab-nuvens"></i><i class="cab-estrelas"></i><i class="cab-astro"></i></div>
         <div class="cab-onde">
           <span class="k">${esc(T.lugar)}</span>
           <h1 class="cab-data"><span data-data>${esc(dataPorExtenso())}</span> · <button type="button" class="cab-instr" data-instr aria-expanded="false" title="Painel Firmamento · ${esc(T.instrumento)}">${esc(T.instrumento)}</button> <span data-hora>${hora()}</span></h1>
@@ -57,6 +70,7 @@ export default {
         <div class="cab-friso" aria-hidden="true"></div>`;
     }
     alvo.setAttribute('aria-label', 'Painel Firmamento');
+    ceu(alvo);
     desenhar();
     alvo.addEventListener('click', e => {
       const b = e.target.closest('[data-abrir]');
@@ -67,6 +81,7 @@ export default {
     const relogio = setInterval(() => {
       const h = alvo.querySelector('[data-hora]'); if (h) h.textContent = hora();
       const d = alvo.querySelector('[data-data]'); if (d) d.textContent = dataPorExtenso();
+      ceu(alvo);
     }, 15000);
     const sai1 = estado.ouvir('jogador', desenhar);
     const sai2 = tema.aoTrocar(desenhar),sai3=estado.ouvir('perfil.nome',desenhar);
