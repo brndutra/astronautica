@@ -219,3 +219,19 @@
 }
 :root:not([data-composicao="chale"]) .m-palco .vela .vela-topo::before,
 :root:not([data-composicao="chale"]) .m-palco .vela .vela-pe::before{left:0;right:0}
+
+/* Encaixe fino: cada faixa é deslocada para que a barra (não os pendentes) encoste na borda do miolo.
+   --t-desce: fração da faixa de cima que fica pendurada abaixo da barra; --p-sobe: fração da faixa de baixo acima da barra. Medidas tiradas das próprias imagens. */
+:root:not([data-composicao="chale"]) .m-palco .vela .vela-topo::before{transform:translateY(calc(var(--t-desce,0) * 100%))}
+:root:not([data-composicao="chale"]) .m-palco .vela .vela-pe::before{top:0;bottom:auto;background-position:center top;transform:translateY(calc(var(--p-sobe,0) * -100%))}
+[data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-1{--t-desce:0;--p-sobe:0}
+[data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-2{--t-desce:0;--p-sobe:0}
+[data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-3{--t-desce:0;--p-sobe:0}
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-1{--t-desce:0.12;--p-sobe:0}
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-2{--t-desce:0;--p-sobe:0}
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-3{--t-desce:0.279;--p-sobe:0}
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-1{--t-desce:0;--p-sobe:0}
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-2{--t-desce:0;--p-sobe:0}
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-3{--t-desce:0;--p-sobe:0.566}
+[data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-2 .vela-pe{top:calc(100% - 8px)}
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela .vela-corpo{margin:0 3.2%}
