@@ -74,6 +74,7 @@ A versão nova começa vazia. Caminhos usados até agora:
 | `cadastro.medicamentos` | `[{id, nome, horas: ['08:00']}]` |
 | `cadastro.habitos` | `[{id, nome}]` |
 | `jogador.xp` | pontos |
+| `preferencias.visual` | `papel` (padrão) ou `ceu`: a página inteira vira céu (módulo `ceu`, em teste) |
 | `preferencias.tema` | `acampamento`, `valhala` ou `egito` |
 | `perfil.nome` | nome do personagem (aberto: aparece no cabeçalho e no envelope) |
 | `cofre.perfil` | ficha, direção pessoal, diário, espelho e reinos, cifrados com a senha (`js/nucleo/cofre.js`: PBKDF2 250 mil voltas + AES-GCM) |

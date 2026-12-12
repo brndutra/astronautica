@@ -107,3 +107,17 @@
 .m-cabecalho:is([data-turno="noite"],[data-turno="madrugada"]) .cab-onde .k,
 .m-cabecalho:is([data-turno="noite"],[data-turno="madrugada"]) .cab-instr{color:#a9dcc8;border-bottom-color:#a9dcc8}
 @media (prefers-reduced-motion:reduce){.m-cabecalho .cab-nuvens,.m-cabecalho .cab-estrelas::after{animation:none}.m-cabecalho .cab-astro{transition:none}}
+
+/* ---------- Visual céu (Ajustes › fundo › Céu, em teste) ----------
+   A página inteira já é céu (módulo ceu): o cabeçalho não desenha céu próprio nem a borda de nuvens recortada.
+   Vira uma barra translúcida sobre o céu, com uma linha fina de luz embaixo; o texto acompanha o turno. */
+[data-visual="ceu"] .m-cabecalho .cab-ceu,[data-visual="ceu"] .m-cabecalho .cab-friso{display:none}
+[data-visual="ceu"] .m-cabecalho{padding-bottom:10px;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.14));
+  -webkit-backdrop-filter:blur(10px) saturate(1.15);backdrop-filter:blur(10px) saturate(1.15);
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.55),0 6px 18px -12px rgba(20,40,70,.45)}
+[data-visual="ceu"] .m-cabecalho .cab-onde{color:#183049}
+[data-visual="ceu"] .m-cabecalho .cab-onde .k,[data-visual="ceu"] .m-cabecalho .cab-instr{color:#1f4f66;border-bottom-color:#1f4f66}
+[data-visual="ceu"] .m-cabecalho:is([data-turno="noite"],[data-turno="madrugada"]){background:linear-gradient(180deg,rgba(10,18,40,.42),rgba(10,18,40,.2));box-shadow:inset 0 -1px 0 rgba(200,215,255,.22),0 6px 18px -12px rgba(0,0,0,.6)}
+[data-visual="ceu"] .m-cabecalho:is([data-turno="noite"],[data-turno="madrugada"]) .cab-onde{color:#eef2fb}
+[data-visual="ceu"] .m-cabecalho:is([data-turno="noite"],[data-turno="madrugada"]) .cab-onde .k,
+[data-visual="ceu"] .m-cabecalho:is([data-turno="noite"],[data-turno="madrugada"]) .cab-instr{color:#bfe3f0;border-bottom-color:#bfe3f0}

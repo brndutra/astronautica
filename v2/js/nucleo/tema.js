@@ -15,6 +15,7 @@ export function atual() {
 export function aplicar() {
   document.documentElement.dataset.tema = atual();
   document.documentElement.dataset.composicao = composicao();
+  document.documentElement.dataset.visual = visual();
 }
 
 export function trocar(id) { gravar('preferencias.tema', id); }
@@ -28,3 +29,8 @@ export function aoTrocar(fn) { return ouvir('preferencias.tema', () => { aplicar
 export function composicao(){return ler('preferencias.composicao','barco')==='chale'?'chale':'barco';}
 export function trocarComposicao(id){if(['chale','barco'].includes(id)){gravar('preferencias.composicao',id);aplicar();}}
 export function aoCompor(fn){return ouvir('preferencias.composicao',()=>{aplicar();fn(composicao());});}
+
+/* visual do fundo: 'papel' (pergaminho, o padrão) ou 'ceu' (a página inteira vira céu; em teste) */
+export function visual(){return ler('preferencias.visual','papel')==='ceu'?'ceu':'papel';}
+export function trocarVisual(id){if(['papel','ceu'].includes(id)){gravar('preferencias.visual',id);aplicar();}}
+export function aoVisual(fn){return ouvir('preferencias.visual',()=>{aplicar();fn(visual());});}

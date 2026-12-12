@@ -1,6 +1,6 @@
 /* Astronáutica 2 · ponto de partida: aplica o tema e monta os módulos da tela inicial (o Posto). */
-import { aplicar, aoTrocar, aoCompor } from './nucleo/tema.js';
-import { montar, abrirSobreposto } from './nucleo/modulos.js';
+import { aplicar, aoTrocar, aoCompor, visual, aoVisual } from './nucleo/tema.js';
+import { montar, desmontar, abrirSobreposto } from './nucleo/modulos.js';
 import { ler } from './nucleo/estado.js';
 import { hoje } from './nucleo/datas.js';
 import { pendente } from './nucleo/alvorada.js';
@@ -16,6 +16,16 @@ aoCompor(aplicar);
 try { iniciarNuvem(); } catch (e) { console.error('astro2 nuvem:', e); }
 
 const lugar = id => document.getElementById(id);
+
+/* visual céu (Ajustes): a página inteira vira céu, atrás do app; no pergaminho, a camada sai */
+function ceu(v) {
+  let el = lugar('ceu');
+  if (v !== 'ceu') { if (el) { desmontar('ceu'); el.remove(); } return; }
+  if (!el) { el = document.createElement('div'); el.id = 'ceu'; document.body.prepend(el); }
+  montar('ceu', el);
+}
+ceu(visual());
+aoVisual(ceu);
 
 async function iniciar() {
   await Promise.all([
