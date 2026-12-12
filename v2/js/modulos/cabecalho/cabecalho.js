@@ -34,7 +34,7 @@ export default {
           <h1 class="cab-data"><span data-data>${esc(dataPorExtenso())}</span> · <span data-hora>${hora()}</span></h1>
         </div>
         <div class="cab-pilulas">
-          <button type="button" data-abrir="perfil" class="cab-pilula cab-nivel" title="Perfil / Pessoal · ${xp} XP no total"><span class="cab-avatar">${IC.perfil}</span><span class="cab-ident"><strong>${esc(estado.ler("perfil.nome","Perfil")||"Perfil")}</strong>
+          <button type="button" data-abrir="perfil" class="cab-pilula cab-nivel" title="Diário de Bordo · ficha guardada · ${xp} XP no total"><span class="cab-avatar">${IC.perfil}</span><span class="cab-ident"><strong>${esc(estado.ler("perfil.nome","Perfil")||"Perfil")}</strong>
             <b>Nível ${nv.n}</b>
             <span class="cab-barra"><i style="width:${nv.resto}%"></i></span>
             <small>${nv.resto}/100 xp</small></span>

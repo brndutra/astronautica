@@ -25,3 +25,6 @@ Preserva as velas, as artes, os três temas e a versão original. Inclui composi
 ## Sanctum e Pergaminhos — integração de acervo
 - Índice do acervo legado local em leitura, com abas e seções de nota, lista, tabela e tópicos de mapa; edição preservada no original por links específicos. Manual TDAH: índice de 19 páginas selecionadas da fonte original, com links para ferramentas originais. Sem escrita na chave legada.
 - Sanctum: histórico mensal de saúde/leitura, vocabulário pesquisável, planilha de gastos V2 com filtro e total, edição e prazo de registros locais, consulta às disciplinas originais. Funções completas (AxisHub, fichas de treino, ciclo de estudos, biblioteca editável estruturada, etc.) permanecem no legado; não há migração ou sincronização automática.
+
+## Diário como invólucro da ficha
+- Diário de linho com folheto no bolso, registro, identidade, Espelho e reinos. Busca de entradas por texto e período. Links para seções integrais do original. Cofre V2 existente preservado; chave descartada ao fechar, proteção contra sobreposição de edição e nenhuma migração do cofre original.
