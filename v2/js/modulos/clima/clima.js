@@ -2,7 +2,9 @@
    gotas (garoa, chuva, tempestade), flocos (neve) e véus de neblina nas bordas. Nuvens e noite não mostram nada.
    Fonte: Open-Meteo (sem chave). Local: a posição do navegador, se a pessoa permitir; senão, a cidade dos Ajustes.
    Só desenha; não recebe cliques. Com "reduzir movimento", mostra só o tom do tempo, sem animação.
-   Para ver um tempo sem esperar por ele: ?clima=chuva | garoa | tempestade | neve | neblina | limpo (poeira na luz) | nuvens | noite */
+   Para ver um tempo sem esperar por ele: ?clima=chuva | garoa | tempestade | neve | neblina | limpo (poeira na luz) | nuvens | noite
+   Também marca html[data-ceu] e html[data-turno] para o filtro do tempo (--luz-tempo) nos ornamentos.
+   Para ver uma hora sem esperar por ela: ?turno=madrugada | alvorada | dia | entardecer | noite */
 
 const RESERVA = { nome: 'Campo Grande, MS', lat: -20.4697, lon: -54.6201 };
 const VALIDADE = 30 * 60 * 1000;
@@ -15,6 +17,22 @@ function tipoDoCodigo(c) {
   if (c === 45 || c === 48) return 'neblina';
   if (c >= 2) return 'nuvens';
   return 'limpo';
+}
+
+/* hora do dia, para o filtro do tempo sobre os ornamentos */
+function turnoDaHora(h = new Date().getHours()) {
+  if (h < 5) return 'madrugada';
+  if (h < 7) return 'alvorada';
+  if (h < 17) return 'dia';
+  if (h < 19) return 'entardecer';
+  return 'noite';
+}
+/* Marca na raiz o céu e a hora (html[data-ceu], html[data-turno]). O filtro em si fica no clima.css,
+   como a variável --luz-tempo, que cada módulo aplica só nos seus ornamentos, nunca em textos e campos. */
+function marcarRaiz(ceu, turno) {
+  const r = document.documentElement;
+  if (ceu) r.dataset.ceu = ceu; else delete r.dataset.ceu;
+  if (turno) r.dataset.turno = turno; else delete r.dataset.turno;
 }
 
 async function buscar(lat, lon) {
@@ -121,6 +139,9 @@ export default {
       alvo.dataset.neblina = (c.tempoReal === 'neblina') ? 'sim' : 'nao';
       estadoClima = c;
       alvo.dataset.tempo = c.tipo; alvo.dataset.periodo = c.dia ? 'dia' : 'noite';
+      const forcaTurno = new URLSearchParams(location.search).get('turno');
+      const semClima = estado.ler('preferencias.clima', {}).ativo === false;
+      marcarRaiz(semClima ? null : c.tempoReal, forcaTurno || (c.forcaNoite ? 'noite' : turnoDaHora()));
       cancelAnimationFrame(quadro); quadro = 0; medir();
       if (!reduzir.matches && !document.hidden && gotas.length) quadro = requestAnimationFrame(desenhar);
       else cx.clearRect(0, 0, tela.width, tela.height);
@@ -128,13 +149,13 @@ export default {
 
     async function atualizar() {
       const pref = estado.ler('preferencias.clima', {});
-      if (pref.ativo === false && estado.ler('preferencias.ambiente', {}).ativo === false) { alvo.hidden = true; return; }
+      if (pref.ativo === false && estado.ler('preferencias.ambiente', {}).ativo === false) { alvo.hidden = true; marcarRaiz(null, null); return; }
       if (pref.ativo === false) { aplicar({ tipo: 'limpo', dia: true, intensidade: 0, vento: 0 }); alvo.hidden = false; return; }
       alvo.hidden = false;
       const forcado = new URLSearchParams(location.search).get('clima');
       if (forcado) {
         const tipo = forcado === 'noite' ? 'limpo' : forcado;
-        aplicar({ tipo, dia: forcado !== 'noite', intensidade: 0.7, vento: 12 }); return;
+        aplicar({ tipo, dia: forcado !== 'noite', forcaNoite: forcado === 'noite', intensidade: 0.7, vento: 12 }); return;
       }
       const cache = estado.ler('clima.ultimo', null);
       if (cache && Date.now() - cache.em < VALIDADE) { aplicar(cache.c); return; }
@@ -160,9 +181,11 @@ export default {
     const saiAmb = estado.ouvir('preferencias.ambiente', () => aplicar({ ...estadoClima, tipo: estadoClima.tempoReal || estadoClima.tipo }));
     const saiTema = tema.aoTrocar(() => aplicar({ ...estadoClima, tipo: estadoClima.tempoReal || estadoClima.tipo }));
     const relogio = setInterval(atualizar, VALIDADE);
+    /* a hora do dia muda sem esperar o próximo boletim do tempo */
+    const relogioTurno = setInterval(() => { if (!alvo.hidden) reaplica(); }, 5 * 60 * 1000);
     atualizar();
-    return { desmontar() { cancelAnimationFrame(quadro); clearInterval(relogio); sai(); saiAmb(); saiTema(); removeEventListener('resize', aoRedimensionar); document.removeEventListener('visibilitychange', aoVisibilidade); reduzir.removeEventListener('change', aoVisibilidade); } };
+    return { desmontar() { cancelAnimationFrame(quadro); clearInterval(relogio); clearInterval(relogioTurno); marcarRaiz(null, null); sai(); saiAmb(); saiTema(); removeEventListener('resize', aoRedimensionar); document.removeEventListener('visibilitychange', aoVisibilidade); reduzir.removeEventListener('change', aoVisibilidade); } };
   },
 };
 
-export { tipoDoCodigo, RESERVA };
+export { tipoDoCodigo, turnoDaHora, RESERVA };

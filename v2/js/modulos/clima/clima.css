@@ -61,3 +61,19 @@ html[data-tema="egito"] #clima .cl-luz-2{background:linear-gradient(245deg,trans
 @keyframes cl-varre{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
 @keyframes cl-aurora{0%{transform:translateX(-6%) scaleY(1)}50%{transform:translateX(2%) scaleY(1.25)}100%{transform:translateX(6%) scaleY(.9)}}
 @media (prefers-reduced-motion:reduce){#clima .cl-luz{animation:none}}
+
+/* ---------- Filtro do tempo: a luz da hora e do céu sobre os ornamentos ----------
+   O clima marca html[data-turno] e html[data-ceu]; daqui sai a variável --luz-tempo.
+   Cada módulo aplica a variável só nos seus ornamentos (faixas de cima e de baixo das velas, mastros e pés dos mastros,
+   ondas do mar e friso do cabeçalho). Textos, campos e o miolo das velas nunca recebem filtro. Durante o dia, sem nuvens, nada muda. */
+html[data-turno="madrugada"]{--luz-hora:brightness(.8) saturate(.72)}
+html[data-turno="alvorada"]{--luz-hora:sepia(.16) saturate(1.1) brightness(1.04)}
+html[data-turno="entardecer"]{--luz-hora:sepia(.3) saturate(1.18) brightness(.97)}
+html[data-turno="noite"]{--luz-hora:brightness(.84) saturate(.8)}
+html[data-ceu="nuvens"]{--luz-ceu:saturate(.88) brightness(.98)}
+html[data-ceu="garoa"]{--luz-ceu:saturate(.84) brightness(.96)}
+html[data-ceu="chuva"]{--luz-ceu:saturate(.78) brightness(.93)}
+html[data-ceu="tempestade"]{--luz-ceu:saturate(.7) brightness(.88) contrast(1.05)}
+html[data-ceu="neve"]{--luz-ceu:saturate(.8) brightness(1.05)}
+html[data-ceu="neblina"]{--luz-ceu:saturate(.74) contrast(.9) brightness(1.03)}
+html{--luz-tempo:var(--luz-hora,) var(--luz-ceu,)}

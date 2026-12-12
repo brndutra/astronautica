@@ -93,6 +93,9 @@ button{cursor:pointer}
 /* janela que abre por cima (Pergaminhos, Proa, Sanctum, Ajustes): moldura única, no desenho do Hotel Valhala */
 /* em volta da janela, o mar: as ondas do rodapé sobre o azul fundo, iguais em todos os temas */
 .janela-fundo{position:absolute;inset:0;background:url("../img/comum/mar-fundo.svg") 0 0/240px 96px repeat,radial-gradient(ellipse 90% 55% at 50% 100%,rgba(86,170,182,.3),transparent 72%),linear-gradient(180deg,rgba(15,44,60,.94),rgba(24,69,88,.94) 55%,rgba(33,95,116,.94))}
+/* o mar atrás das janelas acompanha a cor do mar de cada tema */
+[data-tema="acampamento"] .janela-fundo{background:url("../img/comum/mar-fundo.svg") 0 0/240px 96px repeat,radial-gradient(ellipse 90% 55% at 50% 100%,rgba(96,160,214,.3),transparent 72%),linear-gradient(180deg,rgba(14,40,70,.94),rgba(24,66,108,.94) 55%,rgba(36,92,140,.94))}
+[data-tema="egito"] .janela-fundo{background:url("../img/comum/mar-fundo.svg") 0 0/240px 96px repeat,radial-gradient(ellipse 90% 55% at 50% 100%,rgba(96,190,170,.3),transparent 72%),linear-gradient(180deg,rgba(12,52,54,.94),rgba(22,80,80,.94) 55%,rgba(32,110,106,.94))}
 .janela{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;
   padding:34px 24px 22px;border:1px solid var(--madeira);border-radius:4px;color:#2c2a26;
   background:url("../img/comum/dk-friso.svg") 0 0/auto 16px repeat-x,linear-gradient(#f7f0e1,#efe4cc);

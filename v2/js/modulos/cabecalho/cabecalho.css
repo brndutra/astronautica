@@ -7,7 +7,7 @@
 }
 /* a barra: faixa de pinho com o trançado de latão, de ponta a ponta */
 .m-cabecalho .cab-friso{position:absolute;left:0;right:0;bottom:0;height:14px;background:url("../../../img/comum/dk-friso.svg") 0 0/auto 14px repeat-x;
-  box-shadow:0 3px 6px -2px rgba(30,20,10,.35)}
+  box-shadow:0 3px 6px -2px rgba(30,20,10,.35);filter:var(--luz-tempo,);transition:filter 2s ease} /* filtro do tempo (clima) só no friso */
 
 .m-cabecalho .cab-onde{display:flex;flex-direction:column;gap:4px;min-width:0}
 .m-cabecalho .cab-onde .k{color:var(--pinho);letter-spacing:.24em}
