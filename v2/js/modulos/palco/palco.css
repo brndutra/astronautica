@@ -47,7 +47,7 @@
 [data-tema="egito"] .m-palco .vela-corpo{margin:0 1.9%;border:0;border-image:none;padding:10px 16px 8px;
   background:var(--v-lat) 0 0/5px 36px repeat-y,var(--v-lat) 100% 0/5px 36px repeat-y,repeating-linear-gradient(90deg,transparent 0 7px,rgba(184,140,66,.06) 8px 9px),linear-gradient(90deg,#ecd7ae,#fff9e9 10%,#fbf2d9 50%,#fff9e9 90%,#ecd7ae)}
 [data-tema="egito"] .m-palco .vela-1{--v-cor:#8a2418;--v-topo:url("../../../img/egito/ra-vela-ureu-topo.svg");--v-pe:url("../../../img/egito/ra-vela-leme-base.svg");--v-lat:url("../../../img/egito/ra-vela-leme-lateral.svg")}
-[data-tema="egito"] .m-palco .vela-2{--v-cor:#4f8f3a;--v-topo:url("../../../img/egito/ra-vela-porao-topo.svg");--v-pe:url("../../../img/egito/ra-vela-porao-base.svg");--v-lat:url("../../../img/egito/ra-vela-porao-lateral.svg")}
+[data-tema="egito"] .m-palco .vela-2{--v-cor:#2e6a4c;--v-topo:url("../../../img/egito/ra-vela-porao-topo.svg");--v-pe:url("../../../img/egito/ra-vela-porao-base.svg");--v-lat:url("../../../img/egito/ra-vela-porao-lateral.svg")}
 [data-tema="egito"] .m-palco .vela-3{--v-cor:#2e6a4c;--v-topo:url("../../../img/egito/ra-vela-carta-topo.svg");--v-pe:url("../../../img/egito/ra-vela-carta-base.svg");--v-lat:url("../../../img/egito/ra-vela-carta-lateral.svg")}
 
 @media (max-width:900px){
