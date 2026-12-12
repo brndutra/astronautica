@@ -36,17 +36,17 @@ function posicao() {
 export default {
   id: 'clima',
   css: 'clima.css',
-  montar(alvo, { estado }) {
+  montar(alvo, { estado, tema }) {
     const reduzir = matchMedia('(prefers-reduced-motion: reduce)');
     alvo.setAttribute('aria-hidden', 'true');
-    alvo.innerHTML = '<div class="cl-veu cl-veu-1"></div><div class="cl-veu cl-veu-2"></div><canvas class="cl-tela"></canvas><div class="cl-raio"></div>';
+    alvo.innerHTML = '<div class="cl-luz"></div><div class="cl-luz cl-luz-2"></div><div class="cl-veu cl-veu-1"></div><div class="cl-veu cl-veu-2"></div><canvas class="cl-tela"></canvas><div class="cl-raio"></div>';
     const tela = alvo.querySelector('canvas'), cx = tela.getContext('2d'), raio = alvo.querySelector('.cl-raio');
     let estadoClima = { tipo: 'limpo', dia: true, intensidade: 0, vento: 0 }, gotas = [], quadro = 0, ultimo = 0, proximoRaio = 0;
 
     function medir() { tela.width = innerWidth; tela.height = innerHeight; semear(); }
     function semear() {
       const { tipo, intensidade } = estadoClima, W = tela.width, H = tela.height;
-      const base = { chuva: 140, tempestade: 260, garoa: 110, neve: 120, poeira: 95 }[tipo] || 0;
+      const base = { chuva: 140, tempestade: 260, garoa: 110, neve: 120, poeira: 95, gelo: 80, areia: 110 }[tipo] || 0;
       const n = Math.round(base * (0.6 + Math.min(1, intensidade) * 0.8) * (W * H) / (1440 * 900));
       gotas = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, v: Math.random(), f: Math.random() }));
     }
@@ -89,11 +89,36 @@ export default {
           cx.beginPath(); cx.arc(g.x, g.y, raio + 0.8, 0, 7); cx.fillStyle = 'rgba(176,124,40,' + (brilho * 0.42).toFixed(3) + ')'; cx.fill();
           cx.beginPath(); cx.arc(g.x, g.y, raio, 0, 7); cx.fillStyle = 'rgba(255,240,200,' + Math.min(1, brilho * 1.15).toFixed(3) + ')'; cx.fill();
         }
+      } else if (tipo === 'gelo') {
+        /* nórdico: cristais de gelo caindo devagar, cintilando em azul-claro */
+        for (const g of gotas) {
+          g.y += (0.010 + g.v * 0.016) * dt; g.x += Math.sin(t / 1800 + g.f * 7) * 0.05 * dt / 16;
+          if (g.y > H + 6) { g.y = -6; g.x = Math.random() * W; }
+          const brilho = 0.35 + 0.5 * (0.5 + 0.5 * Math.sin(t / (500 + g.f * 700) + g.f * 30)), raio = 0.9 + g.f * 1.9;
+          cx.beginPath(); cx.arc(g.x, g.y, raio + 0.9, 0, 7); cx.fillStyle = 'rgba(70,100,140,' + (brilho * 0.35).toFixed(3) + ')'; cx.fill();
+          cx.beginPath(); cx.arc(g.x, g.y, raio, 0, 7); cx.fillStyle = 'rgba(230,245,255,' + Math.min(1, brilho * 1.1).toFixed(3) + ')'; cx.fill();
+        }
+      } else if (tipo === 'areia') {
+        /* egípcio: grãos de areia levados pelo vento, da direita para a esquerda */
+        for (const g of gotas) {
+          g.x -= (0.03 + g.v * 0.05) * dt; g.y += (Math.sin(t / 1500 + g.f * 11) * 0.02 + 0.004) * dt;
+          if (g.x < -6) { g.x = W + 6; g.y = Math.random() * H; }
+          if (g.y > H) g.y -= H;
+          const a = 0.45 + 0.35 * g.f, raio = 0.7 + g.f * 1.4;
+          cx.beginPath(); cx.arc(g.x, g.y, raio + 0.7, 0, 7); cx.fillStyle = 'rgba(140,80,20,' + (a * 0.35).toFixed(3) + ')'; cx.fill();
+          cx.beginPath(); cx.arc(g.x, g.y, raio, 0, 7); cx.fillStyle = 'rgba(240,190,110,' + a.toFixed(3) + ')'; cx.fill();
+        }
       } else { cancelAnimationFrame(quadro); quadro = 0; }
     }
     function aplicar(c) {
-      /* dia limpo vira poeira na luz; nuvens e noite não mostram nada */
-      if (c.tipo === 'limpo' && c.dia) c = { ...c, tipo: 'poeira' };
+      /* chuva, garoa, tempestade e neve mostram o tempo; nos outros casos entram as partículas do tema
+         (grego: poeira dourada; nórdico: gelo; egípcio: areia). Nuvens e noite não tingem nada. */
+      const amb = estado.ler('preferencias.ambiente', {}).ativo !== false;
+      alvo.dataset.ambiente = amb ? 'sim' : 'nao';
+      const precip = ['chuva', 'garoa', 'tempestade', 'neve'].includes(c.tipo);
+      const particula = { acampamento: 'poeira', valhala: 'gelo', egito: 'areia' }[tema.atual()] || 'poeira';
+      c = { ...c, tempoReal: c.tempoReal || c.tipo, tipo: precip ? c.tipo : (amb ? particula : 'nada') };
+      alvo.dataset.neblina = (c.tempoReal === 'neblina') ? 'sim' : 'nao';
       estadoClima = c;
       alvo.dataset.tempo = c.tipo; alvo.dataset.periodo = c.dia ? 'dia' : 'noite';
       cancelAnimationFrame(quadro); quadro = 0; medir();
@@ -103,7 +128,8 @@ export default {
 
     async function atualizar() {
       const pref = estado.ler('preferencias.clima', {});
-      if (pref.ativo === false) { alvo.hidden = true; return; }
+      if (pref.ativo === false && estado.ler('preferencias.ambiente', {}).ativo === false) { alvo.hidden = true; return; }
+      if (pref.ativo === false) { aplicar({ tipo: 'limpo', dia: true, intensidade: 0, vento: 0 }); alvo.hidden = false; return; }
       alvo.hidden = false;
       const forcado = new URLSearchParams(location.search).get('clima');
       if (forcado) {
@@ -124,15 +150,18 @@ export default {
       } catch (e) { console.warn('astro2: clima indisponível', e); if (cache) aplicar(cache.c); }
     }
 
-    const aoRedimensionar = () => aplicar(estadoClima);
-    const aoVisibilidade = () => aplicar(estadoClima);
+    const reaplica = () => aplicar({ ...estadoClima, tipo: estadoClima.tempoReal || estadoClima.tipo });
+    const aoRedimensionar = reaplica;
+    const aoVisibilidade = reaplica;
     addEventListener('resize', aoRedimensionar);
     document.addEventListener('visibilitychange', aoVisibilidade);
     reduzir.addEventListener('change', aoVisibilidade);
     const sai = estado.ouvir('preferencias.clima', () => { estado.gravar('clima.ultimo', null); atualizar(); });
+    const saiAmb = estado.ouvir('preferencias.ambiente', () => aplicar({ ...estadoClima, tipo: estadoClima.tempoReal || estadoClima.tipo }));
+    const saiTema = tema.aoTrocar(() => aplicar({ ...estadoClima, tipo: estadoClima.tempoReal || estadoClima.tipo }));
     const relogio = setInterval(atualizar, VALIDADE);
     atualizar();
-    return { desmontar() { cancelAnimationFrame(quadro); clearInterval(relogio); sai(); removeEventListener('resize', aoRedimensionar); document.removeEventListener('visibilitychange', aoVisibilidade); reduzir.removeEventListener('change', aoVisibilidade); } };
+    return { desmontar() { cancelAnimationFrame(quadro); clearInterval(relogio); sai(); saiAmb(); saiTema(); removeEventListener('resize', aoRedimensionar); document.removeEventListener('visibilitychange', aoVisibilidade); reduzir.removeEventListener('change', aoVisibilidade); } };
   },
 };
 

@@ -293,3 +293,20 @@
 [data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-3{--v-cor:#2c4f8c}
 [data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-2{--v-cor:#4f6b2a}
 [data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-3{--v-cor:#24427a}
+
+/* ---------- Pé do mastro em todos os painéis ----------
+   O trecho final do mastro e o colar que o prende ao convés ficam à frente das faixas,
+   para o painel nunca parecer solto, mesmo quando a faixa de baixo desce até o casco. */
+:root:not([data-composicao="chale"]) .m-palco .vela-mastro-pe{position:absolute;left:50%;top:100%;width:34px;margin-left:-17px;
+  height:calc(var(--res-p) + 10px);pointer-events:none;z-index:4}
+:root:not([data-composicao="chale"]) .m-palco .vela-mastro-pe::before{content:"";position:absolute;left:50%;bottom:6px;width:14px;margin-left:-7px;height:30px;
+  background:var(--mastro-madeira);border-radius:2px 2px 0 0;box-shadow:inset -3px 0 0 rgba(0,0,0,.18)}
+:root:not([data-composicao="chale"]) .m-palco .vela-mastro-pe i{position:absolute;left:0;right:0;bottom:0;height:12px;border-radius:3px;
+  background:var(--mastro-colar);box-shadow:0 2px 3px rgba(40,22,8,.4)}
+[data-composicao="chale"] .m-palco .vela-mastro-pe{display:none}
+[data-tema="acampamento"] .m-palco .vela{--mastro-madeira:linear-gradient(90deg,#4a2a17,#a8703f 45%,#7a4a26 75%,#3a2214);
+  --mastro-colar:linear-gradient(180deg,#f3d27a,#b9862b 55%,#6e4614)}
+[data-tema="valhala"] .m-palco .vela{--mastro-madeira:linear-gradient(90deg,#3c2c24,#b28756 45%,#805539 75%,#3c2c24);
+  --mastro-colar:radial-gradient(circle at 25% 50%,#e7c27a 0 2px,transparent 2.6px),radial-gradient(circle at 75% 50%,#e7c27a 0 2px,transparent 2.6px),linear-gradient(180deg,#8d8f93,#4b4d52 60%,#2c2d31)}
+[data-tema="egito"] .m-palco .vela{--mastro-madeira:linear-gradient(90deg,#5a3a1e,#c49a5e 45%,#8f6436 75%,#4a2e18);
+  --mastro-colar:linear-gradient(180deg,#f3cf63 0 3px,#1e3b78 3px 6px,#2a8f7f 6px 9px,#9a6a1c 9px)}

@@ -23,7 +23,7 @@
   radial-gradient(36% 22% at 64% 88%,rgba(246,244,238,.48),transparent 70%),
   radial-gradient(30% 20% at 92% 40%,rgba(246,244,238,.44),transparent 70%);
   animation:cl-deriva 110s linear infinite reverse}
-#clima[data-tempo="neblina"] .cl-veu{opacity:1}
+#clima[data-neblina="sim"] .cl-veu{opacity:1}
 @keyframes cl-deriva{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
 
 /* Relâmpago: um clarão curto e fraco, que não apaga nada. */
@@ -31,3 +31,33 @@
 @keyframes cl-flash{0%{background:rgba(240,244,255,0)}6%{background:rgba(240,244,255,.14)}12%{background:rgba(240,244,255,0)}18%{background:rgba(240,244,255,.08)}100%{background:rgba(240,244,255,0)}}
 
 @media (prefers-reduced-motion:reduce){#clima .cl-veu,#clima .cl-raio.cl-flash{animation:none}}
+
+/* ---------- Ambiente do tema: luzes suaves só nos cantos (nunca no centro), mexendo devagar ----------
+   Grego: sol mediterrâneo pelo canto de cima. Nórdico: aurora no alto. Egípcio: calor do deserto à direita. */
+#clima .cl-luz{position:absolute;inset:0;opacity:0;transition:opacity 1.5s ease;will-change:transform,opacity}
+#clima[data-ambiente="sim"] .cl-luz{opacity:1}
+html[data-tema="acampamento"] #clima .cl-luz{background:
+  radial-gradient(38% 42% at 0% 0%,rgba(255,196,105,.30),transparent 70%),
+  radial-gradient(26% 30% at 100% 0%,rgba(255,160,120,.14),transparent 70%);
+  animation:cl-respira 16s ease-in-out infinite alternate}
+html[data-tema="acampamento"] #clima .cl-luz-2{background:linear-gradient(115deg,transparent 30%,rgba(255,220,150,.10) 38%,transparent 46%);
+  animation:cl-varre 26s ease-in-out infinite alternate}
+html[data-tema="valhala"] #clima .cl-luz{left:-20%;right:-20%;background:
+  radial-gradient(30% 20% at 22% 0%,rgba(70,225,170,.26),transparent 72%),
+  radial-gradient(26% 18% at 48% 0%,rgba(120,200,255,.18),transparent 72%),
+  radial-gradient(30% 20% at 74% 0%,rgba(160,110,235,.22),transparent 72%);
+  animation:cl-aurora 22s ease-in-out infinite alternate}
+html[data-tema="valhala"] #clima .cl-luz-2{background:
+  radial-gradient(22% 14% at 10% 0%,rgba(90,240,190,.16),transparent 70%),
+  radial-gradient(22% 14% at 90% 0%,rgba(190,140,255,.14),transparent 70%);
+  animation:cl-respira 12s ease-in-out infinite alternate-reverse}
+html[data-tema="egito"] #clima .cl-luz{background:
+  radial-gradient(40% 44% at 100% 100%,rgba(255,150,55,.26),transparent 70%),
+  radial-gradient(32% 34% at 100% 0%,rgba(255,205,110,.18),transparent 70%);
+  animation:cl-respira 18s ease-in-out infinite alternate}
+html[data-tema="egito"] #clima .cl-luz-2{background:linear-gradient(245deg,transparent 30%,rgba(255,200,120,.09) 40%,transparent 50%);
+  animation:cl-varre 30s ease-in-out infinite alternate-reverse}
+@keyframes cl-respira{from{opacity:.65}to{opacity:1}}
+@keyframes cl-varre{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
+@keyframes cl-aurora{0%{transform:translateX(-6%) scaleY(1)}50%{transform:translateX(2%) scaleY(1.25)}100%{transform:translateX(6%) scaleY(.9)}}
+@media (prefers-reduced-motion:reduce){#clima .cl-luz{animation:none}}

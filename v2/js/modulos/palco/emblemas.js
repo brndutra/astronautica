@@ -59,6 +59,8 @@ export function ligarEmblemas(alvo, { estado, tema, abrir }) {
       `<div class="emb-area"><button type="button" class="emb-acao" data-emb="${n}" title="${esc(simbolo + ': ' + sentido)}"></button></div>`);
     pe.insertAdjacentHTML('beforeend',
       `<div class="emb-area"><span class="emb-contador" data-cont="${n}" role="status"></span></div>`);
+    /* pé do mastro: o mastro aparece entrando no convés em todos os painéis, mesmo onde a faixa de baixo o cobriria */
+    if (!vela.querySelector('.vela-mastro-pe')) vela.insertAdjacentHTML('beforeend', '<div class="vela-mastro-pe" aria-hidden="true"><i></i></div>');
   });
 
   function atualizar() {
