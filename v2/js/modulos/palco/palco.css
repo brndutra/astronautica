@@ -28,7 +28,7 @@
 
 /* Acampamento: as velas da Argo */
 .m-palco .vela-1{--v-cor:#9b2a22;--v-topo:url("../../../img/acampamento/argo-vela-harpe-orn.svg");--v-pe:url("../../../img/acampamento/argo-vela-leme-rod.svg")}
-.m-palco .vela-2{--v-cor:#9a6a12;--v-topo:url("../../../img/acampamento/argo-vela-velocino-orn.svg");--v-pe:url("../../../img/acampamento/argo-vela-velocino-rod.svg")}
+.m-palco .vela-2{--v-cor:#2c4f8c;--v-topo:url("../../../img/acampamento/argo-vela-velocino-orn.svg");--v-pe:url("../../../img/acampamento/argo-vela-velocino-rod.svg")}
 .m-palco .vela-3{--v-cor:#4a6b3c;--v-topo:url("../../../img/acampamento/argo-vela-carta-orn.svg");--v-pe:url("../../../img/acampamento/argo-vela-carta-rod.svg")}
 
 /* Hotel Valhala: velas de tecido do drakkar, com mastro atrás */
@@ -101,12 +101,3 @@
 /* Harpe (Acampamento): Perseu com o troféu da Medusa, arte do usuário, saindo do frontão da primeira vela */
 [data-tema="acampamento"] .m-palco .vela-1 .vela-topo::after{content:"";position:absolute;left:50%;bottom:86%;height:118%;aspect-ratio:720/448;transform:translateX(-31.3%);
   background:url("../../../img/acampamento/harpe-perseu.webp") center bottom/contain no-repeat;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(60,30,10,.35))}
-
-/* Velocino (Acampamento, segunda vela): a vela inteira é o tosão de ouro — tecido dourado com os cachos da lã */
-[data-tema="acampamento"] .m-palco .vela-2 .vela-corpo{
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='24'%3E%3Cg fill='none' stroke='%23b8862b' stroke-width='1.1' stroke-linecap='round' opacity='.35'%3E%3Cpath d='M3 8q3-5 6 0q3 5 6 0'/%3E%3Cpath d='M18 20q3-5 6 0q3 5 6 0'/%3E%3Cpath d='M-12 20q3-5 6 0q3 5 6 0'/%3E%3C/g%3E%3C/svg%3E") 0 0/30px 24px,
-    radial-gradient(ellipse at 50% 30%,rgba(255,246,214,.7),transparent 70%),
-    linear-gradient(90deg,#d3a649 0%,#f0d58c 9%,#f7e6b4 50%,#f0d58c 91%,#d3a649 100%);
-  border-image:repeating-linear-gradient(150deg,#9a6a12 0 2px,#f3d779 2px 4px) 4;
-}
