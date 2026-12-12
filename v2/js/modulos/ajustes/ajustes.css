@@ -1,11 +1,11 @@
-.m-ajustes .k{margin:0 0 10px}
+.m-ajustes .k{margin:0 0 10px;color:var(--pinho)}
 .m-ajustes .aj-temas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.m-ajustes .aj-tema{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 10px;border:1px solid color-mix(in srgb,var(--ouro) 60%,transparent);border-radius:6px;background:var(--papel-2)}
-.m-ajustes .aj-tema[aria-checked="true"]{border-color:var(--destaque);box-shadow:0 0 0 2px var(--destaque)}
+.m-ajustes .aj-tema{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 10px;border:1px solid color-mix(in srgb,var(--madeira) 50%,transparent);border-radius:3px;background:#f7f0e1;color:#2c2a26}
+.m-ajustes .aj-tema[aria-checked="true"]{border-color:var(--pinho);box-shadow:0 0 0 2px var(--pinho),inset 0 0 0 3px #f7f0e1,inset 0 0 0 4px color-mix(in srgb,var(--latao) 70%,transparent)}
 .m-ajustes .aj-tema b{font:400 16px/1.15 var(--titulo);text-align:center}
 .m-ajustes .aj-tema i{width:100%;height:46px;border-radius:3px;background:0 50%/auto 100% no-repeat}
 .m-ajustes .aj-acampamento i{background-image:url("../../../img/acampamento/argo-vela-leme-orn.svg");background-position:center}
 .m-ajustes .aj-valhala i{background-image:url("../../../img/valhala/dk-vela-tyr-topo.svg");background-position:center}
 .m-ajustes .aj-egito i{background-image:url("../../../img/egito/ra-vela-leme-topo.svg");background-position:center}
 
-.m-ajustes .aj-tema[aria-pressed="true"]{outline:2px solid var(--destaque);outline-offset:2px;background:var(--papel-2)}
+.m-ajustes .aj-tema[aria-pressed="true"]{outline:2px solid var(--pinho);outline-offset:2px;background:#f7f0e1}

@@ -1,39 +1,49 @@
-/* Mar: faixa azul no pé da tela com as ondas correndo e a rota do dia. */
+/* Mar · visual único em todos os temas (o mar do Hotel Valhala): ondas grandes correndo, espuma no encontro com o casco,
+   faixas do dia em forma de onda, a corrente do dia (percorrida em ouro) e o barco no ponto de agora. */
 .m-mar{
   position:relative;isolation:isolate;overflow:hidden;height:100%;
-  display:grid;grid-template-columns:minmax(135px,.9fr) minmax(0,5fr) minmax(135px,.9fr);align-items:center;gap:13px;
-  padding:12px 2.5% 16px;color:#f8f1de;
-  background:linear-gradient(180deg,#347788,#205a71 55%,#17475f);border-top:2px solid #8fc1c4;
+  display:grid;grid-template-columns:minmax(150px,.9fr) minmax(0,5fr) minmax(150px,.9fr);align-items:center;gap:14px;
+  padding:16px 2.5% 12px;color:#eef3ec;
+  background:linear-gradient(180deg,#2c5866,#214b5b 50%,#173843);
 }
-.m-mar::before,.m-mar::after{content:"";position:absolute;left:0;right:-240px;bottom:0;height:48px;z-index:-1;pointer-events:none;
-  background:url("../../../img/acampamento/argo-mar-ondas.svg") 0 100%/240px 54px repeat-x;opacity:.68;animation:mar-corre 18s linear infinite}
-.m-mar::after{bottom:13px;opacity:.24;animation-duration:28s;animation-direction:reverse}
-@keyframes mar-corre{to{transform:translateX(-240px)}}
+/* ondas grandes, em duas camadas que correm em sentidos contrários */
+.m-mar::before,.m-mar::after{content:"";position:absolute;left:0;right:-360px;bottom:-6px;height:100%;z-index:-1;pointer-events:none;
+  background:url("../../../img/comum/dk-mar-repetivel.svg") 0 100%/360px 100% repeat-x;opacity:.85;animation:mar-corre 40s linear infinite}
+.m-mar::after{bottom:-30px;opacity:.35;animation-duration:64s;animation-direction:reverse}
+@keyframes mar-corre{to{transform:translateX(-360px)}}
+/* espuma no alto, onde o mar encontra o casco */
+.m-mar .mar-espuma{position:absolute;left:0;right:0;top:0;height:14px;z-index:-1;pointer-events:none;
+  background:url("../../../img/comum/dk-espuma-estatica.svg") 0 0/240px 14px repeat-x}
 
-.m-mar .mar-caixa{display:flex;align-items:center;gap:9px;min-width:0;height:100%;padding:8px 10px;border:1px solid #a4c3b6;border-radius:4px;background:#174d62}
-.m-mar .mar-caixa b{display:block;font:400 15px/1.1 var(--versalete);letter-spacing:.03em;color:#fff3d4}
-.m-mar .mar-caixa small{display:block;margin-top:2px;font:600 8.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#fff3d4;opacity:.9}
-.m-mar .mar-vigia small{margin:0 0 3px}
-.m-mar .mar-med{flex:none;width:30px;height:30px;border-radius:50%;background:#f3e1b4;border:1.5px solid #c69c51}
+.m-mar .mar-caixa{position:relative;display:flex;align-items:center;gap:10px;min-width:0;height:100%;padding:8px 12px;
+  border:1px solid #9fbfb6;border-radius:4px;background:rgba(18,48,58,.78);box-shadow:inset 0 0 0 2px rgba(18,48,58,.78),inset 0 0 0 3px rgba(201,166,107,.45)}
+.m-mar .mar-caixa b{display:block;font:400 15px/1.1 var(--versalete);letter-spacing:.03em;color:#fff3d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-mar .mar-caixa>span{min-width:0}
+.m-mar .mar-caixa small{display:block;margin:2px 0;font:600 8.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#d9c48f}
+.m-mar .mar-ic{flex:none;width:32px;height:32px;background:center/contain no-repeat}
+.m-mar .mar-bussola{background-image:url("../../../img/comum/dk-icone-bussola.svg")}
+.m-mar .mar-ancora{width:26px;background-image:url("../../../img/comum/dk-icone-ancora.svg")}
 
-.m-mar .mar-faixas{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;height:100%;margin:0;padding:0;list-style:none}
-.m-mar .mar-faixas li{position:relative;display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;padding:8px;
-  border:1px solid #91b4b4;border-radius:30% 14% 12px 12px / 18% 15% 12px 12px;
-  background:linear-gradient(165deg,#e9f3e8,#b8d8d2);color:#193f50;font:14px/1.2 var(--serifa)}
-.m-mar .mar-faixas small{font:600 8.5px/1.25 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:#315f6a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.m-mar .mar-faixas li.passou{opacity:.62}
-.m-mar .mar-faixas li.agora{outline:2px solid #e8bd70;outline-offset:1px;background:linear-gradient(165deg,#fff2cd,#e1c88e)}
-.m-mar .mar-agora{position:absolute;bottom:4px;width:2px;height:16px;background:#b4463a;border-radius:1px}
+/* faixas do dia em forma de onda */
+.m-mar .mar-rota{position:relative;display:flex;flex-direction:column;gap:4px;height:100%;min-width:0}
+.m-mar .mar-faixas{flex:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:0;padding:0;list-style:none;min-height:0}
+.m-mar .mar-faixas li{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;padding:10px 10px 8px;
+  background:0 0/100% 100% no-repeat;font:14px/1.15 var(--serifa);color:#e6efe9}
+.m-mar .mar-faixas li.passou{background-image:url("../../../img/comum/dk-onda-turno-passado.svg");opacity:.75}
+.m-mar .mar-faixas li.agora{background-image:url("../../../img/comum/dk-onda-turno-ativo.svg")}
+.m-mar .mar-faixas li.vem{background-image:url("../../../img/comum/dk-onda-turno-futuro.svg")}
+.m-mar .mar-faixas small{font:600 8.5px/1.25 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:#a9cdc6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-mar .mar-faixas li.agora small{color:#f3d58c}
+.m-mar .mar-faixas span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-[data-tema="valhala"] .m-mar{background:linear-gradient(180deg,#2c5866,#214b5b 55%,#183a47);border-top-color:#7fa3a8}
-[data-tema="valhala"] .m-mar .mar-faixas li{background:linear-gradient(165deg,#eef0e6,#c4cfc6);border-color:#8fa3a0}
-[data-tema="egito"] .m-mar{background:linear-gradient(180deg,#2b7f86,#1f5f78 55%,#1b4866);border-top-color:#9fd0c4}
-[data-tema="egito"] .m-mar::before,[data-tema="egito"] .m-mar::after{background-image:url("../../../img/egito/ra-nilo-ondas.svg");background-size:360px 54px}
-[data-tema="egito"] .m-mar .mar-faixas li{background:linear-gradient(165deg,#f4efd9,#cfe3d6)}
+/* a corrente do dia e o barco de agora */
+.m-mar .mar-corrente{position:relative;flex:none;height:12px;background:url("../../../img/comum/dk-corrente-percorrida.svg") 0 50%/120px 12px repeat-x}
+.m-mar .mar-corrente::after{content:"";position:absolute;top:0;bottom:0;right:0;left:var(--agora);
+  background:url("../../../img/comum/dk-corrente-temporal.svg") 0 50%/120px 12px repeat-x,#1e4553}
+.m-mar .mar-barco{position:absolute;z-index:2;left:var(--agora);bottom:-3px;width:38px;height:24px;margin-left:-19px;
+  background:url("../../../img/comum/dk-barco-agora.svg") center/contain no-repeat;animation:mar-balanca 4s ease-in-out infinite}
+@keyframes mar-balanca{50%{transform:translateY(-2px) rotate(-2deg)}}
 
 @media (max-width:1000px){.m-mar{grid-template-columns:1fr}.m-mar .mar-caixa{display:none}}
 
-.m-mar .mar-faixas span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-@media(max-width:650px){.m-mar .mar-faixas{grid-template-columns:repeat(4,minmax(0,1fr))}.m-mar .mar-faixas li{min-height:55px}}
-
-.m-mar .mar-rota{text-align:left;cursor:pointer}.m-mar .mar-rota:focus-visible{outline:2px solid #f7d58d}.m-mar .mar-mobile{display:none;border:1px solid #a4c3b6;background:#174d62;color:#fff3d4;border-radius:4px;padding:4px}@media(max-width:1000px){.m-mar .mar-mobile{display:block}.m-mar .mar-faixas{height:auto}}
+.m-mar button.mar-caixa{text-align:left;cursor:pointer;color:inherit}.m-mar .mar-mobile{display:none;border:1px solid #a4c3b6;background:#174d62;color:#fff3d4;border-radius:4px;padding:4px}@media(max-width:1000px){.m-mar .mar-mobile{display:block}.m-mar .mar-faixas{min-height:60px}}@media(max-width:650px){.m-mar .mar-faixas{grid-template-columns:repeat(4,minmax(0,1fr))}.m-mar .mar-faixas li{min-height:54px}}
