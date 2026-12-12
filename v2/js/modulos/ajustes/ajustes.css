@@ -7,3 +7,5 @@
 .m-ajustes .aj-acampamento i{background-image:url("../../../img/acampamento/argo-vela-leme-orn.svg");background-position:center}
 .m-ajustes .aj-valhala i{background-image:url("../../../img/valhala/dk-vela-tyr-topo.svg");background-position:center}
 .m-ajustes .aj-egito i{background-image:url("../../../img/egito/ra-vela-leme-topo.svg");background-position:center}
+
+.m-ajustes .aj-tema[aria-pressed="true"]{outline:2px solid var(--destaque);outline-offset:2px;background:var(--papel-2)}
