@@ -60,15 +60,77 @@
  .m-perfil .pf-x{top:6px;right:6px}}
 @media(prefers-reduced-motion:reduce){.m-perfil .pf-lacre,.m-perfil .pf-env.abrindo .pf-lacre{animation:none}}
 
-/* ===== Ficha aberta ===== */
-.m-perfil .janela.amb{--amb-w:720px}
-.m-perfil .pf-aberto{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:5px 10px;border:1px dashed var(--ouro);font:italic 14px var(--serifa);color:var(--tinta-suave)}
-.m-perfil .pf-ident{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--papel-2);border:1px solid var(--ouro)}
-.m-perfil .pf-selo-ficha{width:52px;height:52px;flex:none}.m-perfil .pf-selo-ficha svg{width:100%;height:100%}
-.m-perfil .pf-ident h3{margin:3px 0;font-size:23px}.m-perfil .pf-ident p{margin:0}
+/* ===== Diário aberto: o livro, com a Ficha guardada entre as páginas ===== */
+.m-perfil .pf-livro{position:relative;width:min(1040px,100%);margin-top:34px;padding:14px;border-radius:6px;
+ background:linear-gradient(90deg,var(--ev-f1),color-mix(in srgb,var(--ev-f1) 78%,#000) 49.6%,color-mix(in srgb,var(--ev-f1) 60%,#000) 50%,color-mix(in srgb,var(--ev-f1) 78%,#000) 50.4%,var(--ev-f1));
+ box-shadow:0 26px 50px -18px rgba(0,0,0,.75),inset 0 0 0 2px color-mix(in srgb,var(--ev-f3) 70%,transparent)}
+.m-perfil .pf-livro-acoes{position:absolute;top:-38px;right:0;display:flex;gap:8px;align-items:center}
+.m-perfil .pf-livro-acoes .ac-btn,.m-perfil .pf-livro-acoes .janela-x{background:#f7efdc;color:var(--ev-tx);border-color:rgba(60,35,10,.5)}
+.m-perfil .pf-paginas{display:grid;grid-template-columns:1fr 1fr;min-height:min(560px,70dvh);max-height:calc(100dvh - 120px);border-radius:3px;overflow:hidden;
+ background:linear-gradient(90deg,#fbf4e2 0,#f6ecd2 46%,#d9c8a2 49.7%,#b9a67e 50%,#d9c8a2 50.3%,#f6ecd2 54%,#fbf4e2 100%)}
+.m-perfil .pf-pagina{position:relative;display:flex;flex-direction:column;gap:8px;min-height:0;padding:30px 34px 24px;color:var(--ev-tx);
+ background-image:repeating-linear-gradient(180deg,transparent 0 27px,rgba(70,90,120,.13) 27px 28px);background-position:0 88px}
+.m-perfil .pf-pagina>.k{color:var(--ev-ac);letter-spacing:.2em}
+.m-perfil .pf-pagina h2{margin:0;font:400 clamp(24px,2.6vw,32px)/1.1 var(--titulo)}
+.m-perfil .pf-pagina h2::first-letter{text-transform:uppercase}
+.m-perfil .pf-esq textarea{width:100%;min-height:250px;resize:vertical;padding:4px 2px;border:0;background:transparent;font:22px/28px var(--mao);color:#22304a}
+.m-perfil .pf-esq textarea:focus{outline:1px dashed var(--ev-ac);outline-offset:4px}
+.m-perfil .pf-entradas{flex:1;min-height:0;overflow:auto;padding-right:4px}
+.m-perfil .pf-entrada{position:relative;margin:0 0 14px;padding-bottom:10px;border-bottom:1px dotted rgba(60,35,10,.35)}
+.m-perfil .pf-entrada time{font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ev-ac)}
+.m-perfil .pf-entrada p{margin:2px 0 0;font:20px/26px var(--mao);color:#22304a}
+.m-perfil .pf-apagar{position:absolute;top:0;right:0;border:0;background:none;padding:0;font:italic 12px var(--serifa);color:var(--ev-tx);opacity:.45;cursor:pointer}
+.m-perfil .pf-apagar:hover,.m-perfil .pf-apagar:focus-visible{opacity:1;text-decoration:underline}
 .m-perfil .pf-texto{white-space:pre-wrap;overflow-wrap:anywhere}
-.m-perfil .amb-ficha{margin:8px 0}
-.m-perfil .pf-vazio{font-style:italic;color:var(--tinta-suave)}
-.m-perfil .pf-legado{border-top:1px solid var(--ouro);margin-top:8px}
-.m-perfil .amb-miolo>.pf-msg{margin:8px 0 0;font:italic 14px var(--serifa);color:var(--tinta-suave)}
-.m-perfil .amb-miolo>.pf-msg.erro{color:var(--alerta)}
+.m-perfil .pf-vazio{font:italic 15px var(--serifa);opacity:.7}
+.m-perfil .pf-pagina .pf-msg{margin:0}
+
+/* a ponta da Ficha para fora do livro, presa entre as páginas da direita */
+.m-perfil .pf-ponta{position:absolute;z-index:1;top:-30px;right:16%;width:190px;height:58px;padding:7px 12px 0;border:0;border-radius:2px 2px 0 0;cursor:pointer;
+ text-align:left;color:var(--ev-tx);transform:rotate(4deg);transform-origin:bottom center;transition:transform .25s ease;
+ background:linear-gradient(160deg,var(--ev-p1),var(--ev-p2));box-shadow:0 -2px 6px rgba(0,0,0,.25),inset 0 0 0 1px rgba(80,50,15,.25)}
+.m-perfil .pf-ponta::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:repeating-linear-gradient(135deg,var(--ev-f1) 0 8px,#f7efdc 8px 12px,var(--ev-f2) 12px 20px,#f7efdc 20px 24px)}
+.m-perfil .pf-ponta .k{display:block;font-size:9px;opacity:.7}
+.m-perfil .pf-ponta b{display:block;font:400 17px/1.1 var(--titulo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-perfil .pf-ponta:hover,.m-perfil .pf-ponta:focus-visible{transform:rotate(2deg) translateY(-8px)}
+.m-perfil .pf-livro.com-folha .pf-ponta{transform:rotate(2deg) translateY(-14px)}
+
+/* a Ficha tirada do livro: folha solta por cima das páginas */
+.m-perfil .pf-folha{position:absolute;z-index:3;left:50%;top:-6px;width:min(640px,calc(100% - 24px));max-height:calc(100% + 12px);overflow:auto;
+ transform:translateX(-50%) rotate(-1deg);padding:20px 26px 18px;color:var(--ev-tx);border-radius:2px;animation:pfSai .35s ease both;
+ background:radial-gradient(120% 90% at 20% 10%,rgba(255,255,255,.35),transparent 55%),linear-gradient(160deg,var(--ev-p1),var(--ev-p2));
+ box-shadow:0 18px 40px -12px rgba(0,0,0,.6)}
+.m-perfil .pf-folha::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:repeating-linear-gradient(135deg,var(--ev-f1) 0 14px,#f7efdc 14px 21px,var(--ev-f2) 21px 35px,#f7efdc 35px 42px,var(--ev-f3) 42px 56px,#f7efdc 56px 63px)}
+@keyframes pfSai{from{transform:translate(-50%,40px) rotate(3deg);opacity:0}to{transform:translateX(-50%) rotate(-1deg);opacity:1}}
+.m-perfil .pf-folha-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
+.m-perfil .pf-folha-cab .k{color:var(--ev-ac)}
+.m-perfil .pf-folha-cab h2{margin:2px 0 0;font:400 30px/1 var(--titulo)}
+.m-perfil .pf-folha-abas{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid rgba(80,50,15,.3)}
+.m-perfil .pf-folha-abas button{border:1px solid rgba(60,35,10,.4);border-radius:2px;background:rgba(255,250,236,.6);padding:3px 10px;font:14px var(--serifa);color:var(--ev-tx);cursor:pointer}
+.m-perfil .pf-folha-abas button[aria-pressed="true"]{background:var(--ev-ac);border-color:var(--ev-ac);color:#fbf3de}
+.m-perfil .pf-folha .amb-metricas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 10px}
+.m-perfil .pf-folha .amb-metricas div{border-block:1px solid rgba(80,50,15,.35);padding:4px 8px}
+.m-perfil .pf-folha .amb-metricas .k{font-size:9px;opacity:.7}
+.m-perfil .pf-folha .amb-metricas b{display:block;font:400 22px/1.1 var(--titulo)}
+.m-perfil .pf-folha .amb-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.m-perfil .pf-folha .amb-campos label{display:flex;flex-direction:column;gap:3px}
+.m-perfil .pf-folha .amb-campos label.largo{grid-column:1/-1}
+.m-perfil .pf-folha .amb-campos .k{font-size:9.5px;color:var(--ev-ac)}
+.m-perfil .pf-folha .amb-campos input,.m-perfil .pf-folha .amb-campos textarea{width:100%;min-width:0;padding:5px 6px;background:rgba(255,252,240,.8);border:0;border-bottom:1.5px solid rgba(60,35,10,.5);border-radius:0;font:16px var(--serifa);color:var(--ev-tx)}
+.m-perfil .pf-folha .amb-campos textarea{min-height:84px;resize:vertical}
+.m-perfil .pf-folha .amb-actions{display:flex;gap:8px;margin:12px 0 0}
+.m-perfil .pf-folha .ac-btn.ativo{background:var(--ev-ac);border-color:var(--ev-ac)}
+.m-perfil .pf-ident{display:flex;align-items:center;gap:10px;padding:6px 8px;margin-bottom:6px;background:rgba(255,250,236,.55);border:1px dashed rgba(70,40,10,.4)}
+.m-perfil .pf-selo-ficha{width:48px;height:48px;flex:none}.m-perfil .pf-selo-ficha svg{width:100%;height:100%}
+.m-perfil .pf-ident h3{margin:0;font:400 22px/1.1 var(--titulo)}.m-perfil .pf-ident p{margin:0;font-style:italic}
+.m-perfil .pf-nota{font:italic 14px var(--serifa);margin:0 0 8px}
+
+@media(max-width:760px){
+ .m-perfil .pf-paginas{grid-template-columns:1fr;max-height:none;background:#fbf4e2}
+ .m-perfil .pf-pagina{padding:22px 18px}
+ .m-perfil .pf-dir{border-top:2px solid #d9c8a2}
+ .m-perfil .pf-ponta{right:auto;left:14px;width:170px}
+ .m-perfil .pf-folha{top:10px;padding:16px 14px}
+ .m-perfil .pf-folha-cab{flex-direction:column}
+ .m-perfil .pf-folha .amb-campos{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.m-perfil .pf-folha{animation:none}.m-perfil .pf-ponta{transition:none}}

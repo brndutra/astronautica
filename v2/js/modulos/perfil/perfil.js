@@ -1,15 +1,14 @@
 import {esc} from '../../nucleo/dom.js';
 import {hoje} from '../../nucleo/datas.js';
 import {fecharSobreposto} from '../../nucleo/modulos.js';
-import {ambiente, metricas, legado, campo} from '../../nucleo/ambientes.js';
+import {metricas, legado, campo} from '../../nucleo/ambientes.js';
 import * as cofre from '../../nucleo/cofre.js';
 
 /* Perfil / Pessoal
    Fechado: um envelope lacrado direto sobre a tela (sem capa nem moldura), com a senha.
-   Aberto: as abas da ficha. Tudo, menos o nome, fica cifrado em "cofre.perfil".
+   Aberto: o Diário é o livro; a Ficha é uma folha solta guardada entre as páginas, que se tira e se guarda de volta. Tudo, menos o nome, fica cifrado em "cofre.perfil".
    O nome fica aberto em "perfil.nome" porque aparece no cabeçalho e no envelope. */
 
-const abas = [['ficha', 'Ficha', 'Identidade e trajetória'], ['pessoal', 'Pessoal', 'Direção e preferências'], ['diario', 'Diário', 'Registros pessoais'], ['espelho', 'Espelho', 'Autoconhecimento'], ['reinos', 'Reinos e dons', 'Universo do personagem']];
 
 const IC = {
   sol: '<path d="M20 13a7 7 0 1 0 0 14a7 7 0 1 0 0-14z"/><path d="M20 4v6M20 30v6M4 20h6M30 20h6M8.7 8.7l4.2 4.2M27.1 27.1l4.2 4.2M8.7 31.3l4.2-4.2M27.1 12.9l4.2-4.2"/>',
@@ -22,9 +21,9 @@ const IC = {
 const svg = (d, extra = '') => '<svg viewBox="0 0 40 40" ' + extra + '>' + d + '</svg>';
 
 const EV = {
-  acampamento: {titulo: 'Ficha do Campista', tag: 'Acampamento Meio-Sangue · Chalé 7', cod: 'CMS 0712', end: 'Chalé 7 · Acampamento Meio-Sangue', rem: 'Casa Grande · direção do acampamento', carimbo: 'CORREIO DE ÍRIS · LONG ISLAND', selos: [['sol', 'selo'], ['arco', '']], lacre: 'sol', cera: ['#f08a3a', '#c25a14', '#6a2a06', '#fbe3b0']},
-  valhala: {titulo: 'Registro do Einherji', tag: 'Hotel Valhala · Andar 19', cod: 'VLH 1912', end: 'Andar 19 · Hotel Valhala', rem: 'Recepção · Hotel Valhala', carimbo: 'CORVOS DE ODIN · BOSTON', selos: [['ansuz', 'runa'], ['valknut', '']], lacre: 'valknut', cera: ['#4f8a5c', '#2f5a3a', '#12261a', '#e9c27a']},
-  egito: {titulo: 'Papiro do Iniciado', tag: 'Casa do Brooklyn · Nomo 21', cod: 'BRK 2112', end: 'Nomo 21 · Casa do Brooklyn', rem: 'Biblioteca · Casa do Brooklyn', carimbo: 'CORREIO DE THOTH · BROOKLYN', selos: [['ankh', 'selo'], ['pena', '']], lacre: 'ankh', cera: ['#4a78c8', '#1d3f8a', '#0b1d46', '#e9c46a']}
+  acampamento: {titulo: 'Ficha do Campista', diario: 'Diário do Semideus', tag: 'Acampamento Meio-Sangue · Chalé 7', cod: 'CMS 0712', end: 'Chalé 7 · Acampamento Meio-Sangue', rem: 'Casa Grande · direção do acampamento', carimbo: 'CORREIO DE ÍRIS · LONG ISLAND', selos: [['sol', 'selo'], ['arco', '']], lacre: 'sol', cera: ['#f08a3a', '#c25a14', '#6a2a06', '#fbe3b0']},
+  valhala: {titulo: 'Registro do Einherji', diario: 'Diário do Einherji', tag: 'Hotel Valhala · Andar 19', cod: 'VLH 1912', end: 'Andar 19 · Hotel Valhala', rem: 'Recepção · Hotel Valhala', carimbo: 'CORVOS DE ODIN · BOSTON', selos: [['ansuz', 'runa'], ['valknut', '']], lacre: 'valknut', cera: ['#4f8a5c', '#2f5a3a', '#12261a', '#e9c27a']},
+  egito: {titulo: 'Papiro do Iniciado', diario: 'Diário do Iniciado', tag: 'Casa do Brooklyn · Nomo 21', cod: 'BRK 2112', end: 'Nomo 21 · Casa do Brooklyn', rem: 'Biblioteca · Casa do Brooklyn', carimbo: 'CORREIO DE THOTH · BROOKLYN', selos: [['ankh', 'selo'], ['pena', '']], lacre: 'ankh', cera: ['#4a78c8', '#1d3f8a', '#0b1d46', '#e9c46a']}
 };
 const diaBR = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : (d || '');
 const MESES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
@@ -50,7 +49,7 @@ let chave = null, conteudo = null;
 
 export default {id: 'perfil', css: 'perfil.css', montar(alvo, {estado, tema}) {
   const ac = new AbortController();
-  let aba = 'ficha', ocupado = false, aviso = '', erro = false;
+  let parte = 'ficha', fichaFora = false, ocupado = false, aviso = '', erro = false;
 
   const guardado = () => estado.ler('cofre.perfil', null);
   const nome = () => estado.ler('perfil.nome', '') || '';
@@ -58,13 +57,13 @@ export default {id: 'perfil', css: 'perfil.css', montar(alvo, {estado, tema}) {
   function envelope() {
     const C = tema.porTema(EV), novo = !guardado();
     const caixa = novo
-      ? '<p>Crie uma senha para trancar a ficha e o diário. Guarde bem: só ela abre o que estiver aqui dentro.</p><div class="pf-f"><input type="password" name="s1" placeholder="senha" autocomplete="new-password" minlength="4" required><input type="password" name="s2" placeholder="repita a senha" autocomplete="new-password" minlength="4" required><button type="submit"' + (ocupado ? ' disabled' : '') + '>criar e abrir</button></div>'
-      : '<p>Ficha lacrada. Digite a senha para abrir.</p><div class="pf-f"><input type="password" name="s1" placeholder="senha" autocomplete="current-password" required><button type="submit"' + (ocupado ? ' disabled' : '') + '>abrir</button></div><button type="button" class="pf-esqueci" data-esqueci>esqueci a senha</button>';
+      ? '<p>Crie uma senha para trancar o diário e a ficha guardada nele. Guarde bem: só ela abre o que estiver aqui dentro.</p><div class="pf-f"><input type="password" name="s1" placeholder="senha" autocomplete="new-password" minlength="4" required><input type="password" name="s2" placeholder="repita a senha" autocomplete="new-password" minlength="4" required><button type="submit"' + (ocupado ? ' disabled' : '') + '>criar e abrir</button></div>'
+      : '<p>Diário lacrado. Digite a senha para abrir.</p><div class="pf-f"><input type="password" name="s1" placeholder="senha" autocomplete="current-password" required><button type="submit"' + (ocupado ? ' disabled' : '') + '>abrir</button></div><button type="button" class="pf-esqueci" data-esqueci>esqueci a senha</button>';
     return '<div class="janela-fundo" data-fechar></div><div class="pf-lugar" data-fora>' +
-      '<section class="pf-env' + (ocupado ? ' abrindo' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(C.titulo) + '">' +
+      '<section class="pf-env' + (ocupado ? ' abrindo' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(C.diario) + '">' +
       '<button type="button" class="janela-x pf-x" data-fechar aria-label="Fechar">×</button>' +
       '<div class="pf-tag">' + esc(C.tag) + '</div><div class="pf-cod">' + esc(C.cod) + '</div>' +
-      '<h2>' + esc(C.titulo) + '</h2><p class="pf-sub">Ficha do Personagem · quem você é</p>' +
+      '<h2>' + esc(C.diario) + '</h2><p class="pf-sub">com a ' + esc(C.titulo) + ' guardada dentro</p>' +
       '<button type="button" class="pf-lacre" data-lacre title="abrir o lacre" aria-label="Ir para a senha">' + lacre(C) + '</button>' +
       '<div class="pf-dest"><div><span>DEST.</span><b>' + esc(nome() || ' ') + '</b></div><div><span>END.</span><b>' + esc(C.end) + '</b></div><div><span>REM.</span><b>' + esc(C.rem) + '</b></div></div>' +
       '<form class="pf-trava" data-senha>' + caixa + '<span class="pf-msg' + (erro ? ' erro' : '') + '" role="status">' + esc(aviso) + '</span></form>' +
@@ -74,21 +73,38 @@ export default {id: 'perfil', css: 'perfil.css', montar(alvo, {estado, tema}) {
       '</section></div>';
   }
 
-  function ficha() {
-    const P = conteudo || {}, J = estado.ler('jogador', {}), R = P.diario || [], xp = Number(J.xp) || 0, titulo = tema.porTema(EV).titulo;
-    let m = '<div class="pf-aberto"><span>Cofre aberto · tudo aqui é cifrado com a sua senha</span><button type="button" class="ac-btn" data-trancar>trancar</button></div>';
-    if (aba === 'ficha') m += '<div class="pf-ident"><div class="pf-selo-ficha" aria-hidden="true">' + lacre(tema.porTema(EV)) + '</div><div><span class="k">' + esc(titulo) + '</span><h3>' + esc(nome() || 'Campista') + '</h3><p>' + esc(P.titulo || 'Identidade por definir') + '</p></div></div>' + metricas([['Nível', Math.floor(xp / 100) + 1], ['XP', xp], ['Moedas', J.moedas || 0]]) + '<form data-campos="ficha"><div class="amb-campos">' + campo('nome', 'Nome', nome()) + campo('titulo', 'Título', P.titulo || '') + campo('origem', 'Origem / refúgio', P.origem || '', 'text', true) + campo('bio', 'Trajetória', P.bio || '', 'textarea', true) + '</div><div class="amb-actions"><button class="ac-btn ativo">Guardar ficha</button></div></form>';
-    else if (aba === 'pessoal') m += '<h3>Direção pessoal</h3><form data-campos="pessoal"><div class="amb-campos">' + campo('missao', 'Missão pessoal', P.missao || '', 'textarea', true) + campo('valores', 'Valores e princípios', P.valores || '', 'textarea', true) + campo('retomada', 'O que ajuda a retomar', P.retomada || '', 'textarea', true) + '</div><div class="amb-actions"><button class="ac-btn ativo">Guardar</button></div></form>';
-    else if (aba === 'diario') m += '<h3>Diário</h3><form data-diario><div class="amb-campos">' + campo('texto', 'Entrada do dia', '', 'textarea', true) + '</div><div class="amb-actions"><button class="ac-btn ativo">Registrar</button></div></form>' + (R.length ? R.map(x => '<article class="amb-ficha"><span class="k">' + esc(diaBR(x.dia)) + (x.hora ? ' · ' + esc(x.hora) : '') + '</span><p class="pf-texto">' + esc(x.t) + '</p><button type="button" class="ac-btn" data-del="' + esc(x.id) + '">Excluir</button></article>').join('') : '<p class="pf-vazio">As entradas aparecem aqui, da mais nova para a mais antiga.</p>');
-    else if (aba === 'espelho') m += '<h3>Espelho</h3><p>Mapa natal, numerologia e mapa profissional ainda moram no aplicativo original.</p><form data-campos="espelho"><div class="amb-campos">' + campo('notasEspelho', 'Reflexões e observações', P.notasEspelho || '', 'textarea', true) + '</div><div class="amb-actions"><button class="ac-btn ativo">Guardar</button></div></form><div class="pf-legado">' + legado('', 'Abrir o aplicativo original') + '</div>';
-    else m += '<h3>Reinos e dons</h3><form data-campos="reinos"><div class="amb-campos">' + campo('reinos', 'Reinos e vínculos', P.reinos || '', 'textarea', true) + campo('dons', 'Dons e técnicas', P.dons || '', 'textarea', true) + campo('profecia', 'Profecia', P.profecia || '', 'textarea', true) + '</div><div class="amb-actions"><button class="ac-btn ativo">Guardar</button></div></form>';
-    if (aviso) m += '<p class="pf-msg' + (erro ? ' erro' : '') + '" role="status">' + esc(aviso) + '</p>';
-    return ambiente({titulo: 'Perfil / Pessoal', sub: titulo, abas, ativa: aba, miolo: m, classe: 'pf-amb'});
+  /* Aberto: o Diário é o livro; a Ficha é uma folha solta guardada entre as páginas, com a ponta para fora. */
+  const partesFicha = [['ficha', 'Identidade'], ['pessoal', 'Direção'], ['espelho', 'Espelho'], ['reinos', 'Reinos e dons']];
+  function folha() {
+    const P = conteudo || {}, J = estado.ler('jogador', {}), xp = Number(J.xp) || 0, C = tema.porTema(EV);
+    let m = '';
+    if (parte === 'ficha') m = '<div class="pf-ident"><div class="pf-selo-ficha" aria-hidden="true">' + lacre(C) + '</div><div><h3>' + esc(nome() || 'Sem nome ainda') + '</h3><p>' + esc(P.titulo || 'Identidade por definir') + '</p></div></div>' + metricas([['Nível', Math.floor(xp / 100) + 1], ['XP', xp], ['Moedas', J.moedas || 0]]) + '<form data-campos><div class="amb-campos">' + campo('nome', 'Nome', nome()) + campo('titulo', 'Título', P.titulo || '') + campo('origem', 'Origem / refúgio', P.origem || '', 'text', true) + campo('bio', 'Trajetória', P.bio || '', 'textarea', true) + '</div><div class="amb-actions"><button class="ac-btn ativo">Guardar na ficha</button></div></form>';
+    else if (parte === 'pessoal') m = '<form data-campos><div class="amb-campos">' + campo('missao', 'Missão pessoal', P.missao || '', 'textarea', true) + campo('valores', 'Valores e princípios', P.valores || '', 'textarea', true) + campo('retomada', 'O que ajuda a retomar', P.retomada || '', 'textarea', true) + '</div><div class="amb-actions"><button class="ac-btn ativo">Guardar na ficha</button></div></form>';
+    else if (parte === 'espelho') m = '<p class="pf-nota">Mapa natal, numerologia e mapa profissional ainda moram no aplicativo original. ' + legado('', 'Abrir') + '</p><form data-campos><div class="amb-campos">' + campo('notasEspelho', 'Reflexões e observações', P.notasEspelho || '', 'textarea', true) + '</div><div class="amb-actions"><button class="ac-btn ativo">Guardar na ficha</button></div></form>';
+    else m = '<form data-campos><div class="amb-campos">' + campo('reinos', 'Reinos e vínculos', P.reinos || '', 'textarea', true) + campo('dons', 'Dons e técnicas', P.dons || '', 'textarea', true) + campo('profecia', 'Profecia', P.profecia || '', 'textarea', true) + '</div><div class="amb-actions"><button class="ac-btn ativo">Guardar na ficha</button></div></form>';
+    return '<section class="pf-folha" role="dialog" aria-label="' + esc(C.titulo) + '"><header class="pf-folha-cab"><div><span class="k">folha guardada no diário</span><h2>' + esc(C.titulo) + '</h2></div><button type="button" class="ac-btn" data-guardar-folha>guardar de volta no diário</button></header>' +
+      '<nav class="pf-folha-abas" aria-label="Partes da ficha">' + partesFicha.map(([id, n]) => '<button type="button" data-parte="' + id + '" aria-pressed="' + (parte === id) + '">' + esc(n) + '</button>').join('') + '</nav>' +
+      '<div class="pf-folha-miolo">' + m + '</div></section>';
+  }
+  function livro() {
+    const C = tema.porTema(EV), P = conteudo || {}, R = P.diario || [];
+    const d = new Date(), dia = d.toLocaleDateString('pt-BR', {weekday: 'long', day: 'numeric', month: 'long'});
+    const entradas = R.length ? R.map(x => '<article class="pf-entrada"><time>' + esc(diaBR(x.dia)) + (x.hora ? ' · ' + esc(x.hora) : '') + '</time><p class="pf-texto">' + esc(x.t) + '</p><button type="button" class="pf-apagar" data-del="' + esc(x.id) + '" aria-label="Excluir esta entrada">excluir</button></article>').join('') : '<p class="pf-vazio">As páginas escritas aparecem aqui, da mais nova para a mais antiga.</p>';
+    return '<div class="janela-fundo" data-fechar></div><div class="pf-lugar" data-fora>' +
+      '<section class="pf-livro' + (fichaFora ? ' com-folha' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(C.diario) + '">' +
+      '<div class="pf-livro-acoes"><button type="button" class="ac-btn" data-trancar>trancar</button><button type="button" class="janela-x" data-fechar aria-label="Fechar">×</button></div>' +
+      '<button type="button" class="pf-ponta" data-tirar-folha aria-expanded="' + fichaFora + '"><span class="k">guardada aqui</span><b>' + esc(C.titulo) + '</b></button>' +
+      '<div class="pf-paginas">' +
+      '<div class="pf-pagina pf-esq"><span class="k">' + esc(C.diario) + '</span><h2>' + esc(dia) + '</h2>' +
+      '<form data-diario><textarea name="texto" rows="9" placeholder="O que aconteceu hoje?" aria-label="Entrada do dia"></textarea><div class="amb-actions"><button class="ac-btn ativo">Escrever no diário</button></div></form>' +
+      (aviso ? '<p class="pf-msg' + (erro ? ' erro' : '') + '" role="status">' + esc(aviso) + '</p>' : '') + '</div>' +
+      '<div class="pf-pagina pf-dir"><span class="k">páginas escritas · ' + R.length + '</span><div class="pf-entradas">' + entradas + '</div></div>' +
+      '</div>' + (fichaFora ? folha() : '') + '</section></div>';
   }
 
   function pinta() {
     const ativo = document.activeElement, foco = ativo && alvo.contains(ativo) ? ativo.name : null;
-    alvo.innerHTML = conteudo ? ficha() : envelope();
+    alvo.innerHTML = conteudo ? livro() : envelope();
     if (!conteudo) requestAnimationFrame(() => { const i = alvo.querySelector(foco ? '[name="' + foco + '"]' : 'input[name="s1"]'); if (i && !ocupado) i.focus(); });
   }
   const diz = (t, e = false) => { aviso = t; erro = e; };
@@ -131,13 +147,15 @@ export default {id: 'perfil', css: 'perfil.css', montar(alvo, {estado, tema}) {
     const b = e.target.closest('[data-fechar],button'); if (!b) return;
     if (b.hasAttribute('data-fechar')) return fecharSobreposto();
     if (b.hasAttribute('data-lacre')) return alvo.querySelector('input[name="s1"]')?.focus();
-    if (b.hasAttribute('data-trancar')) { chave = null; conteudo = null; aba = 'ficha'; diz(''); return pinta(); }
+    if (b.hasAttribute('data-trancar')) { chave = null; conteudo = null; parte = 'ficha'; fichaFora = false; diz(''); return pinta(); }
+    if (b.hasAttribute('data-tirar-folha')) { fichaFora = !fichaFora; diz(''); return pinta(); }
+    if (b.hasAttribute('data-guardar-folha')) { fichaFora = false; diz(''); return pinta(); }
+    if (b.dataset.parte) { parte = b.dataset.parte; diz(''); return pinta(); }
     if (b.hasAttribute('data-esqueci')) {
       if (confirm('Começar um cofre novo? O conteúdo do cofre atual só abre com a senha antiga e será apagado.')) { estado.gravar('cofre.perfil', undefined); diz('Cofre apagado. Crie uma senha nova.'); pinta(); }
       return;
     }
-    if (b.dataset.aba) { aba = b.dataset.aba; diz(''); return pinta(); }
-    if (b.dataset.del && conteudo && confirm('Excluir esta entrada do diário?')) guardar({...conteudo, diario: (conteudo.diario || []).filter(x => x.id !== b.dataset.del)});
+    if (b.dataset.del && conteudo && confirm('Excluir esta página do diário?')) guardar({...conteudo, diario: (conteudo.diario || []).filter(x => x.id !== b.dataset.del)});
   }, {signal: ac.signal});
 
   alvo.addEventListener('submit', e => {
