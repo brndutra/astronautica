@@ -83,8 +83,9 @@
    Nenhum conteúdo ou controle é removido. */
 @media(min-width:901px){
   .m-palco,[data-composicao="chale"] .m-palco{
-    padding:12px var(--conves-dir) 0 var(--conves-esq);
-    grid-template-columns:minmax(0,var(--vela-unidade)) minmax(0,calc(var(--vela-unidade) * 1.2)) minmax(0,var(--vela-unidade));
+    --conves-sobra:max(0px,calc((100% - var(--conves-dir) - var(--conves-esq) - var(--vela-unidade) * 3.2 - var(--vela-gap) * 2) / 2));
+    padding:12px calc(var(--conves-dir) + var(--conves-sobra)) 0 calc(var(--conves-esq) + var(--conves-sobra));
+    grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);
     grid-template-rows:minmax(0,1fr);justify-content:center;align-items:end;gap:var(--vela-gap);
   }
   .m-palco .vela{height:min(100%,var(--vela-altura));align-self:end;min-width:0}
