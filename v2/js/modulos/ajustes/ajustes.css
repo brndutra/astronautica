@@ -9,3 +9,11 @@
 .m-ajustes .aj-egito i{background-image:url("../../../img/egito/ra-vela-leme-topo.svg");background-position:center}
 
 .m-ajustes .aj-tema[aria-pressed="true"]{outline:2px solid var(--pinho);outline-offset:2px;background:#f7f0e1}
+
+/* Versão original: resumo da importação */
+.m-ajustes .aj-orig-tab{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}
+.m-ajustes .aj-orig-tab th,.m-ajustes .aj-orig-tab td{padding:4px 8px;border-bottom:1px solid color-mix(in srgb,var(--madeira) 30%,transparent);text-align:left}
+.m-ajustes .aj-orig-tab td{text-align:right;font-variant-numeric:tabular-nums;width:5.5em}
+.m-ajustes .aj-orig h4{margin:12px 0 6px}
+.m-ajustes .aj-orig-fica{margin:0 0 10px;padding-left:18px;font-size:14px}
+.m-ajustes .aj-orig-fica small,.m-ajustes .aj-orig-nota{opacity:.75}

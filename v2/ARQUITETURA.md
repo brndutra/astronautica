@@ -29,6 +29,7 @@ v2/
   js/nucleo/datas.js      hoje, semana, formatos de data e hora
   js/nucleo/dom.js        criar elementos, escapar texto, carregar CSS de módulo
   js/nucleo/modulos.js    carregador: monta um módulo num lugar, com import sob demanda
+  js/nucleo/migracao.js   conversão da versão original para os caminhos da v2 (só leitura na original)
   js/componentes/         peças de visual reutilizáveis (ex.: a vela que emoldura os painéis)
   js/modulos/<nome>/      um módulo: <nome>.js + <nome>.css
   img/<tema>/             imagens copiadas da versão antiga
@@ -103,6 +104,7 @@ Fora de `astro2`, só para a nuvem (`js/nucleo/nuvem.js`):
 | Mar (rota do dia) | ondas, faixas em onda, corrente do dia e barco de agora (igual nos três temas); falta a programação e o rodapé expansível |
 | Ajustes | troca de tema; Conta e nuvem (entrar, sair, estado da sincronia, cópia do conflito) |
 | Nuvem | pronta no código (`nucleo/nuvem.js`, testes em `tests/nuvem.test.mjs`); depende da migração `0005_astro2_estado.sql` aplicada no Supabase |
+| Migração da original | pronta: Ajustes › Versão original lê `arquivo-sigma-vertice-v2` e `sfp_bruno_v4` só com `getItem`, mostra o resumo (o que entra, o que já está, o que fica só na original) e, no "importar", mescla numa transação sem sobrescrever; ids estáveis `o-…`, rodar de novo não duplica. Conversão pura em `js/nucleo/migracao.js` (testes em `tests/migracao.test.mjs`); o diário cifrado da original não é lido |
 | Alvorada | pronta: ritual da manhã em nove passos; abre sozinha na primeira abertura entre 4h e 12h e pela faixa das 6h do mar |
 | Foco, Ordem do Dia, Mural | a fazer |
 | Proa, Pergaminhos, Sanctum | a fazer (já abrem sob demanda) |
