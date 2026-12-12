@@ -338,3 +338,5 @@
     margin-top:calc(-1 * max(0px,calc((1 - var(--t-desce,0)) * 100% / (var(--t-ar,1)) - 8px)) - 82px)}
   [data-tema="valhala"][data-composicao="chale"] .m-palco .vela-2{margin-top:80px}
 }
+/* o pé do mastro sai por baixo da faixa de baixo: o contador da vela (ex.: 0/3 prioridades) fica à frente dele, legível */
+:root:not([data-composicao="chale"]) .m-palco .vela-mastro-pe{z-index:1}
