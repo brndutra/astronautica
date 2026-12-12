@@ -3,11 +3,15 @@
 .m-cabecalho{
   position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;
   padding:8px 18px 20px;color:#2c2a26;
-  background:linear-gradient(180deg,rgba(247,240,225,.92),rgba(239,228,204,.86));
+  background:none; /* o fundo é o céu (.cab-ceu), que termina em nuvens */
 }
-/* a barra: faixa de pinho com o trançado de latão, de ponta a ponta */
-.m-cabecalho .cab-friso{position:absolute;left:0;right:0;bottom:0;height:14px;background:url("../../../img/comum/dk-friso.svg") 0 0/auto 14px repeat-x;
-  box-shadow:0 3px 6px -2px rgba(30,20,10,.35);filter:var(--luz-tempo,);transition:filter 2s ease} /* filtro do tempo (clima) só no friso */
+/* a borda de baixo: o contorno das nuvens em que o céu termina, no padrão de cada tema
+   (ouro com volutas no grego, corda de bronze com rebites no nórdico, colar de faixas lápis, ouro, vermelho e verde no egípcio) */
+.m-cabecalho .cab-friso{position:absolute;left:0;right:0;bottom:0;height:18px;pointer-events:none;
+  background:var(--borda-firmamento,url("../../../img/acampamento/firmamento-borda.svg")) 0 0/120px 18px repeat-x;
+  filter:drop-shadow(0 2px 2px rgba(30,20,10,.28)) var(--luz-tempo,);transition:filter 2s ease}
+[data-tema="valhala"] .m-cabecalho{--borda-firmamento:url("../../../img/valhala/firmamento-borda.svg")}
+[data-tema="egito"] .m-cabecalho{--borda-firmamento:url("../../../img/egito/firmamento-borda.svg")}
 
 .m-cabecalho .cab-onde{display:flex;flex-direction:column;gap:4px;min-width:0}
 .m-cabecalho .cab-onde .k{color:var(--pinho);letter-spacing:.24em}
@@ -45,7 +49,7 @@
 }
 
 .m-cabecalho .cab-perfil{display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:1px solid var(--ouro);background:var(--papel);border-radius:4px;font:400 16px var(--titulo)}.m-cabecalho .cab-perfil span{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:1100px){.m-cabecalho .cab-perfil span{display:none}.m-cabecalho .cab-data{font-size:21px}}@media(max-width:600px){.m-cabecalho .cab-pilulas{flex-wrap:wrap;gap:6px}}
-.m-cabecalho{gap:10px;padding:6px 14px 14px}.m-cabecalho .cab-friso{height:10px}.m-cabecalho .cab-data{font-size:21px}.m-cabecalho .cab-pilulas{gap:7px}.m-cabecalho .cab-pilula{height:36px}.m-cabecalho .cab-nivel{gap:7px;text-align:left;padding:3px 8px;cursor:pointer}.m-cabecalho .cab-avatar{width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--latao);border-radius:50%;color:var(--pinho)}.m-cabecalho .cab-ident{display:grid;grid-template-columns:auto 48px auto;align-items:center;column-gap:5px}.m-cabecalho .cab-ident strong{grid-column:1/-1;font:400 13px/1 var(--titulo);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.m-cabecalho .cab-ident b{font-size:11px;white-space:nowrap}.m-cabecalho .cab-ident .cab-barra{width:48px;height:3px}.m-cabecalho .cab-ident small{font-size:8px}.m-cabecalho .cab-moedas{font-size:12px;padding-left:6px}.m-cabecalho .cab-atalhos{padding:0;gap:0}.m-cabecalho .cab-atalhos button{padding:0 9px;gap:5px;font-size:13px}.m-cabecalho .cab-atalhos button svg{width:14px;height:14px}.m-cabecalho .cab-atalhos button:last-child{color:var(--pinho)}.m-cabecalho .cab-nivel:focus-visible,.m-cabecalho .cab-atalhos button:focus-visible{outline:2px solid var(--pinho);outline-offset:1px}
+.m-cabecalho{gap:10px;padding:6px 14px 20px}.m-cabecalho .cab-friso{height:18px}.m-cabecalho .cab-data{font-size:21px}.m-cabecalho .cab-pilulas{gap:7px}.m-cabecalho .cab-pilula{height:36px}.m-cabecalho .cab-nivel{gap:7px;text-align:left;padding:3px 8px;cursor:pointer}.m-cabecalho .cab-avatar{width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--latao);border-radius:50%;color:var(--pinho)}.m-cabecalho .cab-ident{display:grid;grid-template-columns:auto 48px auto;align-items:center;column-gap:5px}.m-cabecalho .cab-ident strong{grid-column:1/-1;font:400 13px/1 var(--titulo);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.m-cabecalho .cab-ident b{font-size:11px;white-space:nowrap}.m-cabecalho .cab-ident .cab-barra{width:48px;height:3px}.m-cabecalho .cab-ident small{font-size:8px}.m-cabecalho .cab-moedas{font-size:12px;padding-left:6px}.m-cabecalho .cab-atalhos{padding:0;gap:0}.m-cabecalho .cab-atalhos button{padding:0 9px;gap:5px;font-size:13px}.m-cabecalho .cab-atalhos button svg{width:14px;height:14px}.m-cabecalho .cab-atalhos button:last-child{color:var(--pinho)}.m-cabecalho .cab-nivel:focus-visible,.m-cabecalho .cab-atalhos button:focus-visible{outline:2px solid var(--pinho);outline-offset:1px}
 @media(max-width:1100px){.m-cabecalho .cab-atalhos button span{display:none}}@media(max-width:900px){.m-cabecalho .cab-pilulas{flex-wrap:wrap}}
 /* Painel Firmamento: o instrumento de ler o céu ao lado da hora, e o balão com o que ele é */
 .m-cabecalho .cab-onde{position:relative}
@@ -58,13 +62,17 @@
    Assim como o mar tem ondas e o barco de agora, o cabeçalho tem o céu da hora: cor por turno, nuvens que correm de dia,
    estrelas que piscam à noite e o sol ou a lua num arco, na posição da hora. Tudo atrás do conteúdo, sem toque.
    Madrugada 0h–5h · alvorada 5h–7h · dia 7h–17h · entardecer 17h–19h · noite 19h–24h. */
-.m-cabecalho{isolation:isolate;transition:background 2s ease}
-.m-cabecalho[data-turno="dia"]{background:linear-gradient(180deg,#d3e7f0,#e9efe4 62%,#f2e8d1)}
-.m-cabecalho[data-turno="alvorada"]{background:linear-gradient(180deg,#d9c3c9,#f1d3b6 58%,#f5e6cc)}
-.m-cabecalho[data-turno="entardecer"]{background:linear-gradient(180deg,#d99a82,#efc293 58%,#f3dfbd)}
-.m-cabecalho[data-turno="noite"]{background:linear-gradient(180deg,#14203d,#243659 64%,#33476b)}
-.m-cabecalho[data-turno="madrugada"]{background:linear-gradient(180deg,#0c142b,#1a2645 64%,#283757)}
-.m-cabecalho .cab-ceu{position:absolute;inset:0 0 14px;z-index:-1;overflow:hidden;pointer-events:none}
+.m-cabecalho{isolation:isolate}
+.m-cabecalho[data-turno="dia"] .cab-ceu{background:linear-gradient(180deg,#d3e7f0,#e9efe4 62%,#f2e8d1)}
+.m-cabecalho[data-turno="alvorada"] .cab-ceu{background:linear-gradient(180deg,#d9c3c9,#f1d3b6 58%,#f5e6cc)}
+.m-cabecalho[data-turno="entardecer"] .cab-ceu{background:linear-gradient(180deg,#d99a82,#efc293 58%,#f3dfbd)}
+.m-cabecalho[data-turno="noite"] .cab-ceu{background:linear-gradient(180deg,#14203d,#243659 64%,#33476b)}
+.m-cabecalho[data-turno="madrugada"] .cab-ceu{background:linear-gradient(180deg,#0c142b,#1a2645 64%,#283757)}
+.m-cabecalho .cab-ceu{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;transition:background 2s ease;
+  background:linear-gradient(180deg,rgba(247,240,225,.95),rgba(239,228,204,.9));
+  /* o céu termina em nuvens: a parte de baixo segue o recorte das nuvens */
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 18px) no-repeat,url("../../../img/comum/firmamento-mascara.svg") left bottom/120px 18px repeat-x;
+          mask:linear-gradient(#000 0 0) top/100% calc(100% - 18px) no-repeat,url("../../../img/comum/firmamento-mascara.svg") left bottom/120px 18px repeat-x}
 .m-cabecalho .cab-ceu i{position:absolute;display:block}
 /* nuvens: duas faixas de nuvens claras correndo devagar, como as ondas do mar */
 .m-cabecalho .cab-nuvens{inset:0 -50% 0 0;opacity:0;transition:opacity 2s ease;animation:ceu-corre 150s linear infinite;
