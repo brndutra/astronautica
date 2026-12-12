@@ -1,18 +1,33 @@
-/* Camada de clima: por cima do app, por baixo das janelas; nunca recebe cliques. */
-#clima{position:fixed;inset:0;z-index:40;pointer-events:none}
+/* Camada de clima: por cima do app, por baixo das janelas; nunca recebe cliques.
+   Regra: o clima não pode tirar visibilidade. Nada de tingir ou escurecer a tela.
+   Só elementos em movimento: gotas, flocos e véus de neblina que passam pelas bordas. Nuvens e noite não mostram nada. */
+#clima{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
 #clima[hidden]{display:none}
-#clima .cl-tela,#clima .cl-tom,#clima .cl-raio{position:absolute;inset:0;width:100%;height:100%}
-#clima .cl-tom{transition:background 1.2s ease,backdrop-filter 1.2s ease}
-#clima[data-tempo="nuvens"] .cl-tom{background:linear-gradient(180deg,rgba(90,100,115,.07),rgba(90,100,115,.02) 60%,transparent)}
-#clima[data-tempo="garoa"] .cl-tom{background:linear-gradient(180deg,rgba(80,95,115,.08),rgba(80,95,115,.03))}
-#clima[data-tempo="chuva"] .cl-tom{background:linear-gradient(180deg,rgba(55,70,95,.11),rgba(55,70,95,.04))}
-#clima[data-tempo="tempestade"] .cl-tom{background:linear-gradient(180deg,rgba(30,38,60,.16),rgba(30,38,60,.06))}
-#clima[data-tempo="neve"] .cl-tom{background:linear-gradient(180deg,rgba(225,235,245,.14),rgba(225,235,245,.05))}
-#clima[data-tempo="neblina"] .cl-tom{background:linear-gradient(180deg,rgba(240,237,230,.32),rgba(240,237,230,.14) 55%,rgba(240,237,230,.26));
-  animation:cl-neblina 28s ease-in-out infinite alternate}
-#clima[data-periodo="noite"] .cl-tom{box-shadow:inset 0 0 0 100vmax rgba(18,26,52,.08)}
-#clima .cl-raio{background:rgba(235,240,255,.0)}
-#clima .cl-raio.cl-flash{animation:cl-flash 1.1s ease-out}
-@keyframes cl-flash{0%{background:rgba(235,240,255,0)}6%{background:rgba(235,240,255,.35)}12%{background:rgba(235,240,255,.05)}18%{background:rgba(235,240,255,.22)}100%{background:rgba(235,240,255,0)}}
-@keyframes cl-neblina{from{opacity:.75}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){#clima .cl-raio.cl-flash,#clima[data-tempo="neblina"] .cl-tom{animation:none}}
+#clima .cl-tela,#clima .cl-raio{position:absolute;inset:0;width:100%;height:100%}
+#clima .cl-tom{display:none}
+
+/* Neblina: véus que atravessam devagar só pelo alto e pelas margens laterais; painéis, casco e mar ficam limpos. */
+#clima .cl-veu{position:absolute;left:-40%;width:180%;opacity:0;transition:opacity 1.5s ease;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 8%,transparent 30%,transparent 100%),linear-gradient(90deg,#000 0,transparent 16%,transparent 84%,#000 100%);
+          mask-image:linear-gradient(180deg,#000 0,#000 8%,transparent 30%,transparent 100%),linear-gradient(90deg,#000 0,transparent 16%,transparent 84%,#000 100%);
+  -webkit-mask-composite:source-over;mask-composite:add}
+#clima .cl-veu-1{top:0;height:100%;background:
+  radial-gradient(38% 22% at 18% 82%,rgba(246,244,238,.55),transparent 70%),
+  radial-gradient(30% 18% at 52% 92%,rgba(246,244,238,.5),transparent 70%),
+  radial-gradient(34% 20% at 84% 78%,rgba(246,244,238,.5),transparent 70%),
+  radial-gradient(26% 16% at 30% 10%,rgba(246,244,238,.4),transparent 70%),
+  radial-gradient(28% 16% at 72% 12%,rgba(246,244,238,.4),transparent 70%);
+  animation:cl-deriva 70s linear infinite}
+#clima .cl-veu-2{top:0;height:100%;background:
+  radial-gradient(32% 20% at 10% 60%,rgba(246,244,238,.48),transparent 70%),
+  radial-gradient(36% 22% at 64% 88%,rgba(246,244,238,.48),transparent 70%),
+  radial-gradient(30% 20% at 92% 40%,rgba(246,244,238,.44),transparent 70%);
+  animation:cl-deriva 110s linear infinite reverse}
+#clima[data-tempo="neblina"] .cl-veu{opacity:1}
+@keyframes cl-deriva{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+
+/* Relâmpago: um clarão curto e fraco, que não apaga nada. */
+#clima .cl-raio.cl-flash{animation:cl-flash .9s ease-out}
+@keyframes cl-flash{0%{background:rgba(240,244,255,0)}6%{background:rgba(240,244,255,.14)}12%{background:rgba(240,244,255,0)}18%{background:rgba(240,244,255,.08)}100%{background:rgba(240,244,255,0)}}
+
+@media (prefers-reduced-motion:reduce){#clima .cl-veu,#clima .cl-raio.cl-flash{animation:none}}

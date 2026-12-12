@@ -1,7 +1,8 @@
-/* Clima: camada por cima da tela com o tempo real da cidade (chuva, garoa, tempestade, neve, neblina, nuvens, noite).
+/* Clima: camada por cima da tela com o tempo real da cidade. Só movimento, sem tingir a tela:
+   gotas (garoa, chuva, tempestade), flocos (neve) e véus de neblina nas bordas. Nuvens e noite não mostram nada.
    Fonte: Open-Meteo (sem chave). Local: a posição do navegador, se a pessoa permitir; senão, a cidade dos Ajustes.
    Só desenha; não recebe cliques. Com "reduzir movimento", mostra só o tom do tempo, sem animação.
-   Para ver um tempo sem esperar por ele: ?clima=chuva | garoa | tempestade | neve | neblina | nuvens | limpo | noite */
+   Para ver um tempo sem esperar por ele: ?clima=chuva | garoa | tempestade | neve | neblina | limpo (poeira na luz) | nuvens | noite */
 
 const RESERVA = { nome: 'Campo Grande, MS', lat: -20.4697, lon: -54.6201 };
 const VALIDADE = 30 * 60 * 1000;
@@ -38,14 +39,14 @@ export default {
   montar(alvo, { estado }) {
     const reduzir = matchMedia('(prefers-reduced-motion: reduce)');
     alvo.setAttribute('aria-hidden', 'true');
-    alvo.innerHTML = '<canvas class="cl-tela"></canvas><div class="cl-tom"></div><div class="cl-raio"></div>';
+    alvo.innerHTML = '<div class="cl-veu cl-veu-1"></div><div class="cl-veu cl-veu-2"></div><canvas class="cl-tela"></canvas><div class="cl-raio"></div>';
     const tela = alvo.querySelector('canvas'), cx = tela.getContext('2d'), raio = alvo.querySelector('.cl-raio');
     let estadoClima = { tipo: 'limpo', dia: true, intensidade: 0, vento: 0 }, gotas = [], quadro = 0, ultimo = 0, proximoRaio = 0;
 
     function medir() { tela.width = innerWidth; tela.height = innerHeight; semear(); }
     function semear() {
       const { tipo, intensidade } = estadoClima, W = tela.width, H = tela.height;
-      const base = { chuva: 140, tempestade: 260, garoa: 110, neve: 120 }[tipo] || 0;
+      const base = { chuva: 140, tempestade: 260, garoa: 110, neve: 120, poeira: 95 }[tipo] || 0;
       const n = Math.round(base * (0.6 + Math.min(1, intensidade) * 0.8) * (W * H) / (1440 * 900));
       gotas = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, v: Math.random(), f: Math.random() }));
     }
@@ -57,7 +58,7 @@ export default {
       const inclina = Math.max(-0.5, Math.min(0.5, vento / 60));
       if (tipo === 'chuva' || tipo === 'tempestade' || tipo === 'garoa') {
         const garoa = tipo === 'garoa';
-        cx.strokeStyle = garoa ? 'rgba(200,215,230,.35)' : 'rgba(190,210,235,.45)';
+        cx.strokeStyle = garoa ? 'rgba(150,170,195,.35)' : 'rgba(140,165,200,.42)';
         cx.lineWidth = garoa ? 1 : 1.3; cx.beginPath();
         for (const g of gotas) {
           const vel = (garoa ? 0.35 : 0.9) + g.v * (garoa ? 0.25 : 0.6), comp = garoa ? 6 + g.f * 6 : 14 + g.f * 16;
@@ -78,9 +79,21 @@ export default {
           if (g.y > H) { g.y = -5; g.x = Math.random() * W; }
           cx.beginPath(); cx.arc(g.x, g.y, 1.2 + g.f * 2, 0, 7); cx.fill();
         }
+      } else if (tipo === 'poeira') {
+        /* dia limpo: grãos de poeira na luz, que sobem e derivam devagar e cintilam */
+        for (const g of gotas) {
+          g.y -= (0.004 + g.v * 0.010) * dt; g.x += Math.sin(t / 2400 + g.f * 9) * 0.06 * dt / 16;
+          if (g.y < -6) { g.y = H + 6; g.x = Math.random() * W; }
+          const brilho = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(t / (700 + g.f * 900) + g.f * 20));
+          const raio = 1.0 + g.f * 2.2;
+          cx.beginPath(); cx.arc(g.x, g.y, raio + 0.8, 0, 7); cx.fillStyle = 'rgba(176,124,40,' + (brilho * 0.42).toFixed(3) + ')'; cx.fill();
+          cx.beginPath(); cx.arc(g.x, g.y, raio, 0, 7); cx.fillStyle = 'rgba(255,240,200,' + Math.min(1, brilho * 1.15).toFixed(3) + ')'; cx.fill();
+        }
       } else { cancelAnimationFrame(quadro); quadro = 0; }
     }
     function aplicar(c) {
+      /* dia limpo vira poeira na luz; nuvens e noite não mostram nada */
+      if (c.tipo === 'limpo' && c.dia) c = { ...c, tipo: 'poeira' };
       estadoClima = c;
       alvo.dataset.tempo = c.tipo; alvo.dataset.periodo = c.dia ? 'dia' : 'noite';
       cancelAnimationFrame(quadro); quadro = 0; medir();
