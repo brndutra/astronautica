@@ -30,7 +30,7 @@ export function composicao(){return ler('preferencias.composicao','barco')==='ch
 export function trocarComposicao(id){if(['chale','barco'].includes(id)){gravar('preferencias.composicao',id);aplicar();}}
 export function aoCompor(fn){return ouvir('preferencias.composicao',()=>{aplicar();fn(composicao());});}
 
-/* visual do fundo: 'papel' (pergaminho, o padrão) ou 'ceu' (a página inteira vira céu; em teste) */
-export function visual(){return ler('preferencias.visual','papel')==='ceu'?'ceu':'papel';}
-export function trocarVisual(id){if(['papel','ceu'].includes(id)){gravar('preferencias.visual',id);aplicar();}}
+/* visual do fundo: 'papel' (pergaminho, o padrão), 'ceu' (a página inteira vira céu; em teste) ou 'cena' (pintura do tema em planos animados) */
+export function visual(){const v=ler('preferencias.visual','papel');return ['ceu','cena'].includes(v)?v:'papel';}
+export function trocarVisual(id){if(['papel','ceu','cena'].includes(id)){gravar('preferencias.visual',id);aplicar();}}
 export function aoVisual(fn){return ouvir('preferencias.visual',()=>{aplicar();fn(visual());});}

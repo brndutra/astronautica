@@ -26,6 +26,15 @@ function ceu(v) {
 }
 ceu(visual());
 aoVisual(ceu);
+/* visual cena (Ajustes): a pintura do tema em planos animados, atrás do app */
+function cena(v) {
+  let el = lugar('cena');
+  if (v !== 'cena') { if (el) { desmontar('cena'); el.remove(); } return; }
+  if (!el) { el = document.createElement('div'); el.id = 'cena'; document.body.prepend(el); }
+  montar('cena', el);
+}
+cena(visual());
+aoVisual(cena);
 
 async function iniciar() {
   await Promise.all([

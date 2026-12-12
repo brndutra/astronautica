@@ -1,0 +1,63 @@
+/* Cena do tema (grego): pintura chapada em planos, atrás do app, sem toque. */
+.m-cena{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  --u:max(.72px,.1vh);--sx:7vw;--sy:calc(var(--cab-h,66px) + 10vh);--chao:calc(var(--mar-h) + var(--casco-h) - 8px)}
+.m-cena>*{position:absolute;display:block}
+
+/* céu ocre com manchas de pedra e grão de papel */
+.m-cena .cn-ceu{inset:0;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .02' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .24 0 0 0 0 .06 0 0 0 1.5 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E") 0 0/520px 520px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .22 0 0 0 0 .08 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E") 0 0/200px 200px,
+    radial-gradient(ellipse 50% 40% at 8% 18%,rgba(255,214,140,.55),transparent 70%),
+    radial-gradient(ellipse 60% 50% at 80% 80%,rgba(150,62,20,.35),transparent 70%),
+    linear-gradient(170deg,#eeb25e 0%,#e39a45 38%,#d6823a 70%,#c46d2e 100%)}
+
+/* sol de Apolo, com feixes e anéis; gira devagar */
+.m-cena .cn-sol{left:calc(var(--sx) - 110 * var(--u));top:calc(var(--sy) - 110 * var(--u));width:calc(220 * var(--u));height:calc(220 * var(--u));overflow:visible}
+.m-cena .cn-raios{left:calc(var(--sx) - 200 * var(--u));top:calc(var(--sy) - 200 * var(--u));width:calc(1000 * var(--u));height:calc(700 * var(--u));overflow:visible}
+.m-cena .cn-gira{transform-box:view-box;transform-origin:0 0;animation:cn-gira 120s linear infinite}
+.m-cena .cn-anel{transform-box:view-box;transform-origin:0 0;animation:cn-gira 160s linear infinite reverse}
+.m-cena .cn-feixes{animation:cn-pulsa 7s ease-in-out infinite}
+.m-cena .cn-feixes.b{animation-delay:-3.5s}
+.m-cena .cn-cunha{animation:cn-pulsa-c 9s ease-in-out infinite}
+.m-cena .cn-cunha.b{animation-delay:-4.5s}
+@keyframes cn-gira{to{transform:rotate(360deg)}}
+@keyframes cn-pulsa{0%,100%{opacity:.25}50%{opacity:.75}}
+@keyframes cn-pulsa-c{0%,100%{opacity:.04}50%{opacity:.14}}
+
+/* brilhos de quatro pontas piscando */
+.m-cena .cn-brilho{width:calc(16px * var(--s));height:calc(16px * var(--s));animation:cn-pisca var(--d) ease-in-out infinite}
+.m-cena .cn-brilho:nth-of-type(odd){animation-delay:-2s}
+@keyframes cn-pisca{0%,100%{opacity:.25;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(45deg)}}
+
+/* nuvens de volutas atravessando da direita para a esquerda; as de longe mais claras e lentas */
+.m-cena .cn-nuvem{left:0;top:calc(var(--cab-h,66px) + var(--y));width:calc(220px * var(--s));height:calc(70px * var(--s));
+  animation:cn-nuvem var(--d) linear infinite;animation-delay:var(--a)}
+.m-cena .cn-nuvem.longe{opacity:.45}
+.m-cena .cn-nuvem.perto{opacity:.78}
+@keyframes cn-nuvem{from{transform:translateX(calc(100vw + 40px))}to{transform:translateX(calc(-100% - 40px))}}
+
+/* bando de andorinhas cruzando o alto, batendo asas */
+.m-cena .cn-voo{left:0;top:calc(var(--cab-h,66px) + 3vh);width:220px;height:90px;animation:cn-voo 46s linear infinite;animation-delay:-12s}
+.m-cena .cn-voo svg{width:100%;height:100%;animation:cn-onda 6s ease-in-out infinite}
+.m-cena .cn-asa{transform-box:fill-box;transform-origin:50% 40%;animation:cn-bate var(--f) ease-in-out infinite alternate}
+@keyframes cn-voo{0%{transform:translateX(calc(100vw + 20px))}70%,100%{transform:translateX(-260px)}}
+@keyframes cn-onda{50%{transform:translateY(22px)}}
+@keyframes cn-bate{to{transform:scaleY(.45)}}
+
+/* colunatas ao longe, de pé na linha do casco, uma de cada lado */
+.m-cena .cn-colunata{bottom:var(--chao);width:min(34vw,460px);height:calc(min(34vw,460px) * .73);opacity:.62}
+.m-cena .cn-colunata.esq{left:-3vw}
+.m-cena .cn-colunata.dir{right:-3vw}
+
+/* à frente: o altar com o braseiro aceso (esquerda) e o pórtico de ânforas (direita) */
+.m-cena .cn-altar{bottom:var(--chao);left:-4vw;width:clamp(200px,17vw,330px);height:clamp(200px,17vw,330px);overflow:visible}
+.m-cena .cn-portico{bottom:var(--chao);right:-2vw;width:clamp(190px,16vw,310px);height:clamp(190px,16vw,310px)}
+.m-cena .cn-chama path{transform-box:fill-box;transform-origin:50% 100%}
+.m-cena .cn-chama .f1{animation:cn-chama 1.3s ease-in-out infinite alternate}
+.m-cena .cn-chama .f2{animation:cn-chama 0.9s ease-in-out infinite alternate-reverse}
+.m-cena .cn-chama .f3{animation:cn-chama 0.7s ease-in-out infinite alternate}
+@keyframes cn-chama{0%{transform:scale(1,1) skewX(0)}50%{transform:scale(.94,1.08) skewX(3deg)}100%{transform:scale(1.04,.94) skewX(-3deg)}}
+
+@media (prefers-reduced-motion:reduce){.m-cena *{animation:none!important}}
+@media (max-width:900px){.m-cena .cn-colunata,.m-cena .cn-portico{display:none}.m-cena .cn-altar{left:-14vw}}
