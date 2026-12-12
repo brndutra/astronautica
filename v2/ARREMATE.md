@@ -15,3 +15,7 @@ Preserva as velas, as artes, os três temas e a versão original. Inclui composi
 - Proa: captura separada do histórico diário/semanal/mensal e caixa de soltos; encaminhamento transacional.
 - Perfil/Pessoal: ficha, direção, diário local não cifrado, Espelho e Reinos/Dons. Não substitui os PDFs, ficha completa e diário cifrado legados.
 - Molduras temáticas reutilizam frontões, frisos e fustes reais do acervo. Não houve validação visual em navegador.
+
+## Fase de recuperação funcional — Clepsidra
+- Programação semanal de segunda a domingo, prioridades antecipadas no próprio painel, agenda do dia selecionado, checklist diário no Plano e hábitos semanais e matriz de acompanhamento no Rastreio. Prioridades, agenda e hábitos diários usam os mesmos caminhos de estado da Ordem do Dia. Hábitos semanais usam chaves novas, sem migrar ou sobrescrever o legado.
+- Ainda falta paridade com a grade horária integral, marcos, tarefas recorrentes, foco vinculado por ID, migração e sincronização. Validar em navegador.
