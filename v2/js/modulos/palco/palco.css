@@ -211,3 +211,11 @@
 [data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-3 .vela-pe::before{content:"";position:absolute;left:-3%;right:-3%;pointer-events:none}
 [data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-3 .vela-topo::before{bottom:0;aspect-ratio:var(--t-ar);background:var(--t-img) center bottom/100% 100% no-repeat}
 [data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-3 .vela-pe::before{top:0;aspect-ratio:var(--p-ar);background:var(--p-img) center top/100% 100% no-repeat}
+
+/* Respiro entre as velas: as faixas ficam na largura da vela (sem sobrar para os lados)
+   e o intervalo entre as velas cresce, para os ornamentos não se encostarem. */
+@media(min-width:901px){
+  :root:not([data-composicao="chale"]) .m-palco{--vela-gap:clamp(26px,2.6vw,40px)}
+}
+:root:not([data-composicao="chale"]) .m-palco .vela .vela-topo::before,
+:root:not([data-composicao="chale"]) .m-palco .vela .vela-pe::before{left:0;right:0}
