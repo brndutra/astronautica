@@ -101,3 +101,11 @@
 /* Harpe (Acampamento): Perseu com o troféu da Medusa, arte do usuário, saindo do frontão da primeira vela */
 [data-tema="acampamento"] .m-palco .vela-1 .vela-topo::after{content:"";position:absolute;left:50%;bottom:86%;height:118%;aspect-ratio:720/448;transform:translateX(-31.3%);
   background:url("../../../img/acampamento/harpe-perseu.webp") center bottom/contain no-repeat;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(60,30,10,.35))}
+
+/* Hotel Valhala: veðrviti, o cata-vento de bronze dourado no alto de cada mastro —
+   corvos de Odin (Gungnir), anel Draupnir (prosperidade) e maçãs de Iðunn (Mural) */
+[data-tema="valhala"] .m-palco .vela::after{content:"";position:absolute;z-index:-1;top:-92px;left:calc(50% - 9.5px);width:86px;height:78px;
+  background:var(--v-vane) 0 0/100% 100% no-repeat;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(40,25,10,.3))}
+[data-tema="valhala"] .m-palco .vela-1{--v-vane:url("../../../img/valhala/dk-vedrviti-corvos.svg")}
+[data-tema="valhala"] .m-palco .vela-2{--v-vane:url("../../../img/valhala/dk-vedrviti-draupnir.svg")}
+[data-tema="valhala"] .m-palco .vela-3{--v-vane:url("../../../img/valhala/dk-vedrviti-idunn.svg")}
