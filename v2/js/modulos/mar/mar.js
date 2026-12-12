@@ -1,7 +1,7 @@
 /* Mar: a rota do dia em oito faixas de três horas, com a faixa de agora em destaque.
    Por ora só mostra as faixas; a programação do dia e o rodapé expansível entram na próxima etapa. */
 import { esc } from '../../nucleo/dom.js';
-import { hora } from '../../nucleo/datas.js';
+import { hora, hoje } from '../../nucleo/datas.js';
 
 const FAIXAS = [
   { h: 0, nome: { acampamento: 'Madrugada', valhala: 'Madrugada', egito: 'Madrugada' } },
@@ -18,24 +18,24 @@ const VIGIA = { acampamento: 'Vigia de Linceu', valhala: 'Vigia de Heimdall', eg
 export default {
   id: 'mar',
   css: 'mar.css',
-  montar(alvo, { tema }) {
+  montar(alvo, { tema, estado }) {
     function desenhar() {
       const d = new Date(), min = d.getHours() * 60 + d.getMinutes(), pct = Math.round(min / 14.4);
-      const atual = Math.floor(d.getHours() / 3);
+      const atual = Math.floor(d.getHours() / 3);const agenda=estado.ler('dia.'+hoje()+'.agenda',[]).slice().sort((a,b)=>a.i.localeCompare(b.i));const hm=hora(d),prox=agenda.find(a=>a.i>hm);const minuto=t=>{const [h,m]=t.split(':').map(Number);return h*60+m;};
       alvo.innerHTML = `
         <div class="mar-caixa mar-rota"><span class="mar-med" aria-hidden="true"></span>
           <span><b>Rota da travessia</b><small>${pct}% do dia · resta ${100 - pct}%</small></span></div>
         <ol class="mar-faixas">${FAIXAS.map((f, i) => `
           <li class="${i < atual ? 'passou' : i === atual ? 'agora' : ''}">
             <small>${String(f.h).padStart(2, '0')}h · ${esc(tema.porTema(f.nome))}</small>
-            <span>livre</span>
+            <span>${esc(agenda.filter(a=>minuto(a.i)<(f.h+3)*60&&minuto(a.f)>f.h*60).map(a=>a.t).join(' · ')||'livre')}</span>
             ${i === atual ? `<i class="mar-agora" style="left:${((min - f.h * 60) / 180) * 100}%" title="agora, ${hora(d)}"></i>` : ''}
           </li>`).join('')}</ol>
-        <div class="mar-caixa mar-vigia"><span><small>${esc(tema.porTema(VIGIA))} · próximo</small><b>nada programado</b></span></div>`;
+        <div class="mar-caixa mar-vigia"><span><small>${esc(tema.porTema(VIGIA))} · próximo</small><b>${esc(prox?prox.i+' · '+prox.t:'nada programado')}</b></span></div>`;
     }
     desenhar();
     const t = setInterval(desenhar, 60000);
-    const sai = tema.aoTrocar(desenhar);
-    return { desmontar() { clearInterval(t); sai(); } };
+    const sai = tema.aoTrocar(desenhar),s2=estado.ouvir('dia',desenhar);
+    return { desmontar() { clearInterval(t); sai();s2(); } };
   },
 };

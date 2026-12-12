@@ -6,7 +6,7 @@ let dados = carregar();
 const ouvintes = new Set();
 
 function carregar() {
-  try { return JSON.parse(localStorage.getItem(CHAVE)) || {}; } catch { return {}; }
+  try { const d=JSON.parse(localStorage.getItem(CHAVE)); return d && typeof d==='object' && !Array.isArray(d) ? d : {}; } catch { return {}; }
 }
 
 function salvar() {
@@ -54,7 +54,7 @@ export function ouvir(prefixo, fn) {
 
 function avisar(caminho) {
   ouvintes.forEach(o => {
-    if (!o.prefixo || caminho === o.prefixo || caminho.startsWith(o.prefixo + '.') || o.prefixo.startsWith(caminho + '.')) {
+    if (!caminho || !o.prefixo || caminho === o.prefixo || caminho.startsWith(o.prefixo + '.') || o.prefixo.startsWith(caminho + '.')) {
       try { o.fn(caminho); } catch (e) { console.error(e); }
     }
   });

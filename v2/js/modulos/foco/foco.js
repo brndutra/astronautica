@@ -1,8 +1,10 @@
-/* foco · painel em construção na versão nova. */
-export default {
-  id: 'foco',
-  css: 'foco.css',
-  montar(alvo) {
-    alvo.innerHTML = '<div class="obra"><span class="k">em construção</span><p>O cronômetro de foco, a faixa de agora e a primeira flecha moram aqui.</p></div>';
-  },
-};
+import {esc} from '../../nucleo/dom.js';
+import {hoje} from '../../nucleo/datas.js';
+export default {id:'foco',css:'foco.css',montar(alvo,{estado}){
+const ac=new AbortController(),key='foco.ativo';let selecionado=25;
+function concluir(){const a=estado.ler(key,null);if(!a)return;const k='dia.'+a.dia+'.focos';const R=estado.ler(k,[]);if(!R.some(x=>x.id===a.id))estado.mudar(k,L=>[...L,{id:a.id,titulo:a.titulo,min:a.min,inicio:a.inicio,fim:Date.now()}],[]);estado.gravar(key,null);}
+function pinta(){const a=estado.ler(key,null),D=estado.ler('dia.'+hoje()+'.prioridades',[]),rest=a?Math.max(0,Math.ceil((a.fim-Date.now())/1000)):selecionado*60;
+if(a&&rest===0){concluir();return;}const min=Math.floor(rest/60),seg=rest%60;
+alvo.innerHTML='<div class="fo-relogio">'+String(min).padStart(2,'0')+':'+String(seg).padStart(2,'0')+'</div><div class="k">'+esc(a?a.titulo:(D.find(x=>!x.ok)?.t||'Uma flecha de cada vez'))+'</div><div class="ac-form">'+(a?'<button class="ac-btn" data-acao="fechar">Encerrar bloco</button><button class="ac-btn" data-acao="cancelar">Cancelar</button>':[5,10,15,25,45,90].map(n=>'<button class="ac-btn" data-min="'+n+'" aria-pressed="'+(n===selecionado)+'">'+n+'</button>').join('')+'<button class="ac-btn ativo" data-acao="inicio">Iniciar</button>')+'</div><p class="ac-vazio">'+estado.ler('dia.'+hoje()+'.focos',[]).length+' blocos registrados hoje</p>';}
+alvo.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.min){selecionado=Number(b.dataset.min);pinta();return;}if(b.dataset.acao==='inicio'){const d=hoje(),p=estado.ler('dia.'+d+'.prioridades',[]).find(x=>!x.ok);const inicio=Date.now();estado.gravar(key,{id:estado.novoId('f'),dia:d,titulo:p?.t||'Foco livre',min:selecionado,inicio,fim:inicio+selecionado*60000});}if(b.dataset.acao==='cancelar')estado.gravar(key,null);if(b.dataset.acao==='fechar'){const a=estado.ler(key,null);if(a){estado.gravar(key,{...a,min:Math.max(1,Math.round((Date.now()-a.inicio)/60000))});concluir();}}},{signal:ac.signal});
+const s1=estado.ouvir('foco',pinta),s2=estado.ouvir('dia',pinta),t=setInterval(()=>{if(estado.ler(key,null))pinta();},1000);pinta();return{desmontar(){ac.abort();s1();s2();clearInterval(t);}};}};

@@ -1,15 +1,2 @@
-/* Pergaminhos · abre por cima da tela; carregado só quando é aberto. Em construção na versão nova. */
-import { fecharSobreposto } from '../../nucleo/modulos.js';
-
-export default {
-  id: 'pergaminhos',
-  css: 'pergaminhos.css',
-  montar(alvo) {
-    alvo.innerHTML = `<div class="janela-fundo" data-fechar></div>
-      <section class="janela" role="dialog" aria-label="Pergaminhos">
-        <header class="janela-cab"><h2>Pergaminhos</h2><button type="button" class="janela-x" data-fechar aria-label="fechar">×</button></header>
-        <div class="obra"><span class="k">em construção</span><p>Índice dos pergaminhos, o pergaminho TDAH e os seus pergaminhos próprios.</p></div>
-      </section>`;
-    alvo.addEventListener('click', e => { if (e.target.closest('[data-fechar]')) fecharSobreposto(); });
-  },
-};
+import {esc} from '../../nucleo/dom.js';import {fecharSobreposto} from '../../nucleo/modulos.js';import {hoje} from '../../nucleo/datas.js';
+export default {id:'pergaminhos',css:'pergaminhos.css',montar(alvo,{estado}){const ac=new AbortController();function pinta(){const L=estado.ler('pergaminhos',[]);alvo.innerHTML='<div class="janela-fundo" data-fechar></div><section class="janela" role="dialog" aria-label="Pergaminhos"><header class="janela-cab"><h2>Pergaminhos</h2><button class="janela-x" data-fechar aria-label="Fechar">×</button></header><p><a href="../index.html#cadernos" target="_blank" rel="noopener">Biblioteca original e ferramentas TDAH ↗</a></p><form class="ac-form"><input name="titulo" placeholder="Título" required><textarea name="texto" placeholder="Texto do pergaminho" required></textarea><button class="ac-btn">Guardar</button></form>'+L.map(x=>'<details class="ac-secao"><summary>'+esc(x.titulo)+'</summary><p style="white-space:pre-wrap">'+esc(x.texto)+'</p><button class="ac-btn" data-del="'+esc(x.id)+'">Excluir</button></details>').join('')+'</section>';}alvo.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target),titulo=String(f.get('titulo')).trim(),texto=String(f.get('texto')).trim();if(titulo&&texto)estado.mudar('pergaminhos',L=>[{id:estado.novoId('p'),titulo,texto,dia:hoje()},...L],[]);},{signal:ac.signal});alvo.addEventListener('click',e=>{if(e.target.closest('[data-fechar]'))fecharSobreposto();const b=e.target.closest('[data-del]');if(b)estado.mudar('pergaminhos',L=>L.filter(x=>x.id!==b.dataset.del),[]);},{signal:ac.signal});const s=estado.ouvir('pergaminhos',pinta);pinta();return{desmontar(){ac.abort();s();}};}};

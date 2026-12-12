@@ -15,15 +15,17 @@ export default {
           <div class="aj-temas" role="radiogroup" aria-label="tema">
             ${tema.TEMAS.map(t => `<button type="button" role="radio" aria-checked="${t.id === at}" data-tema-id="${t.id}" class="aj-tema aj-${t.id}">
               <i aria-hidden="true"></i><b>${esc(t.nome)}</b></button>`).join('')}
-          </div>
+          </div><h3 class="k">composição visual</h3><div class="aj-temas" role="group" aria-label="composição">${[["chale","Chalé / Refúgio"],["barco","Embarcação"]].map(([id,n])=>`<button type="button" class="aj-tema" data-composicao="${id}" aria-pressed="${tema.composicao()===id}"><b>${n}</b></button>`).join("")}</div>
         </section>`;
     }
     desenhar();
+    const ac=new AbortController();
     alvo.addEventListener('click', e => {
       if (e.target.closest('[data-fechar]')) { fecharSobreposto(); return; }
       const b = e.target.closest('[data-tema-id]');
       if (b) tema.trocar(b.dataset.temaId);
-    });
-    return { desmontar: tema.aoTrocar(desenhar) };
+      const c=e.target.closest('[data-composicao]');if(c) tema.trocarComposicao(c.dataset.composicao);
+    },{signal:ac.signal});
+    const s1=tema.aoTrocar(desenhar),s2=tema.aoCompor(desenhar);return { desmontar(){ac.abort();s1();s2();} };
   },
 };

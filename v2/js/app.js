@@ -1,8 +1,10 @@
 /* Astronáutica 2 · ponto de partida: aplica o tema e monta os módulos da tela inicial (o Posto). */
-import { aplicar } from './nucleo/tema.js';
+import { aplicar, aoTrocar, aoCompor } from './nucleo/tema.js';
 import { montar } from './nucleo/modulos.js';
 
 aplicar();
+aoTrocar(aplicar);
+aoCompor(aplicar);
 
 const lugar = id => document.getElementById(id);
 

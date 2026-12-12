@@ -14,6 +14,7 @@ export function atual() {
 
 export function aplicar() {
   document.documentElement.dataset.tema = atual();
+  document.documentElement.dataset.composicao = composicao();
 }
 
 export function trocar(id) { gravar('preferencias.tema', id); }
@@ -23,3 +24,7 @@ export function porTema(mapa) { return mapa[atual()] ?? mapa.acampamento; }
 
 /* chama fn sempre que o tema muda */
 export function aoTrocar(fn) { return ouvir('preferencias.tema', () => { aplicar(); fn(atual()); }); }
+
+export function composicao(){return ler('preferencias.composicao','barco')==='chale'?'chale':'barco';}
+export function trocarComposicao(id){if(['chale','barco'].includes(id)){gravar('preferencias.composicao',id);aplicar();}}
+export function aoCompor(fn){return ouvir('preferencias.composicao',()=>{aplicar();fn(composicao());});}

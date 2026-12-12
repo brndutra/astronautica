@@ -1,8 +1,2 @@
-/* mural · painel em construção na versão nova. */
-export default {
-  id: 'mural',
-  css: 'mural.css',
-  montar(alvo) {
-    alvo.innerHTML = '<div class="obra"><span class="k">em construção</span><p>Notas, listas e fotos soltas no papel moram aqui.</p></div>';
-  },
-};
+import {esc} from '../../nucleo/dom.js';import {hoje} from '../../nucleo/datas.js';
+export default {id:'mural',css:'mural.css',montar(alvo,{estado,abrir}){const ac=new AbortController();function pinta(){const R=estado.ler('capturas',[]).filter(x=>x.dia===hoje()&&x.tipo==='registro');alvo.innerHTML='<div class="ac-form"><button class="ac-btn" data-proa>+ Anotar na Proa</button></div><ul class="ac-lista">'+R.map(x=>'<li><span>'+esc(x.t)+'</span></li>').join('')+'</ul>'+(R.length?'':'<p class="ac-vazio">O mural recebe os registros de hoje da Proa.</p>');}alvo.addEventListener('click',e=>{if(e.target.closest('[data-proa]'))abrir('proa');},{signal:ac.signal});const s=estado.ouvir('capturas',pinta);pinta();return{desmontar(){ac.abort();s();}};}};

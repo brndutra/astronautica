@@ -32,3 +32,6 @@
 [data-tema="egito"] .m-mar .mar-faixas li{background:linear-gradient(165deg,#f4efd9,#cfe3d6)}
 
 @media (max-width:1000px){.m-mar{grid-template-columns:1fr}.m-mar .mar-caixa{display:none}}
+
+.m-mar .mar-faixas span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+@media(max-width:650px){.m-mar .mar-faixas{grid-template-columns:repeat(4,minmax(0,1fr))}.m-mar .mar-faixas li{min-height:55px}}

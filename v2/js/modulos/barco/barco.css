@@ -23,3 +23,7 @@
 [data-tema="egito"] .m-barco .barco-proa{background-image:url("../../../img/egito/ra-proa-papiro.svg")}
 
 @media (max-width:900px){.m-barco .barco-popa,.m-barco .barco-proa{display:none}.m-barco .barco-conves{padding:0 8px}}
+
+[data-composicao="chale"] .m-barco{background:var(--papel-2);border-block:2px solid var(--ouro);box-shadow:var(--sombra)}
+[data-composicao="chale"] .m-barco .barco-popa,[data-composicao="chale"] .m-barco .barco-proa{display:none}
+[data-composicao="chale"] .m-barco .barco-conves{padding:0 14px}

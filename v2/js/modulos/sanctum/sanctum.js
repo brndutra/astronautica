@@ -1,15 +1,3 @@
-/* Sanctum · abre por cima da tela; carregado só quando é aberto. Em construção na versão nova. */
-import { fecharSobreposto } from '../../nucleo/modulos.js';
-
-export default {
-  id: 'sanctum',
-  css: 'sanctum.css',
-  montar(alvo) {
-    alvo.innerHTML = `<div class="janela-fundo" data-fechar></div>
-      <section class="janela" role="dialog" aria-label="Sanctum">
-        <header class="janela-cab"><h2>Sanctum</h2><button type="button" class="janela-x" data-fechar aria-label="fechar">×</button></header>
-        <div class="obra"><span class="k">em construção</span><p>O templo completo: Concurso, Instruções, Leitura, Saúde, Finanças e Projetos.</p></div>
-      </section>`;
-    alvo.addEventListener('click', e => { if (e.target.closest('[data-fechar]')) fecharSobreposto(); });
-  },
-};
+import {fecharSobreposto} from '../../nucleo/modulos.js';
+const areas=[['Concurso','conc'],['Instruções','inst'],['Leitura · Eumátheia','ler'],['Saúde · Enfermaria','enf'],['Finanças','fin'],['Projetos · Bunker 9','b9']];
+export default {id:'sanctum',css:'sanctum.css',montar(alvo){const ac=new AbortController();alvo.innerHTML='<div class="janela-fundo" data-fechar></div><section class="janela" role="dialog" aria-label="Sanctum"><header class="janela-cab"><h2>Sanctum</h2><button class="janela-x" data-fechar aria-label="Fechar">×</button></header><p>Os módulos completos continuam na Astronáutica original até a migração.</p><ul class="ac-lista">'+areas.map(([n,k])=>'<li><a href="../index.html#central='+k+'" target="_blank" rel="noopener">'+n+' ↗</a></li>').join('')+'</ul></section>';alvo.addEventListener('click',e=>{if(e.target.closest('[data-fechar]'))fecharSobreposto();},{signal:ac.signal});return{desmontar(){ac.abort();}};}};
