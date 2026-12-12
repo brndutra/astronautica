@@ -2,6 +2,7 @@
    o conteúdo é de um módulo próprio, montado no corpo da vela. A coluna da direita fica para a tripulação. */
 import { esc } from '../../nucleo/dom.js';
 import { montar, desmontar } from '../../nucleo/modulos.js';
+import { ligarEmblemas } from './emblemas.js';
 
 const VELAS = [
   { modulo: 'foco', n: 1, titulo: { acampamento: 'Harpe', valhala: 'Gungnir', egito: 'Ureu' }, sub: 'foco' },
@@ -12,8 +13,11 @@ const VELAS = [
 export default {
   id: 'palco',
   css: 'palco.css',
-  montar(alvo, { tema }) {
+  montar(alvo, ctx) {
+    const { tema } = ctx;
+    let soltaEmblemas = () => {};
     function desenhar() {
+      soltaEmblemas();
       alvo.innerHTML = VELAS.map(v => `
         <section class="vela vela-${v.n}" aria-label="${esc(tema.porTema(v.titulo))}">
           <div class="vela-topo" aria-hidden="true"></div>
@@ -27,9 +31,10 @@ export default {
           <div class="vela-pe" aria-hidden="true"></div>
         </section>`).join('') + '<aside class="palco-lado" aria-label="tripulação"></aside>';
       VELAS.forEach(v => montar(v.modulo, alvo.querySelector(`[data-miolo="${v.modulo}"]`)));
+      soltaEmblemas = ligarEmblemas(alvo, ctx);
     }
     desenhar();
     const sai = tema.aoTrocar(desenhar);
-    return { desmontar(){sai();VELAS.forEach(v=>desmontar(v.modulo));} };
+    return { desmontar(){sai();soltaEmblemas();VELAS.forEach(v=>desmontar(v.modulo));} };
   },
 };

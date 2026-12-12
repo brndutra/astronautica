@@ -156,7 +156,7 @@
 [data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-3 .vela-pe::before{top:0;aspect-ratio:var(--p-ar);background:var(--p-img) center top/100% 100% no-repeat}
 [data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-1{--t-img:url("../../../img/acampamento/vela1-faixa-topo.webp");--t-ar:1100/285;--t-caixa:1100/150;--p-img:url("../../../img/acampamento/vela1-faixa-base.webp");--p-ar:1100/217;--p-caixa:1100/300}
 [data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-1{--t-img:url("../../../img/valhala/vela1-faixa-topo.webp");--t-ar:1100/261;--t-caixa:1100/150;--p-img:url("../../../img/valhala/vela1-faixa-base.webp");--p-ar:1100/283;--p-caixa:1100/150}
-[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-1{--t-img:url("../../../img/egito/vela1-faixa-topo.webp");--t-ar:1100/239;--t-caixa:1100/190;--p-img:url("../../../img/egito/vela1-faixa-base.webp");--p-ar:1100/128;--p-caixa:1100/128}
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-1{--t-img:url("../../../img/egito/vela1-faixa-topo.webp");--t-ar:1100/240;--t-caixa:1100/190;--p-img:url("../../../img/egito/vela1-faixa-base.webp");--p-ar:1100/125;--p-caixa:1100/128}
 [data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-3{--t-img:url("../../../img/valhala/vela3-faixa-topo.webp");--t-ar:1100/219;--t-caixa:1100/250;--p-img:url("../../../img/valhala/vela3-faixa-base.webp");--p-ar:1100/149;--p-caixa:1100/126}
 [data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-3{--t-img:url("../../../img/egito/vela3-faixa-topo.webp");--t-ar:1100/260;--t-caixa:1100/140;--p-img:url("../../../img/egito/vela3-faixa-base.webp");--p-ar:1100/193;--p-caixa:1100/90}
 [data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-3 .vela-pe::before{top:auto;bottom:0;background-position:center bottom}
@@ -235,3 +235,61 @@
 [data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-3{--t-desce:0;--p-sobe:0.487}
 [data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-2 .vela-pe{top:calc(100% - 8px)}
 [data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela .vela-corpo{margin:0 3.2%}
+
+/* ---------- Laterais do miolo no material de cada faixa ----------
+   O miolo é o mesmo creme nos três temas; só as laterais mudam:
+   grego em ouro martelado, nórdico em madeira com rebites, egípcio em ouro com esmalte (lápis, turquesa, jaspe). */
+:root:not([data-composicao="chale"]) .m-palco .vela .vela-corpo{
+  border:0;border-image:none;padding-inline:20px;
+  background:
+    var(--rebite,linear-gradient(transparent,transparent)) left 0 top 6px/9px 46px repeat-y,
+    var(--rebite,linear-gradient(transparent,transparent)) right 0 top 6px/9px 46px repeat-y,
+    var(--trilho) left top/9px 100% no-repeat,
+    var(--trilho) right top/9px 100% no-repeat,
+    repeating-linear-gradient(90deg,transparent 0 8px,rgba(176,138,69,.05) 9px 10px),
+    linear-gradient(90deg,#ead9b4 0%,#faf1dc 7%,#fff8e8 50%,#faf1dc 93%,#ead9b4 100%);
+  box-shadow:inset 0 10px 12px -10px rgba(70,45,15,.35),inset 0 -10px 12px -10px rgba(70,45,15,.35);
+}
+[data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela{
+  --trilho:linear-gradient(90deg,#5e3b10,#a87523 22%,#f2cf74 50%,#b9862b 75%,#6e4614)}
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela{
+  --trilho:linear-gradient(90deg,#24170f,#5e4029 25%,#9c7147 52%,#5e4029 78%,#24170f);
+  --rebite:radial-gradient(circle at 50% 50%,#f3d48a 0 1.6px,#a5772c 2.1px,#3a2412 2.8px,transparent 3.2px)}
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela{
+  --trilho:repeating-linear-gradient(180deg,#d9b25a 0 2px,#1e3b78 2px 13px,#d9b25a 13px 15px,#2a8f7f 15px 26px,#d9b25a 26px 28px,#8a2418 28px 39px)}
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela .vela-corpo{margin:0 4.5%}
+
+/* ---------- Luz e sombra iguais nas faixas ---------- */
+:root:not([data-composicao="chale"]) .m-palco .vela .vela-topo::before,
+:root:not([data-composicao="chale"]) .m-palco .vela .vela-pe::before{filter:var(--grade,none) drop-shadow(0 3px 3px rgba(55,32,12,.38))}
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela{--grade:saturate(1.06) contrast(1.04)}
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela{--grade:saturate(.96)}
+
+/* ---------- Emblemas: botão no de cima, contador no de baixo ----------
+   .emb-area repete a geometria da imagem da faixa, para o toque cair sobre o emblema. */
+:root:not([data-composicao="chale"]) .m-palco .vela .emb-area{position:absolute;left:0;right:0;pointer-events:none;z-index:3}
+:root:not([data-composicao="chale"]) .m-palco .vela .vela-topo .emb-area{bottom:0;aspect-ratio:var(--t-ar);transform:translateY(calc(var(--t-desce,0) * 100%))}
+:root:not([data-composicao="chale"]) .m-palco .vela .vela-pe .emb-area{top:0;aspect-ratio:var(--p-ar);transform:translateY(calc(var(--p-sobe,0) * -100%))}
+.m-palco .emb-acao{pointer-events:auto;position:absolute;left:50%;top:50%;width:22%;height:82%;transform:translate(-50%,-50%);
+  border:0;border-radius:50%;background:transparent;cursor:pointer;padding:0}
+.m-palco .emb-acao:hover{background:radial-gradient(circle,rgba(255,236,170,.32),transparent 68%)}
+.m-palco .emb-acao:focus-visible{outline:2px solid var(--v-cor);outline-offset:2px}
+.m-palco .emb-contador{position:absolute;left:50%;top:100%;transform:translate(-50%,-55%);min-width:28px;padding:2px 8px;
+  border-radius:999px;border:1.5px solid #c9a24f;background:var(--v-cor);color:#fff8e8;font:600 11px/1.3 var(--mono,ui-monospace,monospace);
+  text-align:center;box-shadow:0 2px 4px rgba(40,22,8,.35);pointer-events:auto;white-space:nowrap}
+[data-composicao="chale"] .m-palco .emb-area{display:none}
+
+/* ---------- Atenção: a faixa brilha na cor do painel quando ele pede ação ---------- */
+@keyframes emb-brilho{0%,100%{filter:var(--grade,none) drop-shadow(0 3px 3px rgba(55,32,12,.38)) drop-shadow(0 0 0 transparent)}
+  50%{filter:var(--grade,none) drop-shadow(0 3px 3px rgba(55,32,12,.38)) drop-shadow(0 0 10px var(--v-cor))}}
+:root:not([data-composicao="chale"]) .m-palco .vela.emb-ativo .vela-topo::before,
+:root:not([data-composicao="chale"]) .m-palco .vela.emb-pede .vela-topo::before{animation:emb-brilho 2.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){
+  :root:not([data-composicao="chale"]) .m-palco .vela.emb-ativo .vela-topo::before,
+  :root:not([data-composicao="chale"]) .m-palco .vela.emb-pede .vela-topo::before{animation:none;filter:var(--grade,none) drop-shadow(0 0 8px var(--v-cor))}
+}
+/* Cores de destaque (título, contador, brilho) acompanham as faixas: 1 vermelho, 2 verde-ouro, 3 azul. */
+[data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-2{--v-cor:#6b7a2e}
+[data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-3{--v-cor:#2c4f8c}
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-2{--v-cor:#4f6b2a}
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-3{--v-cor:#24427a}

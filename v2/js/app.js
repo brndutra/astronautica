@@ -18,6 +18,10 @@ async function iniciar() {
     montar('barco', lugar('barco')),
     montar('mar', lugar('mar')),
   ]);
+  /* camada de clima por cima de tudo, sem receber cliques */
+  let clima = lugar('clima');
+  if (!clima) { clima = document.createElement('div'); clima.id = 'clima'; document.body.appendChild(clima); }
+  montar('clima', clima);
   /* o casco mora no convés do barco */
   await montar('casco', document.querySelector('#barco .barco-conves'));
 }
