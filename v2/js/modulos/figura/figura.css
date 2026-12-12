@@ -35,3 +35,10 @@
 #barco.com-figura{z-index:7}
 @media (max-width:900px){.m-figura{display:none}}
 [data-composicao="chale"] .m-figura{display:none}
+
+/* abre saindo da proa e recolhe de volta para ela */
+.m-figura .fig-balao{transform-origin:100% 85%;animation:fig-sai .2s ease-out}
+.m-figura .fig-balao.fig-recolhe{animation:fig-volta .18s ease-in forwards}
+@keyframes fig-sai{from{opacity:0;transform:scale(.6) translate(30px,10px)}to{opacity:1;transform:none}}
+@keyframes fig-volta{to{opacity:0;transform:scale(.55) translate(36px,12px)}}
+@media (prefers-reduced-motion:reduce){.m-figura .fig-balao,.m-figura .fig-balao.fig-recolhe{animation:none}}

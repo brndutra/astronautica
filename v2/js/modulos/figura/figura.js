@@ -88,10 +88,18 @@ export default {
       const r = responder(txt, modo), em = hora();
       estado.mudar(chave(), L => [...L, { de: 'eu', t: txt, em }, { de: 'proa', t: r, em }], []);
     }
-    function abrir(v) {
+    function abrir(v, devolverFoco = true) {
+      const balao = alvo.querySelector('.fig-balao');
+      if (!v && balao && !balao.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        /* recolhe encolhendo em direção à proa antes de sumir */
+        balao.classList.add('fig-recolhe'); aberto = false;
+        alvo.querySelector('.fig-toque')?.setAttribute('aria-expanded', 'false');
+        setTimeout(() => { desenhar(); document.getElementById('barco')?.classList.remove('com-figura'); if (devolverFoco) alvo.querySelector('.fig-toque')?.focus(); }, 180);
+        return;
+      }
       aberto = v; desenhar();
       document.getElementById('barco')?.classList.toggle('com-figura', v);
-      if (v) alvo.querySelector('.fig-form textarea')?.focus(); else alvo.querySelector('.fig-toque')?.focus();
+      if (v) alvo.querySelector('.fig-form textarea')?.focus(); else if (devolverFoco) alvo.querySelector('.fig-toque')?.focus();
     }
 
     alvo.addEventListener('click', e => {
@@ -104,8 +112,10 @@ export default {
       const modo = e.submitter?.dataset.modo || 'registro', campo = e.target.elements.t;
       enviar(campo.value, modo); campo.value = ''; alvo.querySelector('.fig-form textarea')?.focus();
     }, { signal: ac.signal });
+    /* recolhe o balão de volta para a proa: clique fora dele, Esc em qualquer lugar, ou o × */
+    document.addEventListener('pointerdown', e => { if (aberto && !alvo.contains(e.target)) abrir(false, false); }, { signal: ac.signal });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && aberto) { e.stopPropagation(); abrir(false); } }, { capture: true, signal: ac.signal });
     alvo.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && aberto) { e.stopPropagation(); abrir(false); }
       if (e.key === 'Enter' && !e.shiftKey && e.target.matches('.fig-form textarea')) { e.preventDefault(); e.target.form.requestSubmit(); }
     }, { signal: ac.signal });
 
