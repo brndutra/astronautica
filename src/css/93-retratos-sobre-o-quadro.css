@@ -1,6 +1,7 @@
 /* 93 · retratos sobre o quadro do Mural (2026-12-12)
-   Pedido: os retratos de baixo (as fotos da visão, .bv-fotos) não ficam mais num fileira cortada abaixo do quadro;
-   sobem por cima da borda de baixo do quadro e passam dos limites dele, para os lados, como fotos presas por cima.
+   Pedido: os retratos de baixo (as fotos da visão, .bv-fotos) não ficam mais numa fileira cortada abaixo do mural;
+   sobem sobre a área das notas e passam dos limites dela, para os lados, como fotos soltas por cima.
+   (O quadro de cortiça saiu no mesmo dia: o mural é livre, ver 84.)
    Tira o corte lateral do 84 (.bn-visao overflow-x:clip). */
 html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .bn-visao{overflow:visible!important}
 html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .cp-pins{z-index:1}

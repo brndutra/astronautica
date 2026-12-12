@@ -9789,7 +9789,7 @@ html body #rod-apps #tb-g .tbk-ag.curto{padding-top:1px!important;padding-bottom
 html body #rod-apps #tb-g .tbk-ag.curto>span{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 /* ======================= Mural organizado (2026-11-30, com o 78) =======================
    Aba Mural do painel 3: abas mais baixas, cabeçalho do mural numa faixa só, cartão-postal pequeno no canto,
-   notas/listas/fotos num quadro por tema (cortiça no Acampamento, tábuas no Valhala, papiro no Egito) e o
+   notas/listas/fotos soltas no papel do Mural (sem quadro desde 2026-12-12) e o
    Em andamento preso na base do cartão, acima do rodapé, com o botão de histórico. */
 
 /* ---------- abas e corpo mais compactos ---------- */
@@ -9811,29 +9811,18 @@ html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-postal{pos
 html body.eg.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-postal{zoom:.5}
 html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-postal:hover{transform:rotate(0) scale(1.03)!important}
 
-/* ---------- o quadro ---------- */
+/* ---------- o mural livre (2026-12-12: sem visual de quadro; antes cortiça, tábuas ou papiro por tema) ----------
+   As notas, listas e fotos ficam soltas no papel do próprio Mural: sem moldura, sem fundo e sem sombra de painel. */
 html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-pins{
- --q-bg:#b98a58;--q-mold:#7f5230;--q-tacha:radial-gradient(circle at 35% 30%,#ff9f86,#c0392b 55%,#7a1d12);
- display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:18px 14px;position:relative!important;inset:auto!important;z-index:1!important;
- min-height:128px;box-sizing:border-box;padding:20px 14px 16px;pointer-events:auto;border:7px solid var(--q-mold);border-radius:4px;
- background:radial-gradient(rgba(70,38,12,.38) .8px,transparent 1.4px) 0 0/6px 6px,radial-gradient(rgba(255,226,180,.22) .8px,transparent 1.5px) 3px 2px/9px 9px,
-  radial-gradient(ellipse at 30% 20%,rgba(255,220,170,.25),transparent 60%),linear-gradient(160deg,#c89a68,#b07d4b);
- box-shadow:inset 0 0 0 1px rgba(0,0,0,.22),inset 0 3px 10px rgba(40,20,5,.4),0 1px 0 rgba(255,240,210,.5),0 4px 12px rgba(60,35,10,.22)}
-html body.tv.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-pins{
- --q-mold:#3b3833;--q-tacha:radial-gradient(circle at 35% 30%,#e9edf0,#8b9298 50%,#41464b);
- background:linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 23px) 0 0/23px 100%,
-  repeating-linear-gradient(180deg,#6e4c2f 0 40px,#5b3d24 40px 42px,#3d2716 42px 44px),#5b3d24;
- box-shadow:inset 0 0 0 1px rgba(0,0,0,.4),inset 0 3px 12px rgba(0,0,0,.5),0 4px 12px rgba(20,15,10,.3)}
-html body.eg.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-pins{
- --q-mold:#b68a35;--q-tacha:radial-gradient(circle at 35% 30%,#9cc3f0,#1f4f8a 55%,#0f2a4d);
- background:repeating-linear-gradient(90deg,rgba(130,95,40,.13) 0 2px,transparent 2px 9px),repeating-linear-gradient(0deg,rgba(130,95,40,.09) 0 1px,transparent 1px 12px),
-  radial-gradient(ellipse at 70% 30%,rgba(255,245,215,.45),transparent 65%),linear-gradient(170deg,#ead8a8,#d9c08a);
- box-shadow:inset 0 0 0 2px #1f4f8a,inset 0 0 0 3px #e9d9ac,inset 0 3px 10px rgba(80,55,15,.3),0 4px 12px rgba(80,55,15,.2)}
-/* quadro vazio */
+ --q-tacha:radial-gradient(circle at 35% 30%,#ff9f86,#c0392b 55%,#7a1d12);
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:22px 14px;position:relative!important;inset:auto!important;z-index:1!important;
+ min-height:128px;box-sizing:border-box;padding:14px 4px 10px;pointer-events:auto;border:0;border-radius:0;background:none;box-shadow:none}
+html body.tv.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-pins{--q-tacha:radial-gradient(circle at 35% 30%,#e9edf0,#8b9298 50%,#41464b)}
+html body.eg.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-pins{--q-tacha:radial-gradient(circle at 35% 30%,#9cc3f0,#1f4f8a 55%,#0f2a4d)}
+/* mural vazio: só o convite, escrito à mão no papel */
 html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-pins:empty{display:grid!important;place-items:center;min-height:96px}
 html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-pins:empty::before{content:"prenda aqui uma nota, uma lista ou uma foto";grid-column:1/-1;
- padding:6px 14px;font:20px/1.2 "Caveat","Segoe Print",cursive;color:rgba(255,248,232,.9);text-shadow:0 1px 2px rgba(0,0,0,.35)}
-html body.eg.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .vx-hero>.cp-pins:empty::before{color:#6b4c1e;text-shadow:none}
+ padding:6px 14px;font:20px/1.2 "Caveat","Segoe Print",cursive;color:color-mix(in srgb,var(--p3-ink,#3b2a1d) 55%,transparent);text-shadow:none}
 
 /* os cartões no quadro: alinhados, leve inclinação, tacha no alto */
 html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .cp-pins>.cp-pin{position:relative!important;left:auto!important;top:auto!important;width:auto!important;max-width:none!important;
@@ -9842,8 +9831,7 @@ html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .cp-pins>.cp-pin{positi
 html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .cp-pins>.cp-pin:hover,
 html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .cp-pins>.cp-pin:focus-within{transform:rotate(0)!important;z-index:2}
 html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .cp-pins>.cp-pin.arrasta{position:absolute!important;left:var(--ax)!important;top:var(--ay)!important;width:var(--aw)!important;z-index:5;cursor:grabbing;transition:none;opacity:.92;box-shadow:0 18px 30px rgba(30,15,0,.45)!important}
-html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .cp-pins>.cp-pin-vaga{border:2px dashed rgba(255,245,225,.7);border-radius:3px;background:rgba(0,0,0,.08)}
-html body.eg.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .cp-pins>.cp-pin-vaga{border-color:rgba(107,76,30,.55)}
+html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .cp-pins>.cp-pin-vaga{border:2px dashed color-mix(in srgb,var(--p3-ink,#3b2a1d) 35%,transparent);border-radius:3px;background:rgba(0,0,0,.03)}
 html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .cp-pins>.cp-pin p{font-size:16.5px;line-height:1.2}
 html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .cp-pins>.cp-pin li{font:15.5px/1.15 "Caveat","Segoe Print","Bradley Hand",cursive!important}
 html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .cp-pins>.cp-pin-foto{padding:9px 9px 6px}
@@ -10308,8 +10296,9 @@ html.ab-posto body:not(.op-on)>*:not(#boot){visibility:hidden!important}
 .boot.sai{animation:bootout .45s both}
 @media (prefers-reduced-motion:reduce){html .boot#boot{display:flex!important}}
 /* 93 · retratos sobre o quadro do Mural (2026-12-12)
-   Pedido: os retratos de baixo (as fotos da visão, .bv-fotos) não ficam mais num fileira cortada abaixo do quadro;
-   sobem por cima da borda de baixo do quadro e passam dos limites dele, para os lados, como fotos presas por cima.
+   Pedido: os retratos de baixo (as fotos da visão, .bv-fotos) não ficam mais numa fileira cortada abaixo do mural;
+   sobem sobre a área das notas e passam dos limites dela, para os lados, como fotos soltas por cima.
+   (O quadro de cortiça saiu no mesmo dia: o mural é livre, ver 84.)
    Tira o corte lateral do 84 (.bn-visao overflow-x:clip). */
 html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .bn-visao{overflow:visible!important}
 html body.op-on #modo-op .op-estudo.p3 #pz-ini #hero-box .cp-pins{z-index:1}
