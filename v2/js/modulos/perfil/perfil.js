@@ -22,8 +22,8 @@ const IC = {
 const svg = (d, extra = '') => '<svg viewBox="0 0 40 40" ' + extra + '>' + d + '</svg>';
 
 const EV = {
-  acampamento: {titulo: 'Ficha do Campista', tag: 'Acampamento Meio-Sangue · Chalé 7', cod: 'CMS 0712', end: 'Chalé 7 · Acampamento Meio-Sangue', rem: 'Casa Grande · direção do acampamento', carimbo: 'CORREIO DE ÍRIS · LONG ISLAND', selos: [['sol', 'selo'], ['arco', '']], lacre: 'sol', cera: ['#e6bb55', '#b0842c', '#5e3f10', '#fbe7b0']},
-  valhala: {titulo: 'Registro do Einherji', tag: 'Hotel Valhala · Andar 19', cod: 'VLH 1912', end: 'Andar 19 · Hotel Valhala', rem: 'Recepção · Hotel Valhala', carimbo: 'CORVOS DE ODIN · BOSTON', selos: [['ansuz', 'runa'], ['valknut', '']], lacre: 'valknut', cera: ['#a8463a', '#7a2418', '#3a0c06', '#e9c27a']},
+  acampamento: {titulo: 'Ficha do Campista', tag: 'Acampamento Meio-Sangue · Chalé 7', cod: 'CMS 0712', end: 'Chalé 7 · Acampamento Meio-Sangue', rem: 'Casa Grande · direção do acampamento', carimbo: 'CORREIO DE ÍRIS · LONG ISLAND', selos: [['sol', 'selo'], ['arco', '']], lacre: 'sol', cera: ['#f08a3a', '#c25a14', '#6a2a06', '#fbe3b0']},
+  valhala: {titulo: 'Registro do Einherji', tag: 'Hotel Valhala · Andar 19', cod: 'VLH 1912', end: 'Andar 19 · Hotel Valhala', rem: 'Recepção · Hotel Valhala', carimbo: 'CORVOS DE ODIN · BOSTON', selos: [['ansuz', 'runa'], ['valknut', '']], lacre: 'valknut', cera: ['#4f8a5c', '#2f5a3a', '#12261a', '#e9c27a']},
   egito: {titulo: 'Papiro do Iniciado', tag: 'Casa do Brooklyn · Nomo 21', cod: 'BRK 2112', end: 'Nomo 21 · Casa do Brooklyn', rem: 'Biblioteca · Casa do Brooklyn', carimbo: 'CORREIO DE THOTH · BROOKLYN', selos: [['ankh', 'selo'], ['pena', '']], lacre: 'ankh', cera: ['#4a78c8', '#1d3f8a', '#0b1d46', '#e9c46a']}
 };
 const diaBR = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : (d || '');

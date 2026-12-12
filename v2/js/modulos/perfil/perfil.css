@@ -1,10 +1,10 @@
 /* ===== Envelope lacrado: fica direto sobre a tela, sem capa de couro e sem moldura ===== */
-/* cores de cada tema, tiradas das faixas das velas */
-/* Acampamento: vermelho carmim, ouro e azul do Egeu sobre papel dourado */
-.m-perfil{--ev-p1:#f0d592;--ev-p2:#d6a654;--ev-f1:#a8222a;--ev-f2:#2c5fa8;--ev-f3:#d9a531;--ev-tx:#3a2512;--ev-ac:#a8222a}
-/* Hotel Valhala: vermelho-sangue, ouro velho, verde-musgo e azul de aço sobre pergaminho */
-[data-tema="valhala"] .m-perfil{--ev-p1:#eadfc4;--ev-p2:#c8b083;--ev-f1:#7a2418;--ev-f2:#34414f;--ev-f3:#5e6b2a;--ev-tx:#2a2116;--ev-ac:#7a2418}
-/* Casa do Brooklyn: lápis-lazúli, vermelho, verde do lótus e ouro sobre papiro */
+/* cores de cada tema */
+/* Acampamento: laranja, com laranja queimado e ouro, sobre papel dourado */
+.m-perfil{--ev-p1:#f7e0b4;--ev-p2:#e8b673;--ev-f1:#e2711d;--ev-f2:#9c3f12;--ev-f3:#d9a531;--ev-tx:#3a2512;--ev-ac:#c25a14}
+/* Hotel Valhala: verde, com verde-musgo e ouro velho, sobre pergaminho */
+[data-tema="valhala"] .m-perfil{--ev-p1:#e9e2c8;--ev-p2:#c4b688;--ev-f1:#2f5a3a;--ev-f2:#7a8f3e;--ev-f3:#c9962f;--ev-tx:#1f2a1c;--ev-ac:#2f5a3a}
+/* Casa do Brooklyn: lápis-lazúli, vermelho e verde do lótus sobre papiro */
 [data-tema="egito"] .m-perfil{--ev-p1:#f1e2b2;--ev-p2:#d3b26b;--ev-f1:#1d3f8a;--ev-f2:#b8282c;--ev-f3:#1f7a4a;--ev-tx:#231c12;--ev-ac:#1d3f8a}
 
 .m-perfil .pf-lugar{position:absolute;inset:0;display:grid;place-items:center;overflow:auto;padding:24px 16px}
