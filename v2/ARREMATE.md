@@ -19,3 +19,5 @@ Preserva as velas, as artes, os três temas e a versão original. Inclui composi
 ## Fase de recuperação funcional — Clepsidra
 - Programação semanal de segunda a domingo, prioridades antecipadas no próprio painel, agenda do dia selecionado, checklist diário no Plano e hábitos semanais e matriz de acompanhamento no Rastreio. Prioridades, agenda e hábitos diários usam os mesmos caminhos de estado da Ordem do Dia. Hábitos semanais usam chaves novas, sem migrar ou sobrescrever o legado.
 - Ainda falta paridade com a grade horária integral, marcos, tarefas recorrentes, foco vinculado por ID, migração e sincronização. Validar em navegador.
+
+- Foco: vínculo com prioridades, tarefas e blocos, alvo personalizado e conclusão explícita após registrar o tempo; o vínculo usa ID (tarefas/blocos) ou posição e texto (prioridades). O workflow V2 também roda em pushes que alteram V2. A grade semanal mostra os blocos programados.
