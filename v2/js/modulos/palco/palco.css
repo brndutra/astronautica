@@ -170,3 +170,22 @@
 [data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela::before{content:"";position:absolute;z-index:-1;left:50%;top:12px;bottom:-30px;width:20px;margin-left:-10px;pointer-events:none;background:0 0/100% 100% no-repeat}
 [data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela::before{background-image:url("../../../img/acampamento/argo-mastro.svg")}
 [data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela::before{background-image:url("../../../img/egito/ra-mastro.svg")}
+
+/* Miolo igual: a parte creme tem a mesma altura nos três painéis e nos três temas.
+   A vela passa a ser só o miolo; as faixas ficam por fora (acima e abaixo) e não tiram espaço dele.
+   --res-t e --res-p reservam o espaço das faixas acima e abaixo. */
+:root:not([data-composicao="chale"]) .m-palco{--res-t:64px;--res-p:56px}
+:root:not([data-composicao="chale"]) .m-palco .vela{height:calc(min(100%,var(--vela-altura)) - var(--res-t) - var(--res-p));margin-bottom:var(--res-p)}
+:root:not([data-composicao="chale"]) .m-palco .vela .vela-corpo{flex:1}
+:root:not([data-composicao="chale"]) .m-palco .vela .vela-topo{position:absolute;left:0;right:0;bottom:calc(100% - 8px);margin:0;max-height:none;z-index:2}
+:root:not([data-composicao="chale"]) .m-palco .vela .vela-pe{position:absolute;left:0;right:0;top:calc(100% - 8px);margin:0;max-height:none;z-index:2}
+:root:not([data-composicao="chale"]) .m-palco .vela::before{bottom:calc(-1 * var(--res-p) - 30px)}
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela .vela-corpo{padding:10px 14px 8px;margin:0 4.5%}
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-2::after{top:-160px}
+@media(max-height:720px) and (min-width:901px){:root:not([data-composicao="chale"]) .m-palco{--res-t:48px;--res-p:44px}}
+@media(max-width:900px){:root:not([data-composicao="chale"]) .m-palco{--res-t:0px;--res-p:0px}}
+:root:not([data-composicao="chale"]) .m-palco{--res-p:72px}
+[data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-2 .vela-pe{top:calc(100% - 22px)}
+[data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-3 .vela-topo{max-height:74px}
+@media(max-height:720px) and (min-width:901px){:root:not([data-composicao="chale"]) .m-palco{--res-p:56px}}
+@media(max-width:900px){:root:not([data-composicao="chale"]) .m-palco{--res-p:0px}}
