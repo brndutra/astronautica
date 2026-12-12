@@ -37,3 +37,18 @@ export async function abrir(cofre, senha) {
 }
 /* Grava conteúdo novo no mesmo cofre (mesma senha). */
 export async function selar(cofre, chave, conteudo) { return { ...cofre, dados: await cifrar(chave, conteudo) }; }
+
+/* Troca atômica de cofres, preservando o conteúdo cifrado e sem armazenar senhas. */
+function igualCofre(a,b){return a==null&&b==null||!!(a&&b&&a.sal===b.sal&&a.dados?.iv===b.dados?.iv&&a.dados?.ct===b.dados?.ct);}
+export function arquivarEsubstituir(d,esperado,novo,id,em){
+ const C=d.cofre||{},atual=C.perfil;
+ if(!atual||!igualCofre(atual,esperado)||!novo)return false;
+ const A=Array.isArray(C.arquivados)?C.arquivados:[];
+ if(A.some(x=>x.id===id))return false;
+ d.cofre={...C,perfil:novo,arquivados:[...A,{id,em,cofre:atual}]};return true;
+}
+export function trocarArquivo(d,id,esperado,atualEsperado,novoId,em){
+ const C=d.cofre||{},A=Array.isArray(C.arquivados)?C.arquivados:[],a=A.find(x=>x.id===id);
+ if(!a||!igualCofre(a.cofre,esperado)||!igualCofre(C.perfil,atualEsperado)||A.some(x=>x.id===novoId))return false;
+ d.cofre={...C,perfil:a.cofre,arquivados:[...A.filter(x=>x.id!==id),...(C.perfil?[{id:novoId,em,cofre:C.perfil}]:[])]};return true;
+}

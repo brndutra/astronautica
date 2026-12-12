@@ -28,3 +28,5 @@ Preserva as velas, as artes, os três temas e a versão original. Inclui composi
 
 ## Diário como invólucro da ficha
 - Diário de linho com folheto no bolso, registro, identidade, Espelho e reinos. Busca de entradas por texto e período. Links para seções integrais do original. Cofre V2 existente preservado; chave descartada ao fechar, proteção contra sobreposição de edição e nenhuma migração do cofre original.
+
+- Acesso: senha digitada uma vez, botão Ver e fluxo Esqueci a senha com arquivamento atômico do cofre anterior; nenhum dado cifrado é eliminado. A senha original permanece necessária para abrir o arquivo. Arquivos podem ser reativados com a senha correspondente.

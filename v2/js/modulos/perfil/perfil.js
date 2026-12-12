@@ -51,14 +51,14 @@ const secoes=[['espelho','Mapa natal'],['numerologia','Numerologia'],['vocaçao'
 const rota=k=>'?ambiente=perfil&secao='+encodeURIComponent(k);
 export default {id:'perfil',css:'perfil.css',montar(alvo,{estado,tema}){
  const ac=new AbortController();
- let aba='diario',espelho='espelho',periodo='todos',busca='',chave=null,conteudo=null,sessao=null,ocupado=false,fechado=false,aviso='',erro=false;
- const guardado=()=>estado.ler('cofre.perfil',null),nome=()=>estado.ler('perfil.nome','')||'';
+ let aba='diario',espelho='espelho',periodo='todos',busca='',chave=null,conteudo=null,sessao=null,ocupado=false,fechado=false,aviso='',erro=false,redefinir=false,arquivoId='';
+ const guardado=()=>estado.ler('cofre.perfil',null),arquivos=()=>estado.ler('cofre.arquivados',[]),nome=()=>estado.ler('perfil.nome','')||'';
  const diz=(t,e=false)=>{aviso=t;erro=e;};
  const trancar=()=>{chave=null;conteudo=null;sessao=null;aba='diario';busca='';periodo='todos';diz('');};
  function envelope(){
-  const C=tema.porTema(EV),novo=!guardado(),titulo=tema.porTema(titulos);
-  const senha='<input type="password" name="s1" aria-label="Senha" placeholder="senha" autocomplete="'+(novo?'new-password':'current-password')+'" required>';
-  return '<div class="janela-fundo" data-fechar></div><div class="pf-lugar" data-fora><section class="pf-env pf-capa-linho'+(ocupado?' abrindo':'')+'" role="dialog" aria-modal="true" aria-label="'+esc(titulo)+'"><button type="button" class="janela-x pf-x" data-fechar aria-label="Fechar">×</button><i class="pf-costura" aria-hidden="true"></i><div class="pf-tag">'+esc(C.tag)+'</div><div class="pf-cod">'+esc(C.cod)+'</div><h2>'+esc(titulo)+'</h2><p class="pf-sub">Diário de Bordo · ficha guardada no interior</p><button type="button" class="pf-lacre" data-lacre aria-label="Ir para a senha">'+lacre(C)+'</button><div class="pf-dest"><div><span>DEST.</span><b>'+esc(nome()||' ')+'</b></div><div><span>END.</span><b>'+esc(C.end)+'</b></div></div><form class="pf-trava" data-senha><p>'+(novo?'Crie a senha do diário e da ficha. Guarde-a em local seguro.':'Diário lacrado. Digite a senha para abrir.')+'</p><div class="pf-f">'+senha+(novo?'<input type="password" name="s2" aria-label="Repita a senha" placeholder="repita a senha" autocomplete="new-password" required>':'')+'<button '+(ocupado?'disabled':'')+'>'+(novo?'Criar e abrir':'Abrir')+'</button></div><span class="pf-msg'+(erro?' erro':'')+'" role="status">'+esc(aviso)+'</span></form><p class="pf-rodape">registro particular · acesso protegido</p><div class="pf-carimbo">'+carimbo(C.carimbo)+'</div><div class="pf-selos" aria-hidden="true">'+C.selos.map(([ic,t])=>'<span class="pf-selo"><span>'+svg(IC[ic])+'<i>'+esc(t||'')+'</i></span></span>').join('')+'</div></section></div>';
+  const C=tema.porTema(EV),novo=redefinir||(!guardado()&&!arquivoId),titulo=tema.porTema(titulos),A=arquivos();
+  const senha='<input type="password" name="s1" aria-label="Senha" placeholder="'+(novo?'nova senha':'senha')+'" autocomplete="'+(novo?'new-password':'current-password')+'" required>';const opcoes='<div class="pf-acesso">'+(guardado()&&!redefinir&&!arquivoId?'<button type="button" class="pf-esqueci" data-redefinir>Esqueci a senha</button>':'')+(redefinir||arquivoId?'<button type="button" class="pf-esqueci" data-voltar-acesso>Voltar ao diário atual</button>':'')+(A.length?'<label><span>Diários arquivados · '+A.length+'</span><select data-arquivo aria-label="Escolher diário arquivado"><option value="">Selecionar arquivo</option>'+A.map(x=>'<option value="'+esc(x.id)+'" '+(arquivoId===x.id?'selected':'')+'>'+esc(x.em)+'</option>').join('')+'</select></label>':'')+'</div>';
+  return '<div class="janela-fundo" data-fechar></div><div class="pf-lugar" data-fora><section class="pf-env pf-capa-linho'+(ocupado?' abrindo':'')+'" role="dialog" aria-modal="true" aria-label="'+esc(titulo)+'"><button type="button" class="janela-x pf-x" data-fechar aria-label="Fechar">×</button><i class="pf-costura" aria-hidden="true"></i><div class="pf-tag">'+esc(C.tag)+'</div><div class="pf-cod">'+esc(C.cod)+'</div><h2>'+esc(titulo)+'</h2><p class="pf-sub">Diário de Bordo · ficha guardada no interior</p><button type="button" class="pf-lacre" data-lacre aria-label="Ir para a senha">'+lacre(C)+'</button><div class="pf-dest"><div><span>DEST.</span><b>'+esc(nome()||' ')+'</b></div><div><span>END.</span><b>'+esc(C.end)+'</b></div></div><form class="pf-trava" data-senha><p>'+(redefinir?'Crie uma nova senha. O diário antigo será guardado cifrado, sem apagar seus registros; só poderá ser aberto com a senha antiga.':arquivoId?'Digite a senha original deste diário arquivado. O diário atual será arquivado, sem perda de dados.':novo?'Escolha uma senha para o diário e a ficha. Digite apenas uma vez.':'Diário lacrado. Digite a senha para abrir.')+'</p><div class="pf-f">'+senha+'<button type="button" data-ver-senha aria-label="Mostrar senha" title="Mostrar senha">Ver</button>'+'<button '+(ocupado?'disabled':'')+'>'+(novo?'Criar e abrir':'Abrir')+'</button></div>'+opcoes+'<span class="pf-msg'+(erro?' erro':'')+'" role="status">'+esc(aviso)+'</span></form><p class="pf-rodape">registro particular · acesso protegido</p><div class="pf-carimbo">'+carimbo(C.carimbo)+'</div><div class="pf-selos" aria-hidden="true">'+C.selos.map(([ic,t])=>'<span class="pf-selo"><span>'+svg(IC[ic])+'<i>'+esc(t||'')+'</i></span></span>').join('')+'</div></section></div>';
  }
  function formulario(k,campos,botao='Guardar'){return '<form data-campos="'+k+'"><div class="amb-campos">'+campos+'</div><div class="amb-actions"><button class="ac-btn ativo" '+(ocupado?'disabled':'')+'>'+botao+'</button></div></form>';}
  function livro(){
@@ -79,16 +79,37 @@ export default {id:'perfil',css:'perfil.css',montar(alvo,{estado,tema}){
   return ambiente({titulo:tema.porTema(titulos),sub:'Diário de Bordo · arquivo particular',abas,ativa:aba==='diario'?'diario':'ficha',miolo:m,classe:'pf-amb'});
  }
  function pinta(){if(fechado)return;alvo.innerHTML=conteudo?livro():envelope();if(!conteudo&&!ocupado)alvo.querySelector('[name=s1]')?.focus();}
- async function abrir(f){if(ocupado||fechado)return;const z=new FormData(f),s=String(z.get('s1')||''),atual=guardado();if(!s||(!atual&&(s.length<8||s!==z.get('s2')))){diz('Para um cofre novo, use ao menos 8 caracteres e repita a senha.',true);pinta();return;}
+ async function abrir(f){
+  if(ocupado||fechado)return;
+  const z=new FormData(f),s=String(z.get('s1')||''),atual=guardado(),idArquivo=arquivoId,reset=redefinir,arq=idArquivo?arquivos().find(x=>x.id===idArquivo):null;
+  if(idArquivo&&!arq){diz('Arquivo indisponível.',true);pinta();return;}
+  const novo=reset||(!atual&&!arq);
+  if(!s||(novo&&s.length<8)){diz(novo?'Escolha uma senha com ao menos 8 caracteres.':'Digite sua senha.',true);pinta();return;}
   ocupado=true;diz('Abrindo o diário…');pinta();
   try{
-   if(atual){const r=await cofre.abrir(atual,s);if(fechado)return;if(!r){diz('Senha incorreta.',true);return;}chave=r.chave;conteudo=r.conteudo||{};sessao=atual;}
-   else{const {nome:n,diario,...resto}=estado.ler('perfil',{})||{},inicial={...resto,diario:Array.isArray(diario)?diario:[]};const r=await cofre.criar(s,inicial);if(fechado)return;if(!estado.transacao(d=>{if(d.cofre?.perfil)return false;d.cofre={...(d.cofre||{}),perfil:r.cofre};d.perfil=n?{nome:n}:{};},['cofre.perfil','perfil']))throw Error('O cofre não foi gravado.');chave=r.chave;conteudo=inicial;sessao=r.cofre;}
-   diz('');
-  }catch(e){diz('Não foi possível abrir o diário.',true);}finally{ocupado=false;pinta();}
+   if(!novo){
+    const base=arq?arq.cofre:atual,r=await cofre.abrir(base,s);
+    if(fechado)return;
+    if(!r){diz('Senha incorreta. Você pode tentar novamente ou arquivar o diário e começar outro.',true);return;}
+    if(arq){const ok=estado.transacao(d=>cofre.trocarArquivo(d,arq.id,base,atual,estado.novoId('c'),new Date().toISOString()),['cofre.perfil','cofre.arquivados']);if(!ok)throw Error('O arquivo mudou.');}
+    chave=r.chave;conteudo=r.conteudo||{};sessao=base;
+   }else{
+    const {nome:n,diario,...resto}=estado.ler('perfil',{})||{},inicial=reset?{diario:[]}:{...resto,diario:Array.isArray(diario)?diario:[]};
+    const r=await cofre.criar(s,inicial);if(fechado)return;
+    const ok=estado.transacao(d=>{
+      if(reset)return cofre.arquivarEsubstituir(d,atual,r.cofre,estado.novoId('c'),new Date().toISOString());
+      if(d.cofre?.perfil)return false;
+      d.cofre={...(d.cofre||{}),perfil:r.cofre};d.perfil=n?{nome:n}:{};
+    },['cofre.perfil','cofre.arquivados','perfil']);
+    if(!ok)throw Error('Gravação recusada. Nenhum diário foi removido.');
+    chave=r.chave;conteudo=inicial;sessao=r.cofre;
+   }
+   redefinir=false;arquivoId='';diz(reset?'Novo diário aberto. O anterior permanece arquivado e cifrado.':'');
+  }catch(e){diz('Não foi possível abrir o diário. Nenhum arquivo foi apagado.',true);}finally{ocupado=false;pinta();}
  }
  async function guardar(novo,n){if(ocupado||fechado||!chave||!sessao)return;ocupado=true;const base=sessao,k=chave;try{const c=await cofre.selar(base,k,novo);if(fechado||chave!==k)return;const ok=estado.transacao(d=>{const a=d.cofre?.perfil;if(!a||a.sal!==base.sal||a.dados?.iv!==base.dados?.iv||a.dados?.ct!==base.dados?.ct)return false;d.cofre={...(d.cofre||{}),perfil:c};if(n!==undefined)d.perfil={...(d.perfil||{}),nome:n};},['cofre.perfil','perfil']);if(ok){conteudo=novo;sessao=c;}diz(ok?'Guardado no cofre.':'Gravação recusada. Se outra aba alterou o cofre, feche e reabra antes de editar.',!ok);}catch{diz('Não foi possível cifrar e guardar.',true);}finally{ocupado=false;pinta();}}
- alvo.addEventListener('click',e=>{if(e.target.hasAttribute?.('data-fora'))return fecharSobreposto();const b=e.target.closest('[data-fechar],button');if(!b)return;if(b.hasAttribute('data-fechar'))return fecharSobreposto();if(ocupado)return;if(b.hasAttribute('data-lacre'))return alvo.querySelector('[name=s1]')?.focus();if(b.hasAttribute('data-trancar')){trancar();return pinta();}if(!conteudo)return;if(b.dataset.aba){aba=b.dataset.aba;diz('');return pinta();}if(b.dataset.espelho){espelho=b.dataset.espelho;return pinta();}if(b.dataset.del&&confirm('Excluir esta entrada do diário?'))guardar({...conteudo,diario:(conteudo.diario||[]).filter(x=>x.id!==b.dataset.del)});},{signal:ac.signal});
+ alvo.addEventListener('click',e=>{if(e.target.hasAttribute?.('data-fora'))return fecharSobreposto();const b=e.target.closest('[data-fechar],button');if(!b)return;if(b.hasAttribute('data-fechar'))return fecharSobreposto();if(ocupado)return;if(b.hasAttribute('data-ver-senha')){const i=alvo.querySelector('[name=s1]');if(i){i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'Ver':'Ocultar';b.setAttribute('aria-label',i.type==='password'?'Mostrar senha':'Ocultar senha');i.focus();}return;}if(b.hasAttribute('data-redefinir')){redefinir=true;arquivoId='';diz('');return pinta();}if(b.hasAttribute('data-voltar-acesso')){redefinir=false;arquivoId='';diz('');return pinta();}if(b.hasAttribute('data-lacre'))return alvo.querySelector('[name=s1]')?.focus();if(b.hasAttribute('data-trancar')){trancar();return pinta();}if(!conteudo)return;if(b.dataset.aba){aba=b.dataset.aba;diz('');return pinta();}if(b.dataset.espelho){espelho=b.dataset.espelho;return pinta();}if(b.dataset.del&&confirm('Excluir esta entrada do diário?'))guardar({...conteudo,diario:(conteudo.diario||[]).filter(x=>x.id!==b.dataset.del)});},{signal:ac.signal});
+ alvo.addEventListener('change',e=>{if(!ocupado&&e.target.hasAttribute('data-arquivo')){arquivoId=e.target.value;redefinir=false;diz('');pinta();}},{signal:ac.signal});
  alvo.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.hasAttribute('data-senha'))return abrir(f);if(!conteudo||ocupado)return;const z=Object.fromEntries([...new FormData(f)].map(([k,v])=>[k,String(v).trim()]));if(f.hasAttribute('data-busca')){periodo=z.periodo;busca=z.q;return pinta();}if(f.hasAttribute('data-diario')){if(!z.texto)return;const hora=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});return guardar({...conteudo,diario:[{id:estado.novoId('d'),dia:hoje(),hora,t:z.texto},...(conteudo.diario||[])]});}if(!f.hasAttribute('data-campos'))return;const {nome:n,...resto}=z;guardar({...conteudo,...resto},n);},{signal:ac.signal});
  const s=tema.aoTrocar(()=>{if(!ocupado)pinta();});pinta();return{desmontar(){fechado=true;trancar();ac.abort();s();}};
 }};
