@@ -122,3 +122,44 @@
 [data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-2{--t-img:url("../../../img/egito/vela2-faixa-topo.webp");--t-ar:1100/296;--t-caixa:1100/200;
   --p-img:url("../../../img/egito/vela2-faixa-base.webp");--p-ar:1100/265;--p-caixa:1100/227}
 [data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-2 .vela-corpo{padding:10px 14px 8px;margin:0 4.5%}
+
+/* Velas 1 e 3 com faixas ilustradas (mesmo encaixe da vela do meio). O Mural grego segue com o desenho antigo até chegar a arte. */
+[data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-1 .vela-topo,
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-1 .vela-topo,
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-1 .vela-topo,
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-3 .vela-topo,
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-3 .vela-topo{background:none;max-height:none;aspect-ratio:var(--t-caixa);margin-bottom:-3px}
+[data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-1 .vela-pe,
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-1 .vela-pe,
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-1 .vela-pe,
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-3 .vela-pe,
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-3 .vela-pe{background:none;max-height:none;aspect-ratio:var(--p-caixa);margin-top:-3px}
+[data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-1 .vela-topo::before,
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-1 .vela-topo::before,
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-1 .vela-topo::before,
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-3 .vela-topo::before,
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-3 .vela-topo::before,
+[data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-1 .vela-pe::before,
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-1 .vela-pe::before,
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-1 .vela-pe::before,
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-3 .vela-pe::before,
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-3 .vela-pe::before{content:"";position:absolute;left:-3%;right:-3%;pointer-events:none}
+[data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-1 .vela-topo::before,
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-1 .vela-topo::before,
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-1 .vela-topo::before,
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-3 .vela-topo::before,
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-3 .vela-topo::before{bottom:0;aspect-ratio:var(--t-ar);background:var(--t-img) center bottom/100% 100% no-repeat}
+[data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-1 .vela-pe::before,
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-1 .vela-pe::before,
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-1 .vela-pe::before,
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-3 .vela-pe::before,
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-3 .vela-pe::before{top:0;aspect-ratio:var(--p-ar);background:var(--p-img) center top/100% 100% no-repeat}
+[data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-1{--t-img:url("../../../img/acampamento/vela1-faixa-topo.webp");--t-ar:1100/398;--t-caixa:1100/150;--p-img:url("../../../img/acampamento/vela1-faixa-base.webp");--p-ar:1100/333;--p-caixa:1100/300}
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-1{--t-img:url("../../../img/valhala/vela1-faixa-topo.webp");--t-ar:1100/221;--t-caixa:1100/150;--p-img:url("../../../img/valhala/vela1-faixa-base.webp");--p-ar:1100/150;--p-caixa:1100/150}
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-1{--t-img:url("../../../img/egito/vela1-faixa-topo.webp");--t-ar:1100/239;--t-caixa:1100/190;--p-img:url("../../../img/egito/vela1-faixa-base.webp");--p-ar:1100/128;--p-caixa:1100/128}
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-3{--t-img:url("../../../img/valhala/vela3-faixa-topo.webp");--t-ar:1100/358;--t-caixa:1100/250;--p-img:url("../../../img/valhala/vela3-faixa-base.webp");--p-ar:1100/126;--p-caixa:1100/126}
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-3{--t-img:url("../../../img/egito/vela3-faixa-topo.webp");--t-ar:1100/274;--t-caixa:1100/140;--p-img:url("../../../img/egito/vela3-faixa-base.webp");--p-ar:1100/198;--p-caixa:1100/90}
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-3 .vela-pe::before{top:auto;bottom:0;background-position:center bottom}
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-1 .vela-corpo,
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-3 .vela-corpo{padding:10px 14px 8px;margin:0 4.5%}
+[data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-1 .vela-topo::after{bottom:192%;height:190%;z-index:1}
