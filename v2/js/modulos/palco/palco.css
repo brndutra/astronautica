@@ -27,9 +27,9 @@
 .m-palco .vela-miolo{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--ouro) transparent}
 
 /* Acampamento: as velas da Argo */
-.m-palco .vela-1{--v-cor:#a65a43;--v-topo:url("../../../img/acampamento/argo-vela-leme-orn.svg");--v-pe:url("../../../img/acampamento/argo-vela-leme-rod.svg")}
-.m-palco .vela-2{--v-cor:#806d91;--v-topo:url("../../../img/acampamento/argo-vela-porao-orn.svg");--v-pe:url("../../../img/acampamento/argo-vela-porao-rod.svg")}
-.m-palco .vela-3{--v-cor:#426b94;--v-topo:url("../../../img/acampamento/argo-vela-carta-orn.svg");--v-pe:url("../../../img/acampamento/argo-vela-carta-rod.svg")}
+.m-palco .vela-1{--v-cor:#9b2a22;--v-topo:url("../../../img/acampamento/argo-vela-harpe-orn.svg");--v-pe:url("../../../img/acampamento/argo-vela-leme-rod.svg")}
+.m-palco .vela-2{--v-cor:#2c4f8c;--v-topo:url("../../../img/acampamento/argo-vela-porao-orn.svg");--v-pe:url("../../../img/acampamento/argo-vela-porao-rod.svg")}
+.m-palco .vela-3{--v-cor:#4a6b3c;--v-topo:url("../../../img/acampamento/argo-vela-carta-orn.svg");--v-pe:url("../../../img/acampamento/argo-vela-carta-rod.svg")}
 
 /* Hotel Valhala: velas de tecido do drakkar, com mastro atrás */
 [data-tema="valhala"] .m-palco .vela-topo{aspect-ratio:320/74;margin-bottom:-8%}
@@ -37,18 +37,18 @@
 [data-tema="valhala"] .m-palco .vela-corpo{margin:0 4%;border:0;border-image:none;padding:calc(8% + 8px) 7% calc(5.5% + 8px);background:var(--v-tec) 0 0/100% 100% no-repeat}
 [data-tema="valhala"] .m-palco .vela::before{content:"";position:absolute;z-index:-1;left:50%;top:-22px;bottom:-30px;width:22px;margin-left:-11px;
   background:url("../../../img/valhala/dk-mastro.svg") 0 0/100% 100% no-repeat}
-[data-tema="valhala"] .m-palco .vela-1{--v-cor:#8e3a2c;--v-topo:url("../../../img/valhala/dk-vela-tyr-topo.svg");--v-tec:url("../../../img/valhala/dk-vela-tyr-tecido.svg");--v-pe:url("../../../img/valhala/dk-vela-tyr-base.svg")}
-[data-tema="valhala"] .m-palco .vela-2{--v-cor:#5d4a78;--v-topo:url("../../../img/valhala/dk-vela-missoes-topo.svg");--v-tec:url("../../../img/valhala/dk-vela-missoes-tecido.svg");--v-pe:url("../../../img/valhala/dk-vela-missoes-base.svg")}
-[data-tema="valhala"] .m-palco .vela-3{--v-cor:#2f5d6b;--v-topo:url("../../../img/valhala/dk-vela-runas-topo.svg");--v-tec:url("../../../img/valhala/dk-vela-runas-tecido.svg");--v-pe:url("../../../img/valhala/dk-vela-runas-base.svg")}
+[data-tema="valhala"] .m-palco .vela-1{--v-cor:#6b0f17;--v-topo:url("../../../img/valhala/dk-vela-gungnir-topo.svg");--v-tec:url("../../../img/valhala/dk-vela-tyr-tecido.svg");--v-pe:url("../../../img/valhala/dk-vela-tyr-base.svg")}
+[data-tema="valhala"] .m-palco .vela-2{--v-cor:#24427a;--v-topo:url("../../../img/valhala/dk-vela-missoes-topo.svg");--v-tec:url("../../../img/valhala/dk-vela-missoes-tecido.svg");--v-pe:url("../../../img/valhala/dk-vela-missoes-base.svg")}
+[data-tema="valhala"] .m-palco .vela-3{--v-cor:#35532f;--v-topo:url("../../../img/valhala/dk-vela-runas-topo.svg");--v-tec:url("../../../img/valhala/dk-vela-runas-tecido.svg");--v-pe:url("../../../img/valhala/dk-vela-runas-base.svg")}
 
 /* Casa do Brooklyn: velas de papiro da barca de Rá */
 [data-tema="egito"] .m-palco .vela-topo{aspect-ratio:280/82}
 [data-tema="egito"] .m-palco .vela-pe{aspect-ratio:280/40}
 [data-tema="egito"] .m-palco .vela-corpo{margin:0 1.9%;border:0;border-image:none;padding:10px 16px 8px;
   background:var(--v-lat) 0 0/5px 36px repeat-y,var(--v-lat) 100% 0/5px 36px repeat-y,repeating-linear-gradient(90deg,transparent 0 7px,rgba(184,140,66,.06) 8px 9px),linear-gradient(90deg,#ecd7ae,#fff9e9 10%,#fbf2d9 50%,#fff9e9 90%,#ecd7ae)}
-[data-tema="egito"] .m-palco .vela-1{--v-cor:#a64f3c;--v-topo:url("../../../img/egito/ra-vela-leme-topo.svg");--v-pe:url("../../../img/egito/ra-vela-leme-base.svg");--v-lat:url("../../../img/egito/ra-vela-leme-lateral.svg")}
-[data-tema="egito"] .m-palco .vela-2{--v-cor:#244c70;--v-topo:url("../../../img/egito/ra-vela-porao-topo.svg");--v-pe:url("../../../img/egito/ra-vela-porao-base.svg");--v-lat:url("../../../img/egito/ra-vela-porao-lateral.svg")}
-[data-tema="egito"] .m-palco .vela-3{--v-cor:#247f83;--v-topo:url("../../../img/egito/ra-vela-carta-topo.svg");--v-pe:url("../../../img/egito/ra-vela-carta-base.svg");--v-lat:url("../../../img/egito/ra-vela-carta-lateral.svg")}
+[data-tema="egito"] .m-palco .vela-1{--v-cor:#8a2418;--v-topo:url("../../../img/egito/ra-vela-leme-topo.svg");--v-pe:url("../../../img/egito/ra-vela-leme-base.svg");--v-lat:url("../../../img/egito/ra-vela-leme-lateral.svg")}
+[data-tema="egito"] .m-palco .vela-2{--v-cor:#1e3b78;--v-topo:url("../../../img/egito/ra-vela-porao-topo.svg");--v-pe:url("../../../img/egito/ra-vela-porao-base.svg");--v-lat:url("../../../img/egito/ra-vela-porao-lateral.svg")}
+[data-tema="egito"] .m-palco .vela-3{--v-cor:#2e6a4c;--v-topo:url("../../../img/egito/ra-vela-carta-topo.svg");--v-pe:url("../../../img/egito/ra-vela-carta-base.svg");--v-lat:url("../../../img/egito/ra-vela-carta-lateral.svg")}
 
 @media (max-width:900px){
   .m-palco{grid-template-columns:1fr;padding:10px 18px}
