@@ -71,3 +71,11 @@
 .m-mar .mar-balao span{display:flex;justify-content:flex-end;gap:8px}
 .m-mar .mar-balao button{border:1px solid var(--ouro-escuro);border-radius:3px;background:var(--papel-2);padding:4px 14px;font:15px var(--serifa);color:var(--tinta);cursor:pointer}
 .m-mar .mar-balao button.ok{background:var(--destaque);border-color:var(--destaque);color:#fff}
+
+/* Água de cada tema: o desenho das ondas é o mesmo, só a cor muda.
+   Grego: Mediterrâneo, azul-turquesa claro. Egípcio: Nilo, verde-azulado com reflexo dourado. Nórdico: mar do Norte, o azul-ardósia de sempre. */
+[data-tema="acampamento"] .m-mar{background:linear-gradient(180deg,#2a7fa0,#1f6a8c 50%,#14506e)}
+[data-tema="acampamento"] .m-mar::before,[data-tema="acampamento"] .m-mar::after{filter:hue-rotate(12deg) saturate(1.35) brightness(1.12)}
+[data-tema="egito"] .m-mar{background:linear-gradient(180deg,#2f6f62,#285f52 50%,#1d4a3f),
+  radial-gradient(60% 80% at 50% 0%,rgba(240,190,90,.12),transparent 70%)}
+[data-tema="egito"] .m-mar::before,[data-tema="egito"] .m-mar::after{filter:hue-rotate(-22deg) saturate(.95) brightness(1.02)}

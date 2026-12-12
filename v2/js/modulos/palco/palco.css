@@ -313,3 +313,10 @@
 /* O palco cobre a tela inteira, mas só as velas recebem toque: assim a figura de proa, atrás dele, pode ser tocada. */
 .m-palco{pointer-events:none}
 .m-palco > *{pointer-events:auto}
+/* Brilho de atenção em ouro suave (não na cor do painel, que deixava halos verdes e azuis). */
+@keyframes emb-brilho{0%,100%{filter:var(--grade,none) drop-shadow(0 3px 3px rgba(55,32,12,.38))}
+  50%{filter:var(--grade,none) drop-shadow(0 3px 3px rgba(55,32,12,.38)) drop-shadow(0 0 6px rgba(255,206,110,.75))}}
+@media (prefers-reduced-motion:reduce){
+  :root:not([data-composicao="chale"]) .m-palco .vela.emb-ativo .vela-topo::before,
+  :root:not([data-composicao="chale"]) .m-palco .vela.emb-pede .vela-topo::before{filter:var(--grade,none) drop-shadow(0 0 5px rgba(255,206,110,.7))}
+}
