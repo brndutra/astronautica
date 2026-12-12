@@ -2,7 +2,7 @@
    sem correr por trás delas até a borda da tela. Embaixo do barco fica o fundo da página e, depois, o mar. */
 .m-barco{--popa-w:var(--navio-popa);--proa-w:var(--navio-proa);position:relative;height:100%}
 .m-barco::before{content:"";position:absolute;top:0;bottom:0;left:max(0px,calc(var(--popa-w) - 2px));right:max(0px,calc(var(--proa-w) - 2px));
-  background:url("../../../img/acampamento/argo-casco.svg") 0 0/auto 100% repeat-x,#d9772f;box-shadow:0 -4px 12px -6px rgba(80,59,43,.5)}
+  background:url("../../../img/acampamento/argo-casco.svg") 0 0/auto 100% repeat-x,#c4804e;box-shadow:0 -4px 12px -6px rgba(80,59,43,.5)}
 .m-barco .barco-popa,.m-barco .barco-proa{position:absolute;pointer-events:none;background:0 0/100% 100% no-repeat}
 .m-barco .barco-popa{left:0;width:var(--popa-w);top:calc(var(--popa-w) * -.938);height:calc(var(--popa-w) * 1.713);background-image:url("../../../img/acampamento/argo-popa.svg")}
 .m-barco .barco-proa{right:0;width:var(--proa-w);top:calc(var(--proa-w) * -1.056);height:calc(var(--proa-w) * 1.6145);background-image:url("../../../img/acampamento/argo-proa.svg")}
@@ -26,9 +26,29 @@
 [data-composicao="chale"] .m-barco .barco-popa,[data-composicao="chale"] .m-barco .barco-proa{display:none}
 [data-composicao="chale"] .m-barco .barco-conves{padding:0 14px}
 
-/* Faixa de baixo igual à do Argo (dourada com filetes claros) também no drakkar e na barca solar:
-   a margem inferior dos três cascos fica padronizada. Mesma posição e altura proporcional do desenho grego (101–110 de 112). */
-:root{--casco-faixa:linear-gradient(180deg,#e4c480 0 2px,#b28c50 2px calc(100% - 2px),#e4c480 calc(100% - 2px)) 0 98%/100% 8% no-repeat}
-[data-tema="valhala"] .m-barco::before{
-  background:var(--casco-faixa),url("../../../img/valhala/dk-friso.svg") 0 0/auto 19px repeat-x,url("../../../img/valhala/dk-casco.svg") 0 0/var(--casco-h) var(--casco-h) repeat-x,#765035}
-[data-tema="egito"] .m-barco::before{background:var(--casco-faixa),url("../../../img/egito/ra-casco-repetivel.svg") 0 0/auto 100% repeat-x,#c89551}
+/* Faixa de baixo dos três cascos, dourada com filetes claros como a do Argo, continuando numa curva breve
+   nas pontas: o casco desce um pouco por baixo da popa e da proa com os cantos de baixo arredondados,
+   e a borda de baixo arredondada é a própria faixa. */
+.m-barco{--cv-x:64px;--cv-rx:70px;--cv-ry:34px}
+[data-tema="valhala"] .m-barco{--cv-x:40px;--cv-rx:46px;--cv-ry:30px}
+.m-barco::before{left:max(0px,calc(var(--popa-w) - 2px - var(--cv-x)));right:max(0px,calc(var(--proa-w) - 2px - var(--cv-x)));
+  box-sizing:border-box;border-bottom:9px solid #b28c50;border-radius:0 0 var(--cv-rx) var(--cv-rx)/0 0 var(--cv-ry) var(--cv-ry);background-origin:border-box}
+.m-barco::after{content:"";position:absolute;z-index:1;pointer-events:none;bottom:7px;height:40px;
+  left:max(0px,calc(var(--popa-w) - 2px - var(--cv-x)));right:max(0px,calc(var(--proa-w) - 2px - var(--cv-x)));
+  border-bottom:2px solid #e4c480;border-radius:0 0 var(--cv-rx) var(--cv-rx)/0 0 var(--cv-ry) var(--cv-ry)}
+
+/* Fileira de ondas correndo na linha d'água: sobem do mar e cobrem em parte a base do casco, na cor do mar de cada tema.
+   Ficam acima do casco, da popa e da proa e abaixo dos registros do casco. */
+.m-barco{--onda-clara:#5aa8b0;--onda-cor:#2c5866}
+[data-tema="acampamento"] .m-barco{--onda-clara:#7cc8e2;--onda-cor:#46b0d4}
+[data-tema="valhala"] .m-barco{--onda-clara:#4a6a96;--onda-cor:#1f3a63}
+[data-tema="egito"] .m-barco{--onda-clara:#6aa888;--onda-cor:#3c8462}
+.m-barco .barco-ondas{position:absolute;z-index:1;left:0;right:-120px;bottom:-1px;height:12px;pointer-events:none;overflow:hidden}
+.m-barco .barco-ondas::before,.m-barco .barco-ondas::after{content:"";position:absolute;inset:0;
+  -webkit-mask:url("../../../img/comum/casco-ondas-forma.svg") 0 100%/120px 100% repeat-x;mask:url("../../../img/comum/casco-ondas-forma.svg") 0 100%/120px 100% repeat-x;
+  background:url("../../../img/comum/casco-ondas-espuma.svg") 0 100%/120px 100% repeat-x,linear-gradient(180deg,var(--onda-clara),var(--onda-cor) 70%);
+  animation:casco-onda 14s linear infinite;filter:var(--luz-tempo,)}
+.m-barco .barco-ondas::before{left:-60px;top:3px;opacity:.6;animation-duration:22s;animation-direction:reverse}
+@keyframes casco-onda{to{transform:translateX(-120px)}}
+@media (prefers-reduced-motion:reduce){.m-barco .barco-ondas::before,.m-barco .barco-ondas::after{animation:none}}
+[data-composicao="chale"] .m-barco::after,[data-composicao="chale"] .m-barco .barco-ondas{display:none}

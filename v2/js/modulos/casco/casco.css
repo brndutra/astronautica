@@ -69,3 +69,8 @@
 .m-casco .cs-lista li button{border:0;background:none;font-size:16px;color:var(--alerta)}
 
 @media (max-width:900px){.m-casco .cs-faixa{overflow-x:auto;justify-content:flex-start;gap:10px;padding:8px}}
+
+/* Argo: medalhões como escudos de bronze — aro com contas, anel colorido com a onda grega e filete dourado em volta do valor */
+[data-tema="acampamento"] .m-casco .cs-med b{width:48px;height:48px;
+  background:url("../../../img/acampamento/argo-medalhao.svg") center/100% 100% no-repeat,radial-gradient(circle closest-side,#fffaee 0 32%,#f3e4c2 53%,var(--anel) 55% 84%,transparent 85%);
+  box-shadow:0 3px 5px rgba(60,25,5,.45)}
