@@ -32,9 +32,9 @@
 .m-palco .vela-3{--v-cor:#426b94;--v-topo:url("../../../img/acampamento/argo-vela-carta-orn.svg");--v-pe:url("../../../img/acampamento/argo-vela-carta-rod.svg")}
 
 /* Hotel Valhala: velas de tecido do drakkar, com mastro atrás */
-[data-tema="valhala"] .m-palco .vela-topo{aspect-ratio:320/92}
-[data-tema="valhala"] .m-palco .vela-pe{aspect-ratio:320/72}
-[data-tema="valhala"] .m-palco .vela-corpo{margin:0 4%;border:0;border-image:none;padding:6px 7% 8px;background:var(--v-tec) 0 0/100% 100% no-repeat}
+[data-tema="valhala"] .m-palco .vela-topo{aspect-ratio:320/74;margin-bottom:-8%}
+[data-tema="valhala"] .m-palco .vela-pe{aspect-ratio:320/60;margin-top:-5.5%}
+[data-tema="valhala"] .m-palco .vela-corpo{margin:0 4%;border:0;border-image:none;padding:calc(8% + 8px) 7% calc(5.5% + 8px);background:var(--v-tec) 0 0/100% 100% no-repeat}
 [data-tema="valhala"] .m-palco .vela::before{content:"";position:absolute;z-index:-1;left:50%;top:-22px;bottom:-30px;width:22px;margin-left:-11px;
   background:url("../../../img/valhala/dk-mastro.svg") 0 0/100% 100% no-repeat}
 [data-tema="valhala"] .m-palco .vela-1{--v-cor:#8e3a2c;--v-topo:url("../../../img/valhala/dk-vela-tyr-topo.svg");--v-tec:url("../../../img/valhala/dk-vela-tyr-tecido.svg");--v-pe:url("../../../img/valhala/dk-vela-tyr-base.svg")}
