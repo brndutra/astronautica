@@ -46,6 +46,8 @@
 @media (max-width:900px){
   .m-cabecalho{flex-wrap:wrap}
   .m-cabecalho .cab-atalhos span,.m-cabecalho .cab-ajustes span{display:none}
+  /* no celular a data pode quebrar linha: "segunda-feira, 14 de dezembro · 11:00" passa de 390 px */
+  .m-cabecalho .cab-data{white-space:normal}
 }
 
 .m-cabecalho .cab-perfil{display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:1px solid var(--ouro);background:var(--papel);border-radius:4px;font:400 16px var(--titulo)}.m-cabecalho .cab-perfil span{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:1100px){.m-cabecalho .cab-perfil span{display:none}.m-cabecalho .cab-data{font-size:21px}}@media(max-width:600px){.m-cabecalho .cab-pilulas{flex-wrap:wrap;gap:6px}}
