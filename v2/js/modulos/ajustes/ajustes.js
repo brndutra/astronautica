@@ -1,12 +1,15 @@
 /* Ajustes: tema do app (os três). Abre por cima da tela. */
 import { esc } from '../../nucleo/dom.js';
 import { fecharSobreposto } from '../../nucleo/modulos.js';
+import { montarConta } from './conta.js';
 
 export default {
   id: 'ajustes',
   css: 'ajustes.css',
   montar(alvo, { tema, estado }) {
+    let soltaConta = () => {};
     function desenhar() {
+      soltaConta();
       const at = tema.atual();
       alvo.innerHTML = `<div class="janela-fundo" data-fechar></div>
         <section class="janela" role="dialog" aria-label="Ajustes">
@@ -18,6 +21,8 @@ export default {
           </div><h3 class="k">composição visual</h3><div class="aj-temas" role="group" aria-label="composição">${[["chale","Chalé / Refúgio"],["barco","Embarcação"]].map(([id,n])=>`<button type="button" class="aj-tema" data-composicao="${id}" aria-pressed="${tema.composicao()===id}"><b>${n}</b></button>`).join("")}</div>
           <h3 class="k">clima na tela</h3>${(()=>{const c=estado.ler('preferencias.clima',{}),u=estado.ler('clima.ultimo',null);return `<div class="ac-form"><label><input type="checkbox" data-clima-ativo ${c.ativo===false?'':'checked'}> Mostrar o tempo real sobre a tela (chuva, neblina, noite…)</label></div><form class="ac-form" data-clima-cidade><input name="cidade" placeholder="Cidade (vazio = minha localização)" value="${esc(c.cidade?.nome||'')}" aria-label="Cidade do clima"><button class="ac-btn">Usar</button></form><p class="k" data-clima-info>${u?.c?esc((u.c.lugar||'')+' · '+(u.c.tipo||'')+(u.c.temp!=null?' · '+Math.round(u.c.temp)+'°':'')):'Sem leitura ainda.'}</p>`;})()}<h3 class="k">Ajustes integrais</h3><p><a class="amb-link" href="../index.html?ambiente=ajustes">Abrir ajustes originais: aparência, ficha, Panteão e extensão ↗</a></p><h3 class="k">Dados locais</h3><p>Backup independente da versão original. Guarde o arquivo em local privado.</p><div class="ac-form"><button class="ac-btn" data-backup>Exportar backup</button><label class="ac-btn">Restaurar backup <input type="file" accept="application/json,.json" data-restaurar hidden></label></div><p role="status" data-estado>${esc(estado.status().mensagem||'Armazenamento local disponível')}</p>
         </section>`;
+      const conta = document.createElement('div'); conta.className = 'aj-conta'; alvo.querySelector('.janela').append(conta);
+      soltaConta = montarConta(conta);
     }
     desenhar();
     const ac=new AbortController();
@@ -45,6 +50,6 @@ export default {
       const c=e.target.closest('[data-composicao]');if(c) tema.trocarComposicao(c.dataset.composicao);
     },{signal:ac.signal});
     alvo.addEventListener('change',async e=>{if(!e.target.hasAttribute('data-restaurar'))return;const file=e.target.files?.[0];if(!file)return;try{const b=JSON.parse(await file.text());if(b.formato!=='astro2'||b.versao!==1||!b.dados||typeof b.dados!=='object'||Array.isArray(b.dados))throw new Error('Arquivo de backup incompatível');if(confirm('Substituir os dados locais da V2 por este backup? Exporte os atuais primeiro.')){if(!estado.restaurar(b.dados))throw new Error(estado.status().mensagem||'Falha ao restaurar');desenhar();}}catch(e){const p=alvo.querySelector('[data-estado]');if(p)p.textContent=e.message;}},{signal:ac.signal});
-    const s1=tema.aoTrocar(desenhar),s2=tema.aoCompor(desenhar);return { desmontar(){ac.abort();s1();s2();} };
+    const s1=tema.aoTrocar(desenhar),s2=tema.aoCompor(desenhar);return { desmontar(){ac.abort();s1();s2();soltaConta();} };
   },
 };

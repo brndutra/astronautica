@@ -24,6 +24,7 @@ v2/
   css/base.css            fontes, cores-base dos três temas, reset
   js/app.js               liga o tema e monta os módulos da tela inicial
   js/nucleo/estado.js     dados (localStorage "astro2"), leitura, gravação e avisos de mudança
+  js/nucleo/nuvem.js      sincronia com o Supabase (tabela astro2_estado), decisão de conflito pura e testada
   js/nucleo/tema.js       tema atual, troca de tema, escolha de nomes por tema
   js/nucleo/datas.js      hoje, semana, formatos de data e hora
   js/nucleo/dom.js        criar elementos, escapar texto, carregar CSS de módulo
@@ -74,6 +75,22 @@ A versão nova começa vazia. Caminhos usados até agora:
 | `perfil.nome` | nome do personagem (aberto: aparece no cabeçalho e no envelope) |
 | `cofre.perfil` | ficha, direção pessoal, diário, espelho e reinos, cifrados com a senha (`js/nucleo/cofre.js`: PBKDF2 250 mil voltas + AES-GCM) |
 
+Fora de `astro2`, só para a nuvem (`js/nucleo/nuvem.js`):
+
+| Onde | O quê |
+|---|---|
+| `localStorage["astro2-nuvem"]` | relógio da sincronia: `{u, base, local, sujo}` (conta, versão comum com a nuvem, última mudança aqui, se mudou desde a base) |
+| `localStorage["astro2-conflito"]` | a versão que perdeu no último conflito, no formato do backup (`{formato:'astro2', versao:1, origem, ts, guardado, dados}`); Ajustes › Conta e nuvem baixa ou troca por ela |
+| Supabase `public.astro2_estado` | uma linha por usuário: `dados` (o objeto `astro2` inteiro), `ts` (relógio da versão), `atualizado`; RLS por dono (`supabase/migrations/0005_astro2_estado.sql`) |
+
+### Nuvem
+
+- Mesmo projeto Supabase e mesmo login da versão original (mesma URL, chave publicável e biblioteca `supabase-js@2.45.4` do jsDelivr). No mesmo domínio a sessão é a mesma (`sb-gubpygurtxadsncthttg-auth-token`): quem entrou na original já está conectado na v2, e sair numa sai na outra.
+- Tabela própria (`astro2_estado`), e não a linha `vertice_estado` da original: a original grava a linha inteira a cada envio, e os formatos são diferentes. Assim nenhuma das duas lê ou sobrescreve a outra.
+- Sem sessão, a biblioteca nem é baixada e tudo fica no navegador. O relógio local continua marcando as mudanças, para o primeiro envio depois do login.
+- `estado.js` só ganhou o gancho `aoMudar(fn)` (origem `transacao`, `restauracao` ou `nuvem`). Cada mudança daqui sobe 2,5 s depois da última; ao abrir, ao voltar a aba e ao voltar a rede, a v2 baixa e decide: só a nuvem mudou → `restaurar(dados, 'nuvem')`; só o aparelho → envia; os dois → fica o mais recente e o outro vai para `astro2-conflito`. Primeiro encontro de um aparelho com dados e uma nuvem com dados conta como "os dois mudaram".
+- O envio é condicional (`update … where ts = base`; `insert` quando ainda não há linha): se outro aparelho gravou no meio, nada é sobrescrito; a v2 baixa e decide de novo.
+
 ## Andamento
 
 | Peça | Situação |
@@ -84,7 +101,8 @@ A versão nova começa vazia. Caminhos usados até agora:
 | Barco (casco, popa, proa) | pronto nos três temas |
 | Casco (humor, água, sono, movimento, refeições, gastos, medicação, leitura, palavras, hábitos) | pronto, gravando |
 | Mar (rota do dia) | ondas, faixas em onda, corrente do dia e barco de agora (igual nos três temas); falta a programação e o rodapé expansível |
-| Ajustes | troca de tema |
+| Ajustes | troca de tema; Conta e nuvem (entrar, sair, estado da sincronia, cópia do conflito) |
+| Nuvem | pronta no código (`nucleo/nuvem.js`, testes em `tests/nuvem.test.mjs`); depende da migração `0005_astro2_estado.sql` aplicada no Supabase |
 | Alvorada | pronta: ritual da manhã em nove passos; abre sozinha na primeira abertura entre 4h e 12h e pela faixa das 6h do mar |
 | Foco, Ordem do Dia, Mural | a fazer |
 | Proa, Pergaminhos, Sanctum | a fazer (já abrem sob demanda) |

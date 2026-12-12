@@ -4,6 +4,7 @@ import { montar, abrirSobreposto } from './nucleo/modulos.js';
 import { ler } from './nucleo/estado.js';
 import { hoje } from './nucleo/datas.js';
 import { pendente } from './nucleo/alvorada.js';
+import { iniciar as iniciarNuvem } from './nucleo/nuvem.js';
 
 aplicar();
 import {status} from './nucleo/estado.js';
@@ -11,6 +12,8 @@ function armazenamento(){let el=document.getElementById('astro2-erro');const s=s
 window.addEventListener('astro2:armazenamento',armazenamento);armazenamento();
 aoTrocar(aplicar);
 aoCompor(aplicar);
+/* nuvem: só liga se há sessão do Supabase neste domínio; sem login, nada sai do navegador */
+try { iniciarNuvem(); } catch (e) { console.error('astro2 nuvem:', e); }
 
 const lugar = id => document.getElementById(id);
 
