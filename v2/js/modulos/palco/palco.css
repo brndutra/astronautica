@@ -189,3 +189,12 @@
 [data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-3 .vela-topo{max-height:74px}
 @media(max-height:720px) and (min-width:901px){:root:not([data-composicao="chale"]) .m-palco{--res-p:56px}}
 @media(max-width:900px){:root:not([data-composicao="chale"]) .m-palco{--res-p:0px}}
+
+/* Velas maiores: mais largas (unidade 3,6× o casco em vez de 2,9×) e mais altas (5,2× em vez de 4,2×).
+   O miolo continua igual nos três painéis; a largura ainda se ajusta ao espaço entre popa e proa. */
+@media(min-width:901px){
+  :root:not([data-composicao="chale"]) .m-palco{--vela-unidade:calc(var(--casco-h) * 3.6);--vela-altura:calc(var(--casco-h) * 5.2)}
+}
+:root:not([data-composicao="chale"]) .m-palco .vela::before{bottom:calc(-1 * var(--res-p))}
+[data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-2 .vela-pe::before{left:5%;right:5%}
+[data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-1 .vela-topo::after{height:165%}
