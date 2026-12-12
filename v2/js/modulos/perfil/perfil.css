@@ -1,7 +1,11 @@
 /* ===== Envelope lacrado: fica direto sobre a tela, sem capa de couro e sem moldura ===== */
-.m-perfil{--ev-p1:#ecc77c;--ev-p2:#cf9d4b;--ev-f1:#d4572b;--ev-f2:#2f5d8a;--ev-tx:#3a2512;--ev-ac:#9b3a1f}
-[data-tema="valhala"] .m-perfil{--ev-p1:#ddd6c6;--ev-p2:#b4a88f;--ev-f1:#8f1d1d;--ev-f2:#1e1e1e;--ev-tx:#24201a;--ev-ac:#7d1b1b}
-[data-tema="egito"] .m-perfil{--ev-p1:#ecdcac;--ev-p2:#c9ac69;--ev-f1:#1f4e8c;--ev-f2:#c9962c;--ev-tx:#2a2012;--ev-ac:#1f4e8c}
+/* cores de cada tema, tiradas das faixas das velas */
+/* Acampamento: vermelho carmim, ouro e azul do Egeu sobre papel dourado */
+.m-perfil{--ev-p1:#f0d592;--ev-p2:#d6a654;--ev-f1:#a8222a;--ev-f2:#2c5fa8;--ev-f3:#d9a531;--ev-tx:#3a2512;--ev-ac:#a8222a}
+/* Hotel Valhala: vermelho-sangue, ouro velho, verde-musgo e azul de aço sobre pergaminho */
+[data-tema="valhala"] .m-perfil{--ev-p1:#eadfc4;--ev-p2:#c8b083;--ev-f1:#7a2418;--ev-f2:#34414f;--ev-f3:#5e6b2a;--ev-tx:#2a2116;--ev-ac:#7a2418}
+/* Casa do Brooklyn: lápis-lazúli, vermelho, verde do lótus e ouro sobre papiro */
+[data-tema="egito"] .m-perfil{--ev-p1:#f1e2b2;--ev-p2:#d3b26b;--ev-f1:#1d3f8a;--ev-f2:#b8282c;--ev-f3:#1f7a4a;--ev-tx:#231c12;--ev-ac:#1d3f8a}
 
 .m-perfil .pf-lugar{position:absolute;inset:0;display:grid;place-items:center;overflow:auto;padding:24px 16px}
 .m-perfil .pf-env{position:relative;width:min(680px,100%);padding:44px 46px 104px;display:grid;justify-items:center;gap:6px;text-align:center;color:var(--ev-tx);border-radius:4px;transform:rotate(-.6deg);
@@ -9,7 +13,7 @@
   radial-gradient(120% 90% at 20% 10%,rgba(255,255,255,.35),transparent 55%),linear-gradient(160deg,var(--ev-p1),var(--ev-p2));
  box-shadow:0 26px 50px -18px rgba(0,0,0,.75),0 2px 0 rgba(255,255,255,.35) inset}
 .m-perfil .pf-env::before{content:"";position:absolute;inset:0;border-radius:4px;padding:7px;pointer-events:none;
- background:repeating-linear-gradient(135deg,var(--ev-f1) 0 14px,#f7efdc 14px 21px,var(--ev-f2) 21px 35px,#f7efdc 35px 42px);
+ background:repeating-linear-gradient(135deg,var(--ev-f1) 0 14px,#f7efdc 14px 21px,var(--ev-f2) 21px 35px,#f7efdc 35px 42px,var(--ev-f3) 42px 56px,#f7efdc 56px 63px);
  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .m-perfil .pf-env::after{content:"";position:absolute;inset:16px;border:1px solid rgba(80,50,15,.28);pointer-events:none}
 .m-perfil .pf-x{position:absolute;top:-14px;right:-14px;z-index:2;background:#f7efdc;border-color:rgba(60,35,10,.5);color:var(--ev-tx);box-shadow:0 2px 6px rgba(0,0,0,.3)}
