@@ -115,10 +115,10 @@
 :root:not([data-composicao="chale"]) .m-palco .vela-2 .vela-pe::before{content:"";position:absolute;left:-3%;right:-3%;pointer-events:none}
 :root:not([data-composicao="chale"]) .m-palco .vela-2 .vela-topo::before{bottom:0;aspect-ratio:var(--t-ar);background:var(--t-img) center bottom/100% 100% no-repeat}
 :root:not([data-composicao="chale"]) .m-palco .vela-2 .vela-pe::before{top:0;aspect-ratio:var(--p-ar);background:var(--p-img) center top/100% 100% no-repeat}
-[data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-2{--t-img:url("../../../img/acampamento/vela2-faixa-topo.webp");--t-ar:497/174;--t-caixa:497/70;
-  --p-img:url("../../../img/acampamento/vela2-faixa-base.webp");--p-ar:493/188;--p-caixa:493/140}
-[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-2{--t-img:url("../../../img/valhala/vela2-faixa-topo.webp");--t-ar:531/118;--t-caixa:531/100;
-  --p-img:url("../../../img/valhala/vela2-faixa-base.webp");--p-ar:529/143;--p-caixa:529/143}
-[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-2{--t-img:url("../../../img/egito/vela2-faixa-topo.webp");--t-ar:534/141;--t-caixa:534/95;
-  --p-img:url("../../../img/egito/vela2-faixa-base.webp");--p-ar:534/128;--p-caixa:534/110}
+[data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-2{--t-img:url("../../../img/acampamento/vela2-faixa-topo.webp");--t-ar:1100/388;--t-caixa:1100/156;
+  --p-img:url("../../../img/acampamento/vela2-faixa-base.webp");--p-ar:1100/422;--p-caixa:1100/314}
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-2{--t-img:url("../../../img/valhala/vela2-faixa-topo.webp");--t-ar:1100/250;--t-caixa:1100/212;
+  --p-img:url("../../../img/valhala/vela2-faixa-base.webp");--p-ar:1100/299;--p-caixa:1100/299}
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-2{--t-img:url("../../../img/egito/vela2-faixa-topo.webp");--t-ar:1100/296;--t-caixa:1100/200;
+  --p-img:url("../../../img/egito/vela2-faixa-base.webp");--p-ar:1100/265;--p-caixa:1100/227}
 [data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-2 .vela-corpo{padding:10px 14px 8px;margin:0 4.5%}
