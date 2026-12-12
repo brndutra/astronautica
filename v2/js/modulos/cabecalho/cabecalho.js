@@ -1,11 +1,17 @@
-/* Cabeçalho do Posto: onde você está, data e hora, nível e os atalhos (Pergaminhos, Proa, Sanctum, Ajustes). */
+/* Painel Firmamento (o cabeçalho do Posto): onde você está, data e hora, nível e os atalhos (Pergaminhos, Proa, Sanctum, Ajustes).
+   Em cima fica o céu (Firmamento); embaixo, o mar (Painel Maré). A hora vem com o instrumento antigo de ler o céu de cada tema:
+   Astrolábio (grego), Eyktamörk, os marcos de horizonte (nórdico), e Merkhet, o instrumento do conhecimento (egípcio).
+   Tocar no nome do instrumento abre um balão curto com o que ele é. */
 import { esc } from '../../nucleo/dom.js';
 import { dataPorExtenso, hora } from '../../nucleo/datas.js';
 
 const TERMOS = {
-  acampamento: { lugar: 'Posto de comando · Chalé 7', moeda: 'dracmas' },
-  valhala: { lugar: 'Mesa do Thane · Andar 19', moeda: 'marcos de ouro' },
-  egito: { lugar: 'Mesa do Sacerdote-leitor · Nomo 21', moeda: 'debens' },
+  acampamento: { lugar: 'Posto de comando · Chalé 7', moeda: 'dracmas',
+    instrumento: 'Astrolábio', sentido: 'O instrumento grego de ler o céu: mede a altura do sol e das estrelas e dá a hora.' },
+  valhala: { lugar: 'Mesa do Thane · Andar 19', moeda: 'marcos de ouro',
+    instrumento: 'Eyktamörk', sentido: 'Marcos de horizonte: o sol sobre cada morro ou pedra conhecida marcava a hora do dia.' },
+  egito: { lugar: 'Mesa do Sacerdote-leitor · Nomo 21', moeda: 'debens',
+    instrumento: 'Merkhet', sentido: 'Mrḫt, “instrumento do conhecimento”: régua com fio de prumo com que os observadores das horas (imy-wnwt) alinhavam o meridiano pelo trânsito das estrelas.' },
 };
 
 const IC = {
@@ -31,7 +37,8 @@ export default {
       alvo.innerHTML = `
         <div class="cab-onde">
           <span class="k">${esc(T.lugar)}</span>
-          <h1 class="cab-data"><span data-data>${esc(dataPorExtenso())}</span> · <span data-hora>${hora()}</span></h1>
+          <h1 class="cab-data"><span data-data>${esc(dataPorExtenso())}</span> · <button type="button" class="cab-instr" data-instr aria-expanded="false" title="Painel Firmamento · ${esc(T.instrumento)}">${esc(T.instrumento)}</button> <span data-hora>${hora()}</span></h1>
+          <p class="cab-instr-balao" data-instr-balao hidden><b>${esc(T.instrumento)}</b> ${esc(T.sentido)}</p>
         </div>
         <div class="cab-pilulas">
           <button type="button" data-abrir="perfil" class="cab-pilula cab-nivel" title="Diário de Bordo · ficha guardada · ${xp} XP no total"><span class="cab-avatar">${IC.perfil}</span><span class="cab-ident"><strong>${esc(estado.ler("perfil.nome","Perfil")||"Perfil")}</strong>
@@ -49,10 +56,13 @@ export default {
         </div>
         <div class="cab-friso" aria-hidden="true"></div>`;
     }
+    alvo.setAttribute('aria-label', 'Painel Firmamento');
     desenhar();
     alvo.addEventListener('click', e => {
       const b = e.target.closest('[data-abrir]');
       if (b) abrir(b.dataset.abrir);
+      const i = e.target.closest('[data-instr]');
+      if (i) { const p = alvo.querySelector('[data-instr-balao]'); p.hidden = !p.hidden; i.setAttribute('aria-expanded', String(!p.hidden)); }
     });
     const relogio = setInterval(() => {
       const h = alvo.querySelector('[data-hora]'); if (h) h.textContent = hora();
