@@ -61,6 +61,11 @@ A versão nova começa vazia. Caminhos usados até agora:
 | `dia.<AAAA-MM-DD>.leitura` | minutos lidos |
 | `dia.<AAAA-MM-DD>.palavras` | `[{palavra, sentido}]` |
 | `dia.<AAAA-MM-DD>.habitos` | ids dos hábitos feitos |
+| `dia.<AAAA-MM-DD>.alvorada` | ritual da manhã: `{acordou, sonho, feitos, ditas, fim, xp}` (`{visto:true}` se fechada sem começar) |
+| `dia.<AAAA-MM-DD>.bateria` | energia do dia, 1 a 5 |
+| `dia.<AAAA-MM-DD>.missao` | missão do dia (uma frase) |
+| `cadastro.afirmacoes` | `[{id, t, rep}]`; vazio = lista aprovada (`nucleo/alvorada.js`) |
+| `cadastro.alvorada` | `{chegada:'11:00', trajeto:20}` para a hora de sair |
 | `cadastro.medicamentos` | `[{id, nome, horas: ['08:00']}]` |
 | `cadastro.habitos` | `[{id, nome}]` |
 | `jogador.xp` | pontos |
@@ -79,5 +84,6 @@ A versão nova começa vazia. Caminhos usados até agora:
 | Casco (humor, água, sono, movimento, refeições, gastos, medicação, leitura, palavras, hábitos) | pronto, gravando |
 | Mar (rota do dia) | ondas, faixas em onda, corrente do dia e barco de agora (igual nos três temas); falta a programação e o rodapé expansível |
 | Ajustes | troca de tema |
+| Alvorada | pronta: ritual da manhã em nove passos; abre sozinha na primeira abertura entre 4h e 12h e pela faixa das 6h do mar |
 | Foco, Ordem do Dia, Mural | a fazer |
 | Proa, Pergaminhos, Sanctum | a fazer (já abrem sob demanda) |

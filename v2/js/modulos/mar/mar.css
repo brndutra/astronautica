@@ -47,3 +47,7 @@
 @media (max-width:1000px){.m-mar{grid-template-columns:1fr}.m-mar .mar-caixa{display:none}}
 
 .m-mar button.mar-caixa{text-align:left;cursor:pointer;color:inherit}.m-mar .mar-mobile{display:none;border:1px solid #a4c3b6;background:#174d62;color:#fff3d4;border-radius:4px;padding:4px}@media(max-width:1000px){.m-mar .mar-mobile{display:block}.m-mar .mar-faixas{min-height:60px}}@media(max-width:650px){.m-mar .mar-faixas{grid-template-columns:repeat(4,minmax(0,1fr))}.m-mar .mar-faixas li{min-height:54px}}
+/* a faixa das 6h abre a Alvorada: o rótulo vira botão, sem mudar o desenho */
+.m-mar .mar-alv{all:unset;cursor:pointer;display:block;border-radius:2px}
+.m-mar .mar-alv:hover small{text-decoration:underline;text-underline-offset:3px}
+.m-mar .mar-alv:focus-visible{outline:2px solid #f3d58c;outline-offset:2px}

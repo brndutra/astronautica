@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {termoNegativo,afirmacoes,validarAfirmacoes,proximaAfirmacao,saida,situacaoSaida,pendente,AFIRMACOES_PADRAO} from '../js/nucleo/alvorada.js';
+test('afirmações aprovadas não têm termo negativo',()=>AFIRMACOES_PADRAO.forEach(a=>assert.equal(termoNegativo(a.t),null,a.t)));
+test('termo negativo é achado por palavra inteira',()=>{assert.equal(termoNegativo('Eu não desisto'),'não');assert.equal(termoNegativo('Sem medo'),'sem');assert.equal(termoNegativo('Empossado e sereno'),null);});
+test('lista vazia usa a aprovada; repetições ficam entre 1 e 21',()=>{assert.equal(afirmacoes(null).length,AFIRMACOES_PADRAO.length);assert.deepEqual(afirmacoes([{id:'x',t:' Sou forte ',rep:99}]),[{id:'x',t:'Sou forte',rep:21}]);});
+test('edição recusa termo negativo e ignora linhas vazias',()=>{let n=0;const id=()=>'n'+(++n);const r=validarAfirmacoes([{t:'Sou firme',rep:3},{t:''},{t:'Nunca paro',rep:2}],id);assert.equal(r.ok,false);assert.deepEqual(r.erros,[{i:2,termo:'nunca'}]);const ok=validarAfirmacoes([{id:'a',t:'Sou firme',rep:'4'},{t:'Sou leve'}],()=>'novo');assert.deepEqual(ok.lista,[{id:'a',t:'Sou firme',rep:4},{id:'novo',t:'Sou leve',rep:3}]);});
+test('próxima afirmação respeita as repetições',()=>{const L=[{id:'a',rep:2},{id:'b',rep:1}];assert.equal(proximaAfirmacao(L,{}),0);assert.equal(proximaAfirmacao(L,{a:2}),1);assert.equal(proximaAfirmacao(L,{a:2,b:1}),null);});
+test('hora de sair conta trajeto e folga',()=>{const s=saida('11:00',25);assert.deepEqual(s,{adiantado:'10:20',limite:'10:35'});assert.equal(situacaoSaida('10:20',s),'adiantado');assert.equal(situacaoSaida('10:30',s),'no-horario');assert.equal(situacaoSaida('10:36',s),'atrasado');});
+test('abre sozinha só de manhã e uma vez por dia',()=>{const as=h=>new Date(2026,11,14,h,0);assert.equal(pendente({},as(6)),true);assert.equal(pendente({alvorada:{visto:true}},as(6)),false);assert.equal(pendente({},as(13)),false);assert.equal(pendente(undefined,as(3)),false);});

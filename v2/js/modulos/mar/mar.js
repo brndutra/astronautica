@@ -1,5 +1,6 @@
 /* Mar: a rota do dia em oito faixas de três horas, em ondas, com a corrente do dia e o barco no ponto de agora.
    Visual único em todos os temas (o mar do Hotel Valhala); só os nomes das faixas mudam com o tema.
+   A faixa das 6h abre a Alvorada (o ritual da manhã).
    A programação do dia e o rodapé expansível entram na próxima etapa. */
 import { esc } from '../../nucleo/dom.js';
 import { hora, hoje } from '../../nucleo/datas.js';
@@ -29,7 +30,7 @@ export default {
         <div class="mar-rota">
           <ol class="mar-faixas">${FAIXAS.map((f, i) => `
             <li class="${i < atual ? 'passou' : i === atual ? 'agora' : 'vem'}">
-              <small>${String(f.h).padStart(2, '0')}h · ${esc(tema.porTema(f.nome))}</small>
+              ${f.h === 6 ? `<button type="button" class="mar-alv" data-alvorada title="ritual da manhã"><small>${String(f.h).padStart(2, '0')}h · ${esc(tema.porTema(f.nome))}${estado.ler('dia.' + hoje() + '.alvorada.fim', '') ? ' ✓' : ' ↗'}</small></button>` : `<small>${String(f.h).padStart(2, '0')}h · ${esc(tema.porTema(f.nome))}</small>`}
               <span>${esc(agenda.filter(a=>minuto(a.i)<(f.h+3)*60&&minuto(a.f)>f.h*60).map(a=>a.t).join(' · ')||'livre')}</span>
             </li>`).join('')}</ol>
           <div class="mar-corrente" style="--agora:${pct.toFixed(2)}%">
@@ -39,7 +40,7 @@ export default {
         <div class="mar-caixa"><i class="mar-ic mar-ancora" aria-hidden="true"></i>
           <span><small>${esc(tema.porTema(VIGIA))} · próximo</small><b>${esc(prox?prox.i+' · '+prox.t:'nada programado')}</b></span></div>`;
     }
-    const ac=new AbortController();alvo.addEventListener('click',e=>{if(e.target.closest('[data-clepsidra]'))abrir('clepsidra');},{signal:ac.signal});
+    const ac=new AbortController();alvo.addEventListener('click',e=>{if(e.target.closest('[data-clepsidra]'))abrir('clepsidra');if(e.target.closest('[data-alvorada]'))abrir('alvorada');},{signal:ac.signal});
     desenhar();
     const t = setInterval(desenhar, 60000);
     const sai = tema.aoTrocar(desenhar),s2=estado.ouvir('dia',desenhar);

@@ -1,6 +1,9 @@
 /* Astronáutica 2 · ponto de partida: aplica o tema e monta os módulos da tela inicial (o Posto). */
 import { aplicar, aoTrocar, aoCompor } from './nucleo/tema.js';
-import { montar } from './nucleo/modulos.js';
+import { montar, abrirSobreposto } from './nucleo/modulos.js';
+import { ler } from './nucleo/estado.js';
+import { hoje } from './nucleo/datas.js';
+import { pendente } from './nucleo/alvorada.js';
 
 aplicar();
 import {status} from './nucleo/estado.js';
@@ -26,4 +29,7 @@ async function iniciar() {
   await montar('casco', document.querySelector('#barco .barco-conves'));
 }
 
-iniciar().catch(e => console.error('astro2:', e));
+/* de manhã, a primeira abertura do dia começa pela Alvorada */
+iniciar().then(() => {
+  if (pendente(ler('dia.' + hoje(), {})) && document.getElementById('sobreposto').hidden) abrirSobreposto('alvorada');
+}).catch(e => console.error('astro2:', e));
