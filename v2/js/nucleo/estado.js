@@ -11,7 +11,7 @@ let dados={};try{dados=carregar();}catch(e){erro=e;}
 const ouvintes=new Set();
 export function ler(c,p){let n=dados;for(const k of partes(c)){if(n==null||typeof n!=='object'||!Object.hasOwn(n,k))return copia(p);n=n[k];}return copia(n===undefined?p:n);}
 export function ouvir(prefixo,fn){const o={prefixo:String(prefixo||''),fn};ouvintes.add(o);return()=>ouvintes.delete(o);}
-function avisar(c){for(const o of [...ouvintes]){if(!c||!o.prefixo||c===o.prefixo||c.startsWith(o.prefixo+'.')||o.prefixo.startsWith(c+'.'))try{o.fn(c);}catch(e){console.error(e);}}}
+function avisar(c){const C=Array.isArray(c)?c:[c];for(const o of [...ouvintes]){const hit=C.find(k=>!k||!o.prefixo||k===o.prefixo||k.startsWith(o.prefixo+'.')||o.prefixo.startsWith(k+'.'));if(hit!==undefined)try{o.fn(hit);}catch(e){console.error(e);}}}
 function sinal(e){erro=e;window.dispatchEvent(new CustomEvent('astro2:armazenamento',{detail:{ok:!e,mensagem:e?String(e.message||e):''}}));}
 export function transacao(fn,caminho=''){try{const atual=carregar();const novo=copia(atual);if(fn(novo)===false)return false;localStorage.setItem(CHAVE,JSON.stringify(novo));dados=novo;sinal(null);}catch(e){sinal(e);return false;}avisar(caminho);return true;}
 function leNo(n,ps,p){for(const k of ps){if(n==null||!Object.hasOwn(n,k))return copia(p);n=n[k];}return copia(n===undefined?p:n);}
@@ -20,6 +20,6 @@ export function gravar(c,v){const ps=partes(c);return transacao(d=>{escreve(d,ps
 export function mudar(c,fn,p){const ps=partes(c);return transacao(d=>{const a=leNo(d,ps,p),n=fn(a);escreve(d,ps,n===undefined?a:n);},c);}
 export function snapshot(){return copia(dados);}
 export function status(){return {ok:!erro,mensagem:erro?String(erro.message||erro):''};}
-export function restaurar(d){if(!obj(d))return false;try{JSON.stringify(d);return transacao(n=>{for(const k of Object.keys(n))delete n[k];for(const k of Object.keys(d)){if(proibidos.has(k))throw new Error('Backup inválido');n[k]=copia(d[k]);}});}catch(e){sinal(e);return false;}}
+export function restaurar(d){if(!obj(d))return false;try{const validar=x=>{if(x&&typeof x==='object')for(const k of Object.keys(x)){if(proibidos.has(k))throw new Error('Backup inválido');validar(x[k]);}};validar(d);const novo=copia(d);localStorage.setItem(CHAVE,JSON.stringify(novo));dados=novo;sinal(null);avisar('');return true;}catch(e){sinal(e);return false;}}
 window.addEventListener('storage',e=>{if(e.key!==CHAVE&&e.key!==null)return;try{dados=carregar();sinal(null);avisar('');}catch(e){sinal(e);}});
 export function novoId(p='x'){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,9);}
