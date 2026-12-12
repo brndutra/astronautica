@@ -106,3 +106,19 @@
    só no mastro do centro (Ordem do Dia, prosperidade de Freyr), com o navio Skíðblaðnir gravado; no medalhão da faixa, o javali Gullinbursti */
 [data-tema="valhala"] .m-palco .vela-2::after{content:"";position:absolute;z-index:-1;top:-92px;left:calc(50% - 9.5px);width:86px;height:78px;
   background:url("../../../img/valhala/dk-vedrviti-freyr.svg") 0 0/100% 100% no-repeat;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(40,25,10,.3))}
+
+/* Vela 2 (Ordem do Dia): faixas ilustradas de prosperidade. A caixa guarda só a barra;
+   o ornamento sai para cima (topo) e para baixo (pé) sem roubar altura do corpo. */
+:root:not([data-composicao="chale"]) .m-palco .vela-2 .vela-topo{background:none;max-height:none;aspect-ratio:var(--t-caixa);margin-bottom:-3px}
+:root:not([data-composicao="chale"]) .m-palco .vela-2 .vela-pe{background:none;max-height:none;aspect-ratio:var(--p-caixa);margin-top:-3px}
+:root:not([data-composicao="chale"]) .m-palco .vela-2 .vela-topo::before,
+:root:not([data-composicao="chale"]) .m-palco .vela-2 .vela-pe::before{content:"";position:absolute;left:-3%;right:-3%;pointer-events:none}
+:root:not([data-composicao="chale"]) .m-palco .vela-2 .vela-topo::before{bottom:0;aspect-ratio:var(--t-ar);background:var(--t-img) center bottom/100% 100% no-repeat}
+:root:not([data-composicao="chale"]) .m-palco .vela-2 .vela-pe::before{top:0;aspect-ratio:var(--p-ar);background:var(--p-img) center top/100% 100% no-repeat}
+[data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-2{--t-img:url("../../../img/acampamento/vela2-faixa-topo.webp");--t-ar:1100/438;--t-caixa:1100/150;
+  --p-img:url("../../../img/acampamento/vela2-faixa-base.webp");--p-ar:1099/404;--p-caixa:1099/404}
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-2{--t-img:url("../../../img/valhala/vela2-faixa-topo.webp");--t-ar:1099/414;--t-caixa:1099/190;
+  --p-img:url("../../../img/valhala/vela2-faixa-base.webp");--p-ar:1100/471;--p-caixa:1100/471}
+[data-tema="egito"]:not([data-composicao="chale"]) .m-palco .vela-2{--t-img:url("../../../img/egito/vela2-faixa-topo.webp");--t-ar:1100/188;--t-caixa:1100/110;
+  --p-img:url("../../../img/egito/vela2-faixa-base.webp");--p-ar:1100/152;--p-caixa:1100/152}
+[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-2 .vela-corpo{padding:10px 14px 8px;margin:0 3%}
