@@ -97,3 +97,7 @@
 @media(max-width:900px){
   .m-palco,[data-composicao="chale"] .m-palco{padding:10px max(12px,var(--conves-dir)) 0 max(12px,var(--conves-esq));justify-content:center;align-items:start}
 }
+
+/* Harpe (Acampamento): Perseu com o troféu da Medusa, arte do usuário, saindo do frontão da primeira vela */
+[data-tema="acampamento"] .m-palco .vela-1 .vela-topo::after{content:"";position:absolute;left:50%;bottom:12%;height:175%;aspect-ratio:720/528;transform:translateX(-47%);
+  background:url("../../../img/acampamento/harpe-perseu.webp") center bottom/contain no-repeat;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(60,30,10,.35))}
