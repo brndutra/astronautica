@@ -1,7 +1,7 @@
 /* Palco: as três velas no convés (Foco, Ordem do Dia e Mural). Cada vela é só a moldura do tema;
    o conteúdo é de um módulo próprio, montado no corpo da vela. A coluna da direita fica para a tripulação. */
 import { esc } from '../../nucleo/dom.js';
-import { montar } from '../../nucleo/modulos.js';
+import { montar, desmontar } from '../../nucleo/modulos.js';
 
 const VELAS = [
   { modulo: 'foco', n: 1, titulo: { acampamento: 'Harpe', valhala: 'Gungnir', egito: 'Ureu' }, sub: 'foco' },
@@ -30,6 +30,6 @@ export default {
     }
     desenhar();
     const sai = tema.aoTrocar(desenhar);
-    return { desmontar: sai };
+    return { desmontar(){sai();VELAS.forEach(v=>desmontar(v.modulo));} };
   },
 };

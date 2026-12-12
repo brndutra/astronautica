@@ -35,3 +35,5 @@
 
 .m-mar .mar-faixas span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 @media(max-width:650px){.m-mar .mar-faixas{grid-template-columns:repeat(4,minmax(0,1fr))}.m-mar .mar-faixas li{min-height:55px}}
+
+.m-mar .mar-rota{text-align:left;cursor:pointer}.m-mar .mar-rota:focus-visible{outline:2px solid #f7d58d}.m-mar .mar-mobile{display:none;border:1px solid #a4c3b6;background:#174d62;color:#fff3d4;border-radius:4px;padding:4px}@media(max-width:1000px){.m-mar .mar-mobile{display:block}.m-mar .mar-faixas{height:auto}}

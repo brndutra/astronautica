@@ -107,3 +107,6 @@ button{cursor:pointer}
 .ac-secao{margin:12px 0}
 .ac-secao h3{margin:0 0 5px}
 .ac-form input:focus,.ac-form textarea:focus,.ac-btn:focus-visible{outline:2px solid var(--destaque);outline-offset:2px}
+
+#astro2-erro{position:fixed;z-index:80;left:50%;top:8px;transform:translateX(-50%);max-width:90vw;background:var(--papel);color:var(--alerta);border:2px solid var(--alerta);padding:8px 14px;box-shadow:var(--sombra)}
+@media(max-width:900px){.app{grid-template-rows:auto auto auto auto}.janela{max-height:90dvh}}

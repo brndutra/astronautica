@@ -1,9 +1,9 @@
 /* Palco das velas: três molduras no convés, uma por painel. Imagens em v2/img/<tema>/. */
 .m-palco{
-  display:grid;grid-template-columns:repeat(3,minmax(0,310px)) minmax(220px,1fr);gap:17px;align-items:stretch;
-  padding:10px 18px 4px calc(clamp(84px,8.1vw,140px) * .66);min-height:0;isolation:isolate;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;align-items:stretch;
+  padding:10px calc(clamp(100px,9vw,170px) * .72) 4px calc(clamp(84px,8.1vw,140px) * .66);min-height:0;isolation:isolate;
 }
-.m-palco .palco-lado{min-width:0}
+.m-palco .palco-lado{display:none}
 
 /* ---------- a vela: topo, corpo e pé ---------- */
 .m-palco .vela{position:relative;display:flex;flex-direction:column;min-height:0;filter:drop-shadow(0 6px 10px rgba(109,72,37,.18))}
