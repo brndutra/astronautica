@@ -129,7 +129,7 @@ function odRegHTML(){var R=odRegs(),F=[['','tudo'],['diario','diário'],['leitur
  h+=L.length?'<ol class="od-reg">'+L.map(function(r){var c=r.k!=='diario'?'od-r-'+r.k:(/vit/.test(r.tipo)?'od-r-vit':/pend/.test(r.tipo)?'od-r-pen':/ideia/.test(r.tipo)?'od-r-ide':r.neg?'od-r-neg':'');
    return '<li class="'+c+'"><time>'+esc(r.h||'—')+'</time><span>'+esc(r.t)+(r.sub?'<em>'+esc(r.sub)+'</em>':'')+'</span><small>'+esc(r.tipo)+'</small></li>';}).join('')+'</ol>'
   :'<p class="op-vz">Nada anotado hoje'+(OD.rf?' neste filtro':'')+'.</p>';
- return h+'<p class="od-nota">Diário de Bordo, leituras e palavras do Painelzinho, num lugar só</p>';}
+ return h+'<p class="od-nota">Diário de Bordo, leituras e palavras da Proa, num lugar só</p>';}
 function odRegGuarda(){var o=document.getElementById('modo-op'),i=o&&o.querySelector('[data-odreg-t]'),s=o&&o.querySelector('[data-odreg-tipo]');if(!i)return;var t=i.value.trim();if(!t){i.focus();return;}
  var tp=s?s.value:'acontecimento',rz={id:'z'+Date.now(),d:hoje(),h:hora(),t:t,tipo:tp};try{rz.tema=clTemaAtual();}catch(z){}pzReg().unshift(rz);
  try{anota(esc(t),0,false,true);var x=S.log&&S.log[0];if(x){x.man=true;x.pz=1;x.tipo=tp;if(rz.tema)x.tema=rz.tema;}}catch(e){}

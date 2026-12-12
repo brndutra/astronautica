@@ -237,7 +237,7 @@ opPinta=(function(f0){return function(){f0.apply(this,arguments);var o=document.
 opMonta=(function(f0){return function(){var novo=!document.getElementById('modo-op'),o=f0.apply(this,arguments);if(!novo||o.dataset.op2)return o;o.dataset.op2=1;
  /* 10 · no Posto só se executa: faixa não leva para a grade */
  o.addEventListener('click',function(e){var b=e.target.closest('button,summary');if(!b||!o.contains(b))return;var d=b.dataset,ox=opx(),hj=hoje();
-  if(d.opfx){e.preventDefault();e.stopImmediatePropagation();tdAvisa('A grade se edita no templo','no Posto só se executa. Para mudar a faixa, use “templo completo”.');return;}
+  if(d.opfx){e.preventDefault();e.stopImmediatePropagation();tdAvisa('A grade se edita no templo','no Posto só se executa. Para mudar a faixa, use o Sanctum.');return;}
   if(d.optudo!=null){e.preventDefault();e.stopImmediatePropagation();var ab=!(b.parentNode&&b.parentNode.open);try{localStorage.setItem('astro_op_tudo',ab?'1':'0');}catch(z){}b.parentNode.open=ab;return;}
   if(d.opbat){e.stopImmediatePropagation();ox.bat[hj]=+d.opbat;op2Salva();opPinta();return;}
   if(d.opbus){e.stopImmediatePropagation();var it=op2Atual(),k=d.opbus;

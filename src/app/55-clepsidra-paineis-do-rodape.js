@@ -112,7 +112,7 @@ document.addEventListener('change',function(e){
 document.addEventListener('submit',function(e){
  var f=e.target;if(!f.matches('[data-ci-registro]'))return;
  e.preventDefault();if(!f.elements.t.value.trim())return;
- pzAnota(f);f.closest('#ci-periodos').querySelector('.ci-status').textContent='Registro salvo no Painelzinho do Dia.';
+ pzAnota(f);f.closest('#ci-periodos').querySelector('.ci-status').textContent='Registro salvo na Proa.';
  refresh();
 });
 document.addEventListener('change',function(e){if(e.target.matches('[data-ci-date]')){day=e.target.value||hoje();e.target.blur();refresh();}});

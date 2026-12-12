@@ -81,7 +81,7 @@ function opTopR(){var tr=document.querySelector('#modo-op .op-topr');if(!tr)retu
  var h=
   (fogo?'<button type="button" class="op-fogo" data-fogo>acender a fogueira</button>':'')+
   (typeof opHudHTML==='function'?opHudHTML():'')+
-  '<span class="op-pill op-pill-nav" role="group" aria-label="consulta, Píthos, extensão e templo"><button type="button" class="cx-mfb" data-cxa="mf">manual</button><button type="button" class="op-pith" data-opith>Píthos</button>'+opExtHTML()+'<button type="button" class="op-sair" data-opsair>templo completo</button></span>';
+  '<span class="op-pill op-pill-nav" role="group" aria-label="consulta, Píthos, extensão e templo"><button type="button" class="cx-mfb" data-cxa="mf">manual</button><button type="button" class="op-pith" data-opith>Píthos</button>'+opExtHTML()+'<button type="button" class="op-sair" data-opsair>Sanctum</button></span>';
  if(tr._h!==h){tr.innerHTML=h;tr._h=h;}}
 function opExtHTML(){var b=extBaixada(),st=!b?'nova':(b===EXT_V?'ok':'atual');
  var tx=st==='nova'?'baixar extensão':st==='atual'?'atualizar extensão':'extensão <small>'+EXT_V+' ✓</small>';

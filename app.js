@@ -9600,7 +9600,7 @@ function opTopR(){var tr=document.querySelector('#modo-op .op-topr');if(!tr)retu
  var h=
   (fogo?'<button type="button" class="op-fogo" data-fogo>acender a fogueira</button>':'')+
   (typeof opHudHTML==='function'?opHudHTML():'')+
-  '<span class="op-pill op-pill-nav" role="group" aria-label="consulta, Píthos, extensão e templo"><button type="button" class="cx-mfb" data-cxa="mf">manual</button><button type="button" class="op-pith" data-opith>Píthos</button>'+opExtHTML()+'<button type="button" class="op-sair" data-opsair>templo completo</button></span>';
+  '<span class="op-pill op-pill-nav" role="group" aria-label="consulta, Píthos, extensão e templo"><button type="button" class="cx-mfb" data-cxa="mf">manual</button><button type="button" class="op-pith" data-opith>Píthos</button>'+opExtHTML()+'<button type="button" class="op-sair" data-opsair>Sanctum</button></span>';
  if(tr._h!==h){tr.innerHTML=h;tr._h=h;}}
 function opExtHTML(){var b=extBaixada(),st=!b?'nova':(b===EXT_V?'ok':'atual');
  var tx=st==='nova'?'baixar extensão':st==='atual'?'atualizar extensão':'extensão <small>'+EXT_V+' ✓</small>';
@@ -10387,7 +10387,7 @@ opPinta=(function(f0){return function(){f0.apply(this,arguments);var o=document.
 opMonta=(function(f0){return function(){var novo=!document.getElementById('modo-op'),o=f0.apply(this,arguments);if(!novo||o.dataset.op2)return o;o.dataset.op2=1;
  /* 10 · no Posto só se executa: faixa não leva para a grade */
  o.addEventListener('click',function(e){var b=e.target.closest('button,summary');if(!b||!o.contains(b))return;var d=b.dataset,ox=opx(),hj=hoje();
-  if(d.opfx){e.preventDefault();e.stopImmediatePropagation();tdAvisa('A grade se edita no templo','no Posto só se executa. Para mudar a faixa, use “templo completo”.');return;}
+  if(d.opfx){e.preventDefault();e.stopImmediatePropagation();tdAvisa('A grade se edita no templo','no Posto só se executa. Para mudar a faixa, use o Sanctum.');return;}
   if(d.optudo!=null){e.preventDefault();e.stopImmediatePropagation();var ab=!(b.parentNode&&b.parentNode.open);try{localStorage.setItem('astro_op_tudo',ab?'1':'0');}catch(z){}b.parentNode.open=ab;return;}
   if(d.opbat){e.stopImmediatePropagation();ox.bat[hj]=+d.opbat;op2Salva();opPinta();return;}
   if(d.opbus){e.stopImmediatePropagation();var it=op2Atual(),k=d.opbus;
@@ -15603,8 +15603,8 @@ window.addEventListener('resize',ctAgenda);
  if(window.MutationObserver)new MutationObserver(liga).observe(document.body,{childList:true});
  liga();setTimeout(liga,1500);})();
 /* ======================= Posto: placar do campista no topo, Píthos sob chamada e NPC ao lado =======================
-   Topo (opHudHTML, chamado pelo opTopR do 22): emblema do tema (abre o seletor de tema, tmMenu no 30, pelo [data-tmenu]
-   do 31), nível e XP (gmXP/gmNivel, 06), dracmas (drSaldo, 20; abre a loja), sequência de dias e claro/escuro (#b-tema).
+   Topo (opHudHTML, chamado pelo opTopR do 22): nível (o emblema que abria o seletor de tema saiu em 2026-12-12;
+   o tema se troca em Ajustes), XP (gmXP/gmNivel, 06), dracmas (drSaldo, 20; abre a loja), sequência de dias e claro/escuro (#b-tema).
    Embarcação: ocupa a largura toda. Os medalhões do casco abrem o registro rápido no lugar de sempre (logo acima do casco).
    NPC ao lado: quando um NPC aparece (fala do guardião ou do antagonista, NPC_FALA no 36, ou a ronda do sidekick,
    #cx-ronda no 35), abre a coluna da direita (body.op-npc) e a embarcação recua para dar lugar a ele; sem NPC,
@@ -15615,7 +15615,7 @@ var OP_EMB={acampamento:'img/acampamento/logo-camp.webp',valhala:'img/acampament
 function opHudHTML(){var x={total:0},nv={n:1,no:0},dr=0,sq=0;try{x=gmXP();nv=gmNivel(x.total);}catch(e){}try{dr=drSaldo();}catch(e){}try{sq=gmSeq();}catch(e){}
  var tm=TV_ON?'valhala':EG_ON?'egito':'acampamento',claro=!document.documentElement.classList.contains('noite');
  return '<span class="op-pill op-hud" role="group" aria-label="campista">'+
-  '<button type="button" class="oh-emb" data-tmenu title="trocar o tema do app"><img src="'+OP_EMB[tm]+'" alt=""></button>'+
+  /* 2026-12-12: sem o seletor de tema aqui (fica em Ajustes) */
   '<span class="oh-nv" title="'+x.total+' XP no total"><b>Nível '+nv.n+'</b><span class="oh-bar"><i style="width:'+nv.no+'%"></i></span><small>'+nv.no+'/100 xp</small></span>'+
   '<button type="button" class="oh-dr" data-ohloja title="dracmas de ouro · 10 por hora de foco ou estudo · abrir a loja"><i aria-hidden="true">◉</i>'+dr+'</button>'+
   (sq?'<span class="oh-sq" title="sequência de dias">'+sq+'<small>seq.</small></span>':'')+
@@ -15650,7 +15650,7 @@ document.addEventListener('click',function(e){var t=e.target;if(!t.closest)retur
  if(t.closest('[data-ohluz]')){var b=document.getElementById('b-tema');if(b)b.click();setTimeout(function(){try{opTopR();}catch(z){}},0);return;}
  if(document.body.classList.contains('op-pithos')&&!t.closest('#modo-op>.op-lat-d'))opPithos(false);});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.body.classList.contains('op-pithos'))opPithos(false);});
-/* ======================= Cadernos: páginas próprias criadas no Manual =======================
+/* ======================= Pergaminhos: páginas próprias criadas no Manual =======================
    Molde da Central de Comando: abas no topo, índice das seções à esquerda, cartões no meio e o trilho de
    Atalhos à direita (teclas 1 a 0 abrem cada atalho ali mesmo). Cada seção é um cartão de um destes tipos:
      nota   texto livre com marcação simples (# título, - item, 1. item, > citação, **negrito**, *itálico*, links)
@@ -15659,8 +15659,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.bo
      mapa   mapa mental escrito em tópicos (um por linha, recuo de dois espaços ou Tab = um nível)
    Dados em S.cad (vão para a nuvem pelo grava, como o resto do registro):
      S.cad = {L:[{id,n,abas:[{id,n,d,sec:[{id,t,k,v,h}]}],at:[idDaSeção],aAt,em,up}]}
-   Abre por cima de tudo (#cad). O Manual mostra o painel "Cadernos" (cadPainelHTML, chamado pelo 36).
-   Endereço próprio: #cad=ID abre o caderno direto, inclusive numa aba nova do navegador (botão ↗). */
+   Abre por cima de tudo (#cad). O Manual mostra o painel "Pergaminhos" (cadPainelHTML, chamado pelo 36).
+   Endereço próprio: #cad=ID abre o pergaminho direto, inclusive numa aba nova do navegador (botão ↗). */
 var CAD_TIPOS=[['nota','Nota','texto livre'],['lista','Lista','itens de marcar'],['tab','Tabela','termo → o que é'],['mapa','Mapa mental','tópicos viram mapa']];
 var CAD_ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
 var CAD={id:null,aba:null,q:'',ab:{},ed:{},mp:null,gv:0};
@@ -15764,18 +15764,18 @@ function cadCartao(c,s,i){var st=c.at.indexOf(s.id)>=0;
 function cadHTML(){var c=cadAtual();if(!c)return '';var a=cadAbaAt(c),q=CAD.q.trim().toLowerCase(),solo=document.body.classList.contains('cad-solo');
  var bar='<header class="cad-bar">'+
   '<button type="button" class="cad-volta" data-cadsai>'+(solo?'← app':'← Manual')+'</button>'+
-  '<div class="cad-brand"><small>caderno</small><input class="cad-nome" data-cadnome value="'+esc(c.n)+'" placeholder="nome do caderno"></div>'+
+  '<div class="cad-brand"><small>pergaminho</small><input class="cad-nome" data-cadnome value="'+esc(c.n)+'" placeholder="nome do pergaminho"></div>'+
   '<nav class="cad-abas" role="tablist">'+c.abas.map(function(x){return '<button type="button" role="tab" data-cadaba="'+x.id+'" aria-selected="'+(x===a&&!q)+'">'+esc(x.n||'sem nome')+'<i>'+x.sec.length+'</i></button>';}).join('')+
   '<button type="button" class="cad-abamais" data-cadabanova title="nova aba">+ aba</button></nav>'+
-  '<div class="cad-tools"><label class="cad-q"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" data-cadq placeholder="buscar no caderno" value="'+esc(CAD.q)+'"></label>'+
-  (solo?'':'<a class="cad-tb-b" href="#cad='+c.id+'" target="_blank" rel="noopener" title="abrir este caderno numa aba própria do navegador">↗</a>')+
+  '<div class="cad-tools"><label class="cad-q"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" data-cadq placeholder="buscar no pergaminho" value="'+esc(CAD.q)+'"></label>'+
+  (solo?'':'<a class="cad-tb-b" href="#cad='+c.id+'" target="_blank" rel="noopener" title="abrir este pergaminho numa aba própria do navegador">↗</a>')+
   '<button type="button" class="cad-tb-b cad-m-only" data-cadlado="idx" title="índice">☰</button><button type="button" class="cad-tb-b cad-m-only" data-cadlado="atl" title="atalhos">★</button>'+
   '<button type="button" class="cad-tb-b" data-cadmenu title="mais">⋯</button></div></header>';
  var idx='<aside class="cad-idx"><div class="cad-idxh"><b>'+esc(q?'busca':(a.n||'aba'))+'</b></div>'+
   (q?'':'<ol>'+a.sec.map(function(s,i){return '<li><a href="#" data-cadir="'+s.id+'"><span>'+(CAD_ROM[i]||i+1)+'</span>'+esc(s.t||cadTipoNome(s.k)+' sem título')+'</a></li>';}).join('')+'</ol>')+
   '<div class="cad-novas"><small>nova seção</small>'+CAD_TIPOS.map(function(t){return '<button type="button" data-cadnsec="'+t[0]+'"><b>'+t[1]+'</b><span>'+t[2]+'</span></button>';}).join('')+'</div>'+
-  '<div class="cad-outros"><small>outros cadernos</small>'+cadD().L.filter(function(x){return x.id!==c.id;}).slice(0,8).map(function(x){return '<a href="#" data-cadabre="'+x.id+'">'+esc(x.n||'sem nome')+'</a>';}).join('')+
-  '<a href="#" data-cadnovo class="cad-novo-l">+ novo caderno</a></div></aside>';
+  '<div class="cad-outros"><small>outros pergaminhos</small>'+cadD().L.filter(function(x){return x.id!==c.id;}).slice(0,8).map(function(x){return '<a href="#" data-cadabre="'+x.id+'">'+esc(x.n||'sem nome')+'</a>';}).join('')+
+  '<a href="#" data-cadnovo class="cad-novo-l">+ novo pergaminho</a></div></aside>';
  var main;
  if(q){var R=[];c.abas.forEach(function(x){x.sec.forEach(function(s){var txt=(s.t+' '+(typeof s.v==='string'?s.v:JSON.stringify(s.v||''))).toLowerCase();if(txt.indexOf(q)>=0)R.push([x,s]);});});
   main='<div class="cad-head"><h1>Busca</h1><p>'+R.length+' '+(R.length===1?'seção':'seções')+' com “'+esc(CAD.q)+'”, em todas as abas.</p></div><div class="cad-res">'+
@@ -15788,7 +15788,7 @@ function cadHTML(){var c=cadAtual();if(!c)return '';var a=cadAbaAt(c),q=CAD.q.tr
   (ats.length?ats.slice(0,10).map(function(x,i){var aberto=CAD.atA===x.s.id;return '<div class="cad-at'+(aberto?' on':'')+'"><button type="button" class="cad-atb" data-cadat="'+x.s.id+'"><kbd>'+((i+1)%10)+'</kbd><span><b>'+esc(x.s.t||'sem título')+'</b><small>'+esc(x.a.n)+' · '+esc(cadTipoNome(x.s.k))+'</small></span><i data-cadirab="'+x.a.id+'|'+x.s.id+'" title="ir para a seção">ir</i></button>'+
    (aberto?'<div class="cad-atc">'+cadCorpo(x.s,true)+'</div>':'')+'</div>';}).join(''):'<p class="cad-vz">Marque ☆ numa seção para tê-la aqui, à mão, de qualquer aba.</p>')+'</aside>';
  var menu=CAD.menu?'<div class="cad-menu" role="menu"><button type="button" data-cadabaren>renomear esta aba</button>'+(c.abas.length>1?'<button type="button" data-cadabadel class="'+(CAD.conf==='aba'?'conf':'')+'">'+(CAD.conf==='aba'?'confirmar: excluir a aba e suas seções':'excluir esta aba')+'</button>':'')+
-  '<button type="button" data-cadexp>baixar uma cópia (JSON)</button><button type="button" data-caddel class="'+(CAD.conf==='cad'?'conf':'')+'">'+(CAD.conf==='cad'?'confirmar: excluir o caderno inteiro':'excluir o caderno')+'</button></div>':'';
+  '<button type="button" data-cadexp>baixar uma cópia (JSON)</button><button type="button" data-caddel class="'+(CAD.conf==='cad'?'conf':'')+'">'+(CAD.conf==='cad'?'confirmar: excluir o pergaminho inteiro':'excluir o pergaminho')+'</button></div>':'';
  var mv='';if(CAD.mv){var cs=cadSec(c,CAD.mv);if(cs)mv='<div class="cad-pop"><div><b>Mudar “'+esc(cs.s.t||'sem título')+'” para a aba:</b>'+c.abas.filter(function(x){return x!==cs.a;}).map(function(x){return '<button type="button" data-cadmvp="'+x.id+'">'+esc(x.n)+'</button>';}).join('')+'<button type="button" data-cadmvp="+">+ aba nova</button><button type="button" class="cad-lk" data-cadmvx>cancelar</button></div></div>';}
  return bar+menu+'<div class="cad-desk">'+idx+'<main class="cad-main">'+main+'</main>'+atl+'</div>'+mv+(CAD.mp?cadTelaHTML(c):'');}
 function cadTelaHTML(c){var x=cadSec(c,CAD.mp);if(!x)return '';return '<div class="cad-tela"><header><b>'+esc(x.s.t||'mapa mental')+'</b><span><button type="button" data-cadmz="-">−</button><button type="button" data-cadmz="+">+</button><button type="button" data-cadmtx>fechar</button></span></header><div class="cad-tela-c" style="--z:'+(CAD.mz||1)+'">'+cadMapaSVG(x.s.v,x.s.t,x.s.col)+'</div></div>';}
@@ -15815,11 +15815,11 @@ function cadSecNova(k){var c=cadAtual(),a=cadAbaAt(c);if(!a)return;var s=cadNova
  var t=document.querySelector('#cs-'+s.id+' [data-cadst]');if(t){t.focus();document.getElementById('cs-'+s.id).scrollIntoView({behavior:'smooth',block:'center'});}}
 function cadAt(sid){CAD.atA=CAD.atA===sid?null:sid;cadPinta();}
 
-/* ---------- o painel "Cadernos" no Manual (36) ---------- */
+/* ---------- o painel "Pergaminhos" no Manual (36) ---------- */
 function cadPainelHTML(){var L=cadD().L;
- return '<section class="mf-painel cad-mfp" style="--pi:0"><h3>Cadernos</h3><p>páginas suas: registros, consultas e mapas mentais</p><div class="mf-cards">'+
-  L.map(function(c){var n=0;c.abas.forEach(function(a){n+=a.sec.length;});return '<button type="button" class="mf-card cad-mfc" data-cadabre="'+c.id+'" data-mfbusca="'+esc(((c.n||'')+' caderno').toLowerCase())+'"><em>caderno</em><b>'+esc(c.n||'sem nome')+'</b><small>'+c.abas.length+' '+(c.abas.length===1?'aba':'abas')+' · '+n+' '+(n===1?'seção':'seções')+'</small></button>';}).join('')+
-  '<button type="button" class="mf-card cad-mfn" data-cadnovo data-mfbusca="novo caderno criar página"><em>novo</em><b>+ Caderno</b><small>abas, seções, atalhos e mapas mentais</small></button></div></section>';}
+ return '<section class="mf-painel cad-mfp" style="--pi:0"><h3>Pergaminhos</h3><p>páginas suas: registros, consultas e mapas mentais</p><div class="mf-cards">'+
+  L.map(function(c){var n=0;c.abas.forEach(function(a){n+=a.sec.length;});return '<button type="button" class="mf-card cad-mfc" data-cadabre="'+c.id+'" data-mfbusca="'+esc(((c.n||'')+' pergaminho').toLowerCase())+'"><em>pergaminho</em><b>'+esc(c.n||'sem nome')+'</b><small>'+c.abas.length+' '+(c.abas.length===1?'aba':'abas')+' · '+n+' '+(n===1?'seção':'seções')+'</small></button>';}).join('')+
+  '<button type="button" class="mf-card cad-mfn" data-cadnovo data-mfbusca="novo pergaminho criar página"><em>novo</em><b>+ Pergaminho</b><small>abas, seções, atalhos e mapas mentais</small></button></div></section>';}
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
@@ -15881,7 +15881,7 @@ document.addEventListener('input',function(e){var t=e.target,c=cadAtual();if(!c|
 /* nota: ao sair do campo, volta a mostrar pronta */
 document.addEventListener('focusout',function(e){var t=e.target,v;if(!t.getAttribute||!(v=t.getAttribute('data-cadv'))||!CAD.id)return;var x=cadSec(cadAtual(),v);
  if(x&&x.s.k==='nota')setTimeout(function(){var a=document.activeElement;if(a&&a.getAttribute&&a.getAttribute('data-cadv')===v)return;delete CAD.ed[v];cadGrava(1);cadPinta();},120);},true);
-/* teclado: Esc fecha (nota, menu, tela cheia, caderno); 1–0 abrem os atalhos; Enter adiciona item; Tab recua no mapa */
+/* teclado: Esc fecha (nota, menu, tela cheia, pergaminho); 1–0 abrem os atalhos; Enter adiciona item; Tab recua no mapa */
 window.addEventListener('keydown',function(e){if(!CAD.id)return;var t=e.target,c=cadAtual(),dig=t&&t.matches&&t.matches('input,textarea,[contenteditable]'),v;
  if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();
   if(dig&&(v=t.getAttribute('data-cadv'))){var x=cadSec(c,v);if(x&&x.s.k==='nota'){delete CAD.ed[v];cadGrava(1);cadPinta();return;}t.blur();return;}
@@ -15896,10 +15896,10 @@ window.addEventListener('keydown',function(e){if(!CAD.id)return;var t=e.target,c
   return;}
  if(/^[0-9]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){var i=e.key==='0'?9:+e.key-1,sid=c.at.filter(function(z){return cadSec(c,z);})[i];if(sid){e.preventDefault();e.stopImmediatePropagation();cadAt(sid);}return;}
  if(e.key==='/'){var q=document.querySelector('#cad [data-cadq]');if(q){e.preventDefault();q.focus();}}},true);
-/* endereço próprio: #cad=ID abre o caderno (aba nova do navegador ou link guardado) */
+/* endereço próprio: #cad=ID abre o pergaminho (aba nova do navegador ou link guardado) */
 function cadHash(){var m=location.hash.match(/^#cad=([a-z0-9]+)/i);if(!m)return;var tenta=0;(function vai(){if(cadAch(m[1])){document.body.classList.add('cad-solo');cadAbre(m[1]);return;}if(++tenta<40)setTimeout(vai,500);})();}
 window.addEventListener('hashchange',cadHash);setTimeout(cadHash,600);
-/* a nuvem pode trocar o registro inteiro: o caderno aberto se redesenha */
+/* a nuvem pode trocar o registro inteiro: o pergaminho aberto se redesenha */
 setInterval(function(){if(!CAD.id)return;var a=document.activeElement;if(a&&a.closest&&a.closest('#cad')&&a.matches('input,textarea'))return;if(!cadAtual()){cadFecha();return;}
  var c=cadAtual();if(CAD._up!==c.up){CAD._up=c.up;cadPinta();}},3000);
 /* ======================= "Cheguei no gabinete" e as cinco áreas da vida, cronometradas: os dados =======================
@@ -16711,7 +16711,7 @@ function paDia(d){if(!d)return '';var p=String(d).split('-');return p.length===3
 opLatMonta=function(o){if(o.querySelector(':scope>.op-lat-d'))return;
  o.insertAdjacentHTML('beforeend','<section class="op-lat op-lat-d pa" aria-label="'+PAIOL_NOME+'">'+
   '<header class="pa-cab"><span class="pa-k">'+PAIOL_NOME+'</span><b>'+esc(paRotulo())+'</b></header>'+
-  '<button type="button" class="ol-x" data-opith aria-label="fechar o '+PAIOL_NOME+'">✕</button>'+
+  '<button type="button" class="ol-x" data-opith aria-label="fechar a '+PAIOL_NOME+'">✕</button>'+
   '<nav class="pa-nav" role="tablist">'+PA_ABAS.map(function(a){return '<button type="button" role="tab" data-paab="'+a[0]+'">'+a[1]+'</button>';}).join('')+'</nav>'+
   '<div class="ol-c">'+PA_ABAS.map(function(a){return '<div class="pa-pg" data-papg="'+a[0]+'"></div>';}).join('')+'</div></section>'+
   '<aside class="op-npc" aria-live="polite" aria-label="NPC"><div class="on-c"></div></aside>');
@@ -16809,8 +16809,8 @@ function glLista(){var V=(S.voc||[]).map(function(v,i){return {v:v,i:i};}),q=GL_
 function glPinta(){var b=document.getElementById('gl-box');if(!b)return;var l=b.querySelector('.gl-l');if(l)l.innerHTML=glLista();var n=b.querySelector('.gl-n');if(n)n.textContent=(S.voc||[]).length;}
 lerPinta=(function(f0){return function(){f0.apply(this,arguments);paRefresca();var pg=document.querySelector('[data-eupg="ler"]');if(!pg)return;var R=paReg();
  var idi=[['todos','todos os idiomas']].concat((S.langs||[]).map(function(l){return [l.id,l.nome];})).concat([['geral','geral']]);
- pg.insertAdjacentHTML('beforeend','<div class="eu-box pa-reg"><h3>Registros de leitura <small>pelo '+PAIOL_NOME+'</small></h3>'+(R.length?'<ul class="pa-hist">'+R.slice(0,20).map(function(r){
-   return '<li><b>'+euEsc(paDia(r.d))+'</b><span>'+euEsc(r.tit)+' · pág. '+(r.de|0)+' → '+(r.pg|0)+(r.min?' · '+r.min+' min':'')+(r.nota?'<em>'+euEsc(r.nota)+'</em>':'')+'</span></li>';}).join('')+'</ul>':'<p class="eu-mut">os registros rápidos feitos no '+PAIOL_NOME+' aparecem aqui</p>')+'</div>'+
+ pg.insertAdjacentHTML('beforeend','<div class="eu-box pa-reg"><h3>Registros de leitura <small>pela '+PAIOL_NOME+'</small></h3>'+(R.length?'<ul class="pa-hist">'+R.slice(0,20).map(function(r){
+   return '<li><b>'+euEsc(paDia(r.d))+'</b><span>'+euEsc(r.tit)+' · pág. '+(r.de|0)+' → '+(r.pg|0)+(r.min?' · '+r.min+' min':'')+(r.nota?'<em>'+euEsc(r.nota)+'</em>':'')+'</span></li>';}).join('')+'</ul>':'<p class="eu-mut">os registros rápidos feitos na '+PAIOL_NOME+' aparecem aqui</p>')+'</div>'+
   '<div class="eu-box gl-box" id="gl-box"><h3>Glossário geral <small><span class="gl-n">'+(S.voc||[]).length+'</span> palavras · ligado aos idiomas das Instruções</small></h3>'+
   '<div class="gl-fl"><select data-glidi aria-label="idioma">'+idi.map(function(x){return '<option value="'+euEsc(x[0])+'"'+(x[0]===GL_IDI?' selected':'')+'>'+euEsc(x[1])+'</option>';}).join('')+'</select>'+
   '<input type="search" data-glq placeholder="buscar palavra ou sentido" value="'+euEsc(GL_Q)+'"></div><ul class="gl-l">'+glLista()+'</ul></div>');};})(lerPinta);
@@ -17029,7 +17029,7 @@ cpVerso=(function(f0){return function(){var r=f0.apply(this,arguments);try{var f
      do Chalé, "lembrar" pode ganhar um dia. Guardado em S.soltos.
    · Leitura e Palavras continuam como estavam no 52.
    Sai a aba Captura (e com ela o bloco Tênis Alados · Trajeto). */
-PAIOL_NOME='Painelzinho do Dia';
+PAIOL_NOME='Proa';
 paRotulo=function(){return PAIOL_NOME;};
 PA_ABAS=[['ini','Inicial'],['reg','Registros'],['sol','Soltos'],['ler','Leitura'],['pal','Palavras']];
 if(!PA_ABAS.some(function(a){return a[0]===PA_AB;}))PA_AB='ini';
@@ -17056,7 +17056,7 @@ opLatMonta=function(o){var v=o.querySelector(':scope>.op-lat-d');if(v&&v.classLi
   '<div class="pz-modo" role="group" aria-label="modo do campo"><button type="button" data-pzmodo="anotar">Anotar</button><button type="button" data-pzmodo="soltar">Soltar</button></div>'+
   '<form class="pz-anota" data-pzanota><input name="t" maxlength="400" autocomplete="off" placeholder="O que aconteceu?" aria-label="O que aconteceu?"><button type="submit">Anotar</button></form>'+
   '<div class="pz-etq" role="group" aria-label="etiqueta">'+PZ_ETQ.map(function(e){return '<button type="button" data-pzetq="'+e[0]+'">'+e[1]+'</button>';}).join('')+'</div></header>'+
-  '<button type="button" class="ol-x" data-opith aria-label="fechar o '+PAIOL_NOME+'">✕</button>'+
+  '<button type="button" class="ol-x" data-opith aria-label="fechar a '+PAIOL_NOME+'">✕</button>'+
   '<nav class="pa-nav" role="tablist">'+PA_ABAS.map(function(a){return '<button type="button" role="tab" data-paab="'+a[0]+'">'+a[1]+'</button>';}).join('')+'</nav>'+
   '<div class="ol-c">'+PA_ABAS.map(function(a){return '<div class="pa-pg" data-papg="'+a[0]+'"'+(a[0]==='ini'?' id="pz-ini"':'')+'></div>';}).join('')+'</div></section>'+
   (npc?'':'<aside class="op-npc" aria-live="polite" aria-label="NPC"><div class="on-c"></div></aside>'));
@@ -17274,7 +17274,7 @@ document.addEventListener('change',function(e){
 document.addEventListener('submit',function(e){
  var f=e.target;if(!f.matches('[data-ci-registro]'))return;
  e.preventDefault();if(!f.elements.t.value.trim())return;
- pzAnota(f);f.closest('#ci-periodos').querySelector('.ci-status').textContent='Registro salvo no Painelzinho do Dia.';
+ pzAnota(f);f.closest('#ci-periodos').querySelector('.ci-status').textContent='Registro salvo na Proa.';
  refresh();
 });
 document.addEventListener('change',function(e){if(e.target.matches('[data-ci-date]')){day=e.target.value||hoje();e.target.blur();refresh();}});
@@ -17935,7 +17935,7 @@ function odRegHTML(){var R=odRegs(),F=[['','tudo'],['diario','diário'],['leitur
  h+=L.length?'<ol class="od-reg">'+L.map(function(r){var c=r.k!=='diario'?'od-r-'+r.k:(/vit/.test(r.tipo)?'od-r-vit':/pend/.test(r.tipo)?'od-r-pen':/ideia/.test(r.tipo)?'od-r-ide':r.neg?'od-r-neg':'');
    return '<li class="'+c+'"><time>'+esc(r.h||'—')+'</time><span>'+esc(r.t)+(r.sub?'<em>'+esc(r.sub)+'</em>':'')+'</span><small>'+esc(r.tipo)+'</small></li>';}).join('')+'</ol>'
   :'<p class="op-vz">Nada anotado hoje'+(OD.rf?' neste filtro':'')+'.</p>';
- return h+'<p class="od-nota">Diário de Bordo, leituras e palavras do Painelzinho, num lugar só</p>';}
+ return h+'<p class="od-nota">Diário de Bordo, leituras e palavras da Proa, num lugar só</p>';}
 function odRegGuarda(){var o=document.getElementById('modo-op'),i=o&&o.querySelector('[data-odreg-t]'),s=o&&o.querySelector('[data-odreg-tipo]');if(!i)return;var t=i.value.trim();if(!t){i.focus();return;}
  var tp=s?s.value:'acontecimento',rz={id:'z'+Date.now(),d:hoje(),h:hora(),t:t,tipo:tp};try{rz.tema=clTemaAtual();}catch(z){}pzReg().unshift(rz);
  try{anota(esc(t),0,false,true);var x=S.log&&S.log[0];if(x){x.man=true;x.pz=1;x.tipo=tp;if(rz.tema)x.tema=rz.tema;}}catch(e){}
@@ -18596,7 +18596,7 @@ function fvCartaSorteia(){var e=fvEn(),lim=e===1?5:e===2?10:99,hj=[];try{hj=m3()
 function fvCarta(){return FVC.id?M3_CARTAS.filter(function(x){return x.id===FVC.id;})[0]:null;}
 function fvFerrHTML(){var fol=fvFol(),cn=fvCartaNome(),C=FVC.ab?fvCarta():null;
  var h='<div class="fv-ferr">'+(fol?'<button type="button" data-fvfol title="Fôlego de foco: um bloco do tamanho que você aguenta antes de a cabeça sair (mediana das suas medidas). Toda semana, tente 1 ou 2 minutos a mais.">fôlego <b>'+fol+'′</b></button>'
-  :'<button type="button" data-fvfolmed title="Fôlego de foco: medir quanto tempo você aguenta numa tarefa chata (abre o caderno TDAH)">medir fôlego</button>')+
+  :'<button type="button" data-fvfolmed title="Fôlego de foco: medir quanto tempo você aguenta numa tarefa chata (abre o pergaminho TDAH)">medir fôlego</button>')+
   '<button type="button" data-fvcarta class="'+(C?'on':'')+'" title="'+esc(M3_DK)+': uma missão pequena que cabe na energia de agora">✦ '+esc(cn)+'</button>'+
   '<button type="button" class="fv-aj" data-fvajuda aria-expanded="'+FV_AJ+'" title="quando usar pausa, movimento e desviei">?</button></div>';
  if(C)h+='<div class="fv-carta"><span>'+esc(C.t)+'</span><small>'+C.min+' min</small><button type="button" class="fv-cgo" data-fvcgo title="começar o foco com esta missão">▶</button><button type="button" data-fvcout title="sortear outra">↻</button><button type="button" data-fvcx aria-label="fechar">×</button></div>';
@@ -18760,22 +18760,22 @@ function crPopEncaixa(){var pp=document.querySelector('.cp-reg .cr-pop');if(!pp)
  pp.classList.add('cr-pop-fixo');pp.style.setProperty('left','8px','important');pp.style.setProperty('top',Math.max(8,rr.top-pp.offsetHeight-8)+'px','important');}
 latRegPinta=(function(f0){return function(){var r=f0.apply(this,arguments);try{crPopEncaixa();}catch(e){}return r;};})(latRegPinta);
 document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.cp-reg [data-cr-pop]'))setTimeout(crPopEncaixa,0);},true);
-/* ======================= Cadernos: o Manual vira o índice dos cadernos, e o conteúdo dele vira o caderno "TDAH" =======================
+/* ======================= Pergaminhos: o Manual vira o índice dos pergaminhos, e o conteúdo dele vira o pergaminho "TDAH" =======================
    O templo não tem mais a aba Manual (o sumário abre no Concurso). O antigo Manual agora é o ÍNDICE DOS CADERNOS
-   (nome base "Cadernos"; no tema: Biblioteca de Alexandria, Poço de Mímir, Casa da Vida), aberto pelo botão "cadernos"
+   (nome base "Pergaminhos"; no tema: Biblioteca de Alexandria, Poço de Mímir, Casa da Vida), aberto pelo botão "pergaminhos"
    do Posto, pelo ícone da faixa do nível ou pelo endereço #cadernos.
    Todos os cartões do Manual (ferramentas, leituras e companhia, com os mesmos dados e as mesmas funções do 36 e do 37)
-   formam o caderno da casa "TDAH": abas no topo = os grupos do Manual (mais o Sumário, que é a antiga capa com todos os
+   formam o pergaminho da casa "TDAH": abas no topo = os grupos do Manual (mais o Sumário, que é a antiga capa com todos os
    cartões), índice à esquerda = as páginas da aba, página no meio. Ele continua desenhado dentro do #cx (CX.m 'mf'),
    então todos os cliques, campos e cronômetros do Manual seguem funcionando como antes.
    CX.p: '~' índice · 'tdah' sumário do TDAH · 'g:N' capa da aba N · id da página (o mesmo do Manual).
-   Endereços: #cadernos (índice) · #cad=tdah · #cad=tdah:ID (página ou aba) · #cad=ID (cadernos próprios, do 45).
-   O endereço da barra acompanha o caderno aberto (replaceState) e some ao fechar.
-   O visual é um só para o TDAH e para os cadernos próprios (#cad): a folha do templo (.cdx-folha, CSS 70) com o céu do
+   Endereços: #cadernos (índice) · #cad=tdah · #cad=tdah:ID (página ou aba) · #cad=ID (pergaminhos próprios, do 45).
+   O endereço da barra acompanha o pergaminho aberto (replaceState) e some ao fechar.
+   O visual é um só para o TDAH e para os pergaminhos próprios (#cad): a folha do templo (.cdx-folha, CSS 70) com o céu do
    tema em volta, friso do tema sob a barra e o índice lateral no papel da placa do tema. */
-var CDX_NM=['Cadernos',TV_ON?'Poço de Mímir':EG_ON?'Casa da Vida':'Biblioteca de Alexandria'];
+var CDX_NM=['Pergaminhos',TV_ON?'Poço de Mímir':EG_ON?'Casa da Vida':'Biblioteca de Alexandria'];
 MF_NM[0]=CDX_NM[0];MF_NM[1]=CDX_NM[1];
-try{LT_BT['mf-tg']='cadernos';}catch(e){}
+try{LT_BT['mf-tg']='Pergaminhos';}catch(e){}
 
 /* ---------- templo: sem a aba Manual ---------- */
 CT_ABAS=CT_ABAS.filter(function(a){return a[0]!=='manual';});
@@ -18783,7 +18783,7 @@ ctTemploAbre=function(){ctVai(CT_ABAS[0][0]);};
 ctVai=(function(f0){return function(k){if(k==='manual'){mfAbre('~');return;}return f0.apply(this,arguments);};})(ctVai);
 /* o índice e o TDAH não moram mais dentro da moldura do templo */
 ctAba=function(){try{var k=ctAtiva();return k&&CT_PD.indexOf(k)>=0?k:'';}catch(e){return '';}};
-/* abrir os cadernos fecha o templo, se estiver aberto */
+/* abrir os pergaminhos fecha o templo, se estiver aberto */
 mfAbre=function(p){try{if(document.body.classList.contains('ct-on'))ctFecha();}catch(e){}cxAbre('mf',p||'~',{});};
 
 /* ---------- o que é página do TDAH ---------- */
@@ -18799,30 +18799,30 @@ function cdxRom(i){return CAD_ROM[i]||String(i+1);}
 var CDX_LUPA='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
 function cdxBarra(o){return '<header class="cad-bar">'+(o.volta||'')+
  '<div class="cad-brand"><small>'+esc(o.kick)+'</small><b class="cad-nome">'+esc(o.nome)+'</b></div>'+
- '<nav class="cad-abas" role="tablist" aria-label="abas do caderno">'+(o.abas||'')+'</nav>'+
+ '<nav class="cad-abas" role="tablist" aria-label="abas do pergaminho">'+(o.abas||'')+'</nav>'+
  '<div class="cad-tools">'+(o.busca||'')+(o.url?'<a class="cad-tb-b" href="'+o.url+'" target="astro-'+o.alvo+'" rel="noopener" title="abrir numa aba própria do navegador · '+esc(o.url)+'">↗</a>':'')+
  '<button type="button" class="cad-tb-b cdx-x" data-cx="sair" aria-label="fechar" title="fechar (Esc)">✕</button></div></header><i class="cdx-friso" aria-hidden="true"></i>';}
 
-/* ---------- o índice dos cadernos ---------- */
+/* ---------- o índice dos pergaminhos ---------- */
 function cdxLivros(){var P=cdxPaginas(),G=mfGrupos();
  var L=[{casa:1,n:'TDAH',meta:P.length+' páginas · '+G.length+' abas',d:'o antigo Manual: ferramentas, leituras e companhia para o dia',
   busca:('tdah manual ferramentas leituras companhia '+P.map(function(x){return x[0][1]+' '+(x[0][2]||'');}).join(' ')).toLowerCase(),at:'data-mfp="tdah"',url:'#cad=tdah',alvo:'cad-tdah'}];
- cadD().L.forEach(function(c){var n=0,b=[c.n||'','caderno'];c.abas.forEach(function(a){n+=a.sec.length;b.push(a.n||'');a.sec.forEach(function(s){b.push(s.t||'');});});
+ cadD().L.forEach(function(c){var n=0,b=[c.n||'','pergaminho'];c.abas.forEach(function(a){n+=a.sec.length;b.push(a.n||'');a.sec.forEach(function(s){b.push(s.t||'');});});
   L.push({n:c.n||'sem nome',meta:c.abas.length+' '+(c.abas.length===1?'aba':'abas')+' · '+n+' '+(n===1?'seção':'seções'),d:c.abas.map(function(a){return a.n||'sem nome';}).join(' · '),
    busca:b.join(' ').toLowerCase(),at:'data-cadabre="'+c.id+'"',url:'#cad='+c.id,alvo:'cad-'+c.id});});
  return L;}
 function cdxIndiceHTML(){var q=(CX.st.mfq||'').toLowerCase().trim(),L=cdxLivros(),vis=function(b){return !q||b.indexOf(q)>=0;};
  var livros=L.map(function(x,i){return '<div class="cdx-livro'+(x.casa?' casa':'')+'" data-mfbusca="'+esc(x.busca)+'"'+(vis(x.busca)?'':' hidden')+' style="--li:'+i+'">'+
    '<button type="button" class="cdx-lv" '+x.at+'><span class="cdx-lombo" aria-hidden="true"><i>'+cdxRom(i)+'</i></span>'+
-   '<span class="cdx-lv-t"><em>'+(x.casa?'caderno da casa':'caderno')+'</em><b>'+esc(x.n)+'</b><small>'+esc(x.meta)+'</small>'+(x.d?'<span>'+esc(x.d)+'</span>':'')+'</span></button>'+
+   '<span class="cdx-lv-t"><em>'+(x.casa?'pergaminho da casa':'pergaminho')+'</em><b>'+esc(x.n)+'</b><small>'+esc(x.meta)+'</small>'+(x.d?'<span>'+esc(x.d)+'</span>':'')+'</span></button>'+
    '<a class="cdx-lv-u" href="'+x.url+'" target="astro-'+x.alvo+'" rel="noopener" title="abrir numa aba própria do navegador">↗ '+esc(x.url)+'</a></div>';}).join('')+
-  '<button type="button" class="cdx-livro cdx-novo" data-cadnovo data-mfbusca="novo caderno criar página"'+(vis('novo caderno criar página')?'':' hidden')+'><b>+ Caderno</b><small>abas, seções, atalhos e mapas mentais</small></button>';
+  '<button type="button" class="cdx-livro cdx-novo" data-cadnovo data-mfbusca="novo pergaminho criar página"'+(vis('novo pergaminho criar página')?'':' hidden')+'><b>+ Pergaminho</b><small>abas, seções, atalhos e mapas mentais</small></button>';
  var R=cdxPaginas(),res=R.map(function(x){var t=x[0],b=(t[1]+' '+(t[2]||'')).toLowerCase();return mfCard(t).replace('<button ','<button '+(q&&b.indexOf(q)>=0?'':'hidden ')).replace('class="mf-card ','class="mf-card cdx-r ');}).join(''),
   tem=q&&R.some(function(x){return (x[0][1]+' '+(x[0][2]||'')).toLowerCase().indexOf(q)>=0;});
  return '<div class="cx-bx mf-bx cdx-folha cdx-ind">'+cdxBarra({kick:CDX_NM[1],nome:CDX_NM[0],
-   busca:'<label class="cad-q">'+CDX_LUPA+'<input type="search" data-mfq name="mfq" placeholder="procurar: caderno, travei, prioridade…" value="'+esc(CX.st.mfq||'')+'" aria-label="procurar nos cadernos"></label>'})+
-  '<main class="cad-main mf-pg"><div class="cad-head cdx-cab"><span class="cdx-k">índice dos cadernos</span><h1>'+esc(CDX_NM[0])+'</h1>'+
-  '<p>Cada caderno abre numa página própria, com endereço próprio (↗). O TDAH guarda tudo o que era o Manual.</p></div>'+
+   busca:'<label class="cad-q">'+CDX_LUPA+'<input type="search" data-mfq name="mfq" placeholder="procurar: pergaminho, travei, prioridade…" value="'+esc(CX.st.mfq||'')+'" aria-label="procurar nos pergaminhos"></label>'})+
+  '<main class="cad-main mf-pg"><div class="cad-head cdx-cab"><span class="cdx-k">índice dos pergaminhos</span><h1>'+esc(CDX_NM[0])+'</h1>'+
+  '<p>Cada pergaminho abre numa página própria, com endereço próprio (↗). O TDAH guarda tudo o que era o Manual.</p></div>'+
   '<div class="cdx-estante">'+livros+'</div>'+
   '<section class="cdx-res"'+(tem?'':' hidden')+'><h3>Páginas do TDAH</h3><div class="mf-cards">'+res+'</div></section>'+
   '<p class="cdx-nada"'+(q&&!tem&&!L.some(function(x){return x.busca.indexOf(q)>=0;})?'':' hidden')+'>Nada com “'+esc(CX.st.mfq||'')+'”.</p></main></div>';}
@@ -18832,7 +18832,7 @@ mfFiltra=function(){var w=cxEl(),q=(CX.st.mfq||'').toLowerCase().trim();
  var r=w.querySelector('.cdx-res');if(r)r.hidden=!q||!r.querySelector('.mf-card:not([hidden])');
  var v=w.querySelector('.cdx-nada');if(v){v.hidden=!q||!!w.querySelector('.cdx-livro:not([hidden]),.cdx-res .mf-card:not([hidden])');v.textContent='Nada com “'+(CX.st.mfq||'')+'”.';}};
 
-/* ---------- o caderno TDAH ---------- */
+/* ---------- o pergaminho TDAH ---------- */
 function cdxTdahHTML(p){var G=mfGrupos(),gi=p==='tdah'?-1:cdxGrupoDe(p),pg=(p==='tdah'||/^g:\d+$/.test(p))?null:p,q=(CX.st.tdq||'').toLowerCase().trim();
  if(gi>=0)CX.st.tdg=gi;
  var abas='<button type="button" role="tab" data-mfp="tdah" aria-selected="'+(gi<0)+'">Sumário</button>'+
@@ -18845,9 +18845,9 @@ function cdxTdahHTML(p){var G=mfGrupos(),gi=p==='tdah'?-1:cdxGrupoDe(p),pg=(p===
  else if(gi<0){cab='Sumário';lista=G.map(function(g,i){return '<li><button type="button" data-mfp="g:'+i+'"><span>'+cdxRom(i)+'</span><b>'+esc(g[0])+'<small>'+esc(g[1])+'</small></b><em>'+g[2].length+'</em></button></li>';}).join('');}
  else{cab=G[gi][0];lista=G[gi][2].map(function(t,i){return it(t,i);}).join('');}
  var outros=cadD().L.slice(0,8).map(function(c){return '<button type="button" data-cadabre="'+c.id+'">'+esc(c.n||'sem nome')+'</button>';}).join('');
- var idx='<aside class="cad-idx"><label class="cad-q cdx-q">'+CDX_LUPA+'<input type="search" name="tdq" placeholder="procurar no TDAH" value="'+esc(CX.st.tdq||'')+'" aria-label="procurar no caderno TDAH"></label>'+
+ var idx='<aside class="cad-idx"><label class="cad-q cdx-q">'+CDX_LUPA+'<input type="search" name="tdq" placeholder="procurar no TDAH" value="'+esc(CX.st.tdq||'')+'" aria-label="procurar no pergaminho TDAH"></label>'+
   '<div class="cad-idxh"><b>'+esc(cab)+'</b>'+(gi>=0&&!q?'<small>'+esc(G[gi][1])+'</small>':'')+'</div><ol>'+lista+'</ol>'+
-  '<div class="cad-outros"><small>outros cadernos</small>'+outros+'<button type="button" data-mfp="~" class="cad-novo-l">todos os cadernos</button></div></aside>';
+  '<div class="cad-outros"><small>outros pergaminhos</small>'+outros+'<button type="button" data-mfp="~" class="cad-novo-l">todos os pergaminhos</button></div></aside>';
  var main;
  if(pg){var irm=gi>=0?G[gi][2]:[],k=irm.findIndex(function(t){return t[0]===pg;}),ant=k>0?irm[k-1]:null,prx=k>=0&&k<irm.length-1?irm[k+1]:null,tp=mfTipo(pg);
   main='<nav class="cdx-trilha" aria-label="onde estou"><button type="button" data-mfp="tdah">TDAH</button><i>›</i>'+(gi>=0?'<button type="button" data-mfp="g:'+gi+'">'+esc(G[gi][0])+'</button><i>›</i>':'')+'<span>'+esc((mfItem(pg)||[0,''])[1])+'</span><em class="'+tp[1]+'">'+tp[0]+'</em></nav>'+
@@ -18856,9 +18856,9 @@ function cdxTdahHTML(p){var G=mfGrupos(),gi=p==='tdah'?-1:cdxGrupoDe(p),pg=(p===
  else if(gi>=0){var g=G[gi];
   main='<div class="cad-head cdx-cab"><span class="cdx-k">TDAH · aba '+cdxRom(gi)+'</span><h1>'+esc(g[0])+'</h1><p>'+esc(g[1])+'</p></div>'+
    '<section class="mf-painel cdx-grupo" style="--pi:'+gi+'"><div class="mf-cards">'+g[2].map(mfCard).join('')+'</div></section>';}
- else main='<div class="cad-head cdx-cab"><span class="cdx-k">caderno da casa</span><h1>TDAH</h1><p>Ferramentas para usar, leituras para consultar e a companhia para quando travar. Tudo o que era o Manual, organizado por momento do dia.</p></div>'+
+ else main='<div class="cad-head cdx-cab"><span class="cdx-k">pergaminho da casa</span><h1>TDAH</h1><p>Ferramentas para usar, leituras para consultar e a companhia para quando travar. Tudo o que era o Manual, organizado por momento do dia.</p></div>'+
   '<div class="mf-paineis cdx-sum">'+G.map(function(g,i){return '<section class="mf-painel" style="--pi:'+i+'"><h3><button type="button" class="cdx-gl" data-mfp="g:'+i+'">'+esc(g[0])+'</button></h3><p>'+esc(g[1])+'</p><div class="mf-cards">'+g[2].map(mfCard).join('')+'</div></section>';}).join('')+'</div>';
- return '<div class="cx-bx mf-bx cdx-folha cdx-tdah">'+cdxBarra({kick:'caderno da casa',nome:'TDAH',abas:abas,url:url,alvo:'cad-tdah',
+ return '<div class="cx-bx mf-bx cdx-folha cdx-tdah">'+cdxBarra({kick:'pergaminho da casa',nome:'TDAH',abas:abas,url:url,alvo:'cad-tdah',
    volta:'<button type="button" class="cad-volta" data-mfp="~">← '+esc(CDX_NM[0])+'</button>'})+
   '<div class="cad-desk">'+idx+'<main class="cad-main mf-pg">'+main+'</main></div></div>';}
 
@@ -18866,7 +18866,7 @@ mfHTML=function(){var p=CX.p;if(!cdxPaginaOk(p))p=CX.p='~';return p==='~'?cdxInd
 /* busca do TDAH: redesenha (o 36 devolve o foco ao campo pelo name) */
 document.addEventListener('input',function(e){var t=e.target;if(!t.matches||!t.matches('#cx .cdx-tdah input[name="tdq"]'))return;CX.st.tdq=t.value;cxPinta();});
 
-/* ---------- endereço na barra: acompanha o caderno aberto ---------- */
+/* ---------- endereço na barra: acompanha o pergaminho aberto ---------- */
 function cdxUrlDe(){var cad=document.getElementById('cad');if(cad&&cad.classList.contains('on'))return null;
  var cx=document.getElementById('cx');if(!cx||!cx.classList.contains('on')||CX.m!=='mf')return '';
  var p=CX.p;if(p==='~')return '#cadernos';if(p==='tdah')return '#cad=tdah';return '#cad=tdah:'+p;}
@@ -18882,21 +18882,21 @@ function cdxHash(){var h=decodeURIComponent(location.hash||''),m;
  if((m=h.match(/^#cad=tdah(?::(.+))?$/i))){var p=m[1]||'tdah';cdxPronto(function(){if(CX.m==='mf'&&CX.p===p)return;mfAbre(cdxPaginaOk(p)?p:'tdah');});}}
 window.addEventListener('hashchange',cdxHash);setTimeout(cdxHash,900);
 
-/* ---------- cadernos próprios (#cad): mesma folha, volta para o índice, TDAH entre os outros ---------- */
+/* ---------- pergaminhos próprios (#cad): mesma folha, volta para o índice, TDAH entre os outros ---------- */
 cadHTML=(function(f0){return function(){var h=f0.apply(this,arguments);if(!h)return h;
  h=h.replace('>← Manual<','>← '+esc(CDX_NM[0])+'<').replace('</header>','</header><i class="cdx-friso" aria-hidden="true"></i>')
-  .replace('<a href="#" data-cadnovo class="cad-novo-l">','<a href="#" data-cdxtdah>TDAH</a><a href="#" data-cdxind>todos os cadernos</a><a href="#" data-cadnovo class="cad-novo-l">');
+  .replace('<a href="#" data-cadnovo class="cad-novo-l">','<a href="#" data-cdxtdah>TDAH</a><a href="#" data-cdxind>todos os pergaminhos</a><a href="#" data-cadnovo class="cad-novo-l">');
  return '<div class="cdx-folha cdx-cad">'+h+'</div>';};})(cadHTML);
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#cad [data-cdxtdah],#cad [data-cdxind]');if(!t)return;e.preventDefault();e.stopPropagation();
  var p=t.hasAttribute('data-cdxtdah')?'tdah':'~';document.body.classList.remove('cad-solo');cadFecha();
  var cx=document.getElementById('cx');if(cx&&cx.classList.contains('on')&&CX.m==='mf'){CX.p=p;cxPinta();}else mfAbre(p);},true);
-/* o "← Cadernos" do caderno próprio volta ao índice (aberto direto pelo endereço, o índice abre na hora).
-   Fica na janela (captura) porque o 45 apaga o caderno antes que o aviso chegue ao documento. */
+/* o "← Pergaminhos" do pergaminho próprio volta ao índice (aberto direto pelo endereço, o índice abre na hora).
+   Fica na janela (captura) porque o 45 apaga o pergaminho antes que o aviso chegue ao documento. */
 window.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#cad [data-cadsai]');if(!t||document.body.classList.contains('cad-solo'))return;
  var cx=document.getElementById('cx');if(cx&&cx.classList.contains('on')&&CX.m==='mf'){CX.p='~';return;}setTimeout(function(){mfAbre('~');},0);},true);
-/* o botão "manual" do Posto passa a se chamar "cadernos" */
+/* o botão "manual" do Posto passa a se chamar "pergaminhos" */
 if(typeof opTopR==='function')opTopR=(function(f0){return function(){var r=f0.apply(this,arguments);var b=document.querySelector('#modo-op .cx-mfb');
- if(b&&b.textContent!=='cadernos'){b.textContent='cadernos';b.title=CDX_NM[0]+' · '+CDX_NM[1];}return r;};})(opTopR);
+ if(b&&b.textContent!=='Pergaminhos'){b.textContent='Pergaminhos';b.title=CDX_NM[0]+' · '+CDX_NM[1];}return r;};})(opTopR);
 /* ======================= Rastreio: marcar dias anteriores e cor por hábito (2026-11-30) =======================
    · O pintaRastro (03) põe um listener de clique em cada célula toda vez que roda, mas só troca o HTML quando ele
      muda. As células acumulavam vários listeners, e um número par deles marcava e desmarcava no mesmo clique: por

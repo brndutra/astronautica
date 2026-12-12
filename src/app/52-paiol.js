@@ -41,7 +41,7 @@ function paDia(d){if(!d)return '';var p=String(d).split('-');return p.length===3
 opLatMonta=function(o){if(o.querySelector(':scope>.op-lat-d'))return;
  o.insertAdjacentHTML('beforeend','<section class="op-lat op-lat-d pa" aria-label="'+PAIOL_NOME+'">'+
   '<header class="pa-cab"><span class="pa-k">'+PAIOL_NOME+'</span><b>'+esc(paRotulo())+'</b></header>'+
-  '<button type="button" class="ol-x" data-opith aria-label="fechar o '+PAIOL_NOME+'">✕</button>'+
+  '<button type="button" class="ol-x" data-opith aria-label="fechar a '+PAIOL_NOME+'">✕</button>'+
   '<nav class="pa-nav" role="tablist">'+PA_ABAS.map(function(a){return '<button type="button" role="tab" data-paab="'+a[0]+'">'+a[1]+'</button>';}).join('')+'</nav>'+
   '<div class="ol-c">'+PA_ABAS.map(function(a){return '<div class="pa-pg" data-papg="'+a[0]+'"></div>';}).join('')+'</div></section>'+
   '<aside class="op-npc" aria-live="polite" aria-label="NPC"><div class="on-c"></div></aside>');
@@ -139,8 +139,8 @@ function glLista(){var V=(S.voc||[]).map(function(v,i){return {v:v,i:i};}),q=GL_
 function glPinta(){var b=document.getElementById('gl-box');if(!b)return;var l=b.querySelector('.gl-l');if(l)l.innerHTML=glLista();var n=b.querySelector('.gl-n');if(n)n.textContent=(S.voc||[]).length;}
 lerPinta=(function(f0){return function(){f0.apply(this,arguments);paRefresca();var pg=document.querySelector('[data-eupg="ler"]');if(!pg)return;var R=paReg();
  var idi=[['todos','todos os idiomas']].concat((S.langs||[]).map(function(l){return [l.id,l.nome];})).concat([['geral','geral']]);
- pg.insertAdjacentHTML('beforeend','<div class="eu-box pa-reg"><h3>Registros de leitura <small>pelo '+PAIOL_NOME+'</small></h3>'+(R.length?'<ul class="pa-hist">'+R.slice(0,20).map(function(r){
-   return '<li><b>'+euEsc(paDia(r.d))+'</b><span>'+euEsc(r.tit)+' · pág. '+(r.de|0)+' → '+(r.pg|0)+(r.min?' · '+r.min+' min':'')+(r.nota?'<em>'+euEsc(r.nota)+'</em>':'')+'</span></li>';}).join('')+'</ul>':'<p class="eu-mut">os registros rápidos feitos no '+PAIOL_NOME+' aparecem aqui</p>')+'</div>'+
+ pg.insertAdjacentHTML('beforeend','<div class="eu-box pa-reg"><h3>Registros de leitura <small>pela '+PAIOL_NOME+'</small></h3>'+(R.length?'<ul class="pa-hist">'+R.slice(0,20).map(function(r){
+   return '<li><b>'+euEsc(paDia(r.d))+'</b><span>'+euEsc(r.tit)+' · pág. '+(r.de|0)+' → '+(r.pg|0)+(r.min?' · '+r.min+' min':'')+(r.nota?'<em>'+euEsc(r.nota)+'</em>':'')+'</span></li>';}).join('')+'</ul>':'<p class="eu-mut">os registros rápidos feitos na '+PAIOL_NOME+' aparecem aqui</p>')+'</div>'+
   '<div class="eu-box gl-box" id="gl-box"><h3>Glossário geral <small><span class="gl-n">'+(S.voc||[]).length+'</span> palavras · ligado aos idiomas das Instruções</small></h3>'+
   '<div class="gl-fl"><select data-glidi aria-label="idioma">'+idi.map(function(x){return '<option value="'+euEsc(x[0])+'"'+(x[0]===GL_IDI?' selected':'')+'>'+euEsc(x[1])+'</option>';}).join('')+'</select>'+
   '<input type="search" data-glq placeholder="buscar palavra ou sentido" value="'+euEsc(GL_Q)+'"></div><ul class="gl-l">'+glLista()+'</ul></div>');};})(lerPinta);

@@ -14,7 +14,7 @@
      do Chalé, "lembrar" pode ganhar um dia. Guardado em S.soltos.
    · Leitura e Palavras continuam como estavam no 52.
    Sai a aba Captura (e com ela o bloco Tênis Alados · Trajeto). */
-PAIOL_NOME='Painelzinho do Dia';
+PAIOL_NOME='Proa';
 paRotulo=function(){return PAIOL_NOME;};
 PA_ABAS=[['ini','Inicial'],['reg','Registros'],['sol','Soltos'],['ler','Leitura'],['pal','Palavras']];
 if(!PA_ABAS.some(function(a){return a[0]===PA_AB;}))PA_AB='ini';
@@ -41,7 +41,7 @@ opLatMonta=function(o){var v=o.querySelector(':scope>.op-lat-d');if(v&&v.classLi
   '<div class="pz-modo" role="group" aria-label="modo do campo"><button type="button" data-pzmodo="anotar">Anotar</button><button type="button" data-pzmodo="soltar">Soltar</button></div>'+
   '<form class="pz-anota" data-pzanota><input name="t" maxlength="400" autocomplete="off" placeholder="O que aconteceu?" aria-label="O que aconteceu?"><button type="submit">Anotar</button></form>'+
   '<div class="pz-etq" role="group" aria-label="etiqueta">'+PZ_ETQ.map(function(e){return '<button type="button" data-pzetq="'+e[0]+'">'+e[1]+'</button>';}).join('')+'</div></header>'+
-  '<button type="button" class="ol-x" data-opith aria-label="fechar o '+PAIOL_NOME+'">✕</button>'+
+  '<button type="button" class="ol-x" data-opith aria-label="fechar a '+PAIOL_NOME+'">✕</button>'+
   '<nav class="pa-nav" role="tablist">'+PA_ABAS.map(function(a){return '<button type="button" role="tab" data-paab="'+a[0]+'">'+a[1]+'</button>';}).join('')+'</nav>'+
   '<div class="ol-c">'+PA_ABAS.map(function(a){return '<div class="pa-pg" data-papg="'+a[0]+'"'+(a[0]==='ini'?' id="pz-ini"':'')+'></div>';}).join('')+'</div></section>'+
   (npc?'':'<aside class="op-npc" aria-live="polite" aria-label="NPC"><div class="on-c"></div></aside>'));

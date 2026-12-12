@@ -482,7 +482,7 @@ function fvCartaSorteia(){var e=fvEn(),lim=e===1?5:e===2?10:99,hj=[];try{hj=m3()
 function fvCarta(){return FVC.id?M3_CARTAS.filter(function(x){return x.id===FVC.id;})[0]:null;}
 function fvFerrHTML(){var fol=fvFol(),cn=fvCartaNome(),C=FVC.ab?fvCarta():null;
  var h='<div class="fv-ferr">'+(fol?'<button type="button" data-fvfol title="Fôlego de foco: um bloco do tamanho que você aguenta antes de a cabeça sair (mediana das suas medidas). Toda semana, tente 1 ou 2 minutos a mais.">fôlego <b>'+fol+'′</b></button>'
-  :'<button type="button" data-fvfolmed title="Fôlego de foco: medir quanto tempo você aguenta numa tarefa chata (abre o caderno TDAH)">medir fôlego</button>')+
+  :'<button type="button" data-fvfolmed title="Fôlego de foco: medir quanto tempo você aguenta numa tarefa chata (abre o pergaminho TDAH)">medir fôlego</button>')+
   '<button type="button" data-fvcarta class="'+(C?'on':'')+'" title="'+esc(M3_DK)+': uma missão pequena que cabe na energia de agora">✦ '+esc(cn)+'</button>'+
   '<button type="button" class="fv-aj" data-fvajuda aria-expanded="'+FV_AJ+'" title="quando usar pausa, movimento e desviei">?</button></div>';
  if(C)h+='<div class="fv-carta"><span>'+esc(C.t)+'</span><small>'+C.min+' min</small><button type="button" class="fv-cgo" data-fvcgo title="começar o foco com esta missão">▶</button><button type="button" data-fvcout title="sortear outra">↻</button><button type="button" data-fvcx aria-label="fechar">×</button></div>';
