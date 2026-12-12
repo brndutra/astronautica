@@ -1,0 +1,34 @@
+/* Mar: faixa azul no pé da tela com as ondas correndo e a rota do dia. */
+.m-mar{
+  position:relative;isolation:isolate;overflow:hidden;height:100%;
+  display:grid;grid-template-columns:minmax(135px,.9fr) minmax(0,5fr) minmax(135px,.9fr);align-items:center;gap:13px;
+  padding:12px 2.5% 16px;color:#f8f1de;
+  background:linear-gradient(180deg,#347788,#205a71 55%,#17475f);border-top:2px solid #8fc1c4;
+}
+.m-mar::before,.m-mar::after{content:"";position:absolute;left:0;right:-240px;bottom:0;height:48px;z-index:-1;pointer-events:none;
+  background:url("../../../img/acampamento/argo-mar-ondas.svg") 0 100%/240px 54px repeat-x;opacity:.68;animation:mar-corre 18s linear infinite}
+.m-mar::after{bottom:13px;opacity:.24;animation-duration:28s;animation-direction:reverse}
+@keyframes mar-corre{to{transform:translateX(-240px)}}
+
+.m-mar .mar-caixa{display:flex;align-items:center;gap:9px;min-width:0;height:100%;padding:8px 10px;border:1px solid #a4c3b6;border-radius:4px;background:#174d62}
+.m-mar .mar-caixa b{display:block;font:400 15px/1.1 var(--versalete);letter-spacing:.03em;color:#fff3d4}
+.m-mar .mar-caixa small{display:block;margin-top:2px;font:600 8.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#fff3d4;opacity:.9}
+.m-mar .mar-vigia small{margin:0 0 3px}
+.m-mar .mar-med{flex:none;width:30px;height:30px;border-radius:50%;background:#f3e1b4;border:1.5px solid #c69c51}
+
+.m-mar .mar-faixas{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;height:100%;margin:0;padding:0;list-style:none}
+.m-mar .mar-faixas li{position:relative;display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;padding:8px;
+  border:1px solid #91b4b4;border-radius:30% 14% 12px 12px / 18% 15% 12px 12px;
+  background:linear-gradient(165deg,#e9f3e8,#b8d8d2);color:#193f50;font:14px/1.2 var(--serifa)}
+.m-mar .mar-faixas small{font:600 8.5px/1.25 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:#315f6a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-mar .mar-faixas li.passou{opacity:.62}
+.m-mar .mar-faixas li.agora{outline:2px solid #e8bd70;outline-offset:1px;background:linear-gradient(165deg,#fff2cd,#e1c88e)}
+.m-mar .mar-agora{position:absolute;bottom:4px;width:2px;height:16px;background:#b4463a;border-radius:1px}
+
+[data-tema="valhala"] .m-mar{background:linear-gradient(180deg,#2c5866,#214b5b 55%,#183a47);border-top-color:#7fa3a8}
+[data-tema="valhala"] .m-mar .mar-faixas li{background:linear-gradient(165deg,#eef0e6,#c4cfc6);border-color:#8fa3a0}
+[data-tema="egito"] .m-mar{background:linear-gradient(180deg,#2b7f86,#1f5f78 55%,#1b4866);border-top-color:#9fd0c4}
+[data-tema="egito"] .m-mar::before,[data-tema="egito"] .m-mar::after{background-image:url("../../../img/egito/ra-nilo-ondas.svg");background-size:360px 54px}
+[data-tema="egito"] .m-mar .mar-faixas li{background:linear-gradient(165deg,#f4efd9,#cfe3d6)}
+
+@media (max-width:1000px){.m-mar{grid-template-columns:1fr}.m-mar .mar-caixa{display:none}}

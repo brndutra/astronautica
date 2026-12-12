@@ -1,0 +1,64 @@
+/* Cabeçalho do Posto: onde você está, data e hora, nível e os atalhos (Pergaminhos, Proa, Sanctum, Ajustes). */
+import { esc } from '../../nucleo/dom.js';
+import { dataPorExtenso, hora } from '../../nucleo/datas.js';
+
+const TERMOS = {
+  acampamento: { lugar: 'Posto de comando · Chalé 7', moeda: 'dracmas' },
+  valhala: { lugar: 'Mesa do Thane · Andar 19', moeda: 'marcos de ouro' },
+  egito: { lugar: 'Mesa do Sacerdote-leitor · Nomo 21', moeda: 'debens' },
+};
+
+const IC = {
+  pergaminhos: '<svg viewBox="0 0 24 24"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z"/></svg>',
+  proa: '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="1.5"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg>',
+  sanctum: '<svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/></svg>',
+  ajustes: '<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
+};
+
+/* nível: 100 xp por nível */
+function nivel(xp) { return { n: Math.floor(xp / 100) + 1, resto: xp % 100 }; }
+
+export default {
+  id: 'cabecalho',
+  css: 'cabecalho.css',
+  montar(alvo, { estado, tema, abrir }) {
+    function desenhar() {
+      const T = tema.porTema(TERMOS);
+      const xp = estado.ler('jogador.xp', 0);
+      const nv = nivel(xp);
+      const moedas = estado.ler('jogador.moedas', 0);
+      alvo.innerHTML = `
+        <div class="cab-onde">
+          <span class="k">${esc(T.lugar)}</span>
+          <h1 class="cab-data"><span data-data>${esc(dataPorExtenso())}</span> · <span data-hora>${hora()}</span></h1>
+        </div>
+        <div class="cab-pilulas">
+          <div class="cab-pilula cab-nivel" title="${xp} XP no total">
+            <b>Nível ${nv.n}</b>
+            <span class="cab-barra"><i style="width:${nv.resto}%"></i></span>
+            <small>${nv.resto}/100 xp</small>
+            <span class="cab-moedas" title="${esc(T.moeda)}"><i aria-hidden="true"></i>${moedas}</span>
+          </div>
+          <nav class="cab-pilula cab-atalhos" aria-label="atalhos">
+            <button type="button" data-abrir="pergaminhos">${IC.pergaminhos}<span>Pergaminhos</span></button>
+            <button type="button" data-abrir="proa">${IC.proa}<span>Proa</span></button>
+            <button type="button" data-abrir="sanctum">${IC.sanctum}<span>Sanctum</span></button>
+          </nav>
+          <button type="button" class="cab-ajustes" data-abrir="ajustes">${IC.ajustes}<span>ajustes</span></button>
+        </div>
+        <div class="cab-friso" aria-hidden="true"></div>`;
+    }
+    desenhar();
+    alvo.addEventListener('click', e => {
+      const b = e.target.closest('[data-abrir]');
+      if (b) abrir(b.dataset.abrir);
+    });
+    const relogio = setInterval(() => {
+      const h = alvo.querySelector('[data-hora]'); if (h) h.textContent = hora();
+      const d = alvo.querySelector('[data-data]'); if (d) d.textContent = dataPorExtenso();
+    }, 15000);
+    const sai1 = estado.ouvir('jogador', desenhar);
+    const sai2 = tema.aoTrocar(desenhar);
+    return { desmontar() { clearInterval(relogio); sai1(); sai2(); } };
+  },
+};

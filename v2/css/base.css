@@ -1,0 +1,95 @@
+/* Base: fontes, cores dos três temas e a grade da página. Cada módulo traz o resto no próprio CSS. */
+:root{
+  --serifa:"EB Garamond",Georgia,serif;
+  --titulo:"IM Fell English",Georgia,serif;
+  --versalete:"IM Fell English SC",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --mao:"Caveat","Segoe Print",cursive;
+
+  /* Acampamento (padrão) */
+  --fundo:#efe3c4;
+  --fundo-grade:rgba(150,118,64,.10);
+  --papel:#fbf3de;
+  --papel-2:#f3e6c6;
+  --tinta:#3b2a1d;
+  --tinta-suave:#6f5a43;
+  --ouro:#c9a45a;
+  --ouro-escuro:#8a6630;
+  --destaque:#2f6f8a;
+  --alerta:#b4463a;
+  --sombra:0 6px 14px rgba(109,72,37,.18);
+
+  /* alturas da tela */
+  --cab-h:84px;
+  --casco-h:100px;
+  --mar-h:clamp(96px,13vh,122px);
+}
+[data-tema="valhala"]{
+  --fundo:#e9dfcb;
+  --fundo-grade:rgba(80,72,60,.10);
+  --papel:#f7f0e1;
+  --papel-2:#ece1c9;
+  --tinta:#2c2a26;
+  --tinta-suave:#5f584d;
+  --ouro:#b68d55;
+  --ouro-escuro:#6e5332;
+  --destaque:#2f5d6b;
+  --alerta:#9b3a2e;
+}
+[data-tema="egito"]{
+  --fundo:#f0e3c2;
+  --fundo-grade:rgba(31,79,138,.08);
+  --papel:#fcf5e1;
+  --papel-2:#efe0b8;
+  --tinta:#2a2a3a;
+  --tinta-suave:#5a5470;
+  --ouro:#c99a4c;
+  --ouro-escuro:#8a6420;
+  --destaque:#1f4f8a;
+  --alerta:#a64f3c;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font:16px/1.35 var(--serifa);color:var(--tinta);
+  background:
+    linear-gradient(var(--fundo-grade) 1px,transparent 1px) 0 0/24px 24px,
+    linear-gradient(90deg,var(--fundo-grade) 1px,transparent 1px) 0 0/24px 24px,
+    var(--fundo);
+  overflow:hidden;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+
+/* grade da tela: cabeçalho, palco das velas, barco e mar */
+.app{
+  height:100vh;display:grid;
+  grid-template-rows:var(--cab-h) minmax(0,1fr) var(--casco-h) var(--mar-h);
+  position:relative;
+}
+#cabecalho{z-index:5}
+#palco{z-index:3;min-height:0}
+#barco{z-index:2}
+#barco:has(.cs-balao){z-index:6} /* balão do casco aberto: o barco sobe acima das velas */
+#mar{z-index:4}
+#sobreposto{position:fixed;inset:0;z-index:50}
+
+/* rótulos em letra de máquina, usados por vários módulos */
+.k{font:600 9px/1.2 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--tinta-suave)}
+
+@media (max-width:900px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100vh;grid-template-rows:auto auto auto auto}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* janela que abre por cima (Pergaminhos, Proa, Sanctum, Ajustes): moldura comum, o miolo é de cada módulo */
+.janela-fundo{position:absolute;inset:0;background:rgba(40,28,15,.42);backdrop-filter:blur(2px)}
+.janela{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;
+  padding:18px 22px 22px;border:1px solid var(--ouro);border-radius:6px;background:var(--papel);
+  box-shadow:inset 0 0 0 3px var(--papel),inset 0 0 0 4px color-mix(in srgb,var(--ouro) 50%,transparent),0 18px 40px rgba(40,25,10,.35)}
+.janela-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid color-mix(in srgb,var(--ouro) 45%,transparent)}
+.janela-cab h2{margin:0;font:400 26px/1 var(--titulo)}
+.janela-x{width:32px;height:32px;border:1px solid var(--ouro);border-radius:50%;background:none;font-size:20px;line-height:1}

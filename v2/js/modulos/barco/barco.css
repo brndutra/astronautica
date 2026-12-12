@@ -1,0 +1,25 @@
+/* Barco: casco repetido na largura, popa à esquerda e proa à direita subindo sobre o palco. */
+.m-barco{
+  --popa-w:clamp(84px,8.1vw,140px);--proa-w:clamp(116px,11.2vw,194px);
+  position:relative;height:100%;
+  background:url("../../../img/acampamento/argo-casco.svg") 0 0/auto 100% repeat-x,#d9772f;
+  box-shadow:0 -4px 12px -6px rgba(80,59,43,.5);
+}
+.m-barco .barco-popa,.m-barco .barco-proa{position:absolute;pointer-events:none;background:0 0/100% 100% no-repeat}
+.m-barco .barco-popa{left:0;width:var(--popa-w);top:calc(var(--popa-w) * -.938);height:calc(var(--popa-w) * 1.713);background-image:url("../../../img/acampamento/argo-popa.svg")}
+.m-barco .barco-proa{right:0;width:var(--proa-w);top:calc(var(--proa-w) * -1.056);height:calc(var(--proa-w) * 1.6145);background-image:url("../../../img/acampamento/argo-proa.svg")}
+.m-barco .barco-conves{position:relative;z-index:2;height:100%;padding:0 calc(var(--proa-w) + 6px) 0 calc(var(--popa-w) + 8px)}
+
+/* Hotel Valhala: drakkar de madeira, friso trançado no alto, cabeça de dragão na proa */
+[data-tema="valhala"] .m-barco{
+  --popa-w:calc(var(--casco-h) * 1.125);--proa-w:calc(var(--casco-h) * 2.0667);
+  background:url("../../../img/valhala/dk-friso.svg") 0 0/auto 19px repeat-x,url("../../../img/valhala/dk-casco.svg") 0 0/var(--casco-h) var(--casco-h) repeat-x,#765035}
+[data-tema="valhala"] .m-barco .barco-popa{top:calc(var(--casco-h) * -1.0417);height:calc(var(--casco-h) * 2.0417);background-image:url("../../../img/valhala/dk-popa.svg")}
+[data-tema="valhala"] .m-barco .barco-proa{top:calc(var(--casco-h) * -3.1667);height:calc(var(--casco-h) * 4.1667);background-image:url("../../../img/valhala/dk-proa.svg")}
+
+/* Casa do Brooklyn: barca solar, casco azul e dourado, popa e proa em umbela de papiro */
+[data-tema="egito"] .m-barco{--popa-w:var(--proa-w);background:url("../../../img/egito/ra-casco-repetivel.svg") 0 0/auto 100% repeat-x,#c89551}
+[data-tema="egito"] .m-barco .barco-popa{top:calc(var(--proa-w) * -1.056);height:calc(var(--proa-w) * 1.6145);background-image:url("../../../img/egito/ra-popa-papiro.svg")}
+[data-tema="egito"] .m-barco .barco-proa{background-image:url("../../../img/egito/ra-proa-papiro.svg")}
+
+@media (max-width:900px){.m-barco .barco-popa,.m-barco .barco-proa{display:none}.m-barco .barco-conves{padding:0 8px}}
