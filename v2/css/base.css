@@ -154,3 +154,21 @@ button{cursor:pointer}
 .amb .amb-campos{gap:7px}.amb .amb-campos input,.amb .amb-campos textarea{padding:5px 7px}.amb .amb-campos textarea{min-height:58px}.amb .amb-actions{gap:5px;margin:7px 0}.amb .amb-link{font-size:14px;margin:4px 0}
 .amb .amb-full{margin-left:auto;color:var(--pinho);font:600 12px/1.2 var(--serifa);text-decoration:none;padding:5px 7px;border:1px solid var(--latao);border-radius:3px;white-space:nowrap}.amb .amb-full:hover{background:#e9dbc0}
 @media(max-width:620px){.janela.amb{width:calc(100vw - 16px);max-height:92dvh}.amb .amb-grade{grid-template-columns:1fr;padding:8px;gap:8px}.amb .amb-nav{position:static;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--latao);padding:0 0 6px}.amb .amb-nav small{display:none}.amb .amb-campos{grid-template-columns:1fr}.amb .amb-campos label.largo{grid-column:auto}}
+
+/* Régua naval: palco e casco são irmãos na grade e herdam a mesma geometria.
+   Os extremos preservam as proporções das artes originais. O convés útil é
+   o intervalo entre a popa e a proa; as velas não invadem esse intervalo ornamental. */
+:root{
+  --navio-popa:clamp(84px,8.1vw,140px);
+  --navio-proa:clamp(116px,11.2vw,194px);
+  --conves-respiro:8px;
+  --conves-esq:calc(var(--navio-popa) + var(--conves-respiro));
+  --conves-dir:calc(var(--navio-proa) + var(--conves-respiro));
+  --vela-unidade:calc(var(--casco-h) * 2.9);
+  --vela-altura:calc(var(--casco-h) * 4.2);
+  --vela-gap:clamp(8px,1vw,14px);
+}
+[data-tema="valhala"]{--navio-popa:calc(var(--casco-h) * 1.125);--navio-proa:calc(var(--casco-h) * 2.0667)}
+[data-tema="egito"]{--navio-popa:var(--navio-proa)}
+[data-composicao="chale"]{--navio-popa:0px;--navio-proa:0px;--conves-respiro:14px}
+@media(max-width:900px){:root{--navio-popa:0px;--navio-proa:0px;--conves-respiro:8px}}
