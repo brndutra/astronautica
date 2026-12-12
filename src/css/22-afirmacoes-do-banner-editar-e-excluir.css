@@ -12,7 +12,7 @@
 /* ===== Painéis sobre a área central: sem sombra e com o fundo travado ===== */
 html body .pd-corpo,html body #painel-dir .pd-corpo{box-shadow:none!important;border-left:1.5px solid rgba(150,115,60,.45)!important;overscroll-behavior:contain}
 html body dialog[open],html body dialog[open]>*,html body .modal .sheet,html body .rod-log-pop,html body #tm-menu,html body .rp-shell>*,html body .gt-shell>*{box-shadow:none!important}
-html body .rod-log-pop,html body #tm-menu,html body dialog[open]{border:1.5px solid rgba(150,115,60,.45)}
+html body .rod-log-pop,html body #tm-menu,html body dialog[open]:not(#fc-dlg){border:1.5px solid rgba(150,115,60,.45)} /* a Ficha não tem moldura: o envelope fica direto sobre o mar */
 html body dialog[open],html body .modal .sheet,html body .rod-log-pop .rl-slot{overscroll-behavior:contain}
 html.trava,html.trava body{overflow:hidden!important}
 

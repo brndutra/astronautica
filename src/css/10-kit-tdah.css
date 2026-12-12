@@ -70,11 +70,7 @@
 #fc-dlg .fc-x{z-index:20}
 .lv{font-family:"EB Garamond",Georgia,serif;color:var(--lv-ink)}
 /* capa trancada */
-.lv-capa{min-height:min(640px,86vh);border-radius:12px;padding:clamp(18px,3vw,40px);display:grid;place-items:center;position:relative;
- background:radial-gradient(120% 80% at 30% 10%,#4a2e1c,transparent 60%),linear-gradient(160deg,#3a2417,#23130b 55%,#1a0e07);
- box-shadow:0 2px 0 #4a311f inset,0 -2px 0 #120a05 inset,0 40px 80px -30px rgba(0,0,0,.85)}
-.lv-capa::before{content:"";position:absolute;inset:12px;border-radius:8px;border:1.5px dashed rgba(196,164,92,.5);pointer-events:none}
-.lv-capa::after{content:"";position:absolute;inset:26px;border:1px solid rgba(196,164,92,.25);border-radius:4px;pointer-events:none}
+.lv-capa{min-height:min(640px,86vh);padding:clamp(18px,3vw,40px);display:grid;place-items:center;position:relative} /* sem capa de couro: o envelope fica direto sobre o mar */
 .lv-capa-in{position:relative;z-index:1;text-align:center;display:grid;justify-items:center;gap:8px;max-width:420px;color:#e9d6a6}
 .lv-capa-k{font-family:"IM Fell English SC",Georgia,serif;letter-spacing:.2em;font-size:12px;color:#c4a45c}
 .lv-capa h2{margin:0;font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:clamp(34px,5vw,54px);line-height:.95;color:#f0dfb0;text-shadow:0 2px 0 rgba(0,0,0,.5),0 0 18px rgba(196,164,92,.25)}
