@@ -8,10 +8,15 @@
 /* a borda de baixo: o contorno das nuvens em que o céu termina, no padrão de cada tema
    (ouro com volutas no grego, corda de bronze com rebites no nórdico, colar de faixas lápis, ouro, vermelho e verde no egípcio) */
 .m-cabecalho .cab-friso{position:absolute;left:0;right:0;bottom:0;height:18px;pointer-events:none;
-  background:var(--borda-firmamento,url("../../../img/acampamento/firmamento-borda.svg")) 0 0/120px 18px repeat-x;
+  background:var(--borda-firmamento,url("../../../img/acampamento/firmamento-borda.svg")) 0 0/var(--borda-w,48px) 18px repeat-x;
   filter:drop-shadow(0 2px 2px rgba(30,20,10,.28)) var(--luz-tempo,);transition:filter 2s ease}
-[data-tema="valhala"] .m-cabecalho{--borda-firmamento:url("../../../img/valhala/firmamento-borda.svg")}
-[data-tema="egito"] .m-cabecalho{--borda-firmamento:url("../../../img/egito/firmamento-borda.svg")}
+/* cada tema tem o seu formato de borda, nas cores do casco do seu barco:
+   Acampamento: nuvens em voluta (a onda grega), em laranja e vermelho-terracota do casco da Argo, com ouro;
+   Hotel Valhala: os escudos do drakkar pendurados na borda, em madeira, aro escuro e umbo de latão;
+   Casa do Brooklyn: as pétalas do colar wesekh, em lápis, turquesa e vermelho, com contorno de ouro, como o casco da barca de Rá. */
+[data-tema="acampamento"] .m-cabecalho{--borda-firmamento:url("../../../img/acampamento/firmamento-borda.svg");--mascara-firmamento:url("../../../img/acampamento/firmamento-mascara.svg");--borda-w:48px}
+[data-tema="valhala"] .m-cabecalho{--borda-firmamento:url("../../../img/valhala/firmamento-borda.svg");--mascara-firmamento:url("../../../img/valhala/firmamento-mascara.svg");--borda-w:88px}
+[data-tema="egito"] .m-cabecalho{--borda-firmamento:url("../../../img/egito/firmamento-borda.svg");--mascara-firmamento:url("../../../img/egito/firmamento-mascara.svg");--borda-w:72px}
 
 .m-cabecalho .cab-onde{display:flex;flex-direction:column;gap:4px;min-width:0}
 .m-cabecalho .cab-onde .k{color:var(--pinho);letter-spacing:.24em}
@@ -73,8 +78,8 @@
 .m-cabecalho .cab-ceu{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;transition:background 2s ease;
   background:linear-gradient(180deg,rgba(247,240,225,.95),rgba(239,228,204,.9));
   /* o céu termina em nuvens: a parte de baixo segue o recorte das nuvens */
-  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 18px) no-repeat,url("../../../img/comum/firmamento-mascara.svg") left bottom/120px 18px repeat-x;
-          mask:linear-gradient(#000 0 0) top/100% calc(100% - 18px) no-repeat,url("../../../img/comum/firmamento-mascara.svg") left bottom/120px 18px repeat-x}
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 18px) no-repeat,var(--mascara-firmamento,url("../../../img/comum/firmamento-mascara.svg")) left bottom/var(--borda-w,120px) 18px repeat-x;
+          mask:linear-gradient(#000 0 0) top/100% calc(100% - 18px) no-repeat,var(--mascara-firmamento,url("../../../img/comum/firmamento-mascara.svg")) left bottom/var(--borda-w,120px) 18px repeat-x}
 .m-cabecalho .cab-ceu i{position:absolute;display:block}
 /* nuvens: duas faixas de nuvens claras correndo devagar, como as ondas do mar */
 .m-cabecalho .cab-nuvens{inset:0 -50% 0 0;opacity:0;transition:opacity 2s ease;animation:ceu-corre 150s linear infinite;
