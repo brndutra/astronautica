@@ -63,6 +63,7 @@ A versão nova começa vazia. Caminhos usados até agora:
 | `dia.<AAAA-MM-DD>.habitos` | ids dos hábitos feitos |
 | `dia.<AAAA-MM-DD>.alvorada` | ritual da manhã: `{acordou, sonho, feitos, ditas, fim, xp}` (`{visto:true}` se fechada sem começar) |
 | `dia.<AAAA-MM-DD>.bateria` | energia do dia, 1 a 5 |
+| `dia.<AAAA-MM-DD>.chegada` | hora da chegada ao gabinete (Cheguei, na corrente do mar) |
 | `dia.<AAAA-MM-DD>.missao` | missão do dia (uma frase) |
 | `cadastro.afirmacoes` | `[{id, t, rep}]`; vazio = lista aprovada (`nucleo/alvorada.js`) |
 | `cadastro.alvorada` | `{chegada:'11:00', trajeto:20}` para a hora de sair |
