@@ -3,10 +3,12 @@
    A faixa das 6h abre a Alvorada (o ritual da manhã).
    Cheguei: de segunda a sexta, antes da chegada, um botão ao lado do barco de agora marca a hora (dia.<d>.chegada);
    depois, a bandeira fica na hora da chegada. Sem missão do dia (dia.<d>.missao, a mesma da Alvorada), abre um
-   balão para escrevê-la; tocar na bandeira reabre o balão.
+   balão para escrevê-la; tocar na bandeira reabre o balão. O Cheguei também liga o Gabinete (nucleo/areas.js), na mesma gravação.
+   A área da vida ligada aparece como a flâmula do barco de agora, na cor da área.
    A programação do dia e o rodapé expansível entram na próxima etapa. */
 import { esc } from '../../nucleo/dom.js';
 import { hora, hoje } from '../../nucleo/datas.js';
+import { cheguei, normalizar, area, hm } from '../../nucleo/areas.js';
 
 const FAIXAS = [
   { h: 0, nome: { acampamento: 'Madrugada', valhala: 'Madrugada', egito: 'Madrugada' } },
@@ -56,6 +58,13 @@ export default {
       balao = false; desenhar();
     }
     const redesenha = () => { if (!balao) desenhar(); };
+    /* a flâmula da área ligada, no mastro do barco de agora */
+    function flamula() {
+      const at = normalizar(estado.ler('areas', {})).ativa, a = at && area(at.a);
+      if (!a) return '';
+      const t = a.nome + ' ligada desde ' + hora(new Date(at.i)) + ' · ' + hm(Date.now() - at.i);
+      return `<i class="mar-area" role="img" style="--ar:${a.cor}" title="${esc(t)}" aria-label="${esc(t)}"><b>${esc(a.curto)}</b></i>`;
+    }
     function desenhar() {
       const d = new Date(), min = d.getHours() * 60 + d.getMinutes();
       const pct = (min / 1440) * 100, atual = Math.floor(d.getHours() / 3);const agenda=estado.ler('dia.'+hoje()+'.agenda',[]).sort((a,b)=>a.i.localeCompare(b.i)),prox=agenda.find(a=>a.i>hora(d));const minuto=t=>{const [h,m]=t.split(':').map(Number);return h*60+m;};
@@ -69,14 +78,14 @@ export default {
               <span>${esc(agenda.filter(a=>minuto(a.i)<(f.h+3)*60&&minuto(a.f)>f.h*60).map(a=>a.t).join(' · ')||'livre')}</span>
             </li>`).join('')}</ol>
           <div class="mar-corrente" style="--agora:${pct.toFixed(2)}%">
-            <i class="mar-barco" title="agora, ${hora(d)}"></i>${marco(pct)}
+            <i class="mar-barco" title="agora, ${hora(d)}"></i>${flamula()}${marco(pct)}
           </div>
         </div><button type="button" class="mar-mobile" data-clepsidra>Abrir Clepsidra</button>
         <div class="mar-caixa"><i class="mar-ic mar-ancora" aria-hidden="true"></i>
           <span><small>${esc(tema.porTema(VIGIA))} · próximo</small><b>${esc(prox?prox.i+' · '+prox.t:'nada programado')}</b></span></div>${balao ? balaoHTML() : ''}`;
     }
     const ac=new AbortController();alvo.addEventListener('click',e=>{if(e.target.closest('[data-clepsidra]'))abrir('clepsidra');if(e.target.closest('[data-alvorada]'))abrir('alvorada');
-      if (e.target.closest('[data-cheguei]')) { const D = estado.ler('dia.' + hoje(), {}) || {}; balao = true; estado.gravar('dia.' + hoje() + '.chegada', hora()); balao = false; if (D.missao) desenhar(); else abreBalao(); return; }
+      if (e.target.closest('[data-cheguei]')) { const D = estado.ler('dia.' + hoje(), {}) || {}; balao = true; estado.transacao(d => cheguei(d, hoje(), hora(), Date.now()), ['dia.' + hoje() + '.chegada', 'areas']); balao = false; if (D.missao) desenhar(); else abreBalao(); return; }
       if (e.target.closest('[data-cheguei-ver]')) { if (balao) fechaBalao(false); else abreBalao(); return; }
       if (e.target.closest('[data-balao-ok]')) return fechaBalao(true);
       if (e.target.closest('[data-balao-sai]')) return fechaBalao(false);},{signal:ac.signal});
@@ -84,7 +93,7 @@ export default {
     alvo.addEventListener('keydown', e => { if (!e.target.matches('.mar-balao [data-missao]')) return; if (e.key === 'Enter') { e.preventDefault(); fechaBalao(true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fechaBalao(false); } }, { signal: ac.signal });
     desenhar();
     const t = setInterval(redesenha, 60000);
-    const sai = tema.aoTrocar(redesenha),s2=estado.ouvir('dia',redesenha);
-    return { desmontar() { ac.abort();clearInterval(t); sai();s2(); } };
+    const sai = tema.aoTrocar(redesenha),s2=estado.ouvir('dia',redesenha),s3=estado.ouvir('areas',redesenha);
+    return { desmontar() { ac.abort();clearInterval(t); sai();s2();s3(); } };
   },
 };

@@ -65,8 +65,10 @@ A versão nova começa vazia. Caminhos usados até agora:
 | `dia.<AAAA-MM-DD>.habitos` | ids dos hábitos feitos |
 | `dia.<AAAA-MM-DD>.alvorada` | ritual da manhã: `{acordou, sonho, feitos, ditas, fim, xp}` (`{visto:true}` se fechada sem começar) |
 | `dia.<AAAA-MM-DD>.bateria` | energia do dia, 1 a 5 |
-| `dia.<AAAA-MM-DD>.chegada` | hora da chegada ao gabinete (Cheguei, na corrente do mar) |
+| `dia.<AAAA-MM-DD>.chegada` | hora da chegada ao gabinete (Cheguei, na corrente do mar; o mesmo toque liga o Gabinete) |
 | `dia.<AAAA-MM-DD>.missao` | missão do dia (uma frase) |
+| `areas.ativa` | área da vida ligada agora: `{a, i}` (`a` = `gab`, `tat`, `ofi`, `fam` ou `cor`; `i` = início em ms); ausente quando nenhuma está ligada |
+| `areas.seg` | trechos fechados `[{a, i, f}]` (ms); trechos com menos de 30 s não entram, com mais de 70 dias saem (`js/nucleo/areas.js`) |
 | `cadastro.afirmacoes` | `[{id, t, rep}]`; vazio = lista aprovada (`nucleo/alvorada.js`) |
 | `cadastro.alvorada` | `{chegada:'11:00', trajeto:20}` para a hora de sair |
 | `cadastro.medicamentos` | `[{id, nome, horas: ['08:00']}]` |
@@ -107,4 +109,5 @@ Fora de `astro2`, só para a nuvem (`js/nucleo/nuvem.js`):
 | Migração da original | pronta: Ajustes › Versão original lê `arquivo-sigma-vertice-v2` e `sfp_bruno_v4` só com `getItem`, mostra o resumo (o que entra, o que já está, o que fica só na original) e, no "importar", mescla numa transação sem sobrescrever; ids estáveis `o-…`, rodar de novo não duplica. Conversão pura em `js/nucleo/migracao.js` (testes em `tests/migracao.test.mjs`); o diário cifrado da original não é lido |
 | Alvorada | pronta: ritual da manhã em nove passos; abre sozinha na primeira abertura entre 4h e 12h e pela faixa das 6h do mar |
 | Foco, Ordem do Dia, Mural | a fazer |
+| Áreas da vida | prontas: cinco áreas cronometradas (Gabinete, Tática, Oficina, Família, Corpo e descanso), uma ligada por vez, no pé do Foco (módulo `areas`, montado pelo Foco) com a faixa da semana e o quadro de horas por área e por dia; a ligada é a flâmula do barco de agora no mar; o Cheguei liga o Gabinete. Regras em `js/nucleo/areas.js` |
 | Proa, Pergaminhos, Sanctum | a fazer (já abrem sob demanda) |

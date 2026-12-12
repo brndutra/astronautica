@@ -1,3 +1,5 @@
-.m-foco .fo-relogio{font:600 clamp(28px,4vw,48px)/1.3 var(--mono);font-variant-numeric:tabular-nums;color:var(--tinta);text-align:center}.m-foco>.k{text-align:center}.m-foco .ac-form{justify-content:center}
+.m-foco .fo-relogio{font:600 clamp(28px,4vw,48px)/1.3 var(--mono);font-variant-numeric:tabular-nums;color:var(--tinta);text-align:center}.m-foco .fo-corpo>.k{text-align:center}.m-foco .ac-form{justify-content:center}
 .m-foco .fo-dur{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;flex-basis:100%}.m-foco .fo-inicio select{flex-basis:100%}.m-foco .fo-alvo{text-align:center;letter-spacing:.08em;overflow-wrap:anywhere}
 .m-foco .fo-relogio{font-size:clamp(26px,3vw,36px)}.m-foco .fo-alvo{margin:4px 0}.m-foco .fo-dur{gap:3px}
+/* as áreas da vida moram no pé do painel */
+.m-foco{display:flex;flex-direction:column}.m-foco .fo-corpo{flex:none}.m-foco .fo-areas{flex:none;margin-top:auto;padding-top:4px}

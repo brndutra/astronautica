@@ -90,3 +90,10 @@
 [data-tema="valhala"] .m-mar::before,[data-tema="valhala"] .m-mar::after{filter:saturate(.45) brightness(1.22) hue-rotate(8deg) var(--luz-tempo,)}
 [data-tema="valhala"] .m-mar .mar-espuma{filter:saturate(0) brightness(1.6) var(--luz-tempo,);opacity:.9}
 [data-tema="valhala"] .m-mar .mar-caixa{background:rgba(30,52,66,.8);border-color:#c4dbe6}
+/* flâmula da área da vida ligada: sai do mastro do barco de agora, na cor da área */
+.m-mar .mar-area{position:absolute;z-index:2;left:var(--agora);bottom:17px;display:block;height:11px;padding:0 9px 0 4px;margin-left:1px;pointer-events:auto;
+  background:var(--ar);clip-path:polygon(0 0,100% 0,calc(100% - 5px) 50%,100% 100%,0 100%);transform-origin:0 50%;animation:mar-tremula 3s ease-in-out infinite;
+  filter:drop-shadow(0 1px 1px rgba(8,30,40,.4))}
+.m-mar .mar-area b{display:block;font:700 7.5px/11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#fff;white-space:nowrap}
+@keyframes mar-tremula{50%{transform:skewY(-4deg) scaleX(.94)}}
+@media (prefers-reduced-motion:reduce){.m-mar .mar-area{animation:none}}
