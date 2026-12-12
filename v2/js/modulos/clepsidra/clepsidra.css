@@ -2,3 +2,24 @@
 .m-clepsidra .janela{width:min(900px,100%);max-height:72dvh;padding:23px 15px 12px}.m-clepsidra .cl-trilha{height:44px;margin:24px 9px 10px}.m-clepsidra .cl-trilha i{height:10px}
 /* Mesa semanal e checklist: tokens do tema, sem alterar artes nem casco. */
 .m-clepsidra .cl-semana{margin:12px 0}.m-clepsidra .cl-semana-cab{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}.m-clepsidra .cl-grade{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.m-clepsidra .cl-dia{display:flex;flex-direction:column;gap:4px;min-width:0;text-align:left;padding:7px 6px;border:1px solid var(--ouro);border-radius:5px;background:var(--papel);color:inherit;font:inherit;cursor:pointer;min-height:76px}.m-clepsidra .cl-dia[aria-pressed=true]{outline:2px solid var(--destaque);outline-offset:-2px;background:var(--papel-2)}.m-clepsidra .cl-dia[aria-current=date]>.k{text-decoration:underline}.m-clepsidra .cl-dia small{font-size:10px}.m-clepsidra .cl-item{font-size:12px;overflow-wrap:anywhere}.m-clepsidra .cl-prioridades{border:1px solid var(--ouro);border-radius:5px;padding:9px;margin:9px 0}.m-clepsidra .cl-prioridades summary{cursor:pointer;font-weight:600}.m-clepsidra .cl-prioridades form{margin-top:8px}.m-clepsidra .cl-prioridades input{flex-basis:100%}.m-clepsidra .cl-matriz{overflow:auto;margin:8px 0}.m-clepsidra .cl-matriz table{border-collapse:collapse;width:100%;font-size:12px}.m-clepsidra .cl-matriz td,.m-clepsidra .cl-matriz th{padding:6px;border:1px solid var(--ouro);text-align:center}.m-clepsidra .cl-matriz th:first-child{text-align:left}.m-clepsidra .ac-lista label{display:flex;align-items:center;gap:6px}@media(max-width:650px){.m-clepsidra .cl-grade{grid-template-columns:repeat(2,minmax(0,1fr))}.m-clepsidra .cl-dia{min-height:55px}}
+
+/* Maré: a Clepsidra sobe do mar como a maré enchendo, com a crista da onda e espuma no alto,
+   e desce de volta ao fechar (a maré vazando). Cor da água de cada tema. */
+:root{--mare-agua:#214b5b;--mare-clara:#2f6a7c}
+[data-tema="acampamento"]{--mare-agua:#1f6a8c;--mare-clara:#3a91b3}
+[data-tema="valhala"]{--mare-agua:#46687c;--mare-clara:#6f93a6}
+[data-tema="egito"]{--mare-agua:#285f52;--mare-clara:#3f8172}
+.m-clepsidra .janela-fundo{background:linear-gradient(0deg,color-mix(in srgb,var(--mare-agua) 55%,transparent),transparent 75%);animation:mare-fundo .7s ease-out both}
+.m-clepsidra .janela{overflow:visible;animation:mare-sobe .9s cubic-bezier(.22,.8,.26,1) both}
+.m-clepsidra .janela::before{content:"";position:absolute;left:0;right:0;top:-22px;height:24px;pointer-events:none;
+  background:
+    radial-gradient(14px 9px at 50% 100%,#f4f1e6 60%,transparent 64%) 0 100%/28px 12px repeat-x,
+    radial-gradient(22px 16px at 50% 100%,var(--mare-clara) 70%,transparent 72%) 0 100%/44px 22px repeat-x;
+  animation:mare-crista 6s linear infinite}
+@keyframes mare-sobe{0%{transform:translate(-50%,105%)}55%{transform:translate(-50%,-3%)}72%{transform:translate(-50%,1.5%)}86%{transform:translate(-50%,-.6%)}100%{transform:translate(-50%,0)}}
+@keyframes mare-desce{0%{transform:translate(-50%,0)}25%{transform:translate(-50%,-2%)}100%{transform:translate(-50%,108%)}}
+@keyframes mare-fundo{from{opacity:0}to{opacity:1}}
+@keyframes mare-crista{to{background-position:28px 100%,-44px 100%}}
+.m-clepsidra.mare-vaza .janela{animation:mare-desce .55s cubic-bezier(.55,0,.75,.4) both}
+.m-clepsidra.mare-vaza .janela-fundo{animation:mare-fundo .5s ease-in reverse both}
+@media (prefers-reduced-motion:reduce){.m-clepsidra .janela,.m-clepsidra .janela::before,.m-clepsidra .janela-fundo,.m-clepsidra.mare-vaza .janela{animation:none}}
