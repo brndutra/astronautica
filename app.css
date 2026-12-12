@@ -10298,3 +10298,12 @@ html body.op-on #rod-apps#rod-apps.rod{background:transparent!important;box-shad
 #ch-pop .ch-pb .ch-ok{background:#2e2620;color:#fbf3df;border-color:#2e2620}
 body.tv #ch-pop .ch-pb .ch-ok{background:#1f2a26;border-color:#1f2a26}
 body.eg #ch-pop .ch-pb .ch-ok{background:#1b2a44;border-color:#1b2a44}
+/* 92 · abertura direto no Posto (2026-12-12)
+   O templo antigo é a marcação de base do index.html e aparecia ao iniciar quando a capa de abertura saía antes de o
+   Posto abrir: a capa saía sozinha aos 8 s e, com "reduzir animações" ligado no sistema, nem aparecia.
+   · html.ab-posto (posta no <head>) esconde tudo menos a capa enquanto o Posto não abriu; o 89 a tira quando ele abre.
+   · A capa espera até 30 s e aparece também com "reduzir animações" (sem os desenhos animados). */
+html.ab-posto body:not(.op-on)>*:not(#boot){visibility:hidden!important}
+.boot{animation:bootout .45s 30s both}
+.boot.sai{animation:bootout .45s both}
+@media (prefers-reduced-motion:reduce){html .boot#boot{display:flex!important}}
