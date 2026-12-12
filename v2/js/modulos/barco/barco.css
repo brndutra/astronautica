@@ -1,28 +1,27 @@
-/* Barco: casco repetido na largura, popa à esquerda e proa à direita subindo sobre o palco. */
-.m-barco{
-  --popa-w:var(--navio-popa);--proa-w:var(--navio-proa);
-  position:relative;height:100%;
-  background:url("../../../img/acampamento/argo-casco.svg") 0 0/auto 100% repeat-x,#d9772f;
-  box-shadow:0 -4px 12px -6px rgba(80,59,43,.5);
-}
+/* Barco: popa à esquerda e proa à direita subindo sobre o palco; o casco (::before) vai só de uma à outra,
+   sem correr por trás delas até a borda da tela. Embaixo do barco fica o fundo da página e, depois, o mar. */
+.m-barco{--popa-w:var(--navio-popa);--proa-w:var(--navio-proa);position:relative;height:100%}
+.m-barco::before{content:"";position:absolute;top:0;bottom:0;left:max(0px,calc(var(--popa-w) - 2px));right:max(0px,calc(var(--proa-w) - 2px));
+  background:url("../../../img/acampamento/argo-casco.svg") 0 0/auto 100% repeat-x,#d9772f;box-shadow:0 -4px 12px -6px rgba(80,59,43,.5)}
 .m-barco .barco-popa,.m-barco .barco-proa{position:absolute;pointer-events:none;background:0 0/100% 100% no-repeat}
 .m-barco .barco-popa{left:0;width:var(--popa-w);top:calc(var(--popa-w) * -.938);height:calc(var(--popa-w) * 1.713);background-image:url("../../../img/acampamento/argo-popa.svg")}
 .m-barco .barco-proa{right:0;width:var(--proa-w);top:calc(var(--proa-w) * -1.056);height:calc(var(--proa-w) * 1.6145);background-image:url("../../../img/acampamento/argo-proa.svg")}
 .m-barco .barco-conves{position:relative;z-index:2;height:100%;padding:0 var(--conves-dir) 0 var(--conves-esq)}
 
 /* Hotel Valhala: drakkar de madeira, friso trançado no alto, cabeça de dragão na proa */
-[data-tema="valhala"] .m-barco{
+[data-tema="valhala"] .m-barco::before{
   background:url("../../../img/valhala/dk-friso.svg") 0 0/auto 19px repeat-x,url("../../../img/valhala/dk-casco.svg") 0 0/var(--casco-h) var(--casco-h) repeat-x,#765035}
 [data-tema="valhala"] .m-barco .barco-popa{top:calc(var(--casco-h) * -1.0417);height:calc(var(--casco-h) * 2.0417);background-image:url("../../../img/valhala/dk-popa.svg")}
 [data-tema="valhala"] .m-barco .barco-proa{top:calc(var(--casco-h) * -3.1667);height:calc(var(--casco-h) * 4.1667);background-image:url("../../../img/valhala/dk-proa.svg")}
 
 /* Casa do Brooklyn: barca solar, casco azul e dourado, popa e proa em umbela de papiro */
-[data-tema="egito"] .m-barco{background:url("../../../img/egito/ra-casco-repetivel.svg") 0 0/auto 100% repeat-x,#c89551}
+[data-tema="egito"] .m-barco::before{background:url("../../../img/egito/ra-casco-repetivel.svg") 0 0/auto 100% repeat-x,#c89551}
 [data-tema="egito"] .m-barco .barco-popa{top:calc(var(--proa-w) * -1.056);height:calc(var(--proa-w) * 1.6145);background-image:url("../../../img/egito/ra-popa-papiro.svg")}
 [data-tema="egito"] .m-barco .barco-proa{background-image:url("../../../img/egito/ra-proa-papiro.svg")}
 
 @media (max-width:900px){.m-barco .barco-popa,.m-barco .barco-proa{display:none}.m-barco .barco-conves{padding:0 8px}}
 
 [data-composicao="chale"] .m-barco{background:var(--papel-2);border-block:2px solid var(--ouro);box-shadow:var(--sombra)}
+[data-composicao="chale"] .m-barco::before{display:none}
 [data-composicao="chale"] .m-barco .barco-popa,[data-composicao="chale"] .m-barco .barco-proa{display:none}
 [data-composicao="chale"] .m-barco .barco-conves{padding:0 14px}
