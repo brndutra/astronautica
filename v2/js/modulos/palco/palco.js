@@ -20,7 +20,7 @@ export default {
           <div class="vela-corpo">
             <header class="vela-titulo">
               <span class="vela-selo" aria-hidden="true"></span>
-              <span><b>${esc(tema.porTema(v.titulo))}</b><small class="k">${esc(v.sub)}</small></span>
+              <span><b>${esc(tema.porTema(v.titulo))}</b><small class="k">${esc(v.sub)}</small></span><a class="vela-completo" href="../index.html" title="Abrir Posto original com todas as funções">Integral ↗</a>
             </header>
             <div class="vela-miolo" data-miolo="${v.modulo}"></div>
           </div>

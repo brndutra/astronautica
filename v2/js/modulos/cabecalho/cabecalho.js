@@ -34,19 +34,18 @@ export default {
           <h1 class="cab-data"><span data-data>${esc(dataPorExtenso())}</span> · <span data-hora>${hora()}</span></h1>
         </div>
         <div class="cab-pilulas">
-          <div class="cab-pilula cab-nivel" title="${xp} XP no total">
+          <button type="button" data-abrir="perfil" class="cab-pilula cab-nivel" title="Perfil / Pessoal · ${xp} XP no total"><span class="cab-avatar">${IC.perfil}</span><span class="cab-ident"><strong>${esc(estado.ler("perfil.nome","Perfil")||"Perfil")}</strong>
             <b>Nível ${nv.n}</b>
             <span class="cab-barra"><i style="width:${nv.resto}%"></i></span>
-            <small>${nv.resto}/100 xp</small>
+            <small>${nv.resto}/100 xp</small></span>
             <span class="cab-moedas" title="${esc(T.moeda)}"><i aria-hidden="true"></i>${moedas}</span>
-          </div>
+          </button>
           <nav class="cab-pilula cab-atalhos" aria-label="atalhos">
-            <button type="button" data-abrir="pergaminhos">${IC.pergaminhos}<span>Pergaminhos</span></button>
-            <button type="button" data-abrir="proa">${IC.proa}<span>Proa</span></button>
-            <button type="button" data-abrir="sanctum">${IC.sanctum}<span>Sanctum</span></button>
+            <button type="button" data-abrir="pergaminhos" aria-label="Pergaminhos" title="Pergaminhos">${IC.pergaminhos}<span>Pergaminhos</span></button>
+            <button type="button" data-abrir="proa" aria-label="Proa" title="Proa">${IC.proa}<span>Proa</span></button>
+            <button type="button" data-abrir="sanctum" aria-label="Sanctum" title="Sanctum">${IC.sanctum}<span>Sanctum</span></button>
+          <button type="button" data-abrir="ajustes" aria-label="Ajustes" title="Ajustes">${IC.ajustes}<span>Ajustes</span></button>
           </nav>
-          <button type="button" class="cab-perfil" data-abrir="perfil" aria-label="Perfil / Pessoal">${IC.perfil}<span>${esc(estado.ler("perfil.nome","Perfil")||"Perfil")}</span></button>
-          <button type="button" class="cab-ajustes" data-abrir="ajustes">${IC.ajustes}<span>ajustes</span></button>
         </div>
         <div class="cab-friso" aria-hidden="true"></div>`;
     }

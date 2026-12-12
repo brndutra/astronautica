@@ -1,1 +1,2 @@
 .m-sanctum .sa-itens{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.m-sanctum .sa-legado{margin-top:18px;padding-top:10px;border-top:1px solid var(--ouro);color:var(--tinta-suave)}.m-sanctum .sa-legado p{font-size:14px}.m-sanctum .sa-itens p{white-space:pre-wrap;overflow-wrap:anywhere}
+.m-sanctum .janela.amb{--amb-w:800px}.m-sanctum .sa-itens{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px}.m-sanctum .sa-legado{margin-top:9px;padding-top:6px}.m-sanctum .sa-legado p{font-size:13px}
