@@ -110,3 +110,27 @@ button{cursor:pointer}
 
 #astro2-erro{position:fixed;z-index:80;left:50%;top:8px;transform:translateX(-50%);max-width:90vw;background:var(--papel);color:var(--alerta);border:2px solid var(--alerta);padding:8px 14px;box-shadow:var(--sombra)}
 @media(max-width:900px){.app{grid-template-rows:auto auto auto auto}.janela{max-height:90dvh}}
+/* Moldura de ambientes: frontão e pilares do acervo original, com conteúdo independente. */
+:root{--amb-front:url("../../img/acampamento/kit/frontao-deco.svg");--amb-pilar:url("../../img/acampamento/kit/pil-fuste.svg");--amb-friso:url("../../img/acampamento/kit/friso-tile.svg")}
+[data-tema="valhala"]{--amb-front:url("../../img/acampamento/vh-telha-carvalho.svg");--amb-pilar:url("../../img/acampamento/vh-fuste-carvalho.svg");--amb-friso:url("../../img/acampamento/kit/friso-entrelacado.svg")}
+[data-tema="egito"]{--amb-front:url("../../img/egito/capitel-lapis.svg");--amb-pilar:url("../../img/egito/fuste-lapis.svg");--amb-friso:url("../../img/egito/base-lapis.svg")}
+.janela.amb{width:min(1140px,calc(100vw - 28px));max-height:calc(100dvh - 30px);padding:0 20px 18px;overflow:auto;background:var(--papel);border-radius:4px}
+.amb .amb-front{height:64px;background:var(--amb-front) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center}
+.amb .amb-cab{margin:0 0 0;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;gap:12px;background:var(--papel-2);border:1px solid var(--ouro)}
+.amb .amb-cab h2{font:400 clamp(24px,3vw,34px)/1 var(--titulo);margin:3px 0}
+.amb .amb-friso{height:12px;background:var(--amb-friso) center/auto 100% repeat-x;border-bottom:1px solid var(--ouro)}
+.amb .amb-grade{display:grid;grid-template-columns:215px minmax(0,1fr);gap:18px;padding:16px 10px 4px}
+.amb .amb-nav{display:flex;flex-direction:column;gap:5px;align-self:start;border-right:1px solid var(--ouro);padding-right:12px}
+.amb .amb-nav button{border:1px solid transparent;background:transparent;text-align:left;padding:10px 12px;border-radius:3px;font:400 18px/1.15 var(--titulo)}
+.amb .amb-nav button small{display:block;margin-top:3px;font:10px/1.35 var(--mono);color:var(--tinta-suave)}
+.amb .amb-nav button[aria-pressed="true"]{background:var(--papel-2);border-color:var(--ouro);box-shadow:inset 3px 0 var(--destaque)}
+.amb .amb-miolo{min-width:0}.amb .amb-miolo h3{font:400 23px/1.1 var(--titulo);margin:0 0 10px}
+.amb .amb-miolo p{margin:6px 0 12px}.amb .amb-ficha{border:1px solid var(--ouro);background:linear-gradient(110deg,var(--papel),var(--papel-2));padding:14px;box-shadow:var(--sombra)}
+.amb .amb-ficha h4{font:400 19px/1.2 var(--titulo);margin:0 0 5px}.amb .amb-metricas{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
+.amb .amb-metricas div{border-block:1px solid var(--ouro);padding:8px}.amb .amb-metricas b{display:block;font:400 24px/1.2 var(--titulo)}
+.amb .amb-rod{height:12px;margin-top:14px;background:var(--amb-friso) center/auto 100% repeat-x}
+.amb .amb-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.amb .amb-campos label{display:flex;flex-direction:column;gap:4px}.amb .amb-campos label.largo{grid-column:1/-1}
+.amb .amb-campos input,.amb .amb-campos textarea,.amb .amb-campos select{width:100%;min-width:0;background:var(--papel);border:1px solid var(--ouro);padding:7px;border-radius:3px}
+.amb .amb-campos textarea{min-height:90px;resize:vertical}.amb .amb-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.amb .amb-link{display:inline-flex;color:var(--destaque);font-weight:600;text-underline-offset:3px;margin:8px 0}
+@media(max-width:680px){.janela.amb{padding:0 9px 12px}.amb .amb-front{height:45px}.amb .amb-grade{grid-template-columns:1fr;padding:10px 2px;gap:10px}.amb .amb-nav{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--ouro);padding:0 0 8px}.amb .amb-nav button{font-size:15px;padding:6px 8px}.amb .amb-nav small{display:none}.amb .amb-campos{grid-template-columns:1fr}.amb .amb-campos label.largo{grid-column:auto}}

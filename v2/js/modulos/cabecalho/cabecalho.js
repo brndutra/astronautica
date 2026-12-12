@@ -12,6 +12,7 @@ const IC = {
   pergaminhos: '<svg viewBox="0 0 24 24"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5zM20 5.5c0-.8-.7-1.5-1.5-1.5H13v15h5.5c.8 0 1.5-.7 1.5-1.5z"/></svg>',
   proa: '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="1.5"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg>',
   sanctum: '<svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/></svg>',
+  perfil: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3-8 8-8s8 3 8 8"/></svg>',
   ajustes: '<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
 };
 
@@ -44,6 +45,7 @@ export default {
             <button type="button" data-abrir="proa">${IC.proa}<span>Proa</span></button>
             <button type="button" data-abrir="sanctum">${IC.sanctum}<span>Sanctum</span></button>
           </nav>
+          <button type="button" class="cab-perfil" data-abrir="perfil" aria-label="Perfil / Pessoal">${IC.perfil}<span>${esc(estado.ler("perfil.nome","Perfil")||"Perfil")}</span></button>
           <button type="button" class="cab-ajustes" data-abrir="ajustes">${IC.ajustes}<span>ajustes</span></button>
         </div>
         <div class="cab-friso" aria-hidden="true"></div>`;
@@ -58,7 +60,7 @@ export default {
       const d = alvo.querySelector('[data-data]'); if (d) d.textContent = dataPorExtenso();
     }, 15000);
     const sai1 = estado.ouvir('jogador', desenhar);
-    const sai2 = tema.aoTrocar(desenhar);
-    return { desmontar() { clearInterval(relogio); sai1(); sai2(); } };
+    const sai2 = tema.aoTrocar(desenhar),sai3=estado.ouvir('perfil.nome',desenhar);
+    return { desmontar() { clearInterval(relogio); sai1(); sai2();sai3(); } };
   },
 };

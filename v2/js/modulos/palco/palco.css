@@ -63,6 +63,6 @@
 [data-composicao="chale"] .m-palco .vela-topo{aspect-ratio:auto;height:66px;background:var(--v-topo) center bottom/100% 100% no-repeat}
 [data-composicao="chale"] .m-palco .vela-pe{aspect-ratio:auto;height:26px;background:var(--v-pe) center/auto 100% repeat-x;border:1px solid var(--ouro)}
 [data-composicao="chale"] .m-palco .vela-corpo{margin:0;border:1px solid var(--ouro);border-image:none;padding:12px 24px;background:var(--col) left center/14px 100% no-repeat,var(--col) right center/14px 100% no-repeat,linear-gradient(90deg,var(--papel-2),var(--papel) 15%,var(--papel) 85%,var(--papel-2))}
-[data-composicao="chale"][data-tema="valhala"] .m-palco .vela{--v-topo:url("../../../../img/acampamento/vh-telha-carvalho.svg");--v-pe:url("../../../../img/acampamento/vh-base-salao.svg");--col:url("../../../../img/acampamento/kit/friso-entrelacado.svg")}
-[data-composicao="chale"][data-tema="egito"] .m-palco .vela{--v-topo:url("../../../../img/egito/capitel-lapis.svg");--v-pe:url("../../../../img/egito/base-lapis.svg");--col:url("../../../../img/egito/base-granito.svg")}
+[data-composicao="chale"][data-tema="valhala"] .m-palco .vela{--v-topo:url("../../../../img/acampamento/vh-telha-carvalho.svg");--v-pe:url("../../../../img/acampamento/vh-base-salao.svg");--col:url("../../../../img/acampamento/vh-fuste-carvalho.svg")}
+[data-composicao="chale"][data-tema="egito"] .m-palco .vela{--v-topo:url("../../../../img/egito/capitel-lapis.svg");--v-pe:url("../../../../img/egito/base-lapis.svg");--col:url("../../../../img/egito/fuste-lapis.svg")}
 @media(max-width:900px){[data-composicao="chale"] .m-palco{grid-template-columns:1fr}}

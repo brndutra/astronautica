@@ -8,3 +8,10 @@ Preserva as velas, as artes, os três temas e a versão original. Inclui composi
 - Exportação/restauração explícita do backup V2; a chave original não é modificada.
 - A coluna lateral vazia foi retirada da grade, sem criar novo conjunto de cards.
 - Testes unitários do relógio e estado. Ainda falta validação no navegador, migração legada, autenticação, nuvem, extensão, temas noturnos e paridade completa do Sanctum.
+
+## Terceira revisão — ambientes
+- Pergaminhos: índice de coleções, busca, leitura em folha, edição e manual rápido; acervo original permanece acessível.
+- Sanctum: sumário lateral, seis áreas, registros locais básicos e indicadores derivados do Casco; módulos completos continuam no original.
+- Proa: captura separada do histórico diário/semanal/mensal e caixa de soltos; encaminhamento transacional.
+- Perfil/Pessoal: ficha, direção, diário local não cifrado, Espelho e Reinos/Dons. Não substitui os PDFs, ficha completa e diário cifrado legados.
+- Molduras temáticas reutilizam frontões, frisos e fustes reais do acervo. Não houve validação visual em navegador.
