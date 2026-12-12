@@ -1,9 +1,9 @@
 /* Palco das velas: três molduras no convés, uma por painel. Imagens em v2/img/<tema>/. */
 .m-palco{
-  display:grid;grid-template-columns:repeat(3,minmax(0,310px)) minmax(220px,1fr);gap:17px;align-items:stretch;
-  padding:10px 18px 4px calc(clamp(84px,8.1vw,140px) * .66);min-height:0;isolation:isolate;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;align-items:stretch;
+  padding:10px calc(clamp(100px,9vw,170px) * .72) 4px calc(clamp(84px,8.1vw,140px) * .66);min-height:0;isolation:isolate;
 }
-.m-palco .palco-lado{min-width:0}
+.m-palco .palco-lado{display:none}
 
 /* ---------- a vela: topo, corpo e pé ---------- */
 .m-palco .vela{position:relative;display:flex;flex-direction:column;min-height:0;filter:drop-shadow(0 6px 10px rgba(109,72,37,.18))}
@@ -54,3 +54,15 @@
   .m-palco{grid-template-columns:1fr;padding:10px 18px}
   .m-palco .vela{height:560px}
 }
+
+/* Refúgios: as mesmas peças e a mesma grade, com a arquitetura original em lugar das velas. */
+[data-composicao="chale"] .m-palco{padding:14px 18px;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+[data-composicao="chale"] .m-palco .palco-lado{display:none}
+[data-composicao="chale"] .m-palco .vela{--v-topo:url("../../../../img/acampamento/kit/frontao-deco.svg");--v-pe:url("../../../../img/acampamento/kit/friso-tile.svg");--col:url("../../../../img/acampamento/kit/pil-fuste.svg")}
+[data-composicao="chale"] .m-palco .vela::before{content:none}
+[data-composicao="chale"] .m-palco .vela-topo{aspect-ratio:auto;height:66px;background:var(--v-topo) center bottom/100% 100% no-repeat}
+[data-composicao="chale"] .m-palco .vela-pe{aspect-ratio:auto;height:26px;background:var(--v-pe) center/auto 100% repeat-x;border:1px solid var(--ouro)}
+[data-composicao="chale"] .m-palco .vela-corpo{margin:0;border:1px solid var(--ouro);border-image:none;padding:12px 24px;background:var(--col) left center/14px 100% no-repeat,var(--col) right center/14px 100% no-repeat,linear-gradient(90deg,var(--papel-2),var(--papel) 15%,var(--papel) 85%,var(--papel-2))}
+[data-composicao="chale"][data-tema="valhala"] .m-palco .vela{--v-topo:url("../../../../img/acampamento/vh-telha-carvalho.svg");--v-pe:url("../../../../img/acampamento/vh-base-salao.svg");--col:url("../../../../img/acampamento/vh-fuste-carvalho.svg")}
+[data-composicao="chale"][data-tema="egito"] .m-palco .vela{--v-topo:url("../../../../img/egito/capitel-lapis.svg");--v-pe:url("../../../../img/egito/base-lapis.svg");--col:url("../../../../img/egito/fuste-lapis.svg")}
+@media(max-width:900px){[data-composicao="chale"] .m-palco{grid-template-columns:1fr}}

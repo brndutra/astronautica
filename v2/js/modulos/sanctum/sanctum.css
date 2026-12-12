@@ -1,2 +1,1 @@
-.m-sanctum .obra{display:grid;place-content:center;gap:6px;min-height:240px;text-align:center;color:var(--tinta-suave)}
-.m-sanctum .obra p{margin:0;font:italic 16px/1.3 var(--serifa)}
+.m-sanctum .sa-itens{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.m-sanctum .sa-legado{margin-top:18px;padding-top:10px;border-top:1px solid var(--ouro);color:var(--tinta-suave)}.m-sanctum .sa-legado p{font-size:14px}.m-sanctum .sa-itens p{white-space:pre-wrap;overflow-wrap:anywhere}

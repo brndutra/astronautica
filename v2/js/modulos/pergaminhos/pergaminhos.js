@@ -1,15 +1,18 @@
-/* Pergaminhos · abre por cima da tela; carregado só quando é aberto. Em construção na versão nova. */
-import { fecharSobreposto } from '../../nucleo/modulos.js';
-
-export default {
-  id: 'pergaminhos',
-  css: 'pergaminhos.css',
-  montar(alvo) {
-    alvo.innerHTML = `<div class="janela-fundo" data-fechar></div>
-      <section class="janela" role="dialog" aria-label="Pergaminhos">
-        <header class="janela-cab"><h2>Pergaminhos</h2><button type="button" class="janela-x" data-fechar aria-label="fechar">×</button></header>
-        <div class="obra"><span class="k">em construção</span><p>Índice dos pergaminhos, o pergaminho TDAH e os seus pergaminhos próprios.</p></div>
-      </section>`;
-    alvo.addEventListener('click', e => { if (e.target.closest('[data-fechar]')) fecharSobreposto(); });
-  },
-};
+import {esc} from '../../nucleo/dom.js';
+import {fecharSobreposto} from '../../nucleo/modulos.js';
+import {hoje} from '../../nucleo/datas.js';
+import {ambiente,legado,campo} from '../../nucleo/ambientes.js';
+const N={acampamento:'Biblioteca de Alexandria',valhala:'Poço de Mímir',egito:'Casa da Vida'};
+const cats=[['indice','Índice','Todos os volumes'],['tdah','TDAH','Manual de campo'],['proprios','Meus pergaminhos','Textos e consultas']];
+const metodos=[['Primeiro passo','Reduza a próxima ação a algo executável em dois minutos.'],['Bloco de foco','Escolha uma duração e uma ação concreta no Harpe.'],['Captura','Registre distrações na Proa para voltar ao alvo.'],['Retomada','Anote onde parou e o primeiro passo antes de interromper.']];
+export default {id:'pergaminhos',css:'pergaminhos.css',montar(alvo,{estado,tema,abrir}){const ac=new AbortController();let aba='indice',id=null,busca='';
+const le=()=>estado.ler('pergaminhos',[]);
+function pinta(){const L=le(),item=L.find(x=>x.id===id),q=busca.toLowerCase(),fil=L.filter(x=>[x.titulo,x.texto,x.categoria].join(' ').toLowerCase().includes(q));
+let miolo='';
+if(aba==='tdah'){miolo='<h3>Manual de campo · TDAH</h3><p>Consulta rápida para o ciclo atual.</p><div class="pg-livros">'+metodos.map(([n,t])=>'<article class="amb-ficha"><h4>'+esc(n)+'</h4><p>'+esc(t)+'</p></article>').join('')+'</div>'+legado('#cad=tdah','Abrir manual completo original');}
+else if(aba==='editor'){miolo='<h3>'+(item?'Editar pergaminho':'Novo pergaminho')+'</h3><form data-editor><div class="amb-campos">'+campo('titulo','Título',item?.titulo||'','text',true)+campo('categoria','Coleção',item?.categoria||'Pessoal')+campo('texto','Conteúdo',item?.texto||'','textarea',true)+'</div><div class="amb-actions"><button class="ac-btn ativo">Guardar pergaminho</button><button class="ac-btn" type="button" data-aba="proprios">Voltar ao índice</button></div></form>';}
+else {miolo='<div class="pg-top"><h3>'+(aba==='indice'?'Estantes e coleções':'Meus pergaminhos')+'</h3><button class="ac-btn" data-novo>+ Novo pergaminho</button></div><form class="ac-form" data-busca><input name="q" value="'+esc(busca)+'" placeholder="Buscar título, coleção ou conteúdo" aria-label="Busca"><button class="ac-btn">Buscar</button></form><div class="pg-livros">'+(aba==='indice'?'<button class="pg-livro pg-tdah" data-aba="tdah"><span class="k">I · Manual de campo</span><b>TDAH</b><small>Ferramentas de orientação e execução</small></button>':'')+fil.map((x,i)=>'<button class="pg-livro" data-livro="'+esc(x.id)+'"><span class="k">'+esc(x.categoria||'Pessoal')+' · '+String(i+1).padStart(2,'0')+'</span><b>'+esc(x.titulo)+'</b><small>'+esc((x.texto||'').slice(0,100))+'</small></button>').join('')+'</div>'+(fil.length?'':'<p class="ac-vazio">Nenhum pergaminho próprio neste índice.</p>')+legado('#cadernos','Biblioteca integral da versão original');}
+if(aba==='leitura'&&item){miolo='<article class="pg-folha"><span class="k">'+esc(item.categoria||'Pessoal')+' · '+esc(item.dia||'')+'</span><h3>'+esc(item.titulo)+'</h3><div class="pg-texto">'+esc(item.texto)+'</div><div class="amb-actions"><button class="ac-btn" data-editar>Editar</button><button class="ac-btn" data-excluir>Excluir</button><button class="ac-btn" data-aba="proprios">Voltar</button></div></article>';}
+alvo.innerHTML=ambiente({titulo:'Pergaminhos',sub:tema.porTema(N),abas:cats,ativa:['editor','leitura'].includes(aba)?'proprios':aba,miolo,classe:'pg-amb'});}
+alvo.addEventListener('click',e=>{const b=e.target.closest('[data-fechar],button');if(!b)return;if(b.hasAttribute('data-fechar'))return fecharSobreposto();if(b.dataset.aba){aba=b.dataset.aba;id=null;busca='';pinta();}if(b.hasAttribute('data-novo')){id=null;aba='editor';pinta();}if(b.dataset.livro){id=b.dataset.livro;aba='leitura';pinta();}if(b.hasAttribute('data-editar')){aba='editor';pinta();}if(b.hasAttribute('data-excluir')&&confirm('Excluir este pergaminho?')){if(estado.mudar('pergaminhos',L=>L.filter(x=>x.id!==id),[])){id=null;aba='proprios';pinta();}}},{signal:ac.signal});
+alvo.addEventListener('submit',e=>{e.preventDefault();const z=new FormData(e.target);if(e.target.hasAttribute('data-busca')){busca=String(z.get('q')||'');pinta();return;}const titulo=String(z.get('titulo')||'').trim(),texto=String(z.get('texto')||'').trim(),categoria=String(z.get('categoria')||'').trim();if(!titulo||!texto)return;const novo=id||estado.novoId('p');if(estado.mudar('pergaminhos',L=>{const anterior=L.find(x=>x.id===novo),v={...anterior,id:novo,titulo,texto,categoria,dia:anterior?.dia||hoje(),alterado:hoje()};return anterior?L.map(x=>x.id===novo?v:x):[v,...L];},[])){id=novo;aba='leitura';pinta();}},{signal:ac.signal});pinta();return{desmontar(){ac.abort();}};}};

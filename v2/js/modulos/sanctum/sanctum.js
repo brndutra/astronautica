@@ -1,15 +1,13 @@
-/* Sanctum · abre por cima da tela; carregado só quando é aberto. Em construção na versão nova. */
-import { fecharSobreposto } from '../../nucleo/modulos.js';
-
-export default {
-  id: 'sanctum',
-  css: 'sanctum.css',
-  montar(alvo) {
-    alvo.innerHTML = `<div class="janela-fundo" data-fechar></div>
-      <section class="janela" role="dialog" aria-label="Sanctum">
-        <header class="janela-cab"><h2>Sanctum</h2><button type="button" class="janela-x" data-fechar aria-label="fechar">×</button></header>
-        <div class="obra"><span class="k">em construção</span><p>O templo completo: Concurso, Instruções, Leitura, Saúde, Finanças e Projetos.</p></div>
-      </section>`;
-    alvo.addEventListener('click', e => { if (e.target.closest('[data-fechar]')) fecharSobreposto(); });
-  },
-};
+import {esc,moeda} from '../../nucleo/dom.js';import {hoje} from '../../nucleo/datas.js';
+import {fecharSobreposto} from '../../nucleo/modulos.js';import {ambiente,metricas,legado,campo} from '../../nucleo/ambientes.js';
+const abas=[['conc','Concurso','Estudos e preparação'],['inst','Instruções','Orientações e rotinas'],['ler','Eumátheia','Leitura e palavras'],['enf','Enfermaria','Saúde e cuidado'],['fin','Finanças','Gastos e planejamento'],['b9','Bunker 9','Projetos e retomadas']];
+export default {id:'sanctum',css:'sanctum.css',montar(alvo,{estado,tema,abrir}){const ac=new AbortController();let aba='conc';
+const D=()=>estado.ler('dia.'+hoje(),{}),le=k=>estado.ler('sanctum.'+k,[]);
+function pinta(){const d=D(),todos=estado.ler('dia',{}),mes=hoje().slice(0,7),G=Object.entries(todos).filter(([k])=>k.startsWith(mes)).flatMap(([,v])=>v.gastos||[]),projs=le('b9'),lista=le(aba);let m='';
+if(aba==='enf'){m='<h3>Enfermaria</h3>'+metricas([['Humor',d.humor?d.humor+'/5':'—'],['Sono',d.sono==null?'—':d.sono+' h'],['Água',(d.agua||0)+' copos'],['Movimento',(d.movimento||0)+' min']])+'<p>Os indicadores são os mesmos registros do Casco, sem cadastro duplicado.</p><button class="ac-btn" data-abrir="proa">Histórico de registros</button>';}
+else if(aba==='fin'){m='<h3>Bolsa de Dracmas · mês</h3>'+metricas([['Gastos do mês','R$ '+moeda(G.reduce((s,g)=>s+(Number(g.valor)||0),0))],['Lançamentos',G.length]])+'<ul class="ac-lista">'+G.map(g=>'<li><span>'+esc(g.desc)+'</span><b>R$ '+moeda(g.valor)+'</b></li>').join('')+'</ul>';}
+else if(aba==='ler'){m='<h3>Eumátheia</h3>'+metricas([['Leitura hoje',(d.leitura||0)+' min'],['Palavras',(d.palavras||[]).length]])+'<ul class="ac-lista">'+(d.palavras||[]).map(p=>'<li><span><b>'+esc(p.palavra)+'</b> · '+esc(p.sentido)+'</span></li>').join('')+'</ul><p>Registre a leitura e as palavras pelo Casco.</p>';}
+else{const nome=abas.find(x=>x[0]===aba)[1];m='<h3>'+esc(nome)+'</h3>'+metricas([['Registros',lista.length],['Concluídos',lista.filter(x=>x.ok).length]])+'<form data-item><div class="amb-campos">'+campo('t',aba==='b9'?'Projeto':aba==='conc'?'Disciplina / tema':'Orientação','','text',true)+campo('nota',aba==='b9'?'Critério de conclusão / próxima ação':'Detalhes','','textarea',true)+'</div><div class="amb-actions"><button class="ac-btn ativo">Incluir</button></div></form><div class="sa-itens">'+lista.map(x=>'<article class="amb-ficha"><h4>'+esc(x.t)+'</h4><p>'+esc(x.nota||'')+'</p><div class="amb-actions"><button class="ac-btn" data-ok="'+esc(x.id)+'" aria-pressed="'+!!x.ok+'">'+(x.ok?'Concluído':'Marcar concluído')+'</button><button class="ac-btn" data-del="'+esc(x.id)+'">Excluir</button></div></article>').join('')+'</div>';}
+m+='<aside class="sa-legado"><span class="k">Acervo integral</span><br>'+legado('#central='+aba,'Abrir módulo completo original')+'<p>As funções especializadas anteriores e seus dados continuam no aplicativo original; esta área usa os dados locais da V2.</p></aside>';
+alvo.innerHTML=ambiente({titulo:'Sanctum',sub:tema.porTema({acampamento:'Templo · Acampamento Meio-Sangue',valhala:'Salão · Hotel Valhala',egito:'Casa da Vida · Brooklyn'}),abas,ativa:aba,miolo:m,classe:'sa-amb'});}
+alvo.addEventListener('click',e=>{const b=e.target.closest('[data-fechar],button');if(!b)return;if(b.hasAttribute('data-fechar'))return fecharSobreposto();if(b.dataset.aba){aba=b.dataset.aba;pinta();}if(b.dataset.abrir)abrir(b.dataset.abrir);if(b.dataset.ok)estado.mudar('sanctum.'+aba,L=>L.map(x=>x.id===b.dataset.ok?{...x,ok:!x.ok}:x),[]);if(b.dataset.del&&confirm('Excluir este registro?'))estado.mudar('sanctum.'+aba,L=>L.filter(x=>x.id!==b.dataset.del),[]);},{signal:ac.signal});alvo.addEventListener('submit',e=>{e.preventDefault();const z=new FormData(e.target),t=String(z.get('t')||'').trim(),nota=String(z.get('nota')||'').trim();if(t)estado.mudar('sanctum.'+aba,L=>[...L,{id:estado.novoId('s'),t,nota,ok:false}],[]);},{signal:ac.signal});const s=estado.ouvir('sanctum',pinta),s2=estado.ouvir('dia',()=>{if(!alvo.contains(document.activeElement))pinta();});pinta();return{desmontar(){ac.abort();s();s2();}};}};

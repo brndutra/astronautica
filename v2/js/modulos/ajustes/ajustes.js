@@ -5,7 +5,7 @@ import { fecharSobreposto } from '../../nucleo/modulos.js';
 export default {
   id: 'ajustes',
   css: 'ajustes.css',
-  montar(alvo, { tema }) {
+  montar(alvo, { tema, estado }) {
     function desenhar() {
       const at = tema.atual();
       alvo.innerHTML = `<div class="janela-fundo" data-fechar></div>
@@ -15,15 +15,20 @@ export default {
           <div class="aj-temas" role="radiogroup" aria-label="tema">
             ${tema.TEMAS.map(t => `<button type="button" role="radio" aria-checked="${t.id === at}" data-tema-id="${t.id}" class="aj-tema aj-${t.id}">
               <i aria-hidden="true"></i><b>${esc(t.nome)}</b></button>`).join('')}
-          </div>
+          </div><h3 class="k">composição visual</h3><div class="aj-temas" role="group" aria-label="composição">${[["chale","Chalé / Refúgio"],["barco","Embarcação"]].map(([id,n])=>`<button type="button" class="aj-tema" data-composicao="${id}" aria-pressed="${tema.composicao()===id}"><b>${n}</b></button>`).join("")}</div>
+          <h3 class="k">Dados locais</h3><p>Backup independente da versão original. Guarde o arquivo em local privado.</p><div class="ac-form"><button class="ac-btn" data-backup>Exportar backup</button><label class="ac-btn">Restaurar backup <input type="file" accept="application/json,.json" data-restaurar hidden></label></div><p role="status" data-estado>${esc(estado.status().mensagem||'Armazenamento local disponível')}</p>
         </section>`;
     }
     desenhar();
+    const ac=new AbortController();
     alvo.addEventListener('click', e => {
       if (e.target.closest('[data-fechar]')) { fecharSobreposto(); return; }
       const b = e.target.closest('[data-tema-id]');
       if (b) tema.trocar(b.dataset.temaId);
-    });
-    return { desmontar: tema.aoTrocar(desenhar) };
+      if(e.target.closest('[data-backup]')){const blob=new Blob([JSON.stringify({formato:'astro2',versao:1,dados:estado.snapshot()},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='astronautica-v2-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+      const c=e.target.closest('[data-composicao]');if(c) tema.trocarComposicao(c.dataset.composicao);
+    },{signal:ac.signal});
+    alvo.addEventListener('change',async e=>{if(!e.target.hasAttribute('data-restaurar'))return;const file=e.target.files?.[0];if(!file)return;try{const b=JSON.parse(await file.text());if(b.formato!=='astro2'||b.versao!==1||!b.dados||typeof b.dados!=='object'||Array.isArray(b.dados))throw new Error('Arquivo de backup incompatível');if(confirm('Substituir os dados locais da V2 por este backup? Exporte os atuais primeiro.')){if(!estado.restaurar(b.dados))throw new Error(estado.status().mensagem||'Falha ao restaurar');desenhar();}}catch(e){const p=alvo.querySelector('[data-estado]');if(p)p.textContent=e.message;}},{signal:ac.signal});
+    const s1=tema.aoTrocar(desenhar),s2=tema.aoCompor(desenhar);return { desmontar(){ac.abort();s1();s2();} };
   },
 };
