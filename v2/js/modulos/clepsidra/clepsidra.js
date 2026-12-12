@@ -1,28 +1,125 @@
-import {esc} from '../../nucleo/dom.js';
-import {hoje,chaveDia} from '../../nucleo/datas.js';
-import {fecharSobreposto} from '../../nucleo/modulos.js';
-import {desloca,semana,prioridades,alternar} from '../../nucleo/programacao.js';
-const min=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+m;};
+/* Clepsidra (apelido: o mar, Mare Nostrum). Abre pelo mar do rodapé: a maré sobe, leva o barco para o alto
+   e o conteúdo aparece dentro da água, como no app original. Três partes, cada uma no seu arquivo:
+   · partes/navegacao.js   o dia na vertical (agenda, diário, marcos e o agora)
+   · partes/rastreio.js    hábitos diários no mês e hábitos semanais
+   · partes/programacao.js a grade semanal de blocos
+   Abas, como no original: "Rastreio" mostra Navegação + Rastreio lado a lado; "Programação" mostra a grade.
+   Dados: dia.<d>.agenda, dia.<d>.focos, dia.<d>.habitos, dia.<d>.chegada, dia.<d>.missao,
+   cadastro.habitos, cadastro.habitosSemanais, semana.<segunda>.habitos. */
+import { esc } from '../../nucleo/dom.js';
+import { hoje } from '../../nucleo/datas.js';
+import { fecharSobreposto } from '../../nucleo/modulos.js';
+import { desloca, semana, alternar } from '../../nucleo/programacao.js';
+import { navegacao } from './partes/navegacao.js';
+import { rastreio } from './partes/rastreio.js';
+import { programacao, INICIO, PX } from './partes/programacao.js';
+import { min, hhmm, agoraMin } from './partes/comum.js';
 
-const hm=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-export default {id:'clepsidra',css:'clepsidra.css',montar(alvo,{estado}){
- const ac=new AbortController();let d=hoje(),aba='plano';const le=x=>estado.ler('dia.'+d+'.'+x,[]);
- function pinta(){const A=le('agenda').sort((a,b)=>a.i.localeCompare(b.i)),F=le('focos'),P=le('prioridades'),H=estado.ler('cadastro.habitos',[]),done=le('habitos');
- const total=A.reduce((s,a)=>s+Math.max(0,min(a.f)-min(a.i)),0),real=F.reduce((s,a)=>s+(+a.min||0),0);
- const agenda=A.map(a=>'<li><span>'+esc(a.i)+'–'+esc(a.f)+' · '+esc(a.t)+'</span><button class="ac-btn" data-del="'+esc(a.id)+'" aria-label="Excluir bloco">×</button></li>').join('');
- const faixa='<div class="cl-trilha" aria-label="Linha de 24 horas">'+[0,3,6,9,12,15,18,21,24].map(h=>'<small style="left:'+(h/24*100)+'%">'+String(h).padStart(2,'0')+'</small>').join('')+A.map(a=>'<i class="cl-prev" style="left:'+(min(a.i)/14.4)+'%;width:'+((min(a.f)-min(a.i))/14.4)+'%" title="'+esc(a.t)+'"></i>').join('')+F.filter(x=>x.inicio&&x.fim).map(x=>{const inicio=new Date(x.inicio),fim=new Date(x.fim),i=min(hm(inicio)),f=chaveDia(fim)!==d?1440:min(hm(fim));return '<i class="cl-real" style="left:'+(i/14.4)+'%;width:'+Math.max(0,(f-i)/14.4)+'%" title="'+esc(x.titulo)+'"></i>';}).join('')+'</div>';
- const dias=semana(d),rot=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'],sem=dias[0],HS=estado.ler('cadastro.habitosSemanais',[]),DS=estado.ler('semana.'+sem+'.habitos',[]);
- const grade='<div class="cl-semana"><div class="cl-semana-cab"><button class="ac-btn" data-passo="-7" aria-label="Semana anterior">‹</button><strong>'+esc(dias[0].slice(8,10)+'/'+dias[0].slice(5,7)+' – '+dias[6].slice(8,10)+'/'+dias[6].slice(5,7))+'</strong><button class="ac-btn" data-passo="7" aria-label="Semana seguinte">›</button></div><div class="cl-grade">'+dias.map((dia,i)=>{const p=estado.ler('dia.'+dia+'.prioridades',[]).filter(x=>x.t),a=estado.ler('dia.'+dia+'.agenda',[]),t=estado.ler('dia.'+dia+'.tarefas',[]);return '<button type="button" class="cl-dia" data-selecionar="'+dia+'" aria-pressed="'+(dia===d)+'" '+(dia===hoje()?'aria-current="date"':'')+'><span class="k">'+rot[i]+' '+dia.slice(8)+'</span><small>'+p.filter(x=>x.ok).length+'/'+p.length+' prioridades · '+a.length+' blocos</small>'+p.map(x=>'<span class="cl-item">'+(x.ok?'✓ ':'○ ')+esc(x.t)+'</span>').join('')+a.slice().sort((x,y)=>x.i.localeCompare(y.i)).map(x=>'<span class="cl-item">'+esc(x.i)+' · '+esc(x.t)+'</span>').join('')+(t.length?'<small>'+t.filter(x=>x.ok).length+'/'+t.length+' tarefas</small>':'')+'</button>';}).join('')+'</div></div>';
- const check='<h3>Checklist de hábitos do dia · '+H.filter(h=>done.includes(h.id)).length+'/'+H.length+'</h3><ul class="ac-lista">'+H.map(h=>'<li><label><input type="checkbox" data-hab-dia="'+esc(h.id)+'" '+(done.includes(h.id)?'checked':'')+'> '+esc(h.nome)+'</label></li>').join('')+'</ul>'+(!H.length?'<p class="ac-vazio">Cadastre hábitos para acompanhar seu dia.</p>':'')+'<form class="ac-form" data-form="habito"><input name="nome" aria-label="Novo hábito diário" placeholder="Novo hábito diário" required maxlength="80"><button class="ac-btn">Adicionar</button></form>';
- const editor='<details class="cl-prioridades"><summary>Definir prioridades de '+esc(d.slice(8)+'/'+d.slice(5,7))+'</summary><form class="ac-form" data-form="prioridades">'+[0,1,2].map(i=>'<input name="p'+i+'" aria-label="Prioridade '+(i+1)+'" placeholder="Prioridade '+(i+1)+'" value="'+esc(P[i]?.t||'')+'" maxlength="160">').join('')+'<button class="ac-btn ativo">Guardar prioridades</button></form></details>';
- const semanal='<h3>Hábitos da semana · '+HS.filter(h=>DS.includes(h.id)).length+'/'+HS.length+'</h3><ul class="ac-lista">'+HS.map(h=>'<li><label><input type="checkbox" data-hab-sem="'+esc(h.id)+'" '+(DS.includes(h.id)?'checked':'')+'> '+esc(h.nome)+'</label></li>').join('')+'</ul><form class="ac-form" data-form="habito-semanal"><input name="nome" placeholder="Novo hábito semanal" aria-label="Novo hábito semanal" required maxlength="80"><button class="ac-btn">Adicionar</button></form>';
- const matriz='<div class="cl-matriz"><table><thead><tr><th>Hábito diário</th>'+rot.map((r,i)=>'<th>'+r+' '+dias[i].slice(8)+'</th>').join('')+'</tr></thead><tbody>'+H.map(h=>'<tr><th>'+esc(h.nome)+'</th>'+dias.map(dia=>'<td>'+(estado.ler('dia.'+dia+'.habitos',[]).includes(h.id)?'✓':'·')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
- const plano=faixa+'<p class="k">Previsto '+Math.round(total)+' min · foco realizado '+Math.round(real)+' min</p><h3>Prioridades</h3><ul class="ac-lista">'+P.filter(x=>x.t).map(x=>'<li><span>'+(x.ok?'✓':'○')+' '+esc(x.t)+'</span></li>').join('')+'</ul><h3>Agenda</h3><ul class="ac-lista">'+agenda+'</ul>'+check;
- const prog=grade+editor+'<h3>Agenda do dia selecionado</h3><form class="ac-form" data-form="agenda"><input name="t" placeholder="Compromisso ou bloco" required><input type="time" name="i" aria-label="Início" required><input type="time" name="f" aria-label="Fim" required><button class="ac-btn">Programar</button></form><ul class="ac-lista">'+agenda+'</ul>';
- const rast='<h3>Foco registrado</h3><ul class="ac-lista">'+F.map(x=>'<li><span>'+esc(x.titulo)+' · '+esc(x.min)+' min</span></li>').join('')+'</ul><h3>Hábitos · '+H.filter(h=>done.includes(h.id)).length+'/'+H.length+'</h3><ul class="ac-lista">'+H.map(h=>'<li><span>'+(done.includes(h.id)?'✓':'○')+' '+esc(h.nome)+'</span></li>').join('')+'</ul>'+grade+matriz+semanal;
- alvo.innerHTML='<div class="janela-fundo" data-fechar></div><section class="janela" role="dialog" aria-modal="true" aria-label="Clepsidra"><header class="janela-cab"><h2>Clepsidra</h2><button class="janela-x" data-fechar aria-label="Fechar">×</button></header><div class="ac-form"><button class="ac-btn" data-passo="-1" aria-label="Dia anterior">‹</button><input type="date" data-dia value="'+esc(d)+'" aria-label="Dia"><button class="ac-btn" data-passo="1" aria-label="Dia seguinte">›</button></div><nav class="ac-form">'+[['plano','Plano de Navegação'],['prog','Programação'],['rast','Rastreio']].map(([k,n])=>'<button class="ac-btn" data-aba="'+k+'" aria-pressed="'+(aba===k)+'">'+n+'</button>').join('')+'</nav>'+(aba==='plano'?plano:aba==='prog'?prog:rast)+'</section>';}
- alvo.addEventListener('click',e=>{const b=e.target.closest('[data-fechar],button');if(!b)return;if(b.hasAttribute('data-fechar')){fecharSobreposto();return;}if(b.dataset.aba){aba=b.dataset.aba;pinta();}if(b.dataset.selecionar){d=b.dataset.selecionar;pinta();}if(b.dataset.passo){d=desloca(d,+b.dataset.passo);pinta();}if(b.dataset.del&&confirm('Excluir este bloco?'))estado.mudar('dia.'+d+'.agenda',L=>L.filter(a=>a.id!==b.dataset.del),[]);},{signal:ac.signal});
- alvo.addEventListener('change',e=>{const x=e.target;if(x.hasAttribute('data-dia')&&x.value){d=x.value;pinta();}else if(x.dataset.habDia){if(estado.mudar('dia.'+d+'.habitos',L=>alternar(L,x.dataset.habDia,x.checked),[]))pinta();else x.checked=!x.checked;}else if(x.dataset.habSem){if(estado.mudar('semana.'+semana(d)[0]+'.habitos',L=>alternar(L,x.dataset.habSem,x.checked),[]))pinta();else x.checked=!x.checked;}},{signal:ac.signal});
- alvo.addEventListener('input',e=>{if(e.target.name==='f')e.target.setCustomValidity('');},{signal:ac.signal});
- alvo.addEventListener('submit',e=>{e.preventDefault();const f=e.target,z=new FormData(f);if(f.dataset.form==='prioridades'){if(estado.mudar('dia.'+d+'.prioridades',P=>prioridades([0,1,2].map(i=>z.get('p'+i)),P),[]))pinta();return;}if(['habito','habito-semanal'].includes(f.dataset.form)){const nome=String(z.get('nome')||'').trim();if(!nome)return;const key=f.dataset.form==='habito'?'cadastro.habitos':'cadastro.habitosSemanais';if(estado.mudar(key,L=>L.some(h=>h.nome.toLowerCase()===nome.toLowerCase())?L:[...L,{id:estado.novoId('h'),nome}],[]))pinta();return;}if(f.dataset.form!=='agenda')return;const t=String(z.get('t')||'').trim(),i=z.get('i'),fim=z.get('f');if(!t)return;if(i>=fim){f.elements.f.setCustomValidity('O fim deve ser depois do início');f.elements.f.reportValidity();return;}if(estado.mudar('dia.'+d+'.agenda',L=>[...L,{id:estado.novoId('a'),t,i,f:fim}],[]))pinta();},{signal:ac.signal});
- const s=estado.ouvir('dia',()=>{if(!alvo.contains(document.activeElement)||!['INPUT','TEXTAREA'].includes(document.activeElement.tagName))pinta();}),s2=estado.ouvir('cadastro',()=>{if(!alvo.contains(document.activeElement)||!['INPUT','TEXTAREA'].includes(document.activeElement.tagName))pinta();}),s3=estado.ouvir('semana',()=>{if(!alvo.contains(document.activeElement))pinta();});pinta();return{desmontar(){ac.abort();s();s2();s3();}};}};
+const ABAS = [['rastreio', 'Rastreio'], ['programacao', 'Programação']];
+
+export default {
+  id: 'clepsidra',
+  css: 'clepsidra.css',
+  montar(alvo, { estado, tema }) {
+    const ac = new AbortController();
+    let aba = 'rastreio', dia = hoje(), mes = hoje().slice(0, 7), editor = null;
+
+    function pinta() {
+      const rolagem = alvo.querySelector('.mn-conteudo')?.scrollTop || 0;
+      const conteudo = aba === 'rastreio'
+        ? `<div class="mn-dupla">${navegacao({ estado, tema, dia })}${rastreio({ estado, mes })}</div>`
+        : programacao({ estado, tema, dia, editor });
+      alvo.innerHTML = `<div class="janela-fundo" data-fechar></div>
+        <section class="janela mn" role="dialog" aria-modal="true" aria-label="Clepsidra"><div class="mn-ondas" aria-hidden="true"></div>
+          <header class="mn-topo">
+            <div class="mn-nome"><b>Clepsidra</b><small>mare nostrum</small></div>
+            <div class="mn-abas" role="tablist">${ABAS.map(([id, nome]) => `<button type="button" role="tab" aria-selected="${aba === id}" data-mn-aba="${id}">${esc(nome)}</button>`).join('')}</div>
+            <div class="mn-dia-nav"><button type="button" class="mn-btn" data-mn-passo="-1" aria-label="Dia anterior">‹</button>
+              <input type="date" data-mn-data value="${esc(dia)}" aria-label="Dia"><button type="button" class="mn-btn" data-mn-passo="1" aria-label="Dia seguinte">›</button>
+              ${dia !== hoje() ? '<button type="button" class="mn-btn" data-mn-hoje>hoje</button>' : ''}</div>
+            <button type="button" class="janela-x" data-fechar aria-label="Fechar">×</button>
+          </header>
+          <div class="mn-conteudo">${conteudo}</div>
+        </section>`;
+      const c = alvo.querySelector('.mn-conteudo'); if (c) c.scrollTop = rolagem;
+      alvo.querySelector('.mn-editor input[name=t]')?.focus();
+    }
+    const ocupado = () => alvo.contains(document.activeElement) && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
+
+    function abrirEditor(d, col, inicio, bloco) {
+      if (bloco) editor = { ...bloco, dia: d, col };
+      else { const i = Math.max(INICIO, Math.min(23 * 60, inicio)); editor = { dia: d, col, i: hhmm(i), f: hhmm(Math.min(24 * 60 - 1, i + 60)), t: '', area: '' }; }
+      pinta();
+    }
+
+    alvo.addEventListener('click', e => {
+      const b = e.target.closest('button,[data-mn-dia-col],[data-fechar]');
+      if (!b) return;
+      if (b.hasAttribute('data-fechar')) { fecharSobreposto(); return; }
+      const ds = b.dataset;
+      if (ds.mnAba) { aba = ds.mnAba; editor = null; pinta(); return; }
+      if (ds.mnPasso) { dia = desloca(dia, +ds.mnPasso); mes = dia.slice(0, 7); pinta(); return; }
+      if (b.hasAttribute('data-mn-hoje')) { dia = hoje(); mes = dia.slice(0, 7); pinta(); return; }
+      if (ds.mnMes) { const [a, m] = mes.split('-').map(Number), x = new Date(a, m - 1 + +ds.mnMes, 1); mes = x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0'); pinta(); return; }
+      if (ds.mnSemana) { dia = desloca(dia, +ds.mnSemana); editor = null; pinta(); return; }
+      if (ds.mnHab) { estado.mudar('dia.' + ds.mnDia + '.habitos', L => alternar(L, ds.mnHab, b.getAttribute('aria-pressed') !== 'true'), []); return; }
+      if (ds.mnSem) { estado.mudar('semana.' + ds.mnSeg + '.habitos', L => alternar(L, ds.mnSem, b.getAttribute('aria-pressed') !== 'true'), []); return; }
+      if (ds.mnNovo) { const d = ds.mnNovo; abrirEditor(d, +ds.mnCol, d === hoje() ? Math.ceil(agoraMin() / 30) * 30 : 9 * 60); return; }
+      if (ds.mnBloco) {
+        const A = estado.ler('dia.' + ds.mnDia + '.agenda', []), x = A.find(a => a.id === ds.mnBloco);
+        const col = semana(dia).indexOf(ds.mnDia); if (x) abrirEditor(ds.mnDia, col, 0, x); return;
+      }
+      if (b.hasAttribute('data-mn-cancelar')) { editor = null; pinta(); return; }
+      if (b.hasAttribute('data-mn-excluir') && editor?.id) {
+        if (confirm('Excluir este bloco?')) { const { dia: d, id } = editor; editor = null; estado.mudar('dia.' + d + '.agenda', L => L.filter(a => a.id !== id), []); pinta(); }
+        return;
+      }
+      if (b.hasAttribute('data-mn-limpar')) {
+        const dias = semana(dia), n = dias.reduce((s, d) => s + estado.ler('dia.' + d + '.agenda', []).length, 0);
+        if (n && confirm('Limpar os ' + n + ' blocos desta semana? Não dá para desfazer.')) estado.transacao(s => { for (const d of dias) if (s.dia?.[d]) s.dia[d].agenda = []; }, 'dia');
+        return;
+      }
+      if (b.hasAttribute('data-mn-missao')) {
+        const atual = estado.ler('dia.' + hoje() + '.missao', ''), v = prompt('Missão do dia', atual);
+        if (v !== null) estado.gravar('dia.' + hoje() + '.missao', v.trim());
+        return;
+      }
+      if (ds.mnDiaCol && e.target === b) {
+        /* toque num horário vazio da grade: cria um bloco começando ali (arredondado a 15 min) */
+        const r = b.getBoundingClientRect(), m = INICIO + (e.clientY - r.top) / PX * 60;
+        abrirEditor(ds.mnDiaCol, +ds.mnCol, Math.floor(m / 15) * 15);
+      }
+    }, { signal: ac.signal });
+
+    alvo.addEventListener('change', e => {
+      if (e.target.matches('[data-mn-data]') && e.target.value) { dia = e.target.value; mes = dia.slice(0, 7); editor = null; pinta(); }
+    }, { signal: ac.signal });
+
+    alvo.addEventListener('submit', e => {
+      e.preventDefault();
+      const f = e.target, z = new FormData(f), tipo = f.dataset.mnForm;
+      if (tipo === 'habito' || tipo === 'semanal') {
+        const nome = String(z.get('nome') || '').trim(); if (!nome) return;
+        const chave = tipo === 'habito' ? 'cadastro.habitos' : 'cadastro.habitosSemanais';
+        estado.mudar(chave, L => L.some(h => h.nome.toLowerCase() === nome.toLowerCase()) ? L : [...L, { id: estado.novoId('h'), nome }], []);
+        return;
+      }
+      if (tipo === 'bloco') {
+        const t = String(z.get('t') || '').trim(), i = String(z.get('i')), fim = String(z.get('f')), d = String(z.get('dia')), id = String(z.get('id') || ''), area = String(z.get('area') || '');
+        if (!t) return;
+        if (min(i) >= min(fim)) { f.elements.f.setCustomValidity('O fim deve ser depois do início.'); f.elements.f.reportValidity(); return; }
+        const item = { id: id || estado.novoId('a'), t, i, f: fim, ...(area ? { area } : {}) };
+        estado.mudar('dia.' + d + '.agenda', L => id ? L.map(a => a.id === id ? { ...a, ...item, ...(area ? {} : { area: undefined }) } : a) : [...L, item], []);
+        editor = null; pinta();
+      }
+    }, { signal: ac.signal });
+    alvo.addEventListener('input', e => { if (e.target.name === 'f') e.target.setCustomValidity(''); }, { signal: ac.signal });
+    alvo.addEventListener('keydown', e => { if (e.key === 'Escape' && editor) { e.stopPropagation(); e.preventDefault(); editor = null; pinta(); } }, { capture: true, signal: ac.signal });
+
+    const repinta = () => { if (!ocupado()) pinta(); };
+    const saidas = [estado.ouvir('dia', repinta), estado.ouvir('cadastro', repinta), estado.ouvir('semana', repinta)];
+    const relogio = setInterval(repinta, 60000);
+    pinta();
+    return { desmontar() { ac.abort(); saidas.forEach(s => s()); clearInterval(relogio); } };
+  },
+};

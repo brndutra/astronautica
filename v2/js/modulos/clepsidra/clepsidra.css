@@ -1,7 +1,122 @@
-.m-clepsidra .janela{top:auto;bottom:0;left:50%;transform:translateX(-50%);width:min(1100px,100%);max-height:85dvh;border-radius:8px 8px 0 0}.m-clepsidra .cl-trilha{position:relative;margin:28px 12px 16px;height:60px;background:repeating-linear-gradient(90deg,var(--papel-2) 0 calc(12.5% - 1px),var(--ouro) calc(12.5% - 1px) 12.5%);border:1px solid var(--ouro)}.m-clepsidra .cl-trilha small{position:absolute;top:-20px;transform:translateX(-50%);font:10px var(--mono)}.m-clepsidra .cl-trilha i{position:absolute;height:13px;border-radius:2px}.m-clepsidra .cl-prev{top:7px;background:var(--ouro-escuro)}.m-clepsidra .cl-real{bottom:7px;background:var(--destaque)}
-.m-clepsidra .janela{width:min(900px,100%);max-height:72dvh;padding:23px 15px 12px}.m-clepsidra .cl-trilha{height:44px;margin:24px 9px 10px}.m-clepsidra .cl-trilha i{height:10px}
-/* Mesa semanal e checklist: tokens do tema, sem alterar artes nem casco. */
-.m-clepsidra .cl-semana{margin:12px 0}.m-clepsidra .cl-semana-cab{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}.m-clepsidra .cl-grade{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.m-clepsidra .cl-dia{display:flex;flex-direction:column;gap:4px;min-width:0;text-align:left;padding:7px 6px;border:1px solid var(--ouro);border-radius:5px;background:var(--papel);color:inherit;font:inherit;cursor:pointer;min-height:76px}.m-clepsidra .cl-dia[aria-pressed=true]{outline:2px solid var(--destaque);outline-offset:-2px;background:var(--papel-2)}.m-clepsidra .cl-dia[aria-current=date]>.k{text-decoration:underline}.m-clepsidra .cl-dia small{font-size:10px}.m-clepsidra .cl-item{font-size:12px;overflow-wrap:anywhere}.m-clepsidra .cl-prioridades{border:1px solid var(--ouro);border-radius:5px;padding:9px;margin:9px 0}.m-clepsidra .cl-prioridades summary{cursor:pointer;font-weight:600}.m-clepsidra .cl-prioridades form{margin-top:8px}.m-clepsidra .cl-prioridades input{flex-basis:100%}.m-clepsidra .cl-matriz{overflow:auto;margin:8px 0}.m-clepsidra .cl-matriz table{border-collapse:collapse;width:100%;font-size:12px}.m-clepsidra .cl-matriz td,.m-clepsidra .cl-matriz th{padding:6px;border:1px solid var(--ouro);text-align:center}.m-clepsidra .cl-matriz th:first-child{text-align:left}.m-clepsidra .ac-lista label{display:flex;align-items:center;gap:6px}@media(max-width:650px){.m-clepsidra .cl-grade{grid-template-columns:repeat(2,minmax(0,1fr))}.m-clepsidra .cl-dia{min-height:55px}}
+/* Clepsidra (o mar, Mare Nostrum): visual do app original. A maré (no fim do arquivo) sobe com o barco;
+   dentro da água, painéis azul-mar com borda clara fina, rótulos dourados e números em mono. */
+.m-clepsidra .janela.mn{display:flex;flex-direction:column;gap:0;padding:0}
+.m-clepsidra .mn-topo{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr auto 1fr auto;align-items:center;gap:12px;
+  padding:14px 2.5% 10px;background:linear-gradient(180deg,var(--mare-agua),color-mix(in srgb,var(--mare-agua) 85%,transparent))}
+.m-clepsidra .mn-nome b{display:block;font:400 22px/1 var(--titulo,serif);color:#fff3d4}
+.m-clepsidra .mn-nome small{font:600 9px/1.4 var(--mono,monospace);letter-spacing:.22em;text-transform:uppercase;color:#d9c48f}
+.m-clepsidra .mn-abas{display:flex;border:1px solid rgba(201,166,107,.6);border-radius:999px;padding:3px;background:rgba(8,28,36,.55)}
+.m-clepsidra .mn-abas button{border:0;border-radius:999px;background:none;color:#eef3ec;padding:6px 16px;font:700 10px/1 var(--mono,monospace);letter-spacing:.18em;text-transform:uppercase;cursor:pointer}
+.m-clepsidra .mn-abas button[aria-selected="true"]{background:#e8c27a;color:#183a52}
+.m-clepsidra .mn-dia-nav{justify-self:end;display:flex;gap:6px;align-items:center}
+.m-clepsidra .mn-dia-nav input{min-height:30px;padding:2px 8px;border-radius:4px}
+.m-clepsidra .janela-x{position:static}
+.m-clepsidra .mn-conteudo{flex:1;min-height:0;overflow:auto;padding:4px 2.5% 120px;scrollbar-width:thin;scrollbar-color:#c9a66b transparent}
+.m-clepsidra .mn-dupla{display:grid;grid-template-columns:minmax(330px,.85fr) minmax(0,1.9fr);gap:14px;align-items:start}
+
+/* painel */
+.m-clepsidra .mn-painel{border:1px solid rgba(190,215,222,.55);border-radius:6px;background:rgba(10,34,44,.42);padding:14px 16px;color:#eef3ec;box-shadow:inset 0 0 0 1px rgba(8,28,36,.4)}
+.m-clepsidra .mn-cab{display:flex;gap:12px;align-items:flex-start;padding-bottom:10px;border-bottom:1px solid rgba(190,215,222,.25);margin-bottom:10px}
+.m-clepsidra .mn-cab-linha{align-items:center;flex-wrap:wrap}
+.m-clepsidra .mn-cab h2{margin:0;font:700 24px/1.05 var(--titulo,serif);color:#fff3d4}
+.m-clepsidra .mn-k{display:block;font:700 9px/1.4 var(--mono,monospace);letter-spacing:.2em;text-transform:uppercase;color:#e3c27e}
+.m-clepsidra .mn-mono{margin:3px 0 0;font:11px/1.4 var(--mono,monospace);color:#cfe1df}
+.m-clepsidra .mn-relogio{flex:none;width:28px;height:28px;border:2px solid #e3c27e;border-radius:50%;position:relative;margin-top:2px}
+.m-clepsidra .mn-relogio::after{content:"";position:absolute;left:50%;top:5px;width:2px;height:9px;background:#e3c27e;transform-origin:50% 100%;transform:translateX(-50%) rotate(40deg)}
+.m-clepsidra .mn-btn{border:1px solid rgba(190,215,222,.6);border-radius:4px;background:rgba(8,28,36,.5);color:#eef3ec;padding:4px 10px;font:13px var(--serifa,serif);cursor:pointer;min-height:28px}
+.m-clepsidra .mn-btn:hover{border-color:#e8c27a}
+.m-clepsidra .mn-btn.ouro{background:#e8c27a;border-color:#e8c27a;color:#183a52;font:700 11px/1 var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;padding:7px 14px}
+.m-clepsidra .mn-btn.escuro{background:#0e2a35;border-color:#0e2a35;color:#fff3d4;font:700 11px/1 var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;padding:7px 12px}
+.m-clepsidra .mn-nav{display:flex;gap:4px}
+.m-clepsidra .mn-mes{font:700 17px var(--titulo,serif);color:#fff3d4}
+.m-clepsidra .mn-vazio{display:block;color:#b7cfcc;font-style:italic;font-size:13px}
+
+/* Navegação: o dia na vertical */
+.m-clepsidra .mn-areas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.m-clepsidra .mn-area{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid rgba(190,215,222,.4);border-radius:999px;font-size:12px;background:rgba(8,28,36,.45)}
+.m-clepsidra .mn-area::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--area)}
+.m-clepsidra .mn-area.usada{border-color:var(--area)}
+.m-clepsidra .mn-vert{border-top:3px solid rgba(190,215,222,.25)}
+.m-clepsidra .mn-cols{display:grid;grid-template-columns:28px 1.6fr .7fr 1.5fr;font:700 8.5px/2.2 var(--mono,monospace);letter-spacing:.18em;text-transform:uppercase;color:#e3c27e;text-align:center}
+.m-clepsidra .mn-cols::before{content:""}
+.m-clepsidra .mn-corpo{position:relative;height:clamp(260px,calc(100dvh - var(--cab-h) - var(--casco-h) - var(--mar-h) - 330px),560px);display:grid;grid-template-columns:28px 1.6fr .7fr 1.5fr;
+  background:repeating-linear-gradient(180deg,rgba(190,215,222,.16) 0 1px,transparent 1px calc(100% / 8))}
+.m-clepsidra .mn-h{position:absolute;left:0;transform:translateY(-50%);font:10px var(--mono,monospace);color:#cfe1df}
+.m-clepsidra .mn-col{position:relative;grid-row:1;border-left:1px solid rgba(190,215,222,.25)}
+.m-clepsidra .mn-agenda{grid-column:2}.m-clepsidra .mn-diario{grid-column:3}.m-clepsidra .mn-marcos{grid-column:4;border-left:0}
+.m-clepsidra .mn-bloco{position:absolute;border-radius:3px;background:linear-gradient(180deg,#a9d3ea,#6fa9c8);border-left:3px solid var(--area);color:#10303c;
+  font-size:10.5px;line-height:1.2;padding:3px 5px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.m-clepsidra .mn-feito{position:absolute;left:25%;right:25%;border-radius:2px;background:#e8c27a;opacity:.85}
+.m-clepsidra .mn-chegada{position:absolute;left:0;right:0;transform:translateY(-50%);font:700 10px var(--mono,monospace);color:#e8c27a;text-align:center}
+.m-clepsidra .mn-marco{position:absolute;left:0;right:0;transform:translateY(-50%);padding-left:6px;font-size:10.5px;color:#e4eeec;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px dashed rgba(190,215,222,.35)}
+.m-clepsidra .mn-marco b{font:10px var(--mono,monospace);color:#e3c27e}
+.m-clepsidra .mn-agora{position:absolute;left:0;right:0;height:0;border-top:2px solid #e0533f;z-index:2}
+.m-clepsidra .mn-agora b{position:absolute;left:-2px;top:-9px;background:#e0533f;color:#fff;font:700 9px/1 var(--mono,monospace);padding:3px 4px;border-radius:3px}
+.m-clepsidra .mn-col .mn-vazio{position:absolute;top:45%;left:0;right:0;text-align:center;writing-mode:vertical-rl;margin:auto;font-size:10px}
+.m-clepsidra .mn-agenda .mn-vazio{writing-mode:horizontal-tb}
+.m-clepsidra .mn-rodape{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:8px 10px;border:1px solid rgba(190,215,222,.35);border-radius:4px;background:rgba(8,28,36,.45)}
+
+/* Rastreio: hábitos no mês */
+.m-clepsidra .mn-metricas{display:flex;gap:18px;margin:0 0 0 auto}
+.m-clepsidra .mn-metricas div{text-align:right}
+.m-clepsidra .mn-metricas dd{margin:0;font:700 17px/1 var(--mono,monospace);color:#fff3d4}
+.m-clepsidra .mn-metricas dt{font:600 8.5px/1.6 var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase;color:#cfe1df}
+.m-clepsidra .mn-incluir{display:flex;gap:8px;align-items:center;margin:4px 0 10px}
+.m-clepsidra .mn-incluir input{flex:1;min-height:34px;padding:4px 10px;border-radius:4px}
+.m-clepsidra .mn-tabela{overflow:auto;border:1px solid rgba(190,215,222,.3);border-radius:4px}
+.m-clepsidra .mn-tabela table{border-collapse:collapse;width:100%;font-size:12px}
+.m-clepsidra .mn-tabela th,.m-clepsidra .mn-tabela td{border:1px solid rgba(190,215,222,.18);padding:0;text-align:center;min-width:24px;height:24px}
+.m-clepsidra .mn-tabela thead th{font:10px var(--mono,monospace);color:#cfe1df;background:rgba(8,28,36,.5);padding:4px 0}
+.m-clepsidra .mn-tabela tbody th{text-align:left;padding:0 8px;white-space:nowrap;font-weight:400;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.m-clepsidra .mn-tabela tbody th i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:0}
+.m-clepsidra .mn-tabela td button{width:100%;height:100%;min-height:22px;border:0;background:none;color:#fff3d4;cursor:pointer;font-size:12px}
+.m-clepsidra .mn-tabela td button[aria-pressed="true"]{background:rgba(232,194,122,.35)}
+.m-clepsidra .mn-tabela td button:hover:not([disabled]){background:rgba(232,194,122,.18)}
+.m-clepsidra .mn-tabela td.fut{background:rgba(8,28,36,.25)}
+.m-clepsidra .mn-tabela .hoje{box-shadow:inset 0 0 0 1.5px #e8c27a}
+.m-clepsidra .mn-tabela .mn-pct{font:10px var(--mono,monospace);color:#cfe1df;white-space:nowrap;padding:0 6px}
+.m-clepsidra .mn-tabela .mn-dia th{font:700 9px var(--mono,monospace);letter-spacing:.2em;text-transform:uppercase;color:#e3c27e}
+.m-clepsidra .mn-tabela .mn-dia td{font:10px var(--mono,monospace);color:#cfe1df}
+.m-clepsidra .mn-semanais{margin-top:14px;padding:12px;border:1px solid rgba(190,215,222,.3);border-radius:4px;background:rgba(8,28,36,.3)}
+.m-clepsidra .mn-semanais ul{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.m-clepsidra .mn-semanais li{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.m-clepsidra .mn-aneis{display:flex;gap:8px}
+.m-clepsidra .mn-anel{width:30px;height:30px;border-radius:50%;border:3px solid #e8c27a;background:none;position:relative;cursor:pointer;padding:0}
+.m-clepsidra .mn-anel.ok{background:#e8c27a}
+.m-clepsidra .mn-anel small{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font:8px var(--mono,monospace);color:#cfe1df;white-space:nowrap}
+
+/* Programação: grade semanal */
+.m-clepsidra .mn-dica{margin-right:auto}
+.m-clepsidra .mn-missao{margin:0 0 10px;padding:6px 10px;border-left:3px solid #e8c27a;background:rgba(8,28,36,.4)}
+.m-clepsidra .mn-grade{position:relative;display:grid;grid-template-columns:62px repeat(7,minmax(0,1fr));grid-template-rows:auto var(--altura);column-gap:4px}
+.m-clepsidra .mn-dia-cab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border:1px solid rgba(190,215,222,.3);border-radius:4px 4px 0 0;background:rgba(8,28,36,.45)}
+.m-clepsidra .mn-dia-cab.hoje{border-color:#e8c27a}
+.m-clepsidra .mn-dia-cab small{font:700 9px var(--mono,monospace);letter-spacing:.18em;text-transform:uppercase;color:#e3c27e}
+.m-clepsidra .mn-dia-cab b{font:700 17px/1 var(--titulo,serif);color:#fff3d4}
+.m-clepsidra .mn-dia-cab em{font-size:10px;font-style:normal;color:#cfe1df}
+.m-clepsidra .mn-incluir-dia{font-size:11px;padding:2px 10px;border-radius:999px}
+.m-clepsidra .mn-eixo{position:relative;grid-column:1}
+.m-clepsidra .mn-eixo-h{position:absolute;right:4px;transform:translateY(-50%);font:10px var(--mono,monospace);color:#cfe1df;text-align:right;line-height:1.15}
+.m-clepsidra .mn-eixo-h.marco b{display:block;color:#fff3d4;background:#0e2a35;border-radius:3px;padding:1px 4px;font-size:9.5px}
+.m-clepsidra .mn-eixo-h.marco small{font:700 8px var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:#e3c27e}
+.m-clepsidra .mn-dia-col{position:relative;border:1px solid rgba(190,215,222,.22);border-top:0;cursor:copy;
+  background:repeating-linear-gradient(180deg,rgba(190,215,222,.12) 0 1px,transparent 1px 46px),rgba(8,28,36,.25)}
+.m-clepsidra .mn-dia-col.passado{background:repeating-linear-gradient(180deg,rgba(190,215,222,.12) 0 1px,transparent 1px 46px),repeating-linear-gradient(135deg,rgba(8,28,36,.35) 0 6px,rgba(8,28,36,.15) 6px 12px)}
+.m-clepsidra .mn-dia-col.hoje{border-color:#e8c27a;border-style:dashed}
+.m-clepsidra .mn-gbloco{position:absolute;left:3px;right:3px;border:0;border-left:3px solid var(--area);border-radius:3px;background:#fbf3df;color:#2b2418;
+  text-align:left;font:11.5px/1.25 var(--serifa,serif);padding:3px 6px;overflow:hidden;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.m-clepsidra .mn-gbloco b{font-weight:400}
+.m-clepsidra .mn-gbloco:hover{outline:2px solid #e8c27a}
+.m-clepsidra .mn-gagora{position:absolute;left:-1px;right:-1px;height:0;border-top:2px solid #e0533f;pointer-events:none}
+.m-clepsidra .mn-gagora::before{content:"";position:absolute;left:-4px;top:-4px;width:6px;height:6px;border-radius:50%;background:#e0533f}
+.m-clepsidra .mn-editor{position:absolute;z-index:4;top:calc(var(--y) + 64px);left:calc(66px + (100% - 66px) / 7 * var(--x));width:calc((100% - 66px) / 7 * 2 - 6px);min-width:230px;
+  display:grid;gap:6px;padding:10px;border:1px solid #e8c27a;border-radius:6px;background:#103644;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.m-clepsidra .mn-editor div{display:flex;gap:6px}
+.m-clepsidra .mn-editor input,.m-clepsidra .mn-editor select{min-height:30px;padding:3px 8px;border-radius:4px;flex:1}
+.m-clepsidra .mn-editor-botoes{justify-content:flex-end}
+.m-clepsidra input,.m-clepsidra select{background:rgba(6,24,31,.6);color:#eef3ec;border:1px solid rgba(190,215,222,.55);font:inherit}
+.m-clepsidra input::placeholder{color:#9fb9b6}
+@media (max-width:1100px){.m-clepsidra .mn-dupla{grid-template-columns:1fr}.m-clepsidra .mn-topo{grid-template-columns:1fr auto;}.m-clepsidra .mn-dia-nav{grid-column:1/-1;justify-self:start}}
 
 /* Maré alta: ao abrir a Clepsidra, o mar sobe e leva o barco para o alto (como no app original);
    o conteúdo fica dentro da água, na cor do mar de cada tema. Ao fechar, a maré vaza e o barco desce. */
@@ -20,15 +135,15 @@ html:has(#sobreposto.m-clepsidra.mare-vaza) .app #palco{opacity:1;transform:none
 /* a água ocupa do casco até o mar do rodapé, na largura toda */
 .m-clepsidra .janela-fundo{background:transparent}
 .m-clepsidra .janela{top:calc(var(--cab-h) + var(--casco-h));bottom:var(--mar-h);left:0;right:0;width:auto;max-height:none;transform:none;
-  border:0;border-radius:0;overflow:auto;padding:22px 2.5% 18px;
+  border:0;border-radius:0;overflow:hidden;padding:0;
   --papel:#14404e;--papel-2:color-mix(in srgb,var(--mare-agua) 70%,#000);--tinta:#eef3ec;--tinta-suave:#a9cdc6;--ouro:#c9a66b;--ouro-escuro:#9c7a3f;
   color:#eef3ec;
   background:
-    url("../../../img/comum/dk-mar-repetivel.svg") 0 100%/360px 120px repeat-x,
+    url("../../../img/comum/dk-mar-repetivel.svg") 0 100%/360px 90px repeat-x,
     radial-gradient(70% 50% at 50% 0%,color-mix(in srgb,var(--mare-clara) 35%,transparent),transparent 70%),
     linear-gradient(180deg,var(--mare-agua),var(--mare-funda));
   animation:mare-sobe .9s cubic-bezier(.22,.8,.26,1) both}
-.m-clepsidra .janela::before{content:"";position:fixed;left:0;right:0;top:calc(var(--cab-h) + var(--casco-h) - 12px);height:16px;pointer-events:none;
+.m-clepsidra .janela::before{content:"";position:absolute;z-index:6;left:0;right:0;top:0;height:16px;pointer-events:none;transform:rotate(180deg);
   background:
     radial-gradient(12px 8px at 50% 100%,rgba(244,241,230,.9) 60%,transparent 64%) 0 100%/26px 10px repeat-x,
     radial-gradient(20px 14px at 50% 100%,var(--mare-clara) 70%,transparent 72%) 0 100%/40px 16px repeat-x;
@@ -48,3 +163,37 @@ html:has(#sobreposto.m-clepsidra.mare-vaza) .app #palco{opacity:1;transform:none
 .m-clepsidra.mare-vaza .janela::before{opacity:0;transition:opacity .2s}
 @media (prefers-reduced-motion:reduce){.app #barco,.app #palco{transition:none}.m-clepsidra .janela,.m-clepsidra .janela::before,.m-clepsidra.mare-vaza .janela{animation:none}}
 @media (max-width:900px){html:has(#sobreposto.m-clepsidra:not([hidden])) .app #barco{transform:none}.m-clepsidra .janela{top:10dvh;bottom:0}.m-clepsidra .janela::before{display:none}}
+
+/* com o mar alto, o casco vira uma barra no alto com as ferramentas usáveis:
+   o sobreposto deixa passar o toque fora da água, e o barco fica acima dele (balões do casco inclusive) */
+#sobreposto.m-clepsidra{pointer-events:none}
+#sobreposto.m-clepsidra .janela{pointer-events:auto}
+.m-clepsidra .janela-fundo{display:none}
+html:has(#sobreposto.m-clepsidra:not([hidden])) #barco{z-index:60}
+html:has(#sobreposto.m-clepsidra:not([hidden])) #cabecalho{z-index:61}
+
+/* Integração com a tela do mar: a água começa logo abaixo do cabeçalho e envolve o casco (o barco boia nela);
+   a espuma fica na linha d'água; embaixo, a água emenda na faixa do mar sem costura; sem bordas de janela. */
+.m-clepsidra .janela{top:var(--cab-h);bottom:var(--mar-h);box-shadow:none;outline:0;
+  background:
+    url("../../../img/comum/dk-mar-repetivel.svg") 0 100%/360px 90px repeat-x,
+    radial-gradient(70% 40% at 50% var(--casco-h),color-mix(in srgb,var(--mare-clara) 35%,transparent),transparent 70%),
+    linear-gradient(180deg,color-mix(in srgb,var(--mare-agua) 80%,#fff) 0,var(--mare-agua) calc(var(--casco-h) + 40px),var(--mare-funda))}
+.m-clepsidra .janela::before{top:calc(var(--casco-h) - 10px)}
+.m-clepsidra .mn-topo{margin-top:var(--casco-h);background:none}
+@keyframes mare-sobe{0%{transform:translateY(100%)}60%{transform:translateY(-1%)}78%{transform:translateY(.5%)}100%{transform:none}}
+/* o barco, em vez de subir sozinho, fica sobre a água no alto: sobe na mesma medida da maré */
+html:has(#sobreposto.m-clepsidra:not([hidden])) .app #barco{filter:drop-shadow(0 10px 8px rgba(5,25,35,.35))}
+/* a faixa do mar do rodapé continua a mesma água */
+html:has(#sobreposto.m-clepsidra:not([hidden])) #mar .m-mar,html:has(#sobreposto.m-clepsidra:not([hidden])) .m-mar{box-shadow:none}
+
+/* faixa de ondas no alto, como a do rodapé: as mesmas ondas grandes, correndo, logo abaixo do casco */
+.m-clepsidra .mn-ondas{position:absolute;z-index:1;left:0;right:-360px;top:calc(var(--casco-h) - 26px);height:84px;pointer-events:none;
+  background:url("../../../img/comum/dk-mar-repetivel.svg") 0 100%/360px 100% repeat-x;opacity:.9;animation:mar-corre 40s linear infinite}
+.m-clepsidra .mn-ondas::after{content:"";position:absolute;inset:18px 0 -18px;background:inherit;opacity:.45;animation:mar-corre 64s linear infinite reverse}
+.m-clepsidra .mn-topo,.m-clepsidra .mn-conteudo{position:relative;z-index:2}
+.m-clepsidra .mn-topo{margin-top:calc(var(--casco-h) + 44px)}
+.m-clepsidra .janela::before{z-index:3}
+@media (prefers-reduced-motion:reduce){.m-clepsidra .mn-ondas,.m-clepsidra .mn-ondas::after{animation:none}}
+/* com o casco no alto, os balões dos registros do casco abrem para baixo, sobre a água */
+html:has(#sobreposto.m-clepsidra:not([hidden])) .m-casco .cs-balao{bottom:auto;top:calc(100% + 10px)}
