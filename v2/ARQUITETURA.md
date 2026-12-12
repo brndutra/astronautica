@@ -7,12 +7,14 @@ Versão refeita do zero (dezembro de 2026). Nada de código da versão antiga en
 
 1. **Um módulo por peça.** Cada parte da tela mora na sua pasta em `js/modulos/<nome>/`, com o seu JS e o seu CSS.
    Um módulo não mexe no DOM de outro e não reescreve funções de outro. Conversa pelos eventos e pelo estado.
-2. **Os três temas nascem juntos.** Cada módulo traz o visual de Acampamento, Hotel Valhala e Casa do Brooklyn no
+2. **O que é comum fica igual em todos os temas, no desenho do Hotel Valhala:** fundo da página, cabeçalho com a barra trançada,
+   ferramentas, ajustes, janelas e o mar. Só as velas, o barco e o casco mudam de tema.
+3. **Os três temas nascem juntos.** Cada módulo traz o visual de Acampamento, Hotel Valhala e Casa do Brooklyn no
    próprio CSS (`[data-tema="valhala"]`, `[data-tema="egito"]`) e os nomes de cada tema no próprio JS (`TERMOS`).
-3. **Sem remendo.** Mudou o comportamento, muda-se o módulo. Não se cria arquivo novo para corrigir outro.
-4. **Sem `!important`** (a única exceção é `[hidden]`, no base) e sem seletores que atravessam módulos. Cada módulo escopa o CSS na sua classe raiz (`.m-<nome>`).
-5. **Carrega sob demanda.** Sanctum, Pergaminhos e Proa só são baixados quando abertos.
-6. **Sem etapa de build.** Módulos ES nativos; a Vercel serve a pasta como está.
+4. **Sem remendo.** Mudou o comportamento, muda-se o módulo. Não se cria arquivo novo para corrigir outro.
+5. **Sem `!important`** (a única exceção é `[hidden]`, no base) e sem seletores que atravessam módulos. Cada módulo escopa o CSS na sua classe raiz (`.m-<nome>`).
+6. **Carrega sob demanda.** Sanctum, Pergaminhos e Proa só são baixados quando abertos.
+7. **Sem etapa de build.** Módulos ES nativos; a Vercel serve a pasta como está.
 
 ## Estrutura
 
@@ -69,11 +71,11 @@ A versão nova começa vazia. Caminhos usados até agora:
 | Peça | Situação |
 |---|---|
 | Núcleo (estado, tema, datas, carregador) | pronto |
-| Cabeçalho | pronto (nível, atalhos, ajustes) |
+| Cabeçalho | pronto (nível, atalhos, ajustes), igual nos três temas |
 | Palco das velas | pronto nos três temas (Argo, drakkar, barca de Rá) |
 | Barco (casco, popa, proa) | pronto nos três temas |
 | Casco (humor, água, sono, movimento, refeições, gastos, medicação, leitura, palavras, hábitos) | pronto, gravando |
-| Mar (rota do dia) | faixas do dia; falta a programação e o rodapé expansível |
+| Mar (rota do dia) | ondas, faixas em onda, corrente do dia e barco de agora (igual nos três temas); falta a programação e o rodapé expansível |
 | Ajustes | troca de tema |
 | Foco, Ordem do Dia, Mural | a fazer |
 | Proa, Pergaminhos, Sanctum | a fazer (já abrem sob demanda) |

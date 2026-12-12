@@ -1,5 +1,6 @@
-/* Mar: a rota do dia em oito faixas de três horas, com a faixa de agora em destaque.
-   Por ora só mostra as faixas; a programação do dia e o rodapé expansível entram na próxima etapa. */
+/* Mar: a rota do dia em oito faixas de três horas, em ondas, com a corrente do dia e o barco no ponto de agora.
+   Visual único em todos os temas (o mar do Hotel Valhala); só os nomes das faixas mudam com o tema.
+   A programação do dia e o rodapé expansível entram na próxima etapa. */
 import { esc } from '../../nucleo/dom.js';
 import { hora } from '../../nucleo/datas.js';
 
@@ -20,18 +21,23 @@ export default {
   css: 'mar.css',
   montar(alvo, { tema }) {
     function desenhar() {
-      const d = new Date(), min = d.getHours() * 60 + d.getMinutes(), pct = Math.round(min / 14.4);
-      const atual = Math.floor(d.getHours() / 3);
-      alvo.innerHTML = `
-        <div class="mar-caixa mar-rota"><span class="mar-med" aria-hidden="true"></span>
-          <span><b>Rota da travessia</b><small>${pct}% do dia · resta ${100 - pct}%</small></span></div>
-        <ol class="mar-faixas">${FAIXAS.map((f, i) => `
-          <li class="${i < atual ? 'passou' : i === atual ? 'agora' : ''}">
-            <small>${String(f.h).padStart(2, '0')}h · ${esc(tema.porTema(f.nome))}</small>
-            <span>livre</span>
-            ${i === atual ? `<i class="mar-agora" style="left:${((min - f.h * 60) / 180) * 100}%" title="agora, ${hora(d)}"></i>` : ''}
-          </li>`).join('')}</ol>
-        <div class="mar-caixa mar-vigia"><span><small>${esc(tema.porTema(VIGIA))} · próximo</small><b>nada programado</b></span></div>`;
+      const d = new Date(), min = d.getHours() * 60 + d.getMinutes();
+      const pct = (min / 1440) * 100, atual = Math.floor(d.getHours() / 3);
+      alvo.innerHTML = `<i class="mar-espuma" aria-hidden="true"></i>
+        <div class="mar-caixa"><i class="mar-ic mar-bussola" aria-hidden="true"></i>
+          <span><b>Travessia</b><small>${Math.round(pct)}% do dia · resta ${100 - Math.round(pct)}%</small></span></div>
+        <div class="mar-rota">
+          <ol class="mar-faixas">${FAIXAS.map((f, i) => `
+            <li class="${i < atual ? 'passou' : i === atual ? 'agora' : 'vem'}">
+              <small>${String(f.h).padStart(2, '0')}h · ${esc(tema.porTema(f.nome))}</small>
+              <span>livre</span>
+            </li>`).join('')}</ol>
+          <div class="mar-corrente" style="--agora:${pct.toFixed(2)}%">
+            <i class="mar-barco" title="agora, ${hora(d)}"></i>
+          </div>
+        </div>
+        <div class="mar-caixa"><i class="mar-ic mar-ancora" aria-hidden="true"></i>
+          <span><small>${esc(tema.porTema(VIGIA))} · próximo</small><b>nada programado</b></span></div>`;
     }
     desenhar();
     const t = setInterval(desenhar, 60000);
