@@ -33,7 +33,7 @@
 @media (prefers-reduced-motion:reduce){#clima .cl-veu,#clima .cl-raio.cl-flash{animation:none}}
 
 /* ---------- Ambiente do tema: luzes suaves só nos cantos (nunca no centro), mexendo devagar ----------
-   Grego: sol mediterrâneo pelo canto de cima. Nórdico: aurora no alto. Egípcio: calor do deserto à direita. */
+   Grego: sol mediterrâneo pelo canto de cima. Nórdico: luz fria do norte no alto, em branco-azulado (sem verde). Egípcio: calor do deserto à direita. */
 #clima .cl-luz{position:absolute;inset:0;opacity:0;transition:opacity 1.5s ease;will-change:transform,opacity}
 #clima[data-ambiente="sim"] .cl-luz{opacity:1}
 html[data-tema="acampamento"] #clima .cl-luz{background:
@@ -43,12 +43,12 @@ html[data-tema="acampamento"] #clima .cl-luz{background:
 html[data-tema="acampamento"] #clima .cl-luz-2{background:linear-gradient(115deg,transparent 30%,rgba(255,220,150,.10) 38%,transparent 46%);
   animation:cl-varre 26s ease-in-out infinite alternate}
 html[data-tema="valhala"] #clima .cl-luz{left:-20%;right:-20%;background:
-  radial-gradient(30% 20% at 22% 0%,rgba(70,225,170,.26),transparent 72%),
+  radial-gradient(30% 20% at 22% 0%,rgba(200,225,250,.22),transparent 72%),
   radial-gradient(26% 18% at 48% 0%,rgba(120,200,255,.18),transparent 72%),
   radial-gradient(30% 20% at 74% 0%,rgba(160,110,235,.22),transparent 72%);
   animation:cl-aurora 22s ease-in-out infinite alternate}
 html[data-tema="valhala"] #clima .cl-luz-2{background:
-  radial-gradient(22% 14% at 10% 0%,rgba(90,240,190,.16),transparent 70%),
+  radial-gradient(22% 14% at 10% 0%,rgba(215,232,252,.14),transparent 70%),
   radial-gradient(22% 14% at 90% 0%,rgba(190,140,255,.14),transparent 70%);
   animation:cl-respira 12s ease-in-out infinite alternate-reverse}
 html[data-tema="egito"] #clima .cl-luz{background:
