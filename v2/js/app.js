@@ -27,6 +27,9 @@ async function iniciar() {
   montar('clima', clima);
   /* o casco mora no convés do barco */
   await montar('casco', document.querySelector('#barco .barco-conves'));
+  /* a figura de proa que fala mora sobre a proa do barco */
+  const figura = document.createElement('div'); document.getElementById('barco').appendChild(figura);
+  montar('figura', figura);
 }
 
 /* de manhã, a primeira abertura do dia começa pela Alvorada */

@@ -310,3 +310,6 @@
   --mastro-colar:radial-gradient(circle at 25% 50%,#e7c27a 0 2px,transparent 2.6px),radial-gradient(circle at 75% 50%,#e7c27a 0 2px,transparent 2.6px),linear-gradient(180deg,#8d8f93,#4b4d52 60%,#2c2d31)}
 [data-tema="egito"] .m-palco .vela{--mastro-madeira:linear-gradient(90deg,#5a3a1e,#c49a5e 45%,#8f6436 75%,#4a2e18);
   --mastro-colar:linear-gradient(180deg,#f3cf63 0 3px,#1e3b78 3px 6px,#2a8f7f 6px 9px,#9a6a1c 9px)}
+/* O palco cobre a tela inteira, mas só as velas recebem toque: assim a figura de proa, atrás dele, pode ser tocada. */
+.m-palco{pointer-events:none}
+.m-palco > *{pointer-events:auto}
