@@ -103,6 +103,6 @@
   background:url("../../../img/acampamento/harpe-perseu.webp") center bottom/contain no-repeat;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(60,30,10,.35))}
 
 /* Hotel Valhala: veðrviti, o cata-vento de bronze dourado que os drakkars levavam no alto do mastro,
-   só no mastro do centro (Ordem do Dia), com o anel Draupnir */
+   só no mastro do centro (Ordem do Dia, prosperidade de Freyr), com o navio Skíðblaðnir gravado; no medalhão da faixa, o javali Gullinbursti */
 [data-tema="valhala"] .m-palco .vela-2::after{content:"";position:absolute;z-index:-1;top:-92px;left:calc(50% - 9.5px);width:86px;height:78px;
-  background:url("../../../img/valhala/dk-vedrviti-draupnir.svg") 0 0/100% 100% no-repeat;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(40,25,10,.3))}
+  background:url("../../../img/valhala/dk-vedrviti-freyr.svg") 0 0/100% 100% no-repeat;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(40,25,10,.3))}
