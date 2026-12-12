@@ -79,3 +79,13 @@
 [data-tema="egito"] .m-mar{background:linear-gradient(180deg,#2f6f62,#285f52 50%,#1d4a3f),
   radial-gradient(60% 80% at 50% 0%,rgba(240,190,90,.12),transparent 70%)}
 [data-tema="egito"] .m-mar::before,[data-tema="egito"] .m-mar::after{filter:hue-rotate(-22deg) saturate(.95) brightness(1.02)}
+/* Nórdico mais gelado: água azul-aço pálida, ondas dessaturadas e claras, espuma de gelo e blocos de gelo boiando. */
+[data-tema="valhala"] .m-mar{background:
+  radial-gradient(5% 9% at 14% 22%,rgba(236,246,252,.55),rgba(236,246,252,.18) 60%,transparent 72%),
+  radial-gradient(3.5% 6% at 41% 88%,rgba(236,246,252,.45),rgba(236,246,252,.12) 60%,transparent 72%),
+  radial-gradient(4.5% 7% at 67% 18%,rgba(236,246,252,.5),rgba(236,246,252,.15) 60%,transparent 72%),
+  radial-gradient(3% 5% at 89% 84%,rgba(236,246,252,.42),rgba(236,246,252,.1) 60%,transparent 72%),
+  linear-gradient(180deg,#5b7f93,#46687c 45%,#2c4859)}
+[data-tema="valhala"] .m-mar::before,[data-tema="valhala"] .m-mar::after{filter:saturate(.45) brightness(1.22) hue-rotate(8deg)}
+[data-tema="valhala"] .m-mar .mar-espuma{filter:saturate(0) brightness(1.6);opacity:.9}
+[data-tema="valhala"] .m-mar .mar-caixa{background:rgba(30,52,66,.8);border-color:#c4dbe6}
