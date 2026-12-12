@@ -21,3 +21,7 @@ Preserva as velas, as artes, os três temas e a versão original. Inclui composi
 - Ainda falta paridade com a grade horária integral, marcos, tarefas recorrentes, foco vinculado por ID, migração e sincronização. Validar em navegador.
 
 - Foco: vínculo com prioridades, tarefas e blocos, alvo personalizado e conclusão explícita após registrar o tempo; o vínculo usa ID (tarefas/blocos) ou posição e texto (prioridades). O workflow V2 também roda em pushes que alteram V2. A grade semanal mostra os blocos programados.
+
+## Sanctum e Pergaminhos — integração de acervo
+- Índice do acervo legado local em leitura, com abas e seções de nota, lista, tabela e tópicos de mapa; edição preservada no original por links específicos. Manual TDAH: índice de 19 páginas selecionadas da fonte original, com links para ferramentas originais. Sem escrita na chave legada.
+- Sanctum: histórico mensal de saúde/leitura, vocabulário pesquisável, planilha de gastos V2 com filtro e total, edição e prazo de registros locais, consulta às disciplinas originais. Funções completas (AxisHub, fichas de treino, ciclo de estudos, biblioteca editável estruturada, etc.) permanecem no legado; não há migração ou sincronização automática.
