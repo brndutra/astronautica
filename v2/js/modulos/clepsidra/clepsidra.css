@@ -5,7 +5,7 @@
   padding:14px 2.5% 10px;background:linear-gradient(180deg,var(--mare-agua),color-mix(in srgb,var(--mare-agua) 85%,transparent))}
 .m-clepsidra .mn-nome b{display:block;font:400 22px/1 var(--titulo,serif);color:#fff3d4}
 .m-clepsidra .mn-nome small{font:600 9px/1.4 var(--mono,monospace);letter-spacing:.22em;text-transform:uppercase;color:#d9c48f}
-.m-clepsidra .mn-abas{display:flex;border:1px solid rgba(201,166,107,.6);border-radius:999px;padding:3px;background:rgba(8,28,36,.55)}
+.m-clepsidra .mn-abas{display:flex;border:1px solid rgba(201,166,107,.6);border-radius:999px;padding:3px;background:rgb(var(--mn-sombra) / .55)}
 .m-clepsidra .mn-abas button{border:0;border-radius:999px;background:none;color:#eef3ec;padding:6px 16px;font:700 10px/1 var(--mono,monospace);letter-spacing:.18em;text-transform:uppercase;cursor:pointer}
 .m-clepsidra .mn-abas button[aria-selected="true"]{background:#e8c27a;color:#183a52}
 .m-clepsidra .mn-dia-nav{justify-self:end;display:flex;gap:6px;align-items:center}
@@ -15,7 +15,7 @@
 .m-clepsidra .mn-dupla{display:grid;grid-template-columns:minmax(330px,.85fr) minmax(0,1.9fr);gap:14px;align-items:start}
 
 /* painel */
-.m-clepsidra .mn-painel{border:1px solid rgba(190,215,222,.55);border-radius:6px;background:rgba(10,34,44,.42);padding:14px 16px;color:#eef3ec;box-shadow:inset 0 0 0 1px rgba(8,28,36,.4)}
+.m-clepsidra .mn-painel{border:1px solid rgba(190,215,222,.55);border-radius:6px;background:rgb(var(--mn-sombra) / .42);padding:14px 16px;color:#eef3ec;box-shadow:inset 0 0 0 1px rgb(var(--mn-sombra) / .4)}
 .m-clepsidra .mn-cab{display:flex;gap:12px;align-items:flex-start;padding-bottom:10px;border-bottom:1px solid rgba(190,215,222,.25);margin-bottom:10px}
 .m-clepsidra .mn-cab-linha{align-items:center;flex-wrap:wrap}
 .m-clepsidra .mn-cab h2{margin:0;font:700 24px/1.05 var(--titulo,serif);color:#fff3d4}
@@ -23,7 +23,7 @@
 .m-clepsidra .mn-mono{margin:3px 0 0;font:11px/1.4 var(--mono,monospace);color:#cfe1df}
 .m-clepsidra .mn-relogio{flex:none;width:28px;height:28px;border:2px solid #e3c27e;border-radius:50%;position:relative;margin-top:2px}
 .m-clepsidra .mn-relogio::after{content:"";position:absolute;left:50%;top:5px;width:2px;height:9px;background:#e3c27e;transform-origin:50% 100%;transform:translateX(-50%) rotate(40deg)}
-.m-clepsidra .mn-btn{border:1px solid rgba(190,215,222,.6);border-radius:4px;background:rgba(8,28,36,.5);color:#eef3ec;padding:4px 10px;font:13px var(--serifa,serif);cursor:pointer;min-height:28px}
+.m-clepsidra .mn-btn{border:1px solid rgba(190,215,222,.6);border-radius:4px;background:rgb(var(--mn-sombra) / .5);color:#eef3ec;padding:4px 10px;font:13px var(--serifa,serif);cursor:pointer;min-height:28px}
 .m-clepsidra .mn-btn:hover{border-color:#e8c27a}
 .m-clepsidra .mn-btn.ouro{background:#e8c27a;border-color:#e8c27a;color:#183a52;font:700 11px/1 var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;padding:7px 14px}
 .m-clepsidra .mn-btn.escuro{background:#0e2a35;border-color:#0e2a35;color:#fff3d4;font:700 11px/1 var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;padding:7px 12px}
@@ -33,7 +33,7 @@
 
 /* Navegação: o dia na vertical */
 .m-clepsidra .mn-areas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.m-clepsidra .mn-area{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid rgba(190,215,222,.4);border-radius:999px;font-size:12px;background:rgba(8,28,36,.45)}
+.m-clepsidra .mn-area{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid rgba(190,215,222,.4);border-radius:999px;font-size:12px;background:rgb(var(--mn-sombra) / .45)}
 .m-clepsidra .mn-area::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--area)}
 .m-clepsidra .mn-area.usada{border-color:var(--area)}
 .m-clepsidra .mn-vert{border-top:3px solid rgba(190,215,222,.25)}
@@ -54,7 +54,7 @@
 .m-clepsidra .mn-agora b{position:absolute;left:-2px;top:-9px;background:#e0533f;color:#fff;font:700 9px/1 var(--mono,monospace);padding:3px 4px;border-radius:3px}
 .m-clepsidra .mn-col .mn-vazio{position:absolute;top:45%;left:0;right:0;text-align:center;writing-mode:vertical-rl;margin:auto;font-size:10px}
 .m-clepsidra .mn-agenda .mn-vazio{writing-mode:horizontal-tb}
-.m-clepsidra .mn-rodape{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:8px 10px;border:1px solid rgba(190,215,222,.35);border-radius:4px;background:rgba(8,28,36,.45)}
+.m-clepsidra .mn-rodape{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:8px 10px;border:1px solid rgba(190,215,222,.35);border-radius:4px;background:rgb(var(--mn-sombra) / .45)}
 
 /* Rastreio: hábitos no mês */
 .m-clepsidra .mn-metricas{display:flex;gap:18px;margin:0 0 0 auto}
@@ -66,18 +66,18 @@
 .m-clepsidra .mn-tabela{overflow:auto;border:1px solid rgba(190,215,222,.3);border-radius:4px}
 .m-clepsidra .mn-tabela table{border-collapse:collapse;width:100%;font-size:12px}
 .m-clepsidra .mn-tabela th,.m-clepsidra .mn-tabela td{border:1px solid rgba(190,215,222,.18);padding:0;text-align:center;min-width:24px;height:24px}
-.m-clepsidra .mn-tabela thead th{font:10px var(--mono,monospace);color:#cfe1df;background:rgba(8,28,36,.5);padding:4px 0}
+.m-clepsidra .mn-tabela thead th{font:10px var(--mono,monospace);color:#cfe1df;background:rgb(var(--mn-sombra) / .5);padding:4px 0}
 .m-clepsidra .mn-tabela tbody th{text-align:left;padding:0 8px;white-space:nowrap;font-weight:400;max-width:190px;overflow:hidden;text-overflow:ellipsis}
 .m-clepsidra .mn-tabela tbody th i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:0}
 .m-clepsidra .mn-tabela td button{width:100%;height:100%;min-height:22px;border:0;background:none;color:#fff3d4;cursor:pointer;font-size:12px}
 .m-clepsidra .mn-tabela td button[aria-pressed="true"]{background:rgba(232,194,122,.35)}
 .m-clepsidra .mn-tabela td button:hover:not([disabled]){background:rgba(232,194,122,.18)}
-.m-clepsidra .mn-tabela td.fut{background:rgba(8,28,36,.25)}
+.m-clepsidra .mn-tabela td.fut{background:rgb(var(--mn-sombra) / .25)}
 .m-clepsidra .mn-tabela .hoje{box-shadow:inset 0 0 0 1.5px #e8c27a}
 .m-clepsidra .mn-tabela .mn-pct{font:10px var(--mono,monospace);color:#cfe1df;white-space:nowrap;padding:0 6px}
 .m-clepsidra .mn-tabela .mn-dia th{font:700 9px var(--mono,monospace);letter-spacing:.2em;text-transform:uppercase;color:#e3c27e}
 .m-clepsidra .mn-tabela .mn-dia td{font:10px var(--mono,monospace);color:#cfe1df}
-.m-clepsidra .mn-semanais{margin-top:14px;padding:12px;border:1px solid rgba(190,215,222,.3);border-radius:4px;background:rgba(8,28,36,.3)}
+.m-clepsidra .mn-semanais{margin-top:14px;padding:12px;border:1px solid rgba(190,215,222,.3);border-radius:4px;background:rgb(var(--mn-sombra) / .3)}
 .m-clepsidra .mn-semanais ul{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
 .m-clepsidra .mn-semanais li{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .m-clepsidra .mn-aneis{display:flex;gap:8px}
@@ -87,9 +87,9 @@
 
 /* Programação: grade semanal */
 .m-clepsidra .mn-dica{margin-right:auto}
-.m-clepsidra .mn-missao{margin:0 0 10px;padding:6px 10px;border-left:3px solid #e8c27a;background:rgba(8,28,36,.4)}
+.m-clepsidra .mn-missao{margin:0 0 10px;padding:6px 10px;border-left:3px solid #e8c27a;background:rgb(var(--mn-sombra) / .4)}
 .m-clepsidra .mn-grade{position:relative;display:grid;grid-template-columns:62px repeat(7,minmax(0,1fr));grid-template-rows:auto var(--altura);column-gap:4px}
-.m-clepsidra .mn-dia-cab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border:1px solid rgba(190,215,222,.3);border-radius:4px 4px 0 0;background:rgba(8,28,36,.45)}
+.m-clepsidra .mn-dia-cab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border:1px solid rgba(190,215,222,.3);border-radius:4px 4px 0 0;background:rgb(var(--mn-sombra) / .45)}
 .m-clepsidra .mn-dia-cab.hoje{border-color:#e8c27a}
 .m-clepsidra .mn-dia-cab small{font:700 9px var(--mono,monospace);letter-spacing:.18em;text-transform:uppercase;color:#e3c27e}
 .m-clepsidra .mn-dia-cab b{font:700 17px/1 var(--titulo,serif);color:#fff3d4}
@@ -100,8 +100,8 @@
 .m-clepsidra .mn-eixo-h.marco b{display:block;color:#fff3d4;background:#0e2a35;border-radius:3px;padding:1px 4px;font-size:9.5px}
 .m-clepsidra .mn-eixo-h.marco small{font:700 8px var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:#e3c27e}
 .m-clepsidra .mn-dia-col{position:relative;border:1px solid rgba(190,215,222,.22);border-top:0;cursor:copy;
-  background:repeating-linear-gradient(180deg,rgba(190,215,222,.12) 0 1px,transparent 1px 46px),rgba(8,28,36,.25)}
-.m-clepsidra .mn-dia-col.passado{background:repeating-linear-gradient(180deg,rgba(190,215,222,.12) 0 1px,transparent 1px 46px),repeating-linear-gradient(135deg,rgba(8,28,36,.35) 0 6px,rgba(8,28,36,.15) 6px 12px)}
+  background:repeating-linear-gradient(180deg,rgba(190,215,222,.12) 0 1px,transparent 1px 46px),rgb(var(--mn-sombra) / .25)}
+.m-clepsidra .mn-dia-col.passado{background:repeating-linear-gradient(180deg,rgba(190,215,222,.12) 0 1px,transparent 1px 46px),repeating-linear-gradient(135deg,rgb(var(--mn-sombra) / .35) 0 6px,rgb(var(--mn-sombra) / .15) 6px 12px)}
 .m-clepsidra .mn-dia-col.hoje{border-color:#e8c27a;border-style:dashed}
 .m-clepsidra .mn-gbloco{position:absolute;left:3px;right:3px;border:0;border-left:3px solid var(--area);border-radius:3px;background:#fbf3df;color:#2b2418;
   text-align:left;font:11.5px/1.25 var(--serifa,serif);padding:3px 6px;overflow:hidden;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
@@ -110,20 +110,20 @@
 .m-clepsidra .mn-gagora{position:absolute;left:-1px;right:-1px;height:0;border-top:2px solid #e0533f;pointer-events:none}
 .m-clepsidra .mn-gagora::before{content:"";position:absolute;left:-4px;top:-4px;width:6px;height:6px;border-radius:50%;background:#e0533f}
 .m-clepsidra .mn-editor{position:absolute;z-index:4;top:calc(var(--y) + 64px);left:calc(66px + (100% - 66px) / 7 * var(--x));width:calc((100% - 66px) / 7 * 2 - 6px);min-width:230px;
-  display:grid;gap:6px;padding:10px;border:1px solid #e8c27a;border-radius:6px;background:#103644;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+  display:grid;gap:6px;padding:10px;border:1px solid #e8c27a;border-radius:6px;background:var(--mare-funda);box-shadow:0 10px 24px rgba(0,0,0,.45)}
 .m-clepsidra .mn-editor div{display:flex;gap:6px}
 .m-clepsidra .mn-editor input,.m-clepsidra .mn-editor select{min-height:30px;padding:3px 8px;border-radius:4px;flex:1}
 .m-clepsidra .mn-editor-botoes{justify-content:flex-end}
-.m-clepsidra input,.m-clepsidra select{background:rgba(6,24,31,.6);color:#eef3ec;border:1px solid rgba(190,215,222,.55);font:inherit}
+.m-clepsidra input,.m-clepsidra select{background:rgb(var(--mn-sombra) / .6);color:#eef3ec;border:1px solid rgba(190,215,222,.55);font:inherit}
 .m-clepsidra input::placeholder{color:#9fb9b6}
 @media (max-width:1100px){.m-clepsidra .mn-dupla{grid-template-columns:1fr}.m-clepsidra .mn-topo{grid-template-columns:1fr auto;}.m-clepsidra .mn-dia-nav{grid-column:1/-1;justify-self:start}}
 
 /* Maré alta: ao abrir a Clepsidra, o mar sobe e leva o barco para o alto (como no app original);
    o conteúdo fica dentro da água, na cor do mar de cada tema. Ao fechar, a maré vaza e o barco desce. */
 :root{--mare-agua:#1d4a5a;--mare-funda:#123744;--mare-clara:#2f6a7c}
-[data-tema="acampamento"]{--mare-agua:#1c6386;--mare-funda:#11435e;--mare-clara:#3a91b3}
-[data-tema="valhala"]{--mare-agua:#3f6175;--mare-funda:#283f4e;--mare-clara:#7fa2b4}
-[data-tema="egito"]{--mare-agua:#265a4e;--mare-funda:#173c34;--mare-clara:#3f8172}
+[data-tema="acampamento"]{--mare-agua:#2a87b0;--mare-funda:#1a6690;--mare-clara:#5dbcdd}
+[data-tema="valhala"]{--mare-agua:#182d50;--mare-funda:#0b1730;--mare-clara:#3d5d8c}
+[data-tema="egito"]{--mare-agua:#2c6a4c;--mare-funda:#1b4a33;--mare-clara:#4f9a72}
 
 /* o barco sobe com a maré e as velas recolhem */
 .app #barco,.app #palco{transition:transform .9s cubic-bezier(.22,.8,.26,1),opacity .5s ease}
@@ -150,11 +150,11 @@ html:has(#sobreposto.m-clepsidra.mare-vaza) .app #palco{opacity:1;transform:none
   animation:mare-crista 6s linear infinite}
 .m-clepsidra .janela .janela-cab h2,.m-clepsidra .janela h3{color:#fff3d4}
 .m-clepsidra .janela .k,.m-clepsidra .janela small{color:#d9c48f}
-.m-clepsidra .janela .ac-btn{background:rgba(10,34,44,.55);border-color:#9fbfb6;color:#eef3ec}
+.m-clepsidra .janela .ac-btn{background:rgb(var(--mn-sombra) / .55);border-color:#9fbfb6;color:#eef3ec}
 .m-clepsidra .janela .ac-btn[aria-pressed="true"],.m-clepsidra .janela .ac-btn.ativo{background:#e8bd70;color:#183a52;border-color:#e8bd70}
-.m-clepsidra .janela input,.m-clepsidra .janela select,.m-clepsidra .janela textarea{background:rgba(8,28,36,.55);color:#eef3ec;border:1px solid #9fbfb6}
+.m-clepsidra .janela input,.m-clepsidra .janela select,.m-clepsidra .janela textarea{background:rgb(var(--mn-sombra) / .55);color:#eef3ec;border:1px solid #9fbfb6}
 .m-clepsidra .janela-x{color:#fff3d4}
-.m-clepsidra .cl-trilha{background:repeating-linear-gradient(90deg,rgba(10,34,44,.45) 0 calc(12.5% - 1px),rgba(201,166,107,.6) calc(12.5% - 1px) 12.5%);border-color:rgba(201,166,107,.7)}
+.m-clepsidra .cl-trilha{background:repeating-linear-gradient(90deg,rgb(var(--mn-sombra) / .45) 0 calc(12.5% - 1px),rgba(201,166,107,.6) calc(12.5% - 1px) 12.5%);border-color:rgba(201,166,107,.7)}
 
 @keyframes mare-sobe{0%{transform:translateY(100%)}60%{transform:translateY(-1.5%)}78%{transform:translateY(.8%)}100%{transform:none}}
 @keyframes mare-desce{0%{transform:none}20%{transform:translateY(-1%)}100%{transform:translateY(104%)}}
@@ -197,3 +197,12 @@ html:has(#sobreposto.m-clepsidra:not([hidden])) #mar .m-mar,html:has(#sobreposto
 @media (prefers-reduced-motion:reduce){.m-clepsidra .mn-ondas,.m-clepsidra .mn-ondas::after{animation:none}}
 /* com o casco no alto, os balões dos registros do casco abrem para baixo, sobre a água */
 html:has(#sobreposto.m-clepsidra:not([hidden])) .m-casco .cs-balao{bottom:auto;top:calc(100% + 10px)}
+
+/* cor de cada mar também nos painéis e nas ondas desenhadas: Nórdico azul-escuro, Grego claro, Egípcio verde */
+:root{--mn-sombra:8 28 36}
+[data-tema="valhala"]{--mn-sombra:5 12 30}
+[data-tema="acampamento"]{--mn-sombra:6 44 70}
+[data-tema="egito"]{--mn-sombra:6 32 20}
+.m-clepsidra .janela{background-blend-mode:luminosity,normal,normal}
+.m-clepsidra .mn-ondas{background-color:var(--mare-agua);background-blend-mode:luminosity;
+  -webkit-mask:url("../../../img/comum/dk-mar-repetivel.svg") 0 100%/360px 100% repeat-x;mask:url("../../../img/comum/dk-mar-repetivel.svg") 0 100%/360px 100% repeat-x}
