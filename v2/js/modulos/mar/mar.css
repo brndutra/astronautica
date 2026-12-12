@@ -4,12 +4,12 @@
   position:relative;isolation:isolate;overflow:hidden;height:100%;
   display:grid;grid-template-columns:minmax(150px,.9fr) minmax(0,5fr) minmax(150px,.9fr);align-items:center;gap:14px;
   padding:16px 2.5% 12px;color:#eef3ec;
-  background:linear-gradient(180deg,var(--mar-1),var(--mar-2) 50%,var(--mar-3));transition:background 1.2s ease;
+  background:linear-gradient(180deg,#2c5866,#214b5b 50%,#173843);
 }
 /* ondas grandes, em duas camadas que correm em sentidos contrários */
 .m-mar::before,.m-mar::after{content:"";position:absolute;left:0;right:-360px;bottom:-6px;height:100%;z-index:-1;pointer-events:none;
   background:url("../../../img/comum/dk-mar-repetivel.svg") 0 100%/360px 100% repeat-x;opacity:.85;animation:mar-corre 40s linear infinite;
-  filter:var(--mar-onda,) var(--luz-tempo,);transition:filter 2s ease}
+  filter:var(--luz-tempo,);transition:filter 2s ease}
 .m-mar::after{bottom:-30px;opacity:.35;animation-duration:64s;animation-direction:reverse}
 @keyframes mar-corre{to{transform:translateX(-360px)}}
 /* espuma no alto, onde o mar encontra o casco */
@@ -17,7 +17,7 @@
   background:url("../../../img/comum/dk-espuma-estatica.svg") 0 0/240px 14px repeat-x;filter:var(--luz-tempo,);transition:filter 2s ease}
 
 .m-mar .mar-caixa{position:relative;display:flex;align-items:center;gap:10px;min-width:0;height:100%;padding:8px 12px;
-  border:1px solid var(--mar-borda);border-radius:4px;background:var(--mar-caixa);box-shadow:inset 0 0 0 2px var(--mar-caixa),inset 0 0 0 3px rgba(201,166,107,.45)}
+  border:1px solid #9fbfb6;border-radius:4px;background:rgba(18,48,58,.78);box-shadow:inset 0 0 0 2px rgba(18,48,58,.78),inset 0 0 0 3px rgba(201,166,107,.45)}
 .m-mar .mar-caixa b{display:block;font:400 15px/1.1 var(--versalete);letter-spacing:.03em;color:#fff3d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .m-mar .mar-caixa>span{min-width:0}
 .m-mar .mar-caixa small{display:block;margin:2px 0;font:600 8.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#d9c48f}
@@ -73,14 +73,13 @@
 .m-mar .mar-balao button{border:1px solid var(--ouro-escuro);border-radius:3px;background:var(--papel-2);padding:4px 14px;font:15px var(--serifa);color:var(--tinta);cursor:pointer}
 .m-mar .mar-balao button.ok{background:var(--destaque);border-color:var(--destaque);color:#fff}
 
-<<<<<<< Updated upstream
 /* Água de cada tema: o desenho das ondas é o mesmo, só a cor muda.
    Grego: Mediterrâneo, azul-turquesa claro. Egípcio: Nilo, verde-azulado com reflexo dourado. Nórdico: mar do Norte, o azul-ardósia de sempre. */
 [data-tema="acampamento"] .m-mar{background:linear-gradient(180deg,#2a7fa0,#1f6a8c 50%,#14506e)}
-[data-tema="acampamento"] .m-mar::before,[data-tema="acampamento"] .m-mar::after{filter:hue-rotate(12deg) saturate(1.35) brightness(1.12)}
+[data-tema="acampamento"] .m-mar::before,[data-tema="acampamento"] .m-mar::after{filter:hue-rotate(12deg) saturate(1.35) brightness(1.12) var(--luz-tempo,)}
 [data-tema="egito"] .m-mar{background:linear-gradient(180deg,#2f6f62,#285f52 50%,#1d4a3f),
   radial-gradient(60% 80% at 50% 0%,rgba(240,190,90,.12),transparent 70%)}
-[data-tema="egito"] .m-mar::before,[data-tema="egito"] .m-mar::after{filter:hue-rotate(-22deg) saturate(.95) brightness(1.02)}
+[data-tema="egito"] .m-mar::before,[data-tema="egito"] .m-mar::after{filter:hue-rotate(-22deg) saturate(.95) brightness(1.02) var(--luz-tempo,)}
 /* Nórdico mais gelado: água azul-aço pálida, ondas dessaturadas e claras, espuma de gelo e blocos de gelo boiando. */
 [data-tema="valhala"] .m-mar{background:
   radial-gradient(5% 9% at 14% 22%,rgba(236,246,252,.55),rgba(236,246,252,.18) 60%,transparent 72%),
@@ -88,15 +87,6 @@
   radial-gradient(4.5% 7% at 67% 18%,rgba(236,246,252,.5),rgba(236,246,252,.15) 60%,transparent 72%),
   radial-gradient(3% 5% at 89% 84%,rgba(236,246,252,.42),rgba(236,246,252,.1) 60%,transparent 72%),
   linear-gradient(180deg,#5b7f93,#46687c 45%,#2c4859)}
-[data-tema="valhala"] .m-mar::before,[data-tema="valhala"] .m-mar::after{filter:saturate(.45) brightness(1.22) hue-rotate(8deg)}
-[data-tema="valhala"] .m-mar .mar-espuma{filter:saturate(0) brightness(1.6);opacity:.9}
+[data-tema="valhala"] .m-mar::before,[data-tema="valhala"] .m-mar::after{filter:saturate(.45) brightness(1.22) hue-rotate(8deg) var(--luz-tempo,)}
+[data-tema="valhala"] .m-mar .mar-espuma{filter:saturate(0) brightness(1.6) var(--luz-tempo,);opacity:.9}
 [data-tema="valhala"] .m-mar .mar-caixa{background:rgba(30,52,66,.8);border-color:#c4dbe6}
-=======
-/* ---------- Cor do mar em cada tema: o desenho é o mesmo, muda a água ----------
-   Acampamento: azul do Egeu. Hotel Valhala: mar do Norte, verde-azulado frio. Casa do Brooklyn: o Nilo, turquesa esverdeado.
-   --mar-onda acerta o tom das ondas desenhadas (que nasceram no mar do Norte). */
-.m-mar{--mar-1:#2c5866;--mar-2:#214b5b;--mar-3:#173843;--mar-caixa:rgba(18,48,58,.78);--mar-borda:#9fbfb6}
-[data-tema="acampamento"] .m-mar{--mar-1:#2f78b4;--mar-2:#21609a;--mar-3:#14426e;--mar-caixa:rgba(16,44,72,.8);--mar-borda:#a3c2da;--mar-onda:hue-rotate(24deg) saturate(1.3)}
-[data-tema="valhala"] .m-mar{--mar-1:#2c5866;--mar-2:#214b5b;--mar-3:#173843;--mar-caixa:rgba(18,48,58,.78);--mar-borda:#9fbfb6}
-[data-tema="egito"] .m-mar{--mar-1:#2a7d7c;--mar-2:#1f6765;--mar-3:#14474a;--mar-caixa:rgba(14,58,58,.8);--mar-borda:#a6d0c2;--mar-onda:hue-rotate(-22deg) saturate(1.15)}
->>>>>>> Stashed changes
