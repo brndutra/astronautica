@@ -1,2 +1,70 @@
-.m-perfil .pf-ident{display:flex;align-items:center;gap:18px;padding:16px;background:var(--papel-2);border:1px solid var(--ouro)}.m-perfil .pf-selo{width:76px;height:76px;border:3px double var(--ouro-escuro);border-radius:50%;display:grid;place-items:center;font:48px var(--titulo);color:var(--ouro-escuro);background:radial-gradient(var(--papel),var(--papel-2))}.m-perfil .pf-ident h3{margin:3px 0;font-size:32px}.m-perfil .pf-ident p{margin:0}.m-perfil .pf-texto{white-space:pre-wrap;overflow-wrap:anywhere}.m-perfil .amb-ficha{margin:8px 0}.m-perfil .pf-legado{border-top:1px solid var(--ouro);margin-top:18px}
-.m-perfil .janela.amb{--amb-w:720px}.m-perfil .pf-ident{gap:10px;padding:8px 10px}.m-perfil .pf-selo{width:48px;height:48px;font-size:28px}.m-perfil .pf-ident h3{font-size:23px}.m-perfil .pf-legado{margin-top:8px}
+/* ===== Envelope lacrado: fica direto sobre a tela, sem capa de couro e sem moldura ===== */
+.m-perfil{--ev-p1:#ecc77c;--ev-p2:#cf9d4b;--ev-f1:#d4572b;--ev-f2:#2f5d8a;--ev-tx:#3a2512;--ev-ac:#9b3a1f}
+[data-tema="valhala"] .m-perfil{--ev-p1:#ddd6c6;--ev-p2:#b4a88f;--ev-f1:#8f1d1d;--ev-f2:#1e1e1e;--ev-tx:#24201a;--ev-ac:#7d1b1b}
+[data-tema="egito"] .m-perfil{--ev-p1:#ecdcac;--ev-p2:#c9ac69;--ev-f1:#1f4e8c;--ev-f2:#c9962c;--ev-tx:#2a2012;--ev-ac:#1f4e8c}
+
+.m-perfil .pf-lugar{position:absolute;inset:0;display:grid;place-items:center;overflow:auto;padding:24px 16px}
+.m-perfil .pf-env{position:relative;width:min(680px,100%);padding:44px 46px 104px;display:grid;justify-items:center;gap:6px;text-align:center;color:var(--ev-tx);border-radius:4px;transform:rotate(-.6deg);
+ background:linear-gradient(115deg,transparent 49.7%,rgba(90,55,15,.16) 50%,transparent 50.4%),linear-gradient(65deg,transparent 49.7%,rgba(90,55,15,.16) 50%,transparent 50.4%),
+  radial-gradient(120% 90% at 20% 10%,rgba(255,255,255,.35),transparent 55%),linear-gradient(160deg,var(--ev-p1),var(--ev-p2));
+ box-shadow:0 26px 50px -18px rgba(0,0,0,.75),0 2px 0 rgba(255,255,255,.35) inset}
+.m-perfil .pf-env::before{content:"";position:absolute;inset:0;border-radius:4px;padding:7px;pointer-events:none;
+ background:repeating-linear-gradient(135deg,var(--ev-f1) 0 14px,#f7efdc 14px 21px,var(--ev-f2) 21px 35px,#f7efdc 35px 42px);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.m-perfil .pf-env::after{content:"";position:absolute;inset:16px;border:1px solid rgba(80,50,15,.28);pointer-events:none}
+.m-perfil .pf-x{position:absolute;top:-14px;right:-14px;z-index:2;background:#f7efdc;border-color:rgba(60,35,10,.5);color:var(--ev-tx);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.m-perfil .pf-tag{position:absolute;top:30px;left:40px;max-width:50%;text-align:left;font:600 10px/1.5 "Courier New",monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.m-perfil .pf-cod{position:absolute;top:26px;right:40px;font:italic 26px var(--titulo);opacity:.62;transform:rotate(3deg)}
+.m-perfil .pf-env h2{margin:34px 0 0;font:400 clamp(30px,4vw,44px)/1 var(--titulo);text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.m-perfil .pf-sub{margin:4px 0 0;font:italic 18px var(--serifa);color:var(--ev-ac)}
+.m-perfil .pf-lacre{width:96px;height:96px;margin:6px 0 2px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 8px 8px rgba(0,0,0,.45));animation:pfPress .8s .2s cubic-bezier(.2,1.3,.4,1) both}
+.m-perfil .pf-lacre svg{width:100%;height:100%}
+.m-perfil .pf-env.abrindo .pf-lacre{animation:pfQuebra .6s ease forwards}
+@keyframes pfPress{from{transform:scale(1.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes pfQuebra{to{transform:rotate(-30deg) scale(1.2);opacity:.25;filter:blur(1px)}}
+.m-perfil .pf-dest{width:min(440px,100%);margin:4px 0 2px;display:grid;gap:3px;text-align:left}
+.m-perfil .pf-dest div{display:grid;grid-template-columns:54px 1fr;align-items:end;gap:8px}
+.m-perfil .pf-dest span{font:600 9.5px "Courier New",monospace;letter-spacing:.14em;opacity:.6}
+.m-perfil .pf-dest b{min-height:1.4em;font:600 12.5px "Courier New",monospace;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid rgba(60,35,10,.45);padding:2px 0 1px}
+.m-perfil .pf-trava{width:min(440px,100%);margin-top:10px;padding:14px 16px 12px;background:rgba(255,248,228,.5);border:1px dashed rgba(70,40,10,.5);border-radius:2px;display:grid;gap:8px}
+.m-perfil .pf-trava p{margin:0;font:15px/1.4 var(--serifa)}
+.m-perfil .pf-f{display:grid;grid-template-columns:1fr auto;gap:8px 10px}
+.m-perfil .pf-f input:first-child{grid-column:1/-1}
+.m-perfil .pf-f input:only-of-type{grid-column:auto}
+.m-perfil .pf-f input{min-width:0;padding:7px 10px;background:rgba(255,252,240,.85);border:0;border-bottom:1.5px solid rgba(60,35,10,.6);font:15px "Courier New",monospace;color:var(--ev-tx)}
+.m-perfil .pf-f input:focus{outline:2px solid var(--ev-ac);outline-offset:1px}
+.m-perfil .pf-f button{padding:7px 16px;border:1px solid rgba(0,0,0,.3);border-radius:2px;background:var(--ev-ac);color:#fbf3de;font:600 13px "Courier New",monospace;letter-spacing:.06em;cursor:pointer}
+.m-perfil .pf-f button:disabled{opacity:.6;cursor:progress}
+.m-perfil .pf-esqueci{justify-self:center;border:0;background:none;padding:0;font:italic 13px var(--serifa);color:var(--ev-tx);opacity:.65;text-decoration:underline;cursor:pointer}
+.m-perfil .pf-msg{min-height:1.2em;font:italic 14px var(--serifa);color:var(--ev-tx)}
+.m-perfil .pf-msg:empty{display:none}
+.m-perfil .pf-msg.erro{color:var(--ev-ac);font-style:normal;font-weight:500}
+.m-perfil .pf-selos{position:absolute;left:30px;bottom:26px;display:flex;gap:6px}
+.m-perfil .pf-selo{width:58px;height:68px;display:grid;place-items:center;background:#f6ecd4;color:var(--ev-ac);transform:rotate(-5deg);outline:4px dotted #f6ecd4;outline-offset:2px;box-shadow:0 0 0 1px rgba(80,50,15,.25) inset,0 3px 5px rgba(0,0,0,.22)}
+.m-perfil .pf-selo>span{display:grid;justify-items:center;gap:2px;border:1px solid currentColor;padding:6px 4px 4px;width:44px}
+.m-perfil .pf-selo+.pf-selo{transform:rotate(4deg) translateY(4px);background:#efe0bd;outline-color:#efe0bd;color:var(--ev-f2)}
+.m-perfil .pf-selo svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.m-perfil .pf-selo i{font:700 7.5px "Courier New",monospace;letter-spacing:.12em;text-transform:uppercase;font-style:normal}
+.m-perfil .pf-rodape{position:absolute;left:0;right:0;bottom:34px;margin:0;font:11px "Courier New",monospace;letter-spacing:.14em;opacity:.6}
+.m-perfil .pf-carimbo{position:absolute;right:30px;bottom:22px;width:132px;height:74px;color:var(--ev-ac);opacity:.62;transform:rotate(-8deg)}
+.m-perfil .pf-carimbo svg{width:100%;height:100%}
+@media(max-width:640px){
+ .m-perfil .pf-env{transform:none;padding:52px 18px 110px}
+ .m-perfil .pf-tag{display:none}.m-perfil .pf-cod{font-size:19px;top:22px;right:24px}
+ .m-perfil .pf-selos{left:14px;bottom:12px;transform:scale(.75);transform-origin:left bottom}
+ .m-perfil .pf-carimbo{right:10px;bottom:8px;width:96px}.m-perfil .pf-rodape{bottom:78px;font-size:9.5px;letter-spacing:.06em}
+ .m-perfil .pf-x{top:6px;right:6px}}
+@media(prefers-reduced-motion:reduce){.m-perfil .pf-lacre,.m-perfil .pf-env.abrindo .pf-lacre{animation:none}}
+
+/* ===== Ficha aberta ===== */
+.m-perfil .janela.amb{--amb-w:720px}
+.m-perfil .pf-aberto{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:5px 10px;border:1px dashed var(--ouro);font:italic 14px var(--serifa);color:var(--tinta-suave)}
+.m-perfil .pf-ident{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--papel-2);border:1px solid var(--ouro)}
+.m-perfil .pf-selo-ficha{width:52px;height:52px;flex:none}.m-perfil .pf-selo-ficha svg{width:100%;height:100%}
+.m-perfil .pf-ident h3{margin:3px 0;font-size:23px}.m-perfil .pf-ident p{margin:0}
+.m-perfil .pf-texto{white-space:pre-wrap;overflow-wrap:anywhere}
+.m-perfil .amb-ficha{margin:8px 0}
+.m-perfil .pf-vazio{font-style:italic;color:var(--tinta-suave)}
+.m-perfil .pf-legado{border-top:1px solid var(--ouro);margin-top:8px}
+.m-perfil .amb-miolo>.pf-msg{margin:8px 0 0;font:italic 14px var(--serifa);color:var(--tinta-suave)}
+.m-perfil .amb-miolo>.pf-msg.erro{color:var(--alerta)}

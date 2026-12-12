@@ -65,6 +65,8 @@ A versão nova começa vazia. Caminhos usados até agora:
 | `cadastro.habitos` | `[{id, nome}]` |
 | `jogador.xp` | pontos |
 | `preferencias.tema` | `acampamento`, `valhala` ou `egito` |
+| `perfil.nome` | nome do personagem (aberto: aparece no cabeçalho e no envelope) |
+| `cofre.perfil` | ficha, direção pessoal, diário, espelho e reinos, cifrados com a senha (`js/nucleo/cofre.js`: PBKDF2 250 mil voltas + AES-GCM) |
 
 ## Andamento
 
