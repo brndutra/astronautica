@@ -93,11 +93,6 @@
 [data-tema="acampamento"] .m-palco .vela-1 .vela-topo::after{content:"";position:absolute;left:50%;bottom:86%;height:118%;aspect-ratio:720/448;transform:translateX(-31.3%);
   background:url("../../../img/acampamento/harpe-perseu.webp") center bottom/contain no-repeat;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(60,30,10,.35))}
 
-/* Hotel Valhala: veðrviti, o cata-vento de bronze dourado que os drakkars levavam no alto do mastro,
-   só no mastro do centro (Ordem do Dia, prosperidade de Freyr), com o navio Skíðblaðnir gravado; no medalhão da faixa, o javali Gullinbursti */
-[data-tema="valhala"] .m-palco .vela-2::after{content:"";position:absolute;z-index:-1;top:-92px;left:calc(50% - 9.5px);width:86px;height:78px;
-  background:url("../../../img/valhala/dk-vedrviti-freyr.svg") 0 0/100% 100% no-repeat;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(40,25,10,.3))}
-
 /* Vela 2 (Ordem do Dia): faixas ilustradas de prosperidade. A caixa guarda só a barra;
    o ornamento sai para cima (topo) e para baixo (pé) sem roubar altura do corpo. */
 :root:not([data-composicao="chale"]) .m-palco .vela-2 .vela-topo{background:none;max-height:none;aspect-ratio:var(--t-caixa);margin-bottom:-3px}
@@ -172,7 +167,6 @@
 :root:not([data-composicao="chale"]) .m-palco .vela .vela-pe{position:absolute;left:0;right:0;top:calc(100% - 8px);margin:0;max-height:none;z-index:2}
 :root:not([data-composicao="chale"]) .m-palco .vela::before{bottom:calc(-1 * var(--res-p) - 30px)}
 [data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela .vela-corpo{padding:10px 14px 8px;margin:0 4.5%}
-[data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-2::after{top:-160px}
 @media(max-height:720px) and (min-width:901px){:root:not([data-composicao="chale"]) .m-palco{--res-t:48px;--res-p:44px}}
 :root:not([data-composicao="chale"]) .m-palco{--res-p:72px}
 [data-tema="acampamento"]:not([data-composicao="chale"]) .m-palco .vela-2 .vela-pe{top:calc(100% - 22px)}
@@ -331,12 +325,6 @@
   :root:not([data-composicao="chale"]) .m-palco .vela{height:var(--vela-cel);
     margin-top:max(0px,calc((1 - var(--t-desce,0)) * 100% / (var(--t-ar,1)) - 8px));
     margin-bottom:max(10px,calc((1 - var(--p-sobe,0)) * 100% / (var(--p-ar,1)) - 8px + 10px))}
-  /* cata-vento do drakkar: logo acima da faixa da vela do meio, com o espaço dele reservado */
-  [data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-2{
-    margin-top:calc(max(0px,calc((1 - var(--t-desce,0)) * 100% / (var(--t-ar,1)) - 8px)) + 84px)}
-  [data-tema="valhala"]:not([data-composicao="chale"]) .m-palco .vela-2::after{top:0;
-    margin-top:calc(-1 * max(0px,calc((1 - var(--t-desce,0)) * 100% / (var(--t-ar,1)) - 8px)) - 82px)}
-  [data-tema="valhala"][data-composicao="chale"] .m-palco .vela-2{margin-top:80px}
 }
 /* o pé do mastro sai por baixo da faixa de baixo: o contador da vela (ex.: 0/3 prioridades) fica à frente dele, legível */
 :root:not([data-composicao="chale"]) .m-palco .vela-mastro-pe{z-index:1}

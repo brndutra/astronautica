@@ -1,6 +1,6 @@
 /* Barco: popa à esquerda e proa à direita subindo sobre o palco; o casco (::before) vai só de uma à outra,
    sem correr por trás delas até a borda da tela. Embaixo do barco fica o fundo da página e, depois, o mar. */
-.m-barco{--popa-w:var(--navio-popa);--proa-w:var(--navio-proa);position:relative;height:100%}
+.m-barco{--popa-w:var(--navio-popa);--proa-w:var(--navio-proa);position:relative;height:100%;overflow-x:clip} /* clip: as ondas da linha d'água passam da borda e não podem alargar a página */
 .m-barco::before{content:"";position:absolute;top:0;bottom:0;left:max(0px,calc(var(--popa-w) - 2px));right:max(0px,calc(var(--proa-w) - 2px));
   background:url("../../../img/acampamento/argo-casco.svg") 0 0/auto 100% repeat-x,#c4804e;box-shadow:0 -4px 12px -6px rgba(80,59,43,.5)}
 .m-barco .barco-popa,.m-barco .barco-proa{position:absolute;pointer-events:none;background:0 0/100% 100% no-repeat}
