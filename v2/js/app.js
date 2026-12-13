@@ -4,6 +4,7 @@ import { montar, desmontar, abrirSobreposto } from './nucleo/modulos.js';
 import { ler } from './nucleo/estado.js';
 import { hoje } from './nucleo/datas.js';
 import { pendente } from './nucleo/alvorada.js';
+import { pendente as fogueiraPendente } from './nucleo/fogueira.js';
 import { iniciar as iniciarNuvem } from './nucleo/nuvem.js';
 
 aplicar();
@@ -54,7 +55,9 @@ async function iniciar() {
   montar('figura', figura);
 }
 
-/* de manhã, a primeira abertura do dia começa pela Alvorada */
+/* de manhã, a primeira abertura do dia começa pela Alvorada; à noite, pela Fogueira */
 iniciar().then(() => {
-  if (pendente(ler('dia.' + hoje(), {})) && document.getElementById('sobreposto').hidden) abrirSobreposto('alvorada');
+  const dia = ler('dia.' + hoje(), {}), livre = document.getElementById('sobreposto').hidden;
+  if (livre && pendente(dia)) abrirSobreposto('alvorada');
+  else if (livre && fogueiraPendente(dia)) abrirSobreposto('fogueira');
 }).catch(e => console.error('astro2:', e));

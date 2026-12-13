@@ -1,6 +1,6 @@
 /* Mar: a rota do dia em oito faixas de três horas, em ondas, com a corrente do dia e o barco no ponto de agora.
    Visual único em todos os temas (o mar do Hotel Valhala); só os nomes das faixas mudam com o tema.
-   A faixa das 6h abre a Alvorada (o ritual da manhã).
+   A faixa das 6h abre a Alvorada (o ritual da manhã); a das 21h, a Fogueira (o ritual da noite).
    Cheguei: de segunda a sexta, antes da chegada, um botão ao lado do barco de agora marca a hora (dia.<d>.chegada);
    depois, a bandeira fica na hora da chegada. Sem missão do dia (dia.<d>.missao, a mesma da Alvorada), abre um
    balão para escrevê-la; tocar na bandeira reabre o balão. O Cheguei também liga o Gabinete (nucleo/areas.js), na mesma gravação.
@@ -74,7 +74,7 @@ export default {
         <div class="mar-rota">
           <ol class="mar-faixas">${FAIXAS.map((f, i) => `
             <li class="${i < atual ? 'passou' : i === atual ? 'agora' : 'vem'}">
-              ${f.h === 6 ? `<button type="button" class="mar-alv" data-alvorada title="ritual da manhã"><small>${String(f.h).padStart(2, '0')}h · ${esc(tema.porTema(f.nome))}${estado.ler('dia.' + hoje() + '.alvorada.fim', '') ? ' ✓' : ' ↗'}</small></button>` : `<small>${String(f.h).padStart(2, '0')}h · ${esc(tema.porTema(f.nome))}</small>`}
+              ${f.h === 6 ? `<button type="button" class="mar-alv" data-alvorada title="ritual da manhã"><small>${String(f.h).padStart(2, '0')}h · ${esc(tema.porTema(f.nome))}${estado.ler('dia.' + hoje() + '.alvorada.fim', '') ? ' ✓' : ' ↗'}</small></button>` : f.h === 21 ? `<button type="button" class="mar-alv" data-fogueira title="ritual da noite"><small>21h · ${esc(tema.porTema(f.nome))}${estado.ler('dia.' + hoje() + '.fogueira.fim', '') ? ' ✓' : ' ↗'}</small></button>` : `<small>${String(f.h).padStart(2, '0')}h · ${esc(tema.porTema(f.nome))}</small>`}
               <span>${esc(agenda.filter(a=>minuto(a.i)<(f.h+3)*60&&minuto(a.f)>f.h*60).map(a=>a.t).join(' · ')||'livre')}</span>
             </li>`).join('')}</ol>
           <div class="mar-corrente" style="--agora:${pct.toFixed(2)}%">
@@ -84,7 +84,7 @@ export default {
         <div class="mar-caixa"><i class="mar-ic mar-ancora" aria-hidden="true"></i>
           <span><small>${esc(tema.porTema(VIGIA))} · próximo</small><b>${esc(prox?prox.i+' · '+prox.t:'nada programado')}</b></span></div>${balao ? balaoHTML() : ''}`;
     }
-    const ac=new AbortController();alvo.addEventListener('click',e=>{if(e.target.closest('[data-clepsidra]'))abrir('clepsidra');if(e.target.closest('[data-alvorada]'))abrir('alvorada');
+    const ac=new AbortController();alvo.addEventListener('click',e=>{if(e.target.closest('[data-clepsidra]'))abrir('clepsidra');if(e.target.closest('[data-alvorada]'))abrir('alvorada');if(e.target.closest('[data-fogueira]'))abrir('fogueira');
       if (e.target.closest('[data-cheguei]')) { const D = estado.ler('dia.' + hoje(), {}) || {}; balao = true; estado.transacao(d => cheguei(d, hoje(), hora(), Date.now()), ['dia.' + hoje() + '.chegada', 'areas']); balao = false; if (D.missao) desenhar(); else abreBalao(); return; }
       if (e.target.closest('[data-cheguei-ver]')) { if (balao) fechaBalao(false); else abreBalao(); return; }
       if (e.target.closest('[data-balao-ok]')) return fechaBalao(true);

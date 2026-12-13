@@ -67,10 +67,15 @@ A versão nova começa vazia. Caminhos usados até agora:
 | `dia.<AAAA-MM-DD>.bateria` | energia do dia, 1 a 5 |
 | `dia.<AAAA-MM-DD>.chegada` | hora da chegada ao gabinete (Cheguei, na corrente do mar; o mesmo toque liga o Gabinete) |
 | `dia.<AAAA-MM-DD>.missao` | missão do dia (uma frase) |
+| `dia.<AAAA-MM-DD>.fogueira` | ritual da noite: `{missao, gastos, linha, fim, xp}` (`missao` = `sim`, `parte` ou `ainda`; `linha` = id da captura do dia; `{visto:true}` se fechada sem começar) |
+| `dia.<AAAA-MM-DD>.prioridades` | três prioridades `[{t, ok}]`; a posição 0 é a primeira flecha (a Fogueira grava a de amanhã sem mexer nas outras) |
+| `dia.<AAAA-MM-DD>.roupa` | roupa do dia, escolhida na Fogueira da véspera |
 | `areas.ativa` | área da vida ligada agora: `{a, i}` (`a` = `gab`, `tat`, `ofi`, `fam` ou `cor`; `i` = início em ms); ausente quando nenhuma está ligada |
 | `areas.seg` | trechos fechados `[{a, i, f}]` (ms); trechos com menos de 30 s não entram, com mais de 70 dias saem (`js/nucleo/areas.js`) |
 | `cadastro.afirmacoes` | `[{id, t, rep}]`; vazio = lista aprovada (`nucleo/alvorada.js`) |
 | `cadastro.alvorada` | `{chegada:'11:00', trajeto:20}` para a hora de sair |
+| `cadastro.fogueira` | `{acordar:'05:30'}` para os horários de deitar (ciclos de 90 min + 15 min para adormecer) |
+| `capturas` | `[{id, dia, t, tipo, h?}]` da Proa (`registro`, `solto`, `encaminhado`); a linha do dia da Fogueira entra como `registro` com id `c-fogueira-<dia>` |
 | `cadastro.medicamentos` | `[{id, nome, horas: ['08:00']}]` |
 | `cadastro.habitos` | `[{id, nome}]` |
 | `jogador.xp` | pontos |
@@ -109,6 +114,7 @@ Fora de `astro2`, só para a nuvem (`js/nucleo/nuvem.js`):
 | Nuvem | pronta no código (`nucleo/nuvem.js`, testes em `tests/nuvem.test.mjs`); depende da migração `0005_astro2_estado.sql` aplicada no Supabase |
 | Migração da original | pronta: Ajustes › Versão original lê `arquivo-sigma-vertice-v2` e `sfp_bruno_v4` só com `getItem`, mostra o resumo (o que entra, o que já está, o que fica só na original) e, no "importar", mescla numa transação sem sobrescrever; ids estáveis `o-…`, rodar de novo não duplica. Conversão pura em `js/nucleo/migracao.js` (testes em `tests/migracao.test.mjs`); o diário cifrado da original não é lido |
 | Alvorada | pronta: ritual da manhã em nove passos; abre sozinha na primeira abertura entre 4h e 12h e pela faixa das 6h do mar |
+| Fogueira | pronta: ritual da noite em cinco passos (o dia em uma olhada, gastos, amanhã, uma linha do dia, deitar); abre sozinha na primeira abertura entre 20h e 23h59 e pela faixa das 21h do mar; +10 xp uma vez por dia. Regras em `js/nucleo/fogueira.js` (testes em `tests/fogueira.test.mjs`) |
 | Foco, Ordem do Dia, Mural | a fazer |
 | Áreas da vida | prontas: cinco áreas cronometradas (Gabinete, Tática, Oficina, Família, Corpo e descanso), uma ligada por vez, no pé do Foco (módulo `areas`, montado pelo Foco) com a faixa da semana e o quadro de horas por área e por dia; a ligada é a flâmula do barco de agora no mar; o Cheguei liga o Gabinete. Regras em `js/nucleo/areas.js` |
 | Proa, Pergaminhos, Sanctum | a fazer (já abrem sob demanda) |
