@@ -1,0 +1,180 @@
+/* ===== Envelope lacrado: fica direto sobre a tela, sem capa de couro e sem moldura ===== */
+/* cores de cada tema */
+/* Acampamento: laranja, com laranja queimado e ouro, sobre papel dourado */
+.m-perfil{--ev-p1:#f7e0b4;--ev-p2:#e8b673;--ev-f1:#e2711d;--ev-f2:#9c3f12;--ev-f3:#d9a531;--ev-tx:#3a2512;--ev-ac:#c25a14}
+/* Hotel Valhala: verde, com verde-musgo e ouro velho, sobre pergaminho */
+[data-tema="valhala"] .m-perfil{--ev-p1:#e9e2c8;--ev-p2:#c4b688;--ev-f1:#2f5a3a;--ev-f2:#7a8f3e;--ev-f3:#c9962f;--ev-tx:#1f2a1c;--ev-ac:#2f5a3a}
+/* Casa do Brooklyn: lápis-lazúli, vermelho e verde do lótus sobre papiro */
+[data-tema="egito"] .m-perfil{--ev-p1:#f1e2b2;--ev-p2:#d3b26b;--ev-f1:#1d3f8a;--ev-f2:#b8282c;--ev-f3:#1f7a4a;--ev-tx:#231c12;--ev-ac:#1d3f8a}
+
+.m-perfil .pf-lugar{position:absolute;inset:0;display:grid;place-items:center;overflow:auto;padding:24px 16px}
+.m-perfil .pf-env{position:relative;width:min(680px,100%);padding:44px 46px 104px;display:grid;justify-items:center;gap:6px;text-align:center;color:var(--ev-tx);border-radius:4px;transform:rotate(-.6deg);
+ background:linear-gradient(115deg,transparent 49.7%,rgba(90,55,15,.16) 50%,transparent 50.4%),linear-gradient(65deg,transparent 49.7%,rgba(90,55,15,.16) 50%,transparent 50.4%),
+  radial-gradient(120% 90% at 20% 10%,rgba(255,255,255,.35),transparent 55%),linear-gradient(160deg,var(--ev-p1),var(--ev-p2));
+ box-shadow:0 26px 50px -18px rgba(0,0,0,.75),0 2px 0 rgba(255,255,255,.35) inset}
+.m-perfil .pf-env::before{content:"";position:absolute;inset:0;border-radius:4px;padding:7px;pointer-events:none;
+ background:repeating-linear-gradient(135deg,var(--ev-f1) 0 14px,#f7efdc 14px 21px,var(--ev-f2) 21px 35px,#f7efdc 35px 42px,var(--ev-f3) 42px 56px,#f7efdc 56px 63px);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.m-perfil .pf-env::after{content:"";position:absolute;inset:16px;border:1px solid rgba(80,50,15,.28);pointer-events:none}
+.m-perfil .pf-x{position:absolute;top:-14px;right:-14px;z-index:2;background:#f7efdc;border-color:rgba(60,35,10,.5);color:var(--ev-tx);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.m-perfil .pf-tag{position:absolute;top:30px;left:40px;max-width:50%;text-align:left;font:600 10px/1.5 "Courier New",monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.m-perfil .pf-cod{position:absolute;top:26px;right:40px;font:italic 26px var(--titulo);opacity:.62;transform:rotate(3deg)}
+.m-perfil .pf-env h2{margin:34px 0 0;font:400 clamp(30px,4vw,44px)/1 var(--titulo);text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.m-perfil .pf-sub{margin:4px 0 0;font:italic 18px var(--serifa);color:var(--ev-ac)}
+.m-perfil .pf-lacre{width:96px;height:96px;margin:6px 0 2px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 8px 8px rgba(0,0,0,.45));animation:pfPress .8s .2s cubic-bezier(.2,1.3,.4,1) both}
+.m-perfil .pf-lacre svg{width:100%;height:100%}
+.m-perfil .pf-env.abrindo .pf-lacre{animation:pfQuebra .6s ease forwards}
+@keyframes pfPress{from{transform:scale(1.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes pfQuebra{to{transform:rotate(-30deg) scale(1.2);opacity:.25;filter:blur(1px)}}
+.m-perfil .pf-dest{width:min(440px,100%);margin:4px 0 2px;display:grid;gap:3px;text-align:left}
+.m-perfil .pf-dest div{display:grid;grid-template-columns:54px 1fr;align-items:end;gap:8px}
+.m-perfil .pf-dest span{font:600 9.5px "Courier New",monospace;letter-spacing:.14em;opacity:.6}
+.m-perfil .pf-dest b{min-height:1.4em;font:600 12.5px "Courier New",monospace;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid rgba(60,35,10,.45);padding:2px 0 1px}
+.m-perfil .pf-trava{width:min(440px,100%);margin-top:10px;padding:14px 16px 12px;background:rgba(255,248,228,.5);border:1px dashed rgba(70,40,10,.5);border-radius:2px;display:grid;gap:8px}
+.m-perfil .pf-trava p{margin:0;font:15px/1.4 var(--serifa)}
+.m-perfil .pf-f{display:grid;grid-template-columns:1fr auto;gap:8px 10px}
+.m-perfil .pf-f input:first-child{grid-column:1/-1}
+.m-perfil .pf-f input:only-of-type{grid-column:auto}
+.m-perfil .pf-f input{min-width:0;padding:7px 10px;background:rgba(255,252,240,.85);border:0;border-bottom:1.5px solid rgba(60,35,10,.6);font:15px "Courier New",monospace;color:var(--ev-tx)}
+.m-perfil .pf-f input:focus{outline:2px solid var(--ev-ac);outline-offset:1px}
+.m-perfil .pf-f button{padding:7px 16px;border:1px solid rgba(0,0,0,.3);border-radius:2px;background:var(--ev-ac);color:#fbf3de;font:600 13px "Courier New",monospace;letter-spacing:.06em;cursor:pointer}
+.m-perfil .pf-f button:disabled{opacity:.6;cursor:progress}
+.m-perfil .pf-esqueci{justify-self:center;border:0;background:none;padding:0;font:italic 13px var(--serifa);color:var(--ev-tx);opacity:.65;text-decoration:underline;cursor:pointer}
+.m-perfil .pf-msg{min-height:1.2em;font:italic 14px var(--serifa);color:var(--ev-tx)}
+.m-perfil .pf-msg:empty{display:none}
+.m-perfil .pf-msg.erro{color:var(--ev-ac);font-style:normal;font-weight:500}
+.m-perfil .pf-selos{position:absolute;left:30px;bottom:26px;display:flex;gap:6px}
+.m-perfil .pf-selo{width:58px;height:68px;display:grid;place-items:center;background:#f6ecd4;color:var(--ev-ac);transform:rotate(-5deg);outline:4px dotted #f6ecd4;outline-offset:2px;box-shadow:0 0 0 1px rgba(80,50,15,.25) inset,0 3px 5px rgba(0,0,0,.22)}
+.m-perfil .pf-selo>span{display:grid;justify-items:center;gap:2px;border:1px solid currentColor;padding:6px 4px 4px;width:44px}
+.m-perfil .pf-selo+.pf-selo{transform:rotate(4deg) translateY(4px);background:#efe0bd;outline-color:#efe0bd;color:var(--ev-f2)}
+.m-perfil .pf-selo svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.m-perfil .pf-selo i{font:700 7.5px "Courier New",monospace;letter-spacing:.12em;text-transform:uppercase;font-style:normal}
+.m-perfil .pf-rodape{position:absolute;left:0;right:0;bottom:34px;margin:0;font:11px "Courier New",monospace;letter-spacing:.14em;opacity:.6}
+.m-perfil .pf-carimbo{position:absolute;right:30px;bottom:22px;width:132px;height:74px;color:var(--ev-ac);opacity:.62;transform:rotate(-8deg)}
+.m-perfil .pf-carimbo svg{width:100%;height:100%}
+@media(max-width:640px){
+ .m-perfil .pf-env{transform:none;padding:52px 18px 110px}
+ .m-perfil .pf-tag{display:none}.m-perfil .pf-cod{font-size:19px;top:22px;right:24px}
+ .m-perfil .pf-selos{left:14px;bottom:12px;transform:scale(.75);transform-origin:left bottom}
+ .m-perfil .pf-carimbo{right:10px;bottom:8px;width:96px}.m-perfil .pf-rodape{bottom:78px;font-size:9.5px;letter-spacing:.06em}
+ .m-perfil .pf-x{top:6px;right:6px}}
+@media(prefers-reduced-motion:reduce){.m-perfil .pf-lacre,.m-perfil .pf-env.abrindo .pf-lacre{animation:none}}
+
+/* ===== Diário aberto: o livro, com a Ficha guardada entre as páginas ===== */
+.m-perfil .pf-livro{position:relative;width:min(1040px,100%);margin-top:34px;padding:14px;border-radius:6px;
+ background:linear-gradient(90deg,var(--ev-f1),color-mix(in srgb,var(--ev-f1) 78%,#000) 49.6%,color-mix(in srgb,var(--ev-f1) 60%,#000) 50%,color-mix(in srgb,var(--ev-f1) 78%,#000) 50.4%,var(--ev-f1));
+ box-shadow:0 26px 50px -18px rgba(0,0,0,.75),inset 0 0 0 2px color-mix(in srgb,var(--ev-f3) 70%,transparent)}
+.m-perfil .pf-livro-acoes{position:absolute;top:-38px;right:0;display:flex;gap:8px;align-items:center}
+.m-perfil .pf-livro-acoes .ac-btn,.m-perfil .pf-livro-acoes .janela-x{background:#f7efdc;color:var(--ev-tx);border-color:rgba(60,35,10,.5)}
+.m-perfil .pf-paginas{display:grid;grid-template-columns:1fr 1fr;min-height:min(560px,70dvh);max-height:calc(100dvh - 120px);border-radius:3px;overflow:hidden;
+ background:linear-gradient(90deg,#fbf4e2 0,#f6ecd2 46%,#d9c8a2 49.7%,#b9a67e 50%,#d9c8a2 50.3%,#f6ecd2 54%,#fbf4e2 100%)}
+.m-perfil .pf-pagina{position:relative;display:flex;flex-direction:column;gap:8px;min-height:0;padding:30px 34px 24px;color:var(--ev-tx);
+ background-image:repeating-linear-gradient(180deg,transparent 0 27px,rgba(70,90,120,.13) 27px 28px);background-position:0 88px}
+.m-perfil .pf-pagina>.k{color:var(--ev-ac);letter-spacing:.2em}
+.m-perfil .pf-pagina h2{margin:0;font:400 clamp(24px,2.6vw,32px)/1.1 var(--titulo)}
+.m-perfil .pf-pagina h2::first-letter{text-transform:uppercase}
+.m-perfil .pf-esq textarea{width:100%;min-height:250px;resize:vertical;padding:4px 2px;border:0;background:transparent;font:22px/28px var(--mao);color:#22304a}
+.m-perfil .pf-esq textarea:focus{outline:1px dashed var(--ev-ac);outline-offset:4px}
+.m-perfil .pf-entradas{flex:1;min-height:0;overflow:auto;padding-right:4px}
+.m-perfil .pf-entrada{position:relative;margin:0 0 14px;padding-bottom:10px;border-bottom:1px dotted rgba(60,35,10,.35)}
+.m-perfil .pf-entrada time{font:600 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ev-ac)}
+.m-perfil .pf-entrada p{margin:2px 0 0;font:20px/26px var(--mao);color:#22304a}
+.m-perfil .pf-apagar{position:absolute;top:0;right:0;border:0;background:none;padding:0;font:italic 12px var(--serifa);color:var(--ev-tx);opacity:.45;cursor:pointer}
+.m-perfil .pf-apagar:hover,.m-perfil .pf-apagar:focus-visible{opacity:1;text-decoration:underline}
+.m-perfil .pf-texto{white-space:pre-wrap;overflow-wrap:anywhere}
+.m-perfil .pf-vazio{font:italic 15px var(--serifa);opacity:.7}
+.m-perfil .pf-pagina .pf-msg{margin:0}
+
+/* a ponta da Ficha para fora do livro, presa entre as páginas da direita */
+.m-perfil .pf-ponta{position:absolute;z-index:1;top:-30px;right:16%;width:190px;height:58px;padding:7px 12px 0;border:0;border-radius:2px 2px 0 0;cursor:pointer;
+ text-align:left;color:var(--ev-tx);transform:rotate(4deg);transform-origin:bottom center;transition:transform .25s ease;
+ background:linear-gradient(160deg,var(--ev-p1),var(--ev-p2));box-shadow:0 -2px 6px rgba(0,0,0,.25),inset 0 0 0 1px rgba(80,50,15,.25)}
+.m-perfil .pf-ponta::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:repeating-linear-gradient(135deg,var(--ev-f1) 0 8px,#f7efdc 8px 12px,var(--ev-f2) 12px 20px,#f7efdc 20px 24px)}
+.m-perfil .pf-ponta .k{display:block;font-size:9px;opacity:.7}
+.m-perfil .pf-ponta b{display:block;font:400 17px/1.1 var(--titulo);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-perfil .pf-ponta:hover,.m-perfil .pf-ponta:focus-visible{transform:rotate(2deg) translateY(-8px)}
+.m-perfil .pf-livro.com-folha .pf-ponta{transform:rotate(2deg) translateY(-14px)}
+
+/* a Ficha tirada do livro: folha solta por cima das páginas */
+.m-perfil .pf-folha{position:absolute;z-index:3;left:50%;top:-6px;width:min(640px,calc(100% - 24px));max-height:calc(100% + 12px);overflow:auto;
+ transform:translateX(-50%) rotate(-1deg);padding:20px 26px 18px;color:var(--ev-tx);border-radius:2px;animation:pfSai .35s ease both;
+ background:radial-gradient(120% 90% at 20% 10%,rgba(255,255,255,.35),transparent 55%),linear-gradient(160deg,var(--ev-p1),var(--ev-p2));
+ box-shadow:0 18px 40px -12px rgba(0,0,0,.6)}
+.m-perfil .pf-folha::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:repeating-linear-gradient(135deg,var(--ev-f1) 0 14px,#f7efdc 14px 21px,var(--ev-f2) 21px 35px,#f7efdc 35px 42px,var(--ev-f3) 42px 56px,#f7efdc 56px 63px)}
+@keyframes pfSai{from{transform:translate(-50%,40px) rotate(3deg);opacity:0}to{transform:translateX(-50%) rotate(-1deg);opacity:1}}
+.m-perfil .pf-folha-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
+.m-perfil .pf-folha-cab .k{color:var(--ev-ac)}
+.m-perfil .pf-folha-cab h2{margin:2px 0 0;font:400 30px/1 var(--titulo)}
+.m-perfil .pf-folha-abas{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid rgba(80,50,15,.3)}
+.m-perfil .pf-folha-abas button{border:1px solid rgba(60,35,10,.4);border-radius:2px;background:rgba(255,250,236,.6);padding:3px 10px;font:14px var(--serifa);color:var(--ev-tx);cursor:pointer}
+.m-perfil .pf-folha-abas button[aria-pressed="true"]{background:var(--ev-ac);border-color:var(--ev-ac);color:#fbf3de}
+.m-perfil .pf-folha .amb-metricas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 10px}
+.m-perfil .pf-folha .amb-metricas div{border-block:1px solid rgba(80,50,15,.35);padding:4px 8px}
+.m-perfil .pf-folha .amb-metricas .k{font-size:9px;opacity:.7}
+.m-perfil .pf-folha .amb-metricas b{display:block;font:400 22px/1.1 var(--titulo)}
+.m-perfil .pf-folha .amb-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.m-perfil .pf-folha .amb-campos label{display:flex;flex-direction:column;gap:3px}
+.m-perfil .pf-folha .amb-campos label.largo{grid-column:1/-1}
+.m-perfil .pf-folha .amb-campos .k{font-size:9.5px;color:var(--ev-ac)}
+.m-perfil .pf-folha .amb-campos input,.m-perfil .pf-folha .amb-campos textarea{width:100%;min-width:0;padding:5px 6px;background:rgba(255,252,240,.8);border:0;border-bottom:1.5px solid rgba(60,35,10,.5);border-radius:0;font:16px var(--serifa);color:var(--ev-tx)}
+.m-perfil .pf-folha .amb-campos textarea{min-height:84px;resize:vertical}
+.m-perfil .pf-folha .amb-actions{display:flex;gap:8px;margin:12px 0 0}
+.m-perfil .pf-folha .ac-btn.ativo{background:var(--ev-ac);border-color:var(--ev-ac)}
+.m-perfil .pf-ident{display:flex;align-items:center;gap:10px;padding:6px 8px;margin-bottom:6px;background:rgba(255,250,236,.55);border:1px dashed rgba(70,40,10,.4)}
+.m-perfil .pf-selo-ficha{width:48px;height:48px;flex:none}.m-perfil .pf-selo-ficha svg{width:100%;height:100%}
+.m-perfil .pf-ident h3{margin:0;font:400 22px/1.1 var(--titulo)}.m-perfil .pf-ident p{margin:0;font-style:italic}
+.m-perfil .pf-nota{font:italic 14px var(--serifa);margin:0 0 8px}
+
+@media(max-width:760px){
+ .m-perfil .pf-paginas{grid-template-columns:1fr;max-height:none;background:#fbf4e2}
+ .m-perfil .pf-pagina{padding:22px 18px}
+ .m-perfil .pf-dir{border-top:2px solid #d9c8a2}
+ .m-perfil .pf-ponta{right:auto;left:14px;width:170px}
+ .m-perfil .pf-folha{top:10px;padding:16px 14px}
+ .m-perfil .pf-folha-cab{flex-direction:column}
+ .m-perfil .pf-folha .amb-campos{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.m-perfil .pf-folha{animation:none}.m-perfil .pf-ponta{transition:none}}
+
+/* Diário com capa de linho e folheto guardado no bolso interior. */
+.m-perfil .pf-capa-linho{border-radius:8px 18px 18px 8px;padding-left:54px;background:repeating-linear-gradient(0deg,#ffffff0c 0 1px,#0000000b 1px 3px),repeating-linear-gradient(90deg,#ffffff12 0 1px,transparent 1px 4px),linear-gradient(115deg,#aa9673,#ded0ae 30%,#c8b38e);box-shadow:inset 22px 0 25px #46321c30,inset 0 0 0 2px #62503880,7px 6px 0 #e6d6b6,10px 9px 0 #b4a080,14px 12px 0 #6d5436,0 20px 60px #0009}
+.m-perfil .pf-capa-linho:before,.m-perfil .pf-capa-linho:after{opacity:.12}.m-perfil .pf-costura{position:absolute;top:18px;bottom:18px;left:24px;border-left:2px dashed #614a2f9c;box-shadow:4px 0 0 #d4c19b;pointer-events:none}.m-perfil .pf-capa-linho .pf-tag{left:42px}
+.m-perfil .janela.amb{--amb-w:880px;border-radius:5px 13px 13px 5px;box-shadow:inset 8px 0 12px #654b2820,5px 5px 0 #dfcda7,8px 8px 0 #ac9471,0 16px 50px #0007}.m-perfil .pf-bolso{display:block;width:100%;min-height:125px;position:relative;overflow:hidden;border:1px solid var(--ouro);background:repeating-linear-gradient(45deg,#fff1 0 1px,transparent 1px 3px),var(--papel-2);padding:10px 14px 38px;margin:6px 0 18px;text-align:left;color:var(--tinta);cursor:pointer;border-radius:3px}.m-perfil .pf-papel-guardado{display:grid;gap:4px;padding:10px 14px 18px;border:1px solid var(--ouro);background:var(--papel);width:min(86%,420px);transform:rotate(-2deg);box-shadow:2px 4px 8px #0002;transition:transform .2s}.m-perfil .pf-papel-guardado b{font:22px var(--titulo)}.m-perfil .pf-papel-guardado small,.m-perfil .pf-papel-guardado span{font-size:12px}.m-perfil .pf-bolso:hover .pf-papel-guardado{transform:translateY(-4px) rotate(-2deg)}.m-perfil .pf-bolso-rot{position:absolute;bottom:0;left:0;right:0;background:repeating-linear-gradient(90deg,#fff1 0 1px,transparent 1px 4px),var(--papel-2);border-top:1px dashed var(--ouro-escuro);padding:12px;text-align:right;font-size:12px}
+.m-perfil .pf-folheto{padding:10px 8px 12px;background:var(--papel-2);border:1px solid var(--ouro);box-shadow:inset 0 0 15px #6b4c1e16}.m-perfil .pf-folheto-cab{display:flex;justify-content:space-between;align-items:center;gap:8px}.m-perfil .pf-fitas{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0}.m-perfil .pf-fitas [aria-pressed=true]{background:var(--papel-2);border-bottom:2px solid var(--destaque)}.m-perfil .pf-folha-papel{padding:14px;background:linear-gradient(90deg,var(--papel-2),var(--papel) 4%,var(--papel) 96%,var(--papel-2));border:1px solid var(--ouro);box-shadow:2px 3px 0 var(--papel),4px 5px 0 #ac947155}.m-perfil .pf-integral{display:grid;gap:7px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--ouro)}@media(max-width:640px){.m-perfil .pf-capa-linho{padding-left:34px}.m-perfil .pf-costura{left:15px}.m-perfil .pf-folha-papel{padding:8px}}
+
+.m-perfil .pf-f{grid-template-columns:minmax(0,1fr) auto auto}.m-perfil .pf-f input:first-child{grid-column:auto}.m-perfil .pf-acesso{display:grid;gap:6px;text-align:center}.m-perfil .pf-acesso label{display:grid;gap:3px;font-size:12px}.m-perfil .pf-acesso select{min-width:0;max-width:100%}.m-perfil .pf-f [data-ver-senha]{padding:5px 8px;background:transparent;color:var(--ev-tx)}@media(max-width:480px){.m-perfil .pf-f{grid-template-columns:minmax(0,1fr) auto}.m-perfil .pf-f button:last-child{grid-column:1/-1}}
+
+/* ===== Capas temáticas do Diário (desenho em capas.js) =====
+   As capas seguem o material de cada uma, não a cor do tema.
+   Acampamento: caderno de projetos de Dédalo, pergaminho com tinta sépia (labirinto, asas e traço técnico).
+   Hotel Valhala: couro marrom gravado, runas e moldura em latão.
+   Casa do Brooklyn: pedra escura de escriba, como a de Roseta, com hieróglifos, demótico e grego entalhados. */
+.m-perfil .pf-capa{isolation:isolate}
+.m-perfil .pf-capa::before,.m-perfil .pf-capa::after{display:none}
+.m-perfil .pf-capa-arte{position:absolute;inset:14px 14px 14px 44px;z-index:-1;pointer-events:none;display:grid;place-items:center}
+.m-perfil .pf-capa-arte svg{width:100%;height:100%}
+.m-perfil .pf-capa .pf-trava{--ev-tx:#2a1d10;--ev-ac:var(--placa-ac,#7a3e16);color:var(--ev-tx);background:rgba(251,244,226,.93);border:1px solid rgba(60,35,10,.45);box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.m-perfil .pf-capa .pf-dest b{border-bottom-color:currentColor}
+
+[data-tema] .m-perfil .pf-capa-acampamento{--placa-ac:#7a3e16;--ev-tx:#3b2412;--ev-ac:#8a3f14;color:#3b2412;
+  background:radial-gradient(130% 90% at 50% 45%,transparent 55%,rgba(110,70,25,.35) 100%),radial-gradient(40% 30% at 80% 85%,rgba(150,100,40,.18),transparent 70%),
+   repeating-linear-gradient(0deg,rgba(90,60,20,.035) 0 1px,transparent 1px 4px),linear-gradient(160deg,#efdcb2,#e2c592 50%,#d4b27a)}
+[data-tema] .m-perfil .pf-capa-acampamento h2{text-shadow:0 1px 0 rgba(255,255,255,.45)}
+[data-tema] .m-perfil .pf-capa-acampamento .pf-capa-arte{color:rgba(92,52,20,.5)}
+[data-tema] .m-perfil .pf-capa-acampamento .pf-costura{border-left-color:rgba(92,52,20,.55);box-shadow:4px 0 0 rgba(255,245,220,.5)}
+
+[data-tema] .m-perfil .pf-capa-valhala{--placa-ac:#6b3a1c;--ev-tx:#f3e5c8;--ev-ac:#e3c27a;color:#f3e5c8;border-radius:6px 14px 14px 6px;
+  background:radial-gradient(3px 3px at 20% 30%,rgba(0,0,0,.25),transparent),radial-gradient(60% 50% at 30% 20%,rgba(200,140,80,.22),transparent 70%),
+   repeating-radial-gradient(circle at 70% 60%,rgba(0,0,0,.06) 0 2px,transparent 2px 5px),linear-gradient(140deg,#4a2c18,#6e4426 40%,#5a361d 65%,#331d0f)}
+[data-tema] .m-perfil .pf-capa-valhala h2{text-shadow:0 2px 0 rgba(0,0,0,.4)}
+[data-tema] .m-perfil .pf-capa-valhala .pf-capa-arte{color:rgba(222,186,110,.82);filter:drop-shadow(0 1px 0 rgba(0,0,0,.5))}
+[data-tema] .m-perfil .pf-capa-valhala .pf-costura{border-left:2px dashed rgba(222,186,110,.75);box-shadow:4px 0 0 rgba(0,0,0,.35)}
+
+[data-tema] .m-perfil .pf-capa-egito{--placa-ac:#3d3f45;--ev-tx:#ece6d6;--ev-ac:#e3c06a;color:#ece6d6;border-radius:10px 16px 12px 6px;
+  background:radial-gradient(1.2px 1.2px at 12% 18%,rgba(255,255,255,.35),transparent),radial-gradient(1.5px 1.5px at 64% 72%,rgba(255,255,255,.25),transparent),
+   repeating-radial-gradient(circle at 30% 40%,rgba(255,255,255,.045) 0 1px,transparent 1px 4px),repeating-radial-gradient(circle at 75% 25%,rgba(0,0,0,.12) 0 1.5px,transparent 1.5px 6px),
+   radial-gradient(90% 70% at 40% 30%,#55575d,transparent 75%),linear-gradient(160deg,#3c3e44,#2b2c31 60%,#202125)}
+[data-tema] .m-perfil .pf-capa-egito h2{text-shadow:0 2px 0 rgba(0,0,0,.5)}
+[data-tema] .m-perfil .pf-capa-egito .pf-capa-arte{color:rgba(210,205,190,.42)}
+[data-tema] .m-perfil .pf-capa-egito .pf-entalhe{filter:drop-shadow(0 1px 0 rgba(0,0,0,.7))}
+[data-tema] .m-perfil .pf-capa-egito .pf-costura{border-left:2px solid rgba(210,205,190,.4);box-shadow:4px 0 0 rgba(0,0,0,.35)}
+.m-perfil .pf-capa .pf-x{color:#2a1d10;background:#f7efdc}

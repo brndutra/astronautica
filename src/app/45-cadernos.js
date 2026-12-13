@@ -1,4 +1,4 @@
-/* ======================= Cadernos: páginas próprias criadas no Manual =======================
+/* ======================= Pergaminhos: páginas próprias criadas no Manual =======================
    Molde da Central de Comando: abas no topo, índice das seções à esquerda, cartões no meio e o trilho de
    Atalhos à direita (teclas 1 a 0 abrem cada atalho ali mesmo). Cada seção é um cartão de um destes tipos:
      nota   texto livre com marcação simples (# título, - item, 1. item, > citação, **negrito**, *itálico*, links)
@@ -7,8 +7,8 @@
      mapa   mapa mental escrito em tópicos (um por linha, recuo de dois espaços ou Tab = um nível)
    Dados em S.cad (vão para a nuvem pelo grava, como o resto do registro):
      S.cad = {L:[{id,n,abas:[{id,n,d,sec:[{id,t,k,v,h}]}],at:[idDaSeção],aAt,em,up}]}
-   Abre por cima de tudo (#cad). O Manual mostra o painel "Cadernos" (cadPainelHTML, chamado pelo 36).
-   Endereço próprio: #cad=ID abre o caderno direto, inclusive numa aba nova do navegador (botão ↗). */
+   Abre por cima de tudo (#cad). O Manual mostra o painel "Pergaminhos" (cadPainelHTML, chamado pelo 36).
+   Endereço próprio: #cad=ID abre o pergaminho direto, inclusive numa aba nova do navegador (botão ↗). */
 var CAD_TIPOS=[['nota','Nota','texto livre'],['lista','Lista','itens de marcar'],['tab','Tabela','termo → o que é'],['mapa','Mapa mental','tópicos viram mapa']];
 var CAD_ROM=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
 var CAD={id:null,aba:null,q:'',ab:{},ed:{},mp:null,gv:0};
@@ -112,18 +112,18 @@ function cadCartao(c,s,i){var st=c.at.indexOf(s.id)>=0;
 function cadHTML(){var c=cadAtual();if(!c)return '';var a=cadAbaAt(c),q=CAD.q.trim().toLowerCase(),solo=document.body.classList.contains('cad-solo');
  var bar='<header class="cad-bar">'+
   '<button type="button" class="cad-volta" data-cadsai>'+(solo?'← app':'← Manual')+'</button>'+
-  '<div class="cad-brand"><small>caderno</small><input class="cad-nome" data-cadnome value="'+esc(c.n)+'" placeholder="nome do caderno"></div>'+
+  '<div class="cad-brand"><small>pergaminho</small><input class="cad-nome" data-cadnome value="'+esc(c.n)+'" placeholder="nome do pergaminho"></div>'+
   '<nav class="cad-abas" role="tablist">'+c.abas.map(function(x){return '<button type="button" role="tab" data-cadaba="'+x.id+'" aria-selected="'+(x===a&&!q)+'">'+esc(x.n||'sem nome')+'<i>'+x.sec.length+'</i></button>';}).join('')+
   '<button type="button" class="cad-abamais" data-cadabanova title="nova aba">+ aba</button></nav>'+
-  '<div class="cad-tools"><label class="cad-q"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" data-cadq placeholder="buscar no caderno" value="'+esc(CAD.q)+'"></label>'+
-  (solo?'':'<a class="cad-tb-b" href="#cad='+c.id+'" target="_blank" rel="noopener" title="abrir este caderno numa aba própria do navegador">↗</a>')+
+  '<div class="cad-tools"><label class="cad-q"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" data-cadq placeholder="buscar no pergaminho" value="'+esc(CAD.q)+'"></label>'+
+  (solo?'':'<a class="cad-tb-b" href="#cad='+c.id+'" target="_blank" rel="noopener" title="abrir este pergaminho numa aba própria do navegador">↗</a>')+
   '<button type="button" class="cad-tb-b cad-m-only" data-cadlado="idx" title="índice">☰</button><button type="button" class="cad-tb-b cad-m-only" data-cadlado="atl" title="atalhos">★</button>'+
   '<button type="button" class="cad-tb-b" data-cadmenu title="mais">⋯</button></div></header>';
  var idx='<aside class="cad-idx"><div class="cad-idxh"><b>'+esc(q?'busca':(a.n||'aba'))+'</b></div>'+
   (q?'':'<ol>'+a.sec.map(function(s,i){return '<li><a href="#" data-cadir="'+s.id+'"><span>'+(CAD_ROM[i]||i+1)+'</span>'+esc(s.t||cadTipoNome(s.k)+' sem título')+'</a></li>';}).join('')+'</ol>')+
   '<div class="cad-novas"><small>nova seção</small>'+CAD_TIPOS.map(function(t){return '<button type="button" data-cadnsec="'+t[0]+'"><b>'+t[1]+'</b><span>'+t[2]+'</span></button>';}).join('')+'</div>'+
-  '<div class="cad-outros"><small>outros cadernos</small>'+cadD().L.filter(function(x){return x.id!==c.id;}).slice(0,8).map(function(x){return '<a href="#" data-cadabre="'+x.id+'">'+esc(x.n||'sem nome')+'</a>';}).join('')+
-  '<a href="#" data-cadnovo class="cad-novo-l">+ novo caderno</a></div></aside>';
+  '<div class="cad-outros"><small>outros pergaminhos</small>'+cadD().L.filter(function(x){return x.id!==c.id;}).slice(0,8).map(function(x){return '<a href="#" data-cadabre="'+x.id+'">'+esc(x.n||'sem nome')+'</a>';}).join('')+
+  '<a href="#" data-cadnovo class="cad-novo-l">+ novo pergaminho</a></div></aside>';
  var main;
  if(q){var R=[];c.abas.forEach(function(x){x.sec.forEach(function(s){var txt=(s.t+' '+(typeof s.v==='string'?s.v:JSON.stringify(s.v||''))).toLowerCase();if(txt.indexOf(q)>=0)R.push([x,s]);});});
   main='<div class="cad-head"><h1>Busca</h1><p>'+R.length+' '+(R.length===1?'seção':'seções')+' com “'+esc(CAD.q)+'”, em todas as abas.</p></div><div class="cad-res">'+
@@ -136,7 +136,7 @@ function cadHTML(){var c=cadAtual();if(!c)return '';var a=cadAbaAt(c),q=CAD.q.tr
   (ats.length?ats.slice(0,10).map(function(x,i){var aberto=CAD.atA===x.s.id;return '<div class="cad-at'+(aberto?' on':'')+'"><button type="button" class="cad-atb" data-cadat="'+x.s.id+'"><kbd>'+((i+1)%10)+'</kbd><span><b>'+esc(x.s.t||'sem título')+'</b><small>'+esc(x.a.n)+' · '+esc(cadTipoNome(x.s.k))+'</small></span><i data-cadirab="'+x.a.id+'|'+x.s.id+'" title="ir para a seção">ir</i></button>'+
    (aberto?'<div class="cad-atc">'+cadCorpo(x.s,true)+'</div>':'')+'</div>';}).join(''):'<p class="cad-vz">Marque ☆ numa seção para tê-la aqui, à mão, de qualquer aba.</p>')+'</aside>';
  var menu=CAD.menu?'<div class="cad-menu" role="menu"><button type="button" data-cadabaren>renomear esta aba</button>'+(c.abas.length>1?'<button type="button" data-cadabadel class="'+(CAD.conf==='aba'?'conf':'')+'">'+(CAD.conf==='aba'?'confirmar: excluir a aba e suas seções':'excluir esta aba')+'</button>':'')+
-  '<button type="button" data-cadexp>baixar uma cópia (JSON)</button><button type="button" data-caddel class="'+(CAD.conf==='cad'?'conf':'')+'">'+(CAD.conf==='cad'?'confirmar: excluir o caderno inteiro':'excluir o caderno')+'</button></div>':'';
+  '<button type="button" data-cadexp>baixar uma cópia (JSON)</button><button type="button" data-caddel class="'+(CAD.conf==='cad'?'conf':'')+'">'+(CAD.conf==='cad'?'confirmar: excluir o pergaminho inteiro':'excluir o pergaminho')+'</button></div>':'';
  var mv='';if(CAD.mv){var cs=cadSec(c,CAD.mv);if(cs)mv='<div class="cad-pop"><div><b>Mudar “'+esc(cs.s.t||'sem título')+'” para a aba:</b>'+c.abas.filter(function(x){return x!==cs.a;}).map(function(x){return '<button type="button" data-cadmvp="'+x.id+'">'+esc(x.n)+'</button>';}).join('')+'<button type="button" data-cadmvp="+">+ aba nova</button><button type="button" class="cad-lk" data-cadmvx>cancelar</button></div></div>';}
  return bar+menu+'<div class="cad-desk">'+idx+'<main class="cad-main">'+main+'</main>'+atl+'</div>'+mv+(CAD.mp?cadTelaHTML(c):'');}
 function cadTelaHTML(c){var x=cadSec(c,CAD.mp);if(!x)return '';return '<div class="cad-tela"><header><b>'+esc(x.s.t||'mapa mental')+'</b><span><button type="button" data-cadmz="-">−</button><button type="button" data-cadmz="+">+</button><button type="button" data-cadmtx>fechar</button></span></header><div class="cad-tela-c" style="--z:'+(CAD.mz||1)+'">'+cadMapaSVG(x.s.v,x.s.t,x.s.col)+'</div></div>';}
@@ -163,11 +163,11 @@ function cadSecNova(k){var c=cadAtual(),a=cadAbaAt(c);if(!a)return;var s=cadNova
  var t=document.querySelector('#cs-'+s.id+' [data-cadst]');if(t){t.focus();document.getElementById('cs-'+s.id).scrollIntoView({behavior:'smooth',block:'center'});}}
 function cadAt(sid){CAD.atA=CAD.atA===sid?null:sid;cadPinta();}
 
-/* ---------- o painel "Cadernos" no Manual (36) ---------- */
+/* ---------- o painel "Pergaminhos" no Manual (36) ---------- */
 function cadPainelHTML(){var L=cadD().L;
- return '<section class="mf-painel cad-mfp" style="--pi:0"><h3>Cadernos</h3><p>páginas suas: registros, consultas e mapas mentais</p><div class="mf-cards">'+
-  L.map(function(c){var n=0;c.abas.forEach(function(a){n+=a.sec.length;});return '<button type="button" class="mf-card cad-mfc" data-cadabre="'+c.id+'" data-mfbusca="'+esc(((c.n||'')+' caderno').toLowerCase())+'"><em>caderno</em><b>'+esc(c.n||'sem nome')+'</b><small>'+c.abas.length+' '+(c.abas.length===1?'aba':'abas')+' · '+n+' '+(n===1?'seção':'seções')+'</small></button>';}).join('')+
-  '<button type="button" class="mf-card cad-mfn" data-cadnovo data-mfbusca="novo caderno criar página"><em>novo</em><b>+ Caderno</b><small>abas, seções, atalhos e mapas mentais</small></button></div></section>';}
+ return '<section class="mf-painel cad-mfp" style="--pi:0"><h3>Pergaminhos</h3><p>páginas suas: registros, consultas e mapas mentais</p><div class="mf-cards">'+
+  L.map(function(c){var n=0;c.abas.forEach(function(a){n+=a.sec.length;});return '<button type="button" class="mf-card cad-mfc" data-cadabre="'+c.id+'" data-mfbusca="'+esc(((c.n||'')+' pergaminho').toLowerCase())+'"><em>pergaminho</em><b>'+esc(c.n||'sem nome')+'</b><small>'+c.abas.length+' '+(c.abas.length===1?'aba':'abas')+' · '+n+' '+(n===1?'seção':'seções')+'</small></button>';}).join('')+
+  '<button type="button" class="mf-card cad-mfn" data-cadnovo data-mfbusca="novo pergaminho criar página"><em>novo</em><b>+ Pergaminho</b><small>abas, seções, atalhos e mapas mentais</small></button></div></section>';}
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
@@ -229,7 +229,7 @@ document.addEventListener('input',function(e){var t=e.target,c=cadAtual();if(!c|
 /* nota: ao sair do campo, volta a mostrar pronta */
 document.addEventListener('focusout',function(e){var t=e.target,v;if(!t.getAttribute||!(v=t.getAttribute('data-cadv'))||!CAD.id)return;var x=cadSec(cadAtual(),v);
  if(x&&x.s.k==='nota')setTimeout(function(){var a=document.activeElement;if(a&&a.getAttribute&&a.getAttribute('data-cadv')===v)return;delete CAD.ed[v];cadGrava(1);cadPinta();},120);},true);
-/* teclado: Esc fecha (nota, menu, tela cheia, caderno); 1–0 abrem os atalhos; Enter adiciona item; Tab recua no mapa */
+/* teclado: Esc fecha (nota, menu, tela cheia, pergaminho); 1–0 abrem os atalhos; Enter adiciona item; Tab recua no mapa */
 window.addEventListener('keydown',function(e){if(!CAD.id)return;var t=e.target,c=cadAtual(),dig=t&&t.matches&&t.matches('input,textarea,[contenteditable]'),v;
  if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();
   if(dig&&(v=t.getAttribute('data-cadv'))){var x=cadSec(c,v);if(x&&x.s.k==='nota'){delete CAD.ed[v];cadGrava(1);cadPinta();return;}t.blur();return;}
@@ -244,9 +244,9 @@ window.addEventListener('keydown',function(e){if(!CAD.id)return;var t=e.target,c
   return;}
  if(/^[0-9]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){var i=e.key==='0'?9:+e.key-1,sid=c.at.filter(function(z){return cadSec(c,z);})[i];if(sid){e.preventDefault();e.stopImmediatePropagation();cadAt(sid);}return;}
  if(e.key==='/'){var q=document.querySelector('#cad [data-cadq]');if(q){e.preventDefault();q.focus();}}},true);
-/* endereço próprio: #cad=ID abre o caderno (aba nova do navegador ou link guardado) */
+/* endereço próprio: #cad=ID abre o pergaminho (aba nova do navegador ou link guardado) */
 function cadHash(){var m=location.hash.match(/^#cad=([a-z0-9]+)/i);if(!m)return;var tenta=0;(function vai(){if(cadAch(m[1])){document.body.classList.add('cad-solo');cadAbre(m[1]);return;}if(++tenta<40)setTimeout(vai,500);})();}
 window.addEventListener('hashchange',cadHash);setTimeout(cadHash,600);
-/* a nuvem pode trocar o registro inteiro: o caderno aberto se redesenha */
+/* a nuvem pode trocar o registro inteiro: o pergaminho aberto se redesenha */
 setInterval(function(){if(!CAD.id)return;var a=document.activeElement;if(a&&a.closest&&a.closest('#cad')&&a.matches('input,textarea'))return;if(!cadAtual()){cadFecha();return;}
  var c=cadAtual();if(CAD._up!==c.up){CAD._up=c.up;cadPinta();}},3000);

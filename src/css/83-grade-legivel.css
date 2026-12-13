@@ -1,0 +1,14 @@
+/* ======================= Grade da Programação legível (2026-11-30) =======================
+   Os compromissos da agenda (.tbk-ag) tinham 9px, ocupavam só a metade direita da coluna mesmo quando a outra
+   metade estava vazia, e cortavam as palavras no meio. Aqui a letra sobe para 11px, o cartão ganha papel claro
+   com a cor da área na borda, e, quando o dia não tem bloco nem tarefa na metade esquerda, o compromisso usa a
+   coluna inteira. Nada muda no clique nem no arrastar. */
+html body #rod-apps #tb-g .tbk-ag{padding:3px 6px 2px 8px!important;border-radius:5px!important;border:1px solid rgba(120,85,40,.28)!important;
+ background:#fbf5e6!important;color:#2a2418!important;font:500 11px/1.25 Archivo,system-ui,sans-serif!important;letter-spacing:0}
+html body #rod-apps #tb-g .tbk-ag>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+html body #rod-apps #tb-g .tbk-ag.pg-loc:hover,html body #rod-apps #tb-g .tbk-ag.pg-ics:hover{background:#fff!important}
+html body #rod-apps #tb-g .tbk-col:not(:has(.tbk-b,.pg-tf)) .tbk-ag{left:3px!important;right:3px!important;width:auto!important}
+html body #rod-apps #tb-g .tbk-b{font-size:11px!important;line-height:1.25!important}
+html body #rod-apps #tb-g .tbk-b span{font-size:11px!important}
+html body #rod-apps #tb-g .tbk-ag.curto{padding-top:1px!important;padding-bottom:1px!important}
+html body #rod-apps #tb-g .tbk-ag.curto>span{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}

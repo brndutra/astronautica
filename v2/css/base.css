@@ -1,0 +1,208 @@
+/* Base: fontes, cores dos três temas e a grade da página. Cada módulo traz o resto no próprio CSS. */
+:root{
+  --serifa:"EB Garamond",Georgia,serif;
+  --titulo:"IM Fell English",Georgia,serif;
+  --versalete:"IM Fell English SC",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --mao:"Caveat","Segoe Print",cursive;
+
+  /* fundo, cabeçalho, mar, ferramentas e ajustes: iguais em todos os temas, no desenho do Hotel Valhala */
+  --fundo:#e9dfcb;
+  --fundo-grade:rgba(80,72,60,.10);
+  --madeira:#6e5332;
+  --pinho:#2f5d52;
+  --pinho-escuro:#263e37;
+  --latao:#c9a66b;
+
+  /* Acampamento (padrão): cores dos painéis */
+  --papel:#fbf3de;
+  --papel-2:#f3e6c6;
+  --tinta:#3b2a1d;
+  --tinta-suave:#6f5a43;
+  --ouro:#c9a45a;
+  --ouro-escuro:#8a6630;
+  --destaque:#2f6f8a;
+  --alerta:#b4463a;
+  --sombra:0 6px 14px rgba(109,72,37,.18);
+
+  /* alturas da tela */
+  --cab-h:66px;
+  --casco-h:100px;
+  --mar-h:clamp(96px,13vh,122px);
+}
+[data-tema="valhala"]{
+  --papel:#f7f0e1;
+  --papel-2:#ece1c9;
+  --tinta:#2c2a26;
+  --tinta-suave:#5f584d;
+  --ouro:#b68d55;
+  --ouro-escuro:#6e5332;
+  --destaque:#2f5d6b;
+  --alerta:#9b3a2e;
+}
+[data-tema="egito"]{
+  --papel:#fcf5e1;
+  --papel-2:#efe0b8;
+  --tinta:#2a2a3a;
+  --tinta-suave:#5a5470;
+  --ouro:#c99a4c;
+  --ouro-escuro:#8a6420;
+  --destaque:#1f4f8a;
+  --alerta:#a64f3c;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%}
+/* fundo da página: o mesmo nos três temas, no tom do Hotel Valhala — papel envelhecido com grade fina, fibras e vinheta nas bordas */
+body{
+  font:16px/1.35 var(--serifa);color:var(--tinta);overflow:hidden;
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 35%,transparent 55%,rgba(120,88,40,.16) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .15 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E"),
+    linear-gradient(var(--fundo-grade) 1px,transparent 1px) 0 0/24px 24px,
+    linear-gradient(90deg,var(--fundo-grade) 1px,transparent 1px) 0 0/24px 24px,
+    linear-gradient(180deg,#eee5d1,var(--fundo));
+  background-attachment:fixed;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+
+/* grade da tela: cabeçalho, palco das velas, barco e mar */
+.app{
+  height:100vh;display:grid;
+  grid-template-rows:var(--cab-h) minmax(0,1fr) var(--casco-h) var(--mar-h);
+  position:relative;
+}
+#cabecalho{z-index:5}
+#palco{z-index:3;min-height:0}
+#barco{z-index:2}
+#barco:has(.cs-balao){z-index:6} /* balão do casco aberto: o barco sobe acima das velas */
+#mar{z-index:4}
+#sobreposto{position:fixed;inset:0;z-index:50}
+
+/* rótulos em letra de máquina, usados por vários módulos */
+.k{font:600 9px/1.2 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--tinta-suave)}
+
+@media (max-width:900px){
+  body{overflow:auto}
+  /* coluna única presa à largura da tela: sem isso a coluna implícita (auto) cresce até o conteúdo mais largo
+     (o cabeçalho) e empurra palco, barco e mar para fora da tela pela direita */
+  .app{height:auto;min-height:100vh;grid-template-rows:auto auto auto auto;grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* janela que abre por cima (Pergaminhos, Proa, Sanctum, Ajustes): moldura única, no desenho do Hotel Valhala */
+/* em volta da janela, o mar: as ondas do rodapé sobre o azul fundo, iguais em todos os temas */
+.janela-fundo{position:absolute;inset:0;background:url("../img/comum/mar-fundo.svg") 0 0/240px 96px repeat,radial-gradient(ellipse 90% 55% at 50% 100%,rgba(86,170,182,.3),transparent 72%),linear-gradient(180deg,#0f2c3c,#184558 55%,#215f74)}
+.janela{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;
+  padding:34px 24px 22px;border:1px solid var(--madeira);border-radius:4px;color:#2c2a26;
+  background:url("../img/comum/dk-friso.svg") 0 0/auto 16px repeat-x,linear-gradient(#f7f0e1,#efe4cc);
+  box-shadow:inset 0 0 0 3px #f7f0e1,inset 0 0 0 4px color-mix(in srgb,var(--latao) 60%,transparent),0 18px 40px rgba(30,20,10,.4)}
+.janela-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid color-mix(in srgb,var(--latao) 55%,transparent)}
+.janela-cab h2{margin:0;font:400 26px/1 var(--titulo)}
+.janela-x{width:32px;height:32px;border:1px solid var(--madeira);border-radius:50%;background:none;font-size:20px;line-height:1;color:var(--madeira)}
+
+/* Controles de trabalho: tipografia e materiais do tema, sem uma segunda linguagem visual. */
+.ac-form{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.ac-form input,.ac-form select,.ac-form textarea{min-width:0;flex:1;border:1px solid var(--ouro);border-radius:3px;background:var(--papel);padding:5px 7px}
+.ac-form textarea{flex-basis:100%}
+.ac-btn{border:1px solid var(--ouro-escuro);border-radius:3px;background:var(--papel-2);padding:3px 8px;font-size:14px;min-height:28px}
+.ac-btn[aria-pressed="true"],.ac-btn.ativo{background:var(--destaque);color:white}
+.ac-lista{list-style:none;margin:7px 0;padding:0}
+.ac-lista li{display:flex;align-items:center;gap:7px;border-bottom:1px solid color-mix(in srgb,var(--ouro) 35%,transparent);padding:6px 0;overflow-wrap:anywhere}
+.ac-lista li>span,.ac-lista li>label{flex:1;min-width:0}
+.ac-vazio{color:var(--tinta-suave);font-style:italic;font-size:14px}
+.ac-secao{margin:8px 0}
+.ac-secao h3{margin:0 0 5px}
+.ac-form input:focus,.ac-form textarea:focus,.ac-btn:focus-visible{outline:2px solid var(--destaque);outline-offset:2px}
+
+#astro2-erro{position:fixed;z-index:80;left:50%;top:8px;transform:translateX(-50%);max-width:90vw;background:var(--papel);color:var(--alerta);border:2px solid var(--alerta);padding:8px 14px;box-shadow:var(--sombra)}
+@media(max-width:900px){.app{grid-template-rows:auto auto auto auto}.janela{max-height:90dvh}}
+/* Moldura de ambientes: frontão e pilares do acervo original, com conteúdo independente. */
+:root{--amb-front:url("../../img/acampamento/kit/frontao-deco.svg");--amb-pilar:url("../../img/acampamento/kit/pil-fuste.svg");--amb-friso:url("../../img/acampamento/kit/friso-tile.svg")}
+[data-tema="valhala"]{--amb-front:url("../../img/acampamento/vh-telha-carvalho.svg");--amb-pilar:url("../../img/acampamento/vh-fuste-carvalho.svg");--amb-friso:url("../../img/acampamento/kit/friso-entrelacado.svg")}
+[data-tema="egito"]{--amb-front:url("../../img/egito/capitel-lapis.svg");--amb-pilar:url("../../img/egito/fuste-lapis.svg");--amb-friso:url("../../img/egito/base-lapis.svg")}
+.janela.amb{width:min(1140px,calc(100vw - 28px));max-height:calc(100dvh - 30px);padding:0 20px 18px;overflow:auto;background:var(--papel);border-radius:4px}
+.amb .amb-front{height:64px;background:var(--amb-front) center/100% 100% no-repeat;display:flex;align-items:center;justify-content:center}
+.amb .amb-cab{margin:0 0 0;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;gap:12px;background:var(--papel-2);border:1px solid var(--ouro)}
+.amb .amb-cab h2{font:400 clamp(24px,3vw,34px)/1 var(--titulo);margin:3px 0}
+.amb .amb-friso{height:12px;background:var(--amb-friso) center/auto 100% repeat-x;border-bottom:1px solid var(--ouro)}
+.amb .amb-grade{display:grid;grid-template-columns:215px minmax(0,1fr);gap:18px;padding:16px 10px 4px}
+.amb .amb-nav{display:flex;flex-direction:column;gap:5px;align-self:start;border-right:1px solid var(--ouro);padding-right:12px}
+.amb .amb-nav button{border:1px solid transparent;background:transparent;text-align:left;padding:10px 12px;border-radius:3px;font:400 18px/1.15 var(--titulo)}
+.amb .amb-nav button small{display:block;margin-top:3px;font:10px/1.35 var(--mono);color:var(--tinta-suave)}
+.amb .amb-nav button[aria-pressed="true"]{background:var(--papel-2);border-color:var(--ouro);box-shadow:inset 3px 0 var(--destaque)}
+.amb .amb-miolo{min-width:0}.amb .amb-miolo h3{font:400 23px/1.1 var(--titulo);margin:0 0 10px}
+.amb .amb-miolo p{margin:6px 0 12px}.amb .amb-ficha{border:1px solid var(--ouro);background:linear-gradient(110deg,var(--papel),var(--papel-2));padding:14px;box-shadow:var(--sombra)}
+.amb .amb-ficha h4{font:400 19px/1.2 var(--titulo);margin:0 0 5px}.amb .amb-metricas{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
+.amb .amb-metricas div{border-block:1px solid var(--ouro);padding:8px}.amb .amb-metricas b{display:block;font:400 24px/1.2 var(--titulo)}
+.amb .amb-rod{height:12px;margin-top:14px;background:var(--amb-friso) center/auto 100% repeat-x}
+.amb .amb-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.amb .amb-campos label{display:flex;flex-direction:column;gap:4px}.amb .amb-campos label.largo{grid-column:1/-1}
+.amb .amb-campos input,.amb .amb-campos textarea,.amb .amb-campos select{width:100%;min-width:0;background:var(--papel);border:1px solid var(--ouro);padding:7px;border-radius:3px}
+.amb .amb-campos textarea{min-height:90px;resize:vertical}.amb .amb-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.amb .amb-link{display:inline-flex;color:var(--destaque);font-weight:600;text-underline-offset:3px;margin:8px 0}
+@media(max-width:680px){.janela.amb{padding:0 9px 12px}.amb .amb-front{height:45px}.amb .amb-grade{grid-template-columns:1fr;padding:10px 2px;gap:10px}.amb .amb-nav{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--ouro);padding:0 0 8px}.amb .amb-nav button{font-size:15px;padding:6px 8px}.amb .amb-nav small{display:none}.amb .amb-campos{grid-template-columns:1fr}.amb .amb-campos label.largo{grid-column:auto}}
+
+/* Arremate: reduzir área ornamental e manter o conteúdo acessível. */
+.janela.amb{--amb-w:760px;width:min(var(--amb-w),calc(100vw - 24px));max-height:min(84dvh,680px);padding:0;display:flex;flex-direction:column;overflow:hidden;border-radius:5px;background:linear-gradient(145deg,#f7f0e1,#efe4cc);color:#2c2a26;box-shadow:0 12px 34px #30261d44,inset 0 0 0 1px #c9a66b}
+.amb .amb-front{flex:none;height:10px;background:url("../img/comum/dk-friso.svg") 0 0/auto 10px repeat-x}
+.amb .amb-cab{flex:none;padding:9px 12px 8px;gap:8px;border:0;background:transparent}.amb .amb-cab h2{font:400 23px/1.05 var(--titulo);margin:3px 0 0}.amb .amb-cab .k{font-size:8px;letter-spacing:.13em;color:var(--pinho)}
+.amb .janela-x{width:27px;height:27px;flex:none;font-size:17px}.amb .amb-friso{height:1px;flex:none;background:var(--latao);margin:0 12px}
+.amb .amb-grade{grid-template-columns:140px minmax(0,1fr);gap:10px;padding:10px 12px;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--latao) transparent}
+.amb .amb-nav{position:sticky;top:0;gap:2px;padding-right:7px;border-right:1px solid #c9a66b66}.amb .amb-nav button{padding:6px 8px;font:400 15px/1.1 var(--titulo)}.amb .amb-nav button small{font:9px/1.25 var(--mono)}
+.amb .amb-miolo{font-size:15px;line-height:1.3}.amb .amb-miolo h3{font:400 19px/1.15 var(--titulo);margin:0 0 7px}.amb .amb-miolo p{margin:4px 0 8px}
+.amb .amb-ficha{padding:9px 10px;box-shadow:none;border-radius:3px}.amb .amb-ficha h4{font-size:17px}.amb .amb-metricas{grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:5px;margin:7px 0}.amb .amb-metricas div{padding:6px 8px;border:1px solid #c9a66b77;border-radius:3px;min-width:0}.amb .amb-metricas b{font-size:19px;overflow-wrap:anywhere}
+.amb .amb-rod{height:6px;flex:none;margin:0;background:url("../img/comum/dk-friso.svg") center/auto 6px repeat-x}
+.amb .amb-campos{gap:7px}.amb .amb-campos input,.amb .amb-campos textarea{padding:5px 7px}.amb .amb-campos textarea{min-height:58px}.amb .amb-actions{gap:5px;margin:7px 0}.amb .amb-link{font-size:14px;margin:4px 0}
+.amb .amb-full{margin-left:auto;color:var(--pinho);font:600 12px/1.2 var(--serifa);text-decoration:none;padding:5px 7px;border:1px solid var(--latao);border-radius:3px;white-space:nowrap}.amb .amb-full:hover{background:#e9dbc0}
+@media(max-width:620px){.janela.amb{width:calc(100vw - 16px);max-height:92dvh}.amb .amb-grade{grid-template-columns:1fr;padding:8px;gap:8px}.amb .amb-nav{position:static;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--latao);padding:0 0 6px}.amb .amb-nav small{display:none}.amb .amb-campos{grid-template-columns:1fr}.amb .amb-campos label.largo{grid-column:auto}}
+
+/* Régua naval: palco e casco são irmãos na grade e herdam a mesma geometria.
+   Os extremos preservam as proporções das artes originais. O convés útil é
+   o intervalo entre a popa e a proa; as velas não invadem esse intervalo ornamental. */
+:root{
+  --navio-popa:clamp(84px,8.1vw,140px);
+  --navio-proa:clamp(116px,11.2vw,194px);
+  --conves-respiro:8px;
+  --conves-esq:calc(var(--navio-popa) + var(--conves-respiro));
+  --conves-dir:calc(var(--navio-proa) + var(--conves-respiro));
+  --vela-unidade:calc(var(--casco-h) * 2.9);
+  --vela-altura:calc(var(--casco-h) * 4.2);
+  --vela-gap:clamp(8px,1vw,14px);
+}
+[data-tema="valhala"]{--navio-popa:calc(var(--casco-h) * 1.125);--navio-proa:calc(var(--casco-h) * 2.0667)}
+[data-tema="egito"]{--navio-popa:var(--navio-proa)}
+[data-composicao="chale"]{--navio-popa:0px;--navio-proa:0px;--conves-respiro:14px}
+@media(max-width:900px){:root{--navio-popa:0px;--navio-proa:0px;--conves-respiro:8px}}
+
+/* ---------- Ritual da manhã sob céu nublado ----------
+   Como as ondas do mar, mas de nuvens: fileiras de nuvens sobrepostas, cada uma à frente da de cima,
+   cobrindo o céu inteiro na luz da alvorada de cada tema (do alto mais fechado à luz clara embaixo), correndo devagar. Sólido. */
+#sobreposto.m-alvorada .janela-fundo{overflow:hidden;background:#8c86a3;--fileiras:url("../img/acampamento/nuvens-fileiras.svg")}
+[data-tema="valhala"] #sobreposto.m-alvorada .janela-fundo{background:#56637f;--fileiras:url("../img/valhala/nuvens-fileiras.svg")}
+[data-tema="egito"] #sobreposto.m-alvorada .janela-fundo{background:#7a6486;--fileiras:url("../img/egito/nuvens-fileiras.svg")}
+#sobreposto.m-alvorada .janela-fundo::before{content:"";position:absolute;top:0;bottom:0;left:0;width:calc(100% + 66.667vh);pointer-events:none;
+  background:var(--fileiras) 0 0/66.667vh 100% repeat-x;animation:alv-nuvens 140s linear infinite}
+@keyframes alv-nuvens{to{transform:translateX(-66.667vh)}}
+@media (prefers-reduced-motion:reduce){#sobreposto.m-alvorada .janela-fundo::before{animation:none}}
+
+/* ---------- Oráculo do dia: arcano e runa (Ordem do Dia e Ritual da manhã) ---------- */
+.orc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.orc-carta{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 10px;text-align:left;border:1px solid var(--ouro,#c9a24f);border-radius:6px;
+  background:repeating-linear-gradient(45deg,rgba(201,162,79,.08) 0 6px,transparent 6px 12px),linear-gradient(160deg,#2c3a5c,#1c2744);color:#f4e7c9;cursor:pointer;
+  box-shadow:inset 0 0 0 2px rgba(20,28,50,.6),inset 0 0 0 3px rgba(201,162,79,.45);transition:transform .2s ease,box-shadow .2s ease}
+.orc-carta:not(.virada):hover{transform:translateY(-2px) rotate(-1deg);box-shadow:inset 0 0 0 2px rgba(20,28,50,.6),inset 0 0 0 3px rgba(232,194,122,.8),0 4px 10px rgba(30,20,10,.3)}
+.orc-carta i{flex:none;display:grid;place-items:center;width:36px;height:46px;border:1px solid rgba(232,194,122,.7);border-radius:4px;font:normal 22px/1 Georgia,serif;color:#e8c27a}
+.orc-carta span{display:flex;flex-direction:column;min-width:0;gap:1px}
+.orc-carta small{font:600 8.5px/1.2 var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase;color:#d9c48f}
+.orc-carta b{font:400 15px/1.2 var(--serifa,serif)}
+.orc-carta em{font:italic 13px/1.25 var(--serifa,serif);color:#e8dcc0}
+.orc-carta.virada{cursor:default;background:linear-gradient(160deg,#fbf3df,#efe0bd);color:#2c2a26;box-shadow:inset 0 0 0 2px #fbf3df,inset 0 0 0 3px rgba(201,162,79,.6);animation:orc-vira .5s ease}
+.orc-carta.virada i{background:#2c3a5c;color:#e8c27a;border-color:#c9a24f}
+.orc-carta.virada small{color:#8a6a2e}.orc-carta.virada em{color:#5a4a36}
+.orc-carta[disabled]{opacity:1}
+@keyframes orc-vira{from{transform:rotateY(90deg)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.orc-carta{transition:none}.orc-carta.virada{animation:none}}
+@media (max-width:520px){.orc{grid-template-columns:1fr}}
+.orc.compacto .orc-carta{padding:5px 8px;gap:8px}.orc.compacto .orc-carta i{width:26px;height:34px;font-size:17px}.orc.compacto .orc-carta b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

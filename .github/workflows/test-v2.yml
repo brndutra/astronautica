@@ -1,0 +1,23 @@
+name: Astronáutica v2 — núcleo e integridade
+on:
+  push:
+    branches: [unificado]
+    paths: ['v2/**', '.github/workflows/test-v2.yml']
+  pull_request:
+    branches: [unificado]
+    paths: ['v2/**', '.github/workflows/test-v2.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  nucleo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Testes do núcleo
+        run: npm --prefix v2 test
+      - name: Sintaxe dos módulos
+        run: find v2/js -name '*.js' -print0 | xargs -0 -n1 node --check

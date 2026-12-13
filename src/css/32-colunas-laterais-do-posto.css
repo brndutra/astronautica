@@ -1,14 +1,13 @@
 /* ======================= Posto (44): placar do campista, Píthos sob chamada e NPC ao lado =======================
    Três velas no convés, na largura toda. Os medalhões do casco abrem o registro rápido no lugar de sempre (07/10/13).
-   Com um NPC em cena (body.op-npc, posto pelo 44), a coluna da direita abre e a embarcação (convés e casco) recua
-   --op-lat-d; o mar (#argo-mar) não muda: continua na largura toda. Sem NPC, --op-lat-d é zero. --ol-t é o topo do convés. */
+   Com um NPC em cena (body.op-npc, posto pelo 44), a coluna da direita abre e o convés recua --op-lat-d; o casco
+   recua junto pelo 90 (que monta o casco entre a popa e a proa); o mar (#argo-mar) não muda: continua na largura toda.
+   Sem NPC, --op-lat-d é zero. --ol-t é o topo do convés. */
 body.op-on{--op-lat-e:0px;--op-lat-d:0px}
-body.op-on #modo-op .op-g,body.op-on #rod-apps .rod-top{transition:margin-right .28s ease}
+body.op-on #modo-op .op-g{transition:margin-right .28s ease}
 @media(min-width:1100px){
  body.op-on.op-npc{--op-lat-d:clamp(250px,20vw,320px)}
- body.op-on.op-npc #modo-op .op-g,body.op-on.op-npc #rod-apps .rod-top{margin-right:var(--op-lat-d)!important}
- /* o fundo do rodapé sai de trás do vão: só o casco recua, o mar fica igual */
- html body.op-on.op-npc #rod-apps.rod{background:transparent!important;box-shadow:none!important}
+ body.op-on.op-npc #modo-op .op-g{margin-right:var(--op-lat-d)!important}
 }
 @keyframes olDir{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
 

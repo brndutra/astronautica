@@ -1,0 +1,4 @@
+/* Ordem do Dia · agenda: prazos de hoje (dia inteiro) e compromissos fixos, que não se excluem daqui */
+.m-ordem .ord-prazos li{border-left:3px solid var(--ouro);padding-left:8px;font-style:italic}
+.m-ordem .ord-fixo>span{color:var(--tinta-suave)}
+.m-ordem .ord-fixo>small{flex:none;cursor:help}

@@ -94,14 +94,14 @@ function pintaAbertura(){
   '<div><span class="v2">'+(S.cap.length)+'</span><span class="k7">na caixa</span></div>';
 }
 function pintaHab(){
- var h="",i,j,H=S.hab;
+ var alvo=el("hb-l");if(!alvo)return;var h="",i,j,H=S.hab;
  for(i=0;i<H.length;i++){ var x=H[i], st=seq(x.hist), feito=(x.hist||[]).indexOf(hoje())>=0, g="";
   for(j=6;j>=0;j--) g+='<i class="'+(((x.hist||[]).indexOf(diaStr(hojeN()-j))>=0)?"on2":"")+'"></i>';
   h+='<div class="hb"><span class="n6">'+esc(x.nome)+'</span><span class="grid7">'+g+'</span>'+
      '<span class="sq" title="dias feitos nos últimos 7">'+jan7(x.hist)+'/7</span>'+
      '<button data-hb="'+i+'"'+(feito?' disabled':'')+'>'+(feito?"feito":"marcar")+'</button>'+
      '<button class="x4" data-hx="'+i+'">✕</button></div>'; }
- el("hb-l").innerHTML=h||'<div class="travado" style="color:var(--line2)">nenhum hábito registrado</div>';
+ alvo.innerHTML=h||'<div class="travado" style="color:var(--line2)">nenhum hábito registrado</div>';
  lig("b-hab",function(){ var v=el("hb-in").value.trim(); if(!v)return;
   S.hab.push({id:"h"+Date.now(),nome:v,hist:[]}); el("hb-in").value=""; pinta();});
  var n=document.querySelectorAll("[data-hb]");
@@ -834,11 +834,13 @@ function pintaSB(){
   if(novo) move(0,4,"Ciclo registrado no di\u00e1rio. O que foi absorvido virou texto.",false,-8,1,0);
   else pinta(); });
 }
+var HAB_CORES=['#d6a14b','#5d9d91','#8294c8','#b57a9e','#bd7658','#8c9c5b','#5793b5','#b0a06a'];
+function habCor(x,i){if(x&&x.cor)return x.cor;return HAB_CORES[(i||0)%HAB_CORES.length];}
 function pintaRastro(){
  if(!RTM) RTM=hoje().slice(0,7);
  var Y=+RTM.slice(0,4), M=+RTM.slice(5,7), dias=new Date(Y,M,0).getDate();
- el("rt-mes").textContent=MESES[M-1]+" "+Y;
- if(!S.hab.length){ el("rt-w").innerHTML='<div class="vzr">nenhum h\u00e1bito ainda \u2014 crie o primeiro no campo acima e marque os dias na grade</div>'; el("rt-kpi").innerHTML=""; return; }
+ var mesLabel=MESES[M-1]+" "+Y,mesEl=el("rt-mes");if(mesEl&&mesEl.textContent!==mesLabel)mesEl.textContent=mesLabel;
+ if(!S.hab.length){var empty=el("rt-w"),kpi0=el("rt-kpi"),emptyHTML='<div class="vzr">nenhum hábito ainda — inclua no pé da Ordem do Dia, no Posto</div>';if(empty&&empty._rtHTML!==emptyHTML){empty.innerHTML=emptyHTML;empty._rtHTML=emptyHTML;}if(kpi0&&kpi0.innerHTML){kpi0.innerHTML="";kpi0._rtHTML="";}return;}
  var i,d,h='<table class="rtg"><thead><tr><th class="h">H\u00e1bito</th>';
  for(d=1;d<=dias;d++){ var dw=new Date(Y,M-1,d).getDay();
   h+='<th class="d'+((dw===0||dw===6)?" fds":"")+'">'+d+'</th>'; }
@@ -847,11 +849,11 @@ function pintaRastro(){
  for(d=1;d<=dias;d++) colT.push(0);
  var hojeStr=hoje(), hn=hojeN();
  for(i=0;i<S.hab.length;i++){ var x=S.hab[i], H=x.hist||[], n=0;
-  h+='<tr><td class="h">'+esc(x.nome)+'</td>';
+  h+='<tr class="rt-habit" style="--rt-habit-color:'+habCor(x,i)+'"><td class="h"><span class="rt-habit-name">'+esc(x.nome)+'</span></td>';
   for(d=1;d<=dias;d++){
    var ds=RTM+"-"+String(d).padStart(2,"0"), on=H.indexOf(ds)>=0, fut=diaN(ds)>hn;
    if(on){ n++; colT[d-1]++; }
-   h+='<td class="c'+(on?" on5":"")+(ds===hojeStr?" hoje2":"")+(fut?" fut":"")+'"'+(fut?"":' data-rc="'+i+'|'+ds+'"')+'></td>';
+   h+='<td class="c'+(on?" on5":"")+(ds===hojeStr?" hoje2":"")+(fut?" fut":"")+'" style="--rt-habit-color:'+habCor(x,i)+'"'+(fut?"":' data-rc="'+i+'|'+ds+'"')+'></td>';
   }
   var poss=Math.min(dias, (RTM===hojeStr.slice(0,7))?+hojeStr.slice(8):dias);
   feitosT+=n; possT+=poss;
@@ -861,17 +863,18 @@ function pintaRastro(){
  for(d=1;d<=dias;d++){ var q=colT[d-1], cl=q===0?"q1":(q>=S.hab.length?"q3":"q2");
   h+='<td class="'+cl+'">'+(q||"")+'</td>'; }
  h+='<td class="r2"></td></tr></tbody></table>';
- el("rt-w").innerHTML=h;
+ var rtW=el("rt-w");if(rtW&&rtW._rtHTML!==h){rtW.innerHTML=h;rtW._rtHTML=h;}
  var cem=0;
  for(d=0;d<dias;d++) if(colT[d]===S.hab.length&&S.hab.length) cem++;
  var melhor=0;
  for(i=0;i<S.hab.length;i++){ var ord=(S.hab[i].hist||[]).slice().sort(), run=0, prev=null, j;
   for(j=0;j<ord.length;j++){ var dn=diaN(ord[j]); run=(prev!==null&&dn===prev+1)?run+1:1; if(run>melhor) melhor=run; prev=dn; } }
- el("rt-kpi").innerHTML=
-  '<div><span class="v4">'+(possT?Math.round(feitosT/possT*100):0)+'%</span><span class="l4">do m\u00eas</span></div>'+
-  '<div><span class="v4">'+feitosT+'</span><span class="l4">marca\u00e7\u00f5es</span></div>'+
+ var kpiHTML=
+  '<div><span class="v4">'+(possT?Math.round(feitosT/possT*100):0)+'%</span><span class="l4">do mês</span></div>'+
+  '<div><span class="v4">'+feitosT+'</span><span class="l4">marcações</span></div>'+
   '<div><span class="v4">'+cem+'</span><span class="l4">dias 100%</span></div>'+
-  '<div><span class="v4">'+melhor+'</span><span class="l4">melhor sequ\u00eancia</span></div>';
+  '<div><span class="v4">'+melhor+'</span><span class="l4">melhor sequência</span></div>';
+ var kpiEl=el("rt-kpi");if(kpiEl&&kpiEl._rtHTML!==kpiHTML){kpiEl.innerHTML=kpiHTML;kpiEl._rtHTML=kpiHTML;}
  var c=document.querySelectorAll("[data-rc]");
  for(i=0;i<c.length;i++) c[i].addEventListener("click",function(){
   var q2=this.getAttribute("data-rc").split("|"), x2=S.hab[+q2[0]], ds2=q2[1];

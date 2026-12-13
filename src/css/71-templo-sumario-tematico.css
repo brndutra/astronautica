@@ -1,0 +1,42 @@
+/* ======================= Templo: sumário mais temático (moldura no 31, abas no 42) =======================
+   Sem o Manual (agora índice dos cadernos, 74). O sumário vira uma placa do tema: friso do tema no alto e no pé
+   (meandro, entrelaçado, lótus), título centrado com losango, numerais romanos em medalhões e a aba ativa como placa
+   cheia da cor do tema. */
+#ct-barra>.ct-lado{padding:10px 0 8px;gap:8px;
+ background:radial-gradient(ellipse 120% 60% at 50% 0%,color-mix(in srgb,var(--placa-k,#8a5a14) 9%,transparent),transparent 70%),var(--placa-bg,#f4ead2)}
+#ct-barra>.ct-lado::before,#ct-barra>.ct-lado::after{content:"";flex:none;display:block;height:12px;margin:0 12px;background:var(--placa-k,#8a5a14);opacity:.6;
+ -webkit-mask:var(--cdx-friso) repeat-x left center;mask:var(--cdx-friso) repeat-x left center}
+#ct-barra .ct-cab{position:relative;text-align:center;padding:4px 14px 16px;border-bottom:0}
+#ct-barra .ct-cab::after{content:"";position:absolute;left:18px;right:18px;bottom:5px;height:9px;
+ background:linear-gradient(var(--placa-k,#8a5a14),var(--placa-k,#8a5a14)) left 50%/calc(50% - 10px) 1px no-repeat,linear-gradient(var(--placa-k,#8a5a14),var(--placa-k,#8a5a14)) right 50%/calc(50% - 10px) 1px no-repeat;opacity:.7}
+#ct-barra .ct-cab small{letter-spacing:.3em}
+#ct-barra .ct-cab b{font-size:19px;letter-spacing:.08em}
+#ct-barra .ct-abas{gap:3px}
+#ct-barra .ct-abas>button{min-height:50px;padding:7px 10px 7px 6px;border:1px solid transparent;border-radius:min(var(--placa-raio,2px),12px)}
+#ct-barra .ct-abas>button+button{box-shadow:0 -2px 0 -1px color-mix(in srgb,var(--placa-k,#8a5a14) 0%,transparent)}
+#ct-barra .ct-n{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;text-align:center;opacity:1;font:600 9.5px Georgia,serif;letter-spacing:0;
+ border:1px solid color-mix(in srgb,var(--placa-k,#8a5a14) 55%,transparent);color:var(--placa-sub,#9a6b3a);
+ box-shadow:inset 0 0 0 2px var(--placa-ring,#f4ead2),inset 0 0 0 2.6px color-mix(in srgb,var(--placa-k,#8a5a14) 22%,transparent)}
+#ct-barra .ct-abas>button:hover .ct-n{border-color:var(--placa-k,#8a5a14)}
+#ct-barra .ct-abas>button[aria-selected="true"]{border-color:color-mix(in srgb,var(--placa-k,#8a5a14) 65%,transparent);
+ background:linear-gradient(180deg,color-mix(in srgb,var(--placa-k,#8a5a14) 24%,transparent),color-mix(in srgb,var(--placa-k,#8a5a14) 11%,transparent));
+ box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--placa-ring,#f4ead2) 70%,transparent)}
+#ct-barra .ct-abas>button[aria-selected="true"]::before{left:-8px;top:50%;bottom:auto;width:8px;height:8px;margin-top:-4px;border-radius:0;transform:rotate(45deg);left:-12px}
+#ct-barra .ct-abas>button[aria-selected="true"] .ct-n{background:var(--placa-k,#8a5a14);border-color:var(--placa-k,#8a5a14);color:var(--placa-ring,#f4ead2);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--placa-ring,#f4ead2) 45%,transparent)}
+#ct-barra .ct-abas>button[aria-selected="true"] b{letter-spacing:.05em}
+#ct-barra .ct-rota{border-top:0;position:relative;padding-top:16px}
+#ct-barra .ct-rota::before{content:"";position:absolute;left:18px;right:18px;top:0;height:9px;opacity:.55;
+ background:linear-gradient(var(--placa-k,#8a5a14),var(--placa-k,#8a5a14)) left 50%/calc(50% - 10px) 1px no-repeat,linear-gradient(var(--placa-k,#8a5a14),var(--placa-k,#8a5a14)) right 50%/calc(50% - 10px) 1px no-repeat}
+#ct-barra .ct-pe{border-top:1px dotted color-mix(in srgb,var(--placa-k,#8a5a14) 45%,transparent)}
+@media (max-height:720px){#ct-barra .ct-abas>button{min-height:40px}#ct-barra .ct-n{width:23px;height:23px}}
+@media (max-width:760px){
+ #ct-barra>.ct-lado::before,#ct-barra>.ct-lado::after{margin:0 6px;height:8px;-webkit-mask-size:auto 8px;mask-size:auto 8px}
+ #ct-barra .ct-cab::after,#ct-barra .ct-rota::before{display:none}
+ #ct-barra .ct-abas>button[aria-selected="true"]::before{display:none}}
+/* losango no meio dos dois traços */
+#ct-barra .ct-cab::before,#ct-barra .ct-rota::after{content:"";position:absolute;left:50%;width:7px;height:7px;margin-left:-3.5px;background:var(--placa-k,#8a5a14);transform:rotate(45deg);opacity:.8}
+#ct-barra .ct-cab::before{bottom:6px}
+#ct-barra .ct-rota::after{top:1px}
+@media (max-width:760px){#ct-barra .ct-cab::before,#ct-barra .ct-rota::after{display:none}}
+/* celular: o trilho de ícones continua sem os numerais */
+@media (max-width:760px){#ct-barra .ct-n{display:none}}

@@ -9,7 +9,7 @@
 var FICHA_NOME='Ficha do Personagem';
 var FICHA_ROTULO={grego:'Ficha do Campista',nordico:'Registro do Einherji',egipcio:'Papiro do Iniciado'};
 /* páginas do livro que agora moram no verso da ficha (e por isso saem do livro) */
-var FI_VERSO_IDS=['profecia','dos-ficha','fi-ae'];
+var FI_VERSO_IDS=['profecia','fi-ae'];
 var FI_FACE='frente';try{if(localStorage.getItem('astro_fo_face')==='verso')FI_FACE='verso';}catch(e){}
 
 /* o Panteão ganha a linha da ficha, com o nome canônico no lugar do "Papel" */
@@ -20,7 +20,7 @@ var FI_FACE='frente';try{if(localStorage.getItem('astro_fo_face')==='verso')FI_F
 /* ---------- Alter ego nos três temas ----------
    Cada tema tem o seu alter ego escrito à parte (não é tradução palavra por palavra).
    O "faz · não faz" é a vida real e vale para os três. O bloco é data-notr: o tradutor
-   de termos do tema não mexe nele, para que dê para ler os outros dois como são. */
+   de termos do tema não mexe nele. Qual dos três aparece é o seletor de versão do folheto (51). */
 var FI_AE_FAZ=[['fecha um bloco de foco antes de abrir o celular','começa o dia respondendo aos outros'],['termina o expediente no horário','leva trabalho para a noite'],
  ['decide sozinho as pequenas coisas','pede opinião para validar o óbvio'],['para quando o corpo pede','queima até apagar'],['revisa a matéria no dia certo','acumula para a véspera']];
 var FI_AE=[
@@ -40,17 +40,15 @@ var FI_AE=[
   gat:['no amuleto do íbis','Neb-Medu escreve.'],
   vis:'Biblioteca do nomo ao nascer de Rá, poeira dourada no ar. Mão firme, cálamo molhado, respiração. O último hieróglifo fecha o cartucho, e o som da paleta se fechando vira uma porta se abrindo: o seu nome na lista de aprovados do TRF3.'}];
 var FI_AE_SEL=TV_ON?'valhala':EG_ON?'egito':'acampamento';
-function fiAeHTML(){var a=FI_AE.filter(function(x){return x.k===FI_AE_SEL;})[0]||FI_AE[0],tema=TV_ON?'valhala':EG_ON?'egito':'acampamento';
- return '<div class="fi-ae-tabs" role="tablist" aria-label="Alter ego em cada tema">'+FI_AE.map(function(x){return '<button type="button" role="tab" data-fiae="'+x.k+'" aria-selected="'+(x.k===a.k)+'" style="--c:'+x.cor+'">'+x.tab+(x.k===tema?'<small>seu tema</small>':'')+'</button>';}).join('')+'</div>'+
-  '<div class="fi-ae-c" style="--c:'+a.cor+'">'+(typeof ARTE_C!=='undefined'?'<img class="fi-ae-img" alt="Chase Maverick Duke com o arco" src="'+ARTE_C+'">':'')+
+function fiAeHTML(){var a=FI_AE.filter(function(x){return x.k===FI_AE_SEL;})[0]||FI_AE[0];
+ return   '<div class="fi-ae-c" style="--c:'+a.cor+'">'+(typeof ARTE_C!=='undefined'?'<img class="fi-ae-img" alt="Chase Maverick Duke com o arco" src="'+ARTE_C+'">':'')+
   '<span class="fi-ae-k">'+esc(a.sel)+'</span><h3>Chase Maverick Duke <i>'+esc(a.nome)+'</i></h3><p class="fi-ae-sub">'+esc(a.sub)+'</p>'+
   '<blockquote class="fi-ae-af">'+esc(a.af)+'</blockquote>'+
   '<div class="fi-ae-b"><b>Quem eu sou</b><ul>'+a.quem.map(function(q){return '<li>'+esc(q)+'</li>';}).join('')+'</ul></div>'+
   '<div class="fi-ae-b"><b>Faz · não faz</b><ul class="fi-ae-fz">'+FI_AE_FAZ.map(function(f){return '<li><span>'+esc(f[0])+'</span><s>'+esc(f[1])+'</s></li>';}).join('')+'</ul></div>'+
   '<div class="fi-ae-b"><b>Gatilho</b><p>Antes de cada bloco, toque '+esc(a.gat[0])+' e diga: <em>“'+esc(a.gat[1])+'”</em></p></div>'+
   '<div class="fi-ae-b"><b>Visualização · 2 min de manhã</b><p>'+esc(a.vis)+'</p></div></div>';}
-function fiAePinta(c){var w=c.querySelector('.fi-ae');if(!w){w=document.createElement('div');w.className='fi-ae';w.setAttribute('data-notr','');w.setAttribute('translate','no');c.appendChild(w);
-  w.addEventListener('click',function(e){var b=e.target.closest('[data-fiae]');if(!b)return;FI_AE_SEL=b.getAttribute('data-fiae');fiAePinta(c);});}
+function fiAePinta(c){var w=c.querySelector('.fi-ae');if(!w){w=document.createElement('div');w.className='fi-ae';w.setAttribute('data-notr','');w.setAttribute('translate','no');c.appendChild(w);}
  var h=fiAeHTML();if(w._h!==h){w._h=h;w.innerHTML=h;}}
 
 /* uma página de folheto montada aqui (o data-folha começa com "dos-" só no que vem do Dossiê,
@@ -81,9 +79,9 @@ function fiMonta(){var fo=document.getElementById('fo');if(!fo)return;
  var pr=document.querySelector('#lv .lv-folha[data-folha="profecia"]');if(pr)fiPoe(p5,pr);
  /* dobra 6 · como se chama: designações em vigor e escolha de títulos */
  var f6=fiFolha('dos-fi-desig','Designações e títulos');fiPoe(p6,f6);
- var hs=document.getElementById('h-sec'),cl=document.querySelector('table.classif'),pt=document.getElementById('prot'),dg=document.querySelector('.desigbox');
+ var cl=document.querySelector('table.classif'),pt=document.getElementById('prot'),dg=document.querySelector('.desigbox');
  if(pt){pt.dataset.vxHidden='false';fiPoe(fd.querySelector('.lv-corpo'),pt);}
- [hs,cl,dg].forEach(function(n){if(n){n.dataset.vxHidden='false';fiPoe(f6.querySelector('.lv-corpo'),n);}});
+ [cl,dg].forEach(function(n){if(n){n.dataset.vxHidden='false';fiPoe(f6.querySelector('.lv-corpo'),n);}});
  fiRotulos(cl);fiFace();}
 
 /* a tabela de designações vira linhas de ficha: cada célula leva o nome da coluna */

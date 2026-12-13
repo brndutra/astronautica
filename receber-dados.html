@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Trazer dados do endereço antigo</title>
+<style>
+ :root{--fundo:#14110d;--papel:#1f1a14;--tinta:#efe6d4;--suave:#b9ab90;--ouro:#c9a24a;--ok:#7fb48a;--erro:#e08a7a}
+ *{box-sizing:border-box}
+ body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--fundo);color:var(--tinta);font:16px/1.5 Georgia,'Times New Roman',serif;padding:16px}
+ main{max-width:560px;width:100%;background:var(--papel);border:1px solid #3a3226;border-radius:10px;padding:28px}
+ h1{font-size:22px;margin:0 0 12px;color:var(--ouro);font-weight:normal}
+ p{margin:0 0 12px}.s{color:var(--suave);font-size:14px}
+ ul{margin:0 0 16px;padding-left:20px}li{margin:2px 0}
+ .ok{color:var(--ok)}.erro{color:var(--erro)}
+ a.b{display:inline-block;margin-top:8px;padding:10px 18px;border-radius:6px;background:var(--ouro);color:#1a140c;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+ <h1>Trazendo seus dados…</h1>
+ <div id="msg"><p class="s">Esperando o endereço antigo (astronautica.vercel.app) mandar os dados deste navegador.</p></div>
+</main>
+<script>
+/* Recebe, por postMessage, os dados que o navegador guardava em astronautica.vercel.app
+   e junta com os daqui (oargonauta.pro). Nada é apagado: quando os dois lados têm
+   versões diferentes, a outra versão fica guardada numa chave de cópia. */
+(function(){
+ var ANTIGO='https://astronautica.vercel.app';
+ var KEY='arquivo-sigma-vertice-v2', FIN='sfp_bruno_v4', FIN_TS=FIN+'__ts', BASE=KEY+'-nuvem-base';
+ var msg=document.getElementById('msg'), feito=false;
+ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+ function ler(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+ function por(k,v){localStorage.setItem(k,v);}
+ function tsReg(v){try{return +JSON.parse(v)._ts||0;}catch(e){return 0;}}
+
+ function juntaLS(ls,r){
+  var trocouReg=false;
+  /* registro principal: fica o mais recente; o outro vira cópia */
+  if(ls[KEY]!=null){var cur=ler(KEY),old=ls[KEY];
+   try{
+    if(cur==null){por(KEY,old);trocouReg=true;r.novas.push('registro principal');}
+    else if(cur!==old){
+     if(tsReg(old)>tsReg(cur)){por(KEY+'-antes-da-mudanca',cur);por(KEY,old);trocouReg=true;r.notas.push('O registro do endereço antigo era mais recente e passou a valer. O que havia aqui ficou guardado como cópia.');}
+     else{por(KEY+'-do-endereco-antigo',old);r.notas.push('O registro daqui era o mais recente e continua valendo. O do endereço antigo ficou guardado como cópia.');}
+    }else r.iguais++;
+   }catch(e){r.erros.push('registro principal ('+e.name+')');}
+  }
+  /* finanças: mesma regra, pelo relógio próprio */
+  if(ls[FIN]!=null){var fc=ler(FIN),fo=ls[FIN];
+   try{
+    if(fc==null){por(FIN,fo);if(ls[FIN_TS]!=null)por(FIN_TS,ls[FIN_TS]);r.novas.push('finanças');}
+    else if(fc!==fo){
+     if((+ls[FIN_TS]||0)>(+ler(FIN_TS)||0)){por(FIN+'-antes-da-mudanca',fc);por(FIN,fo);if(ls[FIN_TS]!=null)por(FIN_TS,ls[FIN_TS]);r.notas.push('As finanças do endereço antigo eram mais recentes e passaram a valer. As daqui ficaram guardadas como cópia.');}
+     else{por(FIN+'-do-endereco-antigo',fo);r.notas.push('As finanças daqui eram as mais recentes e continuam valendo. As do endereço antigo ficaram guardadas como cópia.');}
+    }else r.iguais++;
+   }catch(e){r.erros.push('finanças ('+e.name+')');}
+  }
+  /* o resto: o que não existe aqui é copiado; o que existe aqui continua como está */
+  var outros={};
+  Object.keys(ls).forEach(function(k){
+   if(k===KEY||k===FIN||k===FIN_TS)return;
+   var cur=ler(k),old=ls[k];
+   if(k===BASE){ /* a base da nuvem acompanha o registro que ficou valendo */
+    try{if(trocouReg)por(k,old);}catch(e){}return;}
+   if(cur==null){try{por(k,old);r.novas.push(k);}catch(e){r.erros.push(k+' ('+e.name+')');}}
+   else if(cur!==old)outros[k]=old; else r.iguais++;
+  });
+  if(Object.keys(outros).length){
+   try{por('astro_mudanca_endereco_antigo',JSON.stringify(outros));r.notas.push(Object.keys(outros).length+' preferência(s) diferentes continuaram como estavam aqui; as do endereço antigo ficaram guardadas.');}
+   catch(e){r.erros.push('preferências ('+e.name+')');}
+  }
+ }
+
+ function req(q){return new Promise(function(res,rej){q.onsuccess=function(){res(q.result);};q.onerror=function(){rej(q.error);};});}
+ function abre(nome,ver,stores){return new Promise(function(res,rej){
+  var q=ver?indexedDB.open(nome,ver):indexedDB.open(nome);
+  q.onupgradeneeded=function(){var d=q.result;(stores||[]).forEach(function(s){
+   if(!d.objectStoreNames.contains(s.name)){var o={};if(s.keyPath!=null)o.keyPath=s.keyPath;if(s.autoIncrement)o.autoIncrement=true;d.createObjectStore(s.name,o);}});};
+  q.onsuccess=function(){res(q.result);};q.onerror=function(){rej(q.error);};
+  q.onblocked=function(){rej(new Error('banco em uso: feche as outras abas do app'));};});}
+ function chaveDe(v,kp){if(kp==null)return undefined;if(Array.isArray(kp))return kp.map(function(p){return chaveDe(v,p);});
+  return String(kp).split('.').reduce(function(o,p){return o==null?o:o[p];},v);}
+
+ async function juntaIDB(dbs,r){
+  for(const b of (dbs||[])){
+   try{
+    var d=await abre(b.name);
+    var faltam=b.stores.filter(function(s){return !d.objectStoreNames.contains(s.name);});
+    if(faltam.length){var v=d.version+1;d.close();d=await abre(b.name,v,faltam);}
+    var n=0;
+    for(const s of b.stores){
+     for(const rec of s.recs){
+      var st=d.transaction(s.name,'readwrite').objectStore(s.name);
+      var k=s.keyPath!=null?chaveDe(rec.v,s.keyPath):rec.k;
+      var ja=await req(st.get(k));
+      if(ja===undefined){st=d.transaction(s.name,'readwrite').objectStore(s.name);
+       await req(s.keyPath!=null?st.put(rec.v):st.put(rec.v,rec.k));n++;}
+      else r.iguais++;
+     }
+    }
+    d.close();
+    if(n)r.novas.push(n+' arquivo(s) da biblioteca ('+b.name+')');
+   }catch(e){r.erros.push('biblioteca '+b.name+' ('+(e&&e.message||e)+')');}
+  }
+ }
+
+ function mostra(r){
+  var h='';
+  if(!r.erros.length)h+='<p class="ok">Pronto. Os dados do endereço antigo estão aqui.</p>';
+  else h+='<p class="erro">Quase tudo veio, mas algumas partes não couberam. A cópia em arquivo que o endereço antigo baixou continua valendo, e os dados lá não foram apagados.</p>';
+  if(r.novas.length)h+='<p>Trazido:</p><ul>'+r.novas.slice(0,12).map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+(r.novas.length>12?'<li>e mais '+(r.novas.length-12)+' ajuste(s)</li>':'')+'</ul>';
+  else if(!r.erros.length&&!r.notas.length)h+='<p>Tudo o que havia lá já estava aqui igual.</p>';
+  r.notas.forEach(function(x){h+='<p class="s">'+esc(x)+'</p>';});
+  if(r.erros.length)h+='<p class="erro">Não couberam: '+esc(r.erros.join(', '))+'.</p>';
+  h+='<a class="b" href="/">Abrir o app</a>';
+  document.querySelector('h1').textContent='Mudança de endereço';
+  msg.innerHTML=h;
+ }
+
+ window.addEventListener('message',async function(ev){
+  if(ev.origin!==ANTIGO||!ev.data||ev.data.astro!=='dados'||feito)return;
+  feito=true;
+  var r={novas:[],iguais:0,notas:[],erros:[]};
+  try{juntaLS(ev.data.ls||{},r);}catch(e){r.erros.push('armazenamento ('+e.name+')');}
+  try{await juntaIDB(ev.data.idb,r);}catch(e){r.erros.push('biblioteca');}
+  try{por('astro_mudanca_recebida',String(Date.now()));}catch(e){}
+  mostra(r);
+  try{ev.source.postMessage({astro:'feito',ok:!r.erros.length,novas:r.novas.length,erros:r.erros},ANTIGO);}catch(e){}
+ });
+
+ if(window.opener){try{window.opener.postMessage({astro:'pronto'},ANTIGO);}catch(e){}}
+ else msg.innerHTML='<p>Esta página só serve para trazer os dados do endereço antigo. Para isso, abra <b>astronautica.vercel.app</b> e use o botão de lá.</p><a class="b" href="/">Abrir o app</a>';
+})();
+</script>
+</body>
+</html>

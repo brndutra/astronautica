@@ -1,0 +1,44 @@
+/* Figura de proa: área de toque sobre a cabeça da proa e balão de conversa ao lado dela. */
+.m-figura{position:absolute;right:0;top:0;width:var(--navio-proa);height:0;z-index:3}
+.m-figura .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.m-figura .fig-toque{position:absolute;right:4%;width:62%;aspect-ratio:1;top:calc(var(--navio-proa) * -1.0);border:0;border-radius:50%;
+  background:transparent;cursor:pointer;padding:0}
+[data-tema="valhala"] .m-figura .fig-toque{top:calc(var(--casco-h) * -3.05);right:-2%;width:70%}
+.m-figura .fig-toque:hover,.m-figura .fig-toque[aria-expanded="true"]{background:radial-gradient(circle,rgba(255,232,160,.35),transparent 66%)}
+.m-figura .fig-toque:focus-visible{outline:2px solid var(--ouro,#c9a24f);outline-offset:2px}
+.m-figura .fig-sinal{position:absolute;right:8%;top:8%;width:14px;height:14px;border-radius:50%;background:#fff8e8;border:2px solid #c9a24f;
+  box-shadow:0 0 0 0 rgba(201,162,79,.6);animation:fig-chama 2.6s ease-out infinite}
+@keyframes fig-chama{0%{box-shadow:0 0 0 0 rgba(201,162,79,.55)}70%{box-shadow:0 0 0 10px rgba(201,162,79,0)}100%{box-shadow:0 0 0 0 rgba(201,162,79,0)}}
+@media (prefers-reduced-motion:reduce){.m-figura .fig-sinal{animation:none}}
+
+.m-figura .fig-balao{position:absolute;right:calc(var(--navio-proa) * .72);bottom:calc(var(--navio-proa) * .2);width:min(360px,calc(100vw - 40px));
+  max-height:min(460px,70vh);display:flex;flex-direction:column;background:#fbf4e2;border:2px solid #c9a24f;border-radius:14px 14px 4px 14px;
+  box-shadow:0 10px 28px rgba(50,30,10,.35);overflow:hidden;font-size:14px;color:var(--tinta,#3a2a18)}
+.m-figura .fig-balao[hidden]{display:none}
+.m-figura .fig-balao::after{content:"";position:absolute;right:-12px;bottom:18px;border:10px solid transparent;border-left-color:#c9a24f}
+.m-figura .fig-balao header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;padding:10px 40px 8px 14px;border-bottom:1px solid #e3cf9e;
+  background:linear-gradient(180deg,#f6e6bd,#fbf4e2)}
+.m-figura .fig-balao header b{font:400 18px/1.1 var(--versalete,serif)}
+.m-figura .fig-balao header small{flex-basis:100%;font-size:11px;opacity:.75}
+.m-figura .fig-x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:inherit}
+.m-figura .fig-fala{list-style:none;margin:0;padding:10px 12px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.m-figura .fig-fala li{max-width:86%;padding:7px 10px 5px;border-radius:12px;line-height:1.35}
+.m-figura .fig-fala li p{margin:0}
+.m-figura .fig-fala li time{display:block;font-size:10px;opacity:.55;margin-top:2px;text-align:right}
+.m-figura .fig-fala .de-proa{align-self:flex-start;background:#efe0b8;border-bottom-left-radius:3px}
+.m-figura .fig-fala .de-eu{align-self:flex-end;background:#fff;border:1px solid #e3cf9e;border-bottom-right-radius:3px}
+.m-figura .fig-atalhos{display:flex;flex-wrap:wrap;gap:5px;padding:0 12px 8px}
+.m-figura .fig-atalhos .ac-btn{font-size:12px;padding:3px 8px}
+.m-figura .fig-form{display:flex;gap:8px;padding:8px 12px 12px;border-top:1px solid #e3cf9e;align-items:flex-end}
+.m-figura .fig-form textarea{flex:1;resize:none;font:inherit;padding:6px 8px;border:1px solid #d8c08a;border-radius:8px;background:#fff}
+.m-figura .fig-botoes{display:flex;flex-direction:column;gap:4px}
+#barco.com-figura{z-index:7}
+@media (max-width:900px){.m-figura{display:none}}
+[data-composicao="chale"] .m-figura{display:none}
+
+/* abre saindo da proa e recolhe de volta para ela */
+.m-figura .fig-balao{transform-origin:100% 85%;animation:fig-sai .2s ease-out}
+.m-figura .fig-balao.fig-recolhe{animation:fig-volta .18s ease-in forwards}
+@keyframes fig-sai{from{opacity:0;transform:scale(.6) translate(30px,10px)}to{opacity:1;transform:none}}
+@keyframes fig-volta{to{opacity:0;transform:scale(.55) translate(36px,12px)}}
+@media (prefers-reduced-motion:reduce){.m-figura .fig-balao,.m-figura .fig-balao.fig-recolhe{animation:none}}

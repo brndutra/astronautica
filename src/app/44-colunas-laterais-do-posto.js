@@ -1,6 +1,6 @@
 /* ======================= Posto: placar do campista no topo, Píthos sob chamada e NPC ao lado =======================
-   Topo (opHudHTML, chamado pelo opTopR do 22): emblema do tema (abre o seletor de tema, tmMenu no 30, pelo [data-tmenu]
-   do 31), nível e XP (gmXP/gmNivel, 06), dracmas (drSaldo, 20; abre a loja), sequência de dias e claro/escuro (#b-tema).
+   Topo (opHudHTML, chamado pelo opTopR do 22): nível (o emblema que abria o seletor de tema saiu em 2026-12-12;
+   o tema se troca em Ajustes), XP (gmXP/gmNivel, 06), dracmas (drSaldo, 20; abre a loja), sequência de dias e claro/escuro (#b-tema).
    Embarcação: ocupa a largura toda. Os medalhões do casco abrem o registro rápido no lugar de sempre (logo acima do casco).
    NPC ao lado: quando um NPC aparece (fala do guardião ou do antagonista, NPC_FALA no 36, ou a ronda do sidekick,
    #cx-ronda no 35), abre a coluna da direita (body.op-npc) e a embarcação recua para dar lugar a ele; sem NPC,
@@ -11,7 +11,7 @@ var OP_EMB={acampamento:'img/acampamento/logo-camp.webp',valhala:'img/acampament
 function opHudHTML(){var x={total:0},nv={n:1,no:0},dr=0,sq=0;try{x=gmXP();nv=gmNivel(x.total);}catch(e){}try{dr=drSaldo();}catch(e){}try{sq=gmSeq();}catch(e){}
  var tm=TV_ON?'valhala':EG_ON?'egito':'acampamento',claro=!document.documentElement.classList.contains('noite');
  return '<span class="op-pill op-hud" role="group" aria-label="campista">'+
-  '<button type="button" class="oh-emb" data-tmenu title="trocar o tema do app"><img src="'+OP_EMB[tm]+'" alt=""></button>'+
+  /* 2026-12-12: sem o seletor de tema aqui (fica em Ajustes) */
   '<span class="oh-nv" title="'+x.total+' XP no total"><b>Nível '+nv.n+'</b><span class="oh-bar"><i style="width:'+nv.no+'%"></i></span><small>'+nv.no+'/100 xp</small></span>'+
   '<button type="button" class="oh-dr" data-ohloja title="dracmas de ouro · 10 por hora de foco ou estudo · abrir a loja"><i aria-hidden="true">◉</i>'+dr+'</button>'+
   (sq?'<span class="oh-sq" title="sequência de dias">'+sq+'<small>seq.</small></span>':'')+

@@ -1,0 +1,13 @@
+/* Ajustes · Conta e nuvem */
+.m-ajustes .aj-conta{margin:18px 0 6px}
+.m-ajustes .aj-conta p{margin:0 0 8px}
+.m-ajustes .aj-conta-est{display:flex;align-items:center;gap:8px;font-weight:500}
+.m-ajustes .aj-conta-est i{width:10px;height:10px;flex:none;border-radius:50%;background:#9a9184}
+.m-ajustes .aj-conta-ok i{background:var(--pinho)}
+.m-ajustes .aj-conta-baixa i,.m-ajustes .aj-conta-envia i,.m-ajustes .aj-conta-carregando i{background:var(--latao)}
+.m-ajustes .aj-conta-erro i{background:var(--alerta)}
+.m-ajustes .aj-conta-form{display:flex;flex-wrap:wrap;gap:8px}
+.m-ajustes .aj-conta-form input{flex:1 1 180px;min-width:0}
+.m-ajustes .aj-conta-aviso,.m-ajustes .aj-conta-copia{padding:8px 10px;border:1px solid color-mix(in srgb,var(--latao) 60%,transparent);border-radius:3px;background:#f7f0e1}
+.m-ajustes .aj-conta-msg:empty{display:none}
+.m-ajustes .aj-conta-msg{color:var(--alerta)}

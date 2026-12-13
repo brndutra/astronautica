@@ -1,0 +1,124 @@
+/* Cena do tema (grego): pintura chapada em planos, atrás do app, sem toque. */
+.m-cena{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  --u:max(.72px,.1vh);--sx:7vw;--sy:calc(var(--cab-h,66px) + 10vh);--chao:calc(var(--mar-h) + var(--casco-h) - 8px)}
+.m-cena>*{position:absolute;display:block}
+
+/* céu ocre com manchas de pedra e grão de papel (o grão fica no ::before, para o céu trocar de cor por turno) */
+.m-cena .cn-ceu{inset:0;transition:background 4s ease;
+  background:
+    radial-gradient(ellipse 50% 40% at 8% 18%,rgba(255,214,140,.55),transparent 70%),
+    radial-gradient(ellipse 60% 50% at 80% 80%,rgba(150,62,20,.35),transparent 70%),
+    linear-gradient(170deg,#eeb25e 0%,#e39a45 38%,#d6823a 70%,#c46d2e 100%)}
+.m-cena .cn-ceu::before{content:"";position:absolute;inset:0;transition:opacity 4s ease;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='1400'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .02' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .24 0 0 0 0 .06 0 0 0 1.5 -.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E") center/cover no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .22 0 0 0 0 .08 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E") 0 0/200px 200px}
+
+/* sol de Apolo, com feixes e anéis; gira devagar */
+.m-cena .cn-sol{left:calc(var(--sx) - 110 * var(--u));top:calc(var(--sy) - 110 * var(--u));width:calc(220 * var(--u));height:calc(220 * var(--u));overflow:visible}
+.m-cena .cn-raios{left:calc(var(--sx) - 200 * var(--u));top:calc(var(--sy) - 200 * var(--u));width:calc(1000 * var(--u));height:calc(700 * var(--u));overflow:visible}
+.m-cena .cn-gira{transform-box:view-box;transform-origin:0 0;animation:cn-gira 120s linear infinite}
+.m-cena .cn-anel{transform-box:view-box;transform-origin:0 0;animation:cn-gira 160s linear infinite reverse}
+.m-cena .cn-feixes{animation:cn-pulsa 7s ease-in-out infinite}
+.m-cena .cn-feixes.b{animation-delay:-3.5s}
+.m-cena .cn-cunha{animation:cn-pulsa-c 9s ease-in-out infinite}
+.m-cena .cn-cunha.b{animation-delay:-4.5s}
+@keyframes cn-gira{to{transform:rotate(360deg)}}
+@keyframes cn-pulsa{0%,100%{opacity:.25}50%{opacity:.75}}
+@keyframes cn-pulsa-c{0%,100%{opacity:.04}50%{opacity:.14}}
+
+/* brilhos de quatro pontas piscando */
+.m-cena .cn-brilho{width:calc(16px * var(--s));height:calc(16px * var(--s));animation:cn-pisca var(--d) ease-in-out infinite}
+.m-cena .cn-brilho:nth-of-type(odd){animation-delay:-2s}
+@keyframes cn-pisca{0%,100%{opacity:.25;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(45deg)}}
+
+/* nuvens de volutas atravessando da direita para a esquerda; as de longe mais claras e lentas */
+.m-cena .cn-nuvem{left:0;top:calc(var(--cab-h,66px) + var(--y));width:calc(220px * var(--s));height:calc(70px * var(--s));
+  animation:cn-nuvem var(--d) linear infinite;animation-delay:var(--a)}
+.m-cena .cn-nuvem.longe{opacity:.45}
+.m-cena .cn-nuvem.perto{opacity:.78}
+@keyframes cn-nuvem{from{transform:translateX(calc(100vw + 40px))}to{transform:translateX(calc(-100% - 40px))}}
+
+/* bando de andorinhas cruzando o alto, batendo asas */
+.m-cena .cn-voo{left:0;top:calc(var(--cab-h,66px) + 3vh);width:220px;height:90px;animation:cn-voo 46s linear infinite;animation-delay:-12s}
+.m-cena .cn-voo svg{width:100%;height:100%;animation:cn-onda 6s ease-in-out infinite}
+.m-cena .cn-asa{transform-box:fill-box;transform-origin:50% 40%;animation:cn-bate var(--f) ease-in-out infinite alternate}
+@keyframes cn-voo{0%{transform:translateX(calc(100vw + 20px))}70%,100%{transform:translateX(-260px)}}
+@keyframes cn-onda{50%{transform:translateY(22px)}}
+@keyframes cn-bate{to{transform:scaleY(.45)}}
+
+/* colunatas ao longe, de pé na linha do casco, uma de cada lado */
+.m-cena .cn-colunata{bottom:var(--chao);width:min(34vw,460px);height:calc(min(34vw,460px) * .73);opacity:.62}
+.m-cena .cn-colunata.esq{left:-3vw}
+.m-cena .cn-colunata.dir{right:-3vw}
+
+/* à frente: o altar com o braseiro aceso (esquerda) e o pórtico de ânforas (direita) */
+.m-cena .cn-altar{bottom:var(--chao);left:-4vw;width:clamp(200px,17vw,330px);height:clamp(200px,17vw,330px);overflow:visible}
+.m-cena .cn-portico{bottom:var(--chao);right:-2vw;width:clamp(190px,16vw,310px);height:clamp(190px,16vw,310px)}
+.m-cena .cn-chama path{transform-box:fill-box;transform-origin:50% 100%}
+.m-cena .cn-chama .f1{animation:cn-chama 1.3s ease-in-out infinite alternate}
+.m-cena .cn-chama .f2{animation:cn-chama 0.9s ease-in-out infinite alternate-reverse}
+.m-cena .cn-chama .f3{animation:cn-chama 0.7s ease-in-out infinite alternate}
+@keyframes cn-chama{0%{transform:scale(1,1) skewX(0)}50%{transform:scale(.94,1.08) skewX(3deg)}100%{transform:scale(1.04,.94) skewX(-3deg)}}
+
+/* ---------- a cena segue a hora, como o Painel Firmamento ----------
+   alvorada: rosa e ocre, sol nascendo baixo; dia: ocre pleno; entardecer: laranja e terracota, sol descendo;
+   noite e madrugada: azul-marinho no mesmo traço chapado, lua no lugar do sol, estrelas, braseiro clareando o altar. */
+.m-cena .cn-sol,.m-cena .cn-raios,.m-cena .cn-lua,.m-cena .cn-estrelas,.m-cena .cn-clarao,.m-cena .cn-voo,.m-cena .cn-nuvem,.m-cena .cn-colunata,.m-cena .cn-altar,.m-cena .cn-portico{transition:opacity 4s ease,top 4s ease,filter 4s ease}
+.m-cena .cn-lua{left:calc(var(--sx) + 2vw - 60 * var(--u));top:calc(var(--sy) - 60 * var(--u));width:calc(120 * var(--u));height:calc(120 * var(--u));opacity:0;overflow:visible}
+.m-cena .cn-estrelas{inset:0 0 25% 0;opacity:0;
+  background:radial-gradient(1.4px 1.4px at 20px 30px,#f4e7c9,transparent),radial-gradient(1px 1px at 90px 80px,#f4e7c9,transparent),
+   radial-gradient(1.7px 1.7px at 160px 20px,#fff3cf,transparent),radial-gradient(1px 1px at 230px 120px,#f4e7c9,transparent),
+   radial-gradient(1.2px 1.2px at 300px 60px,#f4e7c9,transparent),radial-gradient(1px 1px at 60px 150px,#f4e7c9,transparent);background-size:340px 180px}
+.m-cena .cn-estrelas::after{content:"";position:absolute;inset:0;animation:cn-estrela 5s ease-in-out infinite alternate;
+  background:radial-gradient(1.8px 1.8px at 50px 60px,#fff3cf,transparent),radial-gradient(1.3px 1.3px at 200px 100px,#f4e7c9,transparent),
+   radial-gradient(1.6px 1.6px at 270px 30px,#fff3cf,transparent);background-size:340px 180px}
+@keyframes cn-estrela{from{opacity:.2}to{opacity:1}}
+.m-cena .cn-clarao{left:calc(-4vw + var(--aw) * .46 - 190px);bottom:calc(var(--chao) + var(--aw) * .55 - 190px);width:380px;height:380px;border-radius:50%;opacity:0;
+  background:radial-gradient(circle,rgba(255,170,80,.55),rgba(255,140,60,.18) 45%,transparent 70%);animation:cn-clarao 2.6s ease-in-out infinite alternate}
+@keyframes cn-clarao{to{transform:scale(1.08)}}
+.m-cena{--aw:clamp(200px,17vw,330px)}
+
+.m-cena[data-turno="alvorada"] .cn-ceu{background:
+  radial-gradient(ellipse 55% 40% at 8% 40%,rgba(255,220,170,.6),transparent 70%),
+  linear-gradient(175deg,#7d7aa0 0%,#c98f8a 30%,#eab07e 62%,#f2c88e 100%)}
+.m-cena[data-turno="alvorada"]{--sy:calc(var(--cab-h,66px) + 30vh)}
+.m-cena[data-turno="alvorada"] .cn-raios{opacity:.55}
+.m-cena[data-turno="alvorada"] .cn-voo{opacity:.85}
+
+.m-cena[data-turno="entardecer"] .cn-ceu{background:
+  radial-gradient(ellipse 55% 40% at 8% 42%,rgba(255,200,120,.6),transparent 70%),
+  radial-gradient(ellipse 60% 50% at 80% 85%,rgba(110,30,20,.4),transparent 70%),
+  linear-gradient(172deg,#e9944a 0%,#d86a34 38%,#b9452a 70%,#7f2f26 100%)}
+.m-cena[data-turno="entardecer"]{--sy:calc(var(--cab-h,66px) + 28vh)}
+.m-cena[data-turno="entardecer"] .cn-colunata{filter:brightness(.88) sepia(.3)}
+.m-cena[data-turno="entardecer"] .cn-clarao{opacity:.45}
+
+.m-cena:is([data-turno="noite"],[data-turno="madrugada"]) .cn-ceu{background:
+  radial-gradient(ellipse 45% 35% at 10% 18%,rgba(200,210,240,.16),transparent 70%),
+  linear-gradient(172deg,#17213f 0%,#1d2a4d 40%,#26365f 75%,#33466f 100%)}
+.m-cena[data-turno="madrugada"] .cn-ceu{background:
+  radial-gradient(ellipse 45% 35% at 10% 18%,rgba(200,210,240,.12),transparent 70%),
+  linear-gradient(172deg,#0d1430 0%,#141d3b 45%,#1c2a4e 100%)}
+.m-cena:is([data-turno="noite"],[data-turno="madrugada"]) .cn-ceu::before{opacity:.3}
+.m-cena:is([data-turno="noite"],[data-turno="madrugada"]) :is(.cn-sol,.cn-raios,.cn-voo){opacity:0}
+.m-cena:is([data-turno="noite"],[data-turno="madrugada"]) :is(.cn-lua,.cn-estrelas){opacity:1}
+.m-cena:is([data-turno="noite"],[data-turno="madrugada"]) .cn-nuvem{filter:brightness(.42) saturate(.6)}
+.m-cena:is([data-turno="noite"],[data-turno="madrugada"]) .cn-nuvem.perto{opacity:.5}
+.m-cena:is([data-turno="noite"],[data-turno="madrugada"]) .cn-colunata{filter:brightness(.5) saturate(.5) hue-rotate(190deg);opacity:.5}
+.m-cena:is([data-turno="noite"],[data-turno="madrugada"]) :is(.cn-altar,.cn-portico){filter:brightness(.82)}
+.m-cena:is([data-turno="noite"],[data-turno="madrugada"]) .cn-clarao{opacity:1}
+
+/* ---------- Painel Firmamento sobre a cena: sem céu próprio, barra translúcida; a borda em voluta continua ---------- */
+[data-visual="cena"] .m-cabecalho .cab-ceu{display:none}
+[data-visual="cena"] .m-cabecalho{
+  background:linear-gradient(180deg,rgba(255,244,222,.42),rgba(255,236,205,.2)) 0 0/100% calc(100% - 9px) no-repeat;
+  -webkit-backdrop-filter:blur(8px) saturate(1.1);backdrop-filter:blur(8px) saturate(1.1)}
+[data-visual="cena"] .m-cabecalho .cab-onde{color:#3a2314}
+[data-visual="cena"] .m-cabecalho .cab-onde .k,[data-visual="cena"] .m-cabecalho .cab-instr{color:#6b3a1c;border-bottom-color:#6b3a1c}
+[data-visual="cena"] .m-cabecalho:is([data-turno="noite"],[data-turno="madrugada"]){background:linear-gradient(180deg,rgba(10,18,40,.45),rgba(10,18,40,.22)) 0 0/100% calc(100% - 9px) no-repeat}
+[data-visual="cena"] .m-cabecalho:is([data-turno="noite"],[data-turno="madrugada"]) .cab-onde{color:#eef2fb}
+[data-visual="cena"] .m-cabecalho:is([data-turno="noite"],[data-turno="madrugada"]) :is(.cab-onde .k,.cab-instr){color:#f4d9a0;border-bottom-color:#f4d9a0}
+
+@media (prefers-reduced-motion:reduce){.m-cena *,.m-cena *::after{animation:none!important}}
+@media (max-width:900px){.m-cena .cn-colunata,.m-cena .cn-portico{display:none}.m-cena .cn-altar{left:-14vw}}

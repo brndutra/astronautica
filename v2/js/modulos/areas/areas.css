@@ -1,0 +1,68 @@
+/* Áreas no pé do Foco: cinco botões coloridos e a faixa da semana. Cores das áreas fixas; o resto vem do tema. */
+.m-areas{display:flex;flex-direction:column;gap:5px;padding-top:7px;border-top:1px dashed color-mix(in srgb,var(--ouro) 70%,transparent)}
+.m-areas .ar-botoes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+.m-areas .ar-bt{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;min-height:34px;padding:3px 2px 3px;cursor:pointer;
+  border:1px solid color-mix(in srgb,var(--ar) 55%,var(--ouro));border-radius:3px;background:var(--papel-2);color:var(--tinta);
+  box-shadow:inset 0 -3px 0 color-mix(in srgb,var(--ar) 80%,transparent);transition:background-color .15s,color .15s}
+.m-areas .ar-bt>span{display:block;max-width:100%;
+  font:600 8px/1.2 var(--mono);letter-spacing:0;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-areas .ar-bt b{font:500 11px/1.1 var(--mono);font-variant-numeric:tabular-nums;color:var(--tinta-suave)}
+.m-areas .ar-bt:hover{background:color-mix(in srgb,var(--ar) 14%,var(--papel-2))}
+.m-areas .ar-bt[aria-pressed="true"]{background:var(--ar);border-color:color-mix(in srgb,var(--ar) 70%,#000);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 2px 6px -2px color-mix(in srgb,var(--ar) 70%,#000)}
+.m-areas .ar-bt[aria-pressed="true"] b{color:#fff;font-weight:600;animation:ar-pulsa 2s ease-in-out infinite}
+.m-areas .ar-bt:focus-visible,.m-areas .ar-semana:focus-visible{outline:2px solid var(--destaque);outline-offset:2px}
+@keyframes ar-pulsa{50%{opacity:.7}}
+@media (prefers-reduced-motion:reduce){.m-areas .ar-bt[aria-pressed="true"] b{animation:none}}
+
+/* faixa da semana: sete colunas empilhadas por área, altura pelo total do dia */
+.m-areas .ar-semana{display:flex;align-items:flex-end;gap:8px;width:100%;padding:3px 6px 2px;cursor:pointer;
+  border:1px solid transparent;border-radius:3px;background:transparent;color:var(--tinta-suave)}
+.m-areas .ar-semana:hover{border-color:color-mix(in srgb,var(--ouro) 60%,transparent);background:color-mix(in srgb,var(--papel-2) 60%,transparent)}
+.m-areas .ar-dias{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;min-width:0}
+.m-areas .ar-dia{display:flex;flex-direction:column;align-items:stretch;gap:2px}
+.m-areas .ar-col{display:flex;align-items:flex-end;height:18px;border-bottom:1px solid color-mix(in srgb,var(--ouro-escuro) 55%,transparent);
+  background:repeating-linear-gradient(0deg,transparent 0 5px,color-mix(in srgb,var(--ouro) 14%,transparent) 5px 6px)}
+.m-areas .ar-pilha{display:flex;flex-direction:column-reverse;width:100%;border-radius:2px 2px 0 0;overflow:hidden}
+.m-areas .ar-pilha i{min-height:1px}
+.m-areas .ar-dia small{font:600 8px/1 var(--mono);text-align:center;color:var(--tinta-suave)}
+.m-areas .ar-dia.hoje small{color:var(--tinta);text-decoration:underline;text-decoration-color:var(--destaque);text-underline-offset:2px}
+.m-areas .ar-dia.vem .ar-col{opacity:.5}
+.m-areas .ar-rodape{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding-bottom:1px}
+.m-areas .ar-rodape small{font:600 7.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.m-areas .ar-rodape b{font:500 12px/1.1 var(--mono);font-variant-numeric:tabular-nums;color:var(--tinta)}
+
+/* quadro da semana (camada de cima) */
+.m-areas .ar-quadro{position:fixed;inset:auto;margin:0;width:min(470px,calc(100vw - 20px));box-sizing:border-box;padding:12px 14px 12px;
+  border:1px solid var(--latao);border-radius:6px;background:linear-gradient(var(--papel),var(--papel-2));color:var(--tinta);
+  box-shadow:inset 0 0 0 3px var(--papel),inset 0 0 0 4px color-mix(in srgb,var(--latao) 60%,transparent),0 18px 36px -14px rgba(40,24,10,.6)}
+.m-areas .ar-quadro header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.m-areas .ar-quadro header small{display:block;font:600 8.5px/1.2 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--tinta-suave)}
+.m-areas .ar-quadro header b{font:400 19px/1.2 var(--titulo)}
+.m-areas .ar-quadro header button{flex:none;width:26px;height:26px;border:1px solid var(--ouro-escuro);border-radius:3px;background:var(--papel-2);font:18px/1 var(--serifa);color:var(--tinta);cursor:pointer}
+.m-areas .ar-tabela{overflow-x:auto}
+.m-areas .ar-quadro table{width:100%;border-collapse:collapse;font:500 11px/1.2 var(--mono);font-variant-numeric:tabular-nums}
+.m-areas .ar-quadro th,.m-areas .ar-quadro td{padding:4px 3px;text-align:right;white-space:nowrap}
+.m-areas .ar-quadro thead th{font-weight:600;font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-suave);border-bottom:1px solid var(--ouro)}
+.m-areas .ar-quadro tbody th,.m-areas .ar-quadro tfoot th{text-align:left;font:500 13px/1.2 var(--serifa)}
+.m-areas .ar-quadro tbody th i{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:var(--ar)}
+.m-areas .ar-quadro tbody tr+tr{border-top:1px dotted color-mix(in srgb,var(--ouro) 60%,transparent)}
+.m-areas .ar-quadro tfoot{border-top:1px solid var(--ouro)}
+.m-areas .ar-quadro tfoot th{font-style:italic;color:var(--tinta-suave)}
+.m-areas .ar-quadro .hoje{background:color-mix(in srgb,var(--destaque) 9%,transparent)}
+.m-areas .ar-quadro thead .hoje{color:var(--destaque)}
+.m-areas .ar-quadro .ar-t{font-weight:600;color:var(--tinta)}
+.m-areas .ar-quadro .ar-zero{opacity:.35}
+.m-areas .ar-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* os temas: Acampamento com cantos de mármore, Hotel Valhala em tábua reta, Casa do Brooklyn em cartela de escriba */
+[data-tema="valhala"] .m-areas .ar-bt{border-radius:1px}
+[data-tema="valhala"] .m-areas .ar-quadro{border-radius:2px}
+[data-tema="egito"] .m-areas .ar-bt{border-radius:2px 2px 9px 9px}
+[data-tema="egito"] .m-areas{border-top-style:solid;border-top-color:color-mix(in srgb,var(--ouro) 55%,transparent)}
+
+/* celular: botões mais altos para o dedo */
+@media (max-width:900px){
+  .m-areas .ar-bt{min-height:44px}
+  .m-areas .ar-quadro th,.m-areas .ar-quadro td{padding:4px 2px}
+  .m-areas .ar-quadro table{font-size:10.5px}
+}

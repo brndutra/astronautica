@@ -280,7 +280,7 @@ rodRearruma=function(){var orb=document.getElementById('orbp'),v=document.queryS
  var vel=document.querySelector('#hero-box > .bn-rod > .br-orb');if(vel&&!vel.querySelector('#orbp'))vel.remove();
  rodPanPoe();};
 var ROD_PAN='';
-function rodPanPoe(){var rod=document.querySelector('#hero-box > .bn-rod');if(!rod)return;var p=document.getElementById('rod-pan');
+function rodPanPoe(){var plano=document.querySelector('body.ci-open[data-ci-tab=plano] #ci-periodos'),noPlano=plano&&(ROD_PAN==='sem'||ROD_PAN==='mes');var rod=noPlano?plano:document.querySelector('#hero-box > .bn-rod');if(!rod)return;var p=document.getElementById('rod-pan');
  if(!p){p=document.createElement('section');p.id='rod-pan';p.className='rod-pan';p.hidden=true;p.setAttribute('data-notr','');
   p.innerHTML='<header><span class="rp-k"></span><b class="rp-t"></b><button type="button" class="rp-x" data-rpx aria-label="fechar">×</button></header><div class="rp-c rp-sem"></div><div class="rp-c rp-mes"></div><div class="rp-c rp-reg"><div class="rp-col rp-hoje"><h5>registros de hoje</h5></div><div class="rp-col rp-cron"><h5>crônicas do chalé · uma entrada por ciclo</h5></div></div>';
   p.addEventListener('input',function(e){var k=e.target.dataset&&e.target.dataset.rprev;if(!k)return;var W=wsD(),key=revSemana().k;W.rev=W.rev||{};W.rev[key]=W.rev[key]||{};W.rev[key][k]=e.target.value;clearTimeout(rodPanPoe.t);rodPanPoe.t=setTimeout(function(){try{grava();}catch(z){}},500);});
@@ -289,6 +289,7 @@ function rodPanPoe(){var rod=document.querySelector('#hero-box > .bn-rod');if(!r
    var W=wsD(),mm=wsSemanas().mes;W.mes[mm]=W.mes[mm]||{};W.mes[mm][k]=val;try{grava();}catch(z){}});
   p.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.tagName==='INPUT')e.target.blur();});}
  if(p.parentNode!==rod)rod.appendChild(p);
+ if(noPlano)return;
  var rl=document.getElementById('rd-l'),hj=p.querySelector('.rp-hoje');if(rl&&rl.parentNode!==hj)hj.appendChild(rl);
  var dj=document.getElementById('qa-d-dj'),cr=p.querySelector('.rp-cron');if(dj){dj.classList.remove('dj-sem');if(dj.parentNode!==cr)cr.appendChild(dj);if(!dj.open)dj.open=true;}
  var n=rl?rl.querySelectorAll(':scope > *:not(.rdvz):not(.empty)').length:0,vb=rod.querySelector('.br-ver'),vt=n?'registros ('+n+')':'registros';if(vb&&vb.textContent!==vt)vb.textContent=vt;
@@ -305,10 +306,10 @@ function rodPanConteudo(k){var p=document.getElementById('rod-pan');if(!p)return
 function rodPanAbre(k){var p=document.getElementById('rod-pan');if(!p){rodPanPoe();p=document.getElementById('rod-pan');}if(!p)return;
  if(k==null||(!p.hidden&&ROD_PAN===k)){p.hidden=true;ROD_PAN='';rodPanPoe();return;}
  ROD_PAN=k;p.dataset.modo=k;p.hidden=false;rodPanConteudo(k);rodPanPoe();var i=k!=='reg'&&p.querySelector('.rp-'+k+' input');if(i)setTimeout(function(){try{i.focus({preventScroll:true});}catch(z){}},60);}
-window.addEventListener('click',function(e){if(!e.target.closest)return;var g=e.target.closest('#hero-box .bn-rod [data-brg],#hero-box .bn-rod [data-brver]');
+window.addEventListener('click',function(e){if(!e.target.closest)return;var g=e.target.closest('#hero-box .bn-rod [data-brg],#hero-box .bn-rod [data-brver],#ci-periodos [data-brg]');
  if(g){e.preventDefault();e.stopPropagation();rodPanAbre(g.dataset.brg||'reg');return;}
  if(e.target.closest('#rod-pan [data-rpx]')){e.preventDefault();e.stopPropagation();rodPanAbre(null);return;}
- var p=document.getElementById('rod-pan');if(p&&!p.hidden&&!e.target.closest('#rod-pan')&&!e.target.closest('#hero-box .bn-rod'))rodPanAbre(null);},true);
+ var p=document.getElementById('rod-pan');if(p&&!p.hidden&&!e.target.closest('#rod-pan')&&!e.target.closest('#hero-box .bn-rod,#ci-periodos'))rodPanAbre(null);},true);
 document.addEventListener('keydown',function(e){var p=document.getElementById('rod-pan');if(e.key==='Escape'&&p&&!p.hidden)rodPanAbre(null);});
 (function(){var b0=bnRod;bnRod=function(){var r=b0.apply(this,arguments);try{rodPanPoe();}catch(e){}return r;};var q0=qaOrganiza;qaOrganiza=function(){var r=q0.apply(this,arguments);try{rodPanPoe();}catch(e){}return r;};})();
 setTimeout(function(){try{rodRearruma();}catch(e){}},1700);

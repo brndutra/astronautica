@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>O app mudou de endereço</title>
+<style>
+ :root{--fundo:#14110d;--papel:#1f1a14;--tinta:#efe6d4;--suave:#b9ab90;--ouro:#c9a24a;--ok:#7fb48a;--erro:#e08a7a}
+ *{box-sizing:border-box}
+ body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--fundo);color:var(--tinta);font:16px/1.5 Georgia,'Times New Roman',serif;padding:16px}
+ main{max-width:560px;width:100%;background:var(--papel);border:1px solid #3a3226;border-radius:10px;padding:28px}
+ h1{font-size:22px;margin:0 0 12px;color:var(--ouro);font-weight:normal}
+ p{margin:0 0 12px}.s{color:var(--suave);font-size:14px}
+ .ok{color:var(--ok)}.erro{color:var(--erro)}
+ button,a.b{display:inline-block;margin:6px 8px 0 0;padding:10px 18px;border-radius:6px;border:1px solid var(--ouro);background:var(--ouro);color:#1a140c;font:inherit;cursor:pointer;text-decoration:none}
+ button.sec,a.sec{background:transparent;color:var(--ouro)}
+ button:disabled{opacity:.5;cursor:default}
+</style>
+</head>
+<body>
+<main>
+ <h1>O app mudou de endereço</h1>
+ <p>Agora ele fica em <b>oargonauta.pro</b>.</p>
+ <div id="msg"><p class="s">Conferindo se este navegador guardou dados aqui…</p></div>
+</main>
+<script>
+/* Página que fica em astronautica.vercel.app depois da unificação.
+   - Sem dados guardados neste endereço (ou já levados): vai direto para oargonauta.pro.
+   - Com dados: oferece levar tudo para oargonauta.pro (postMessage para receber-dados.html)
+     e baixa antes uma cópia em arquivo. Nada é apagado deste endereço. */
+(function(){
+ var NOVO='https://oargonauta.pro';
+ if(location.hostname!=='astronautica.vercel.app'&&location.hostname!=='localhost'){location.replace('/');return;}
+ var destino=NOVO+location.pathname+location.search+location.hash;
+ var msg=document.getElementById('msg');
+ function vai(){location.replace(destino);}
+ function ler(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+
+ function lerLS(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('astro_mudanca')===0)continue;o[k]=localStorage.getItem(k);}}catch(e){}return o;}
+ function req(q){return new Promise(function(res,rej){q.onsuccess=function(){res(q.result);};q.onerror=function(){rej(q.error);};});}
+ async function lerIDB(){
+  if(!window.indexedDB)return [];
+  var nomes=[];
+  try{if(indexedDB.databases)nomes=(await indexedDB.databases()).map(function(d){return d.name;}).filter(Boolean);else nomes=['axishub_repo'];}catch(e){nomes=['axishub_repo'];}
+  var out=[];
+  for(const nome of nomes){
+   try{
+    var d=await new Promise(function(res,rej){var q=indexedDB.open(nome);q.onsuccess=function(){res(q.result);};q.onerror=function(){rej(q.error);};});
+    var stores=[];
+    for(const sn of Array.from(d.objectStoreNames)){
+     var st=d.transaction(sn,'readonly').objectStore(sn);
+     var recs=await new Promise(function(res,rej){var a=[];var c=st.openCursor();c.onsuccess=function(){var cur=c.result;if(cur){a.push({k:cur.key,v:cur.value});cur.continue();}else res(a);};c.onerror=function(){rej(c.error);};});
+     stores.push({name:sn,keyPath:st.keyPath,autoIncrement:st.autoIncrement,recs:recs});
+    }
+    d.close();
+    if(stores.some(function(s){return s.recs.length;}))out.push({name:nome,stores:stores});
+   }catch(e){}
+  }
+  return out;
+ }
+ /* cópia em arquivo: arquivos (Blob) viram data URL para caber num JSON */
+ function blobURL(b){return new Promise(function(res){var f=new FileReader();f.onload=function(){res(f.result);};f.onerror=function(){res(null);};f.readAsDataURL(b);});}
+ async function plano(v){
+  if(v instanceof Blob)return {__blob:await blobURL(v),type:v.type,name:v.name||null};
+  if(v instanceof ArrayBuffer)return {__blob:await blobURL(new Blob([v])),buffer:true};
+  if(Array.isArray(v)){var a=[];for(const x of v)a.push(await plano(x));return a;}
+  if(v&&typeof v==='object'&&!(v instanceof Date)){var o={};for(const k of Object.keys(v))o[k]=await plano(v[k]);return o;}
+  return v;
+ }
+ async function baixaCopia(dados){
+  var txt=JSON.stringify({origem:location.origin,quando:new Date().toISOString(),ls:dados.ls,idb:await plano(dados.idb)});
+  var hoje=new Date().toISOString().slice(0,10);
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));
+  a.download='astronautica-endereco-antigo-'+hoje+'.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},5000);
+ }
+
+ var dados=null;
+ async function leva(){
+  var bt=document.getElementById('bLeva');bt.disabled=true;bt.textContent='Levando…';
+  var w=window.open(NOVO+'/receber-dados.html','astro_receber');
+  try{await baixaCopia(dados);}catch(e){}
+  if(!w){bt.disabled=false;bt.textContent='Levar meus dados';
+   document.getElementById('aviso').innerHTML='<span class="erro">O navegador bloqueou a nova janela. Permita janelas para este site e tente de novo.</span>';return;}
+  var t=setTimeout(function(){if(!ok){document.getElementById('aviso').innerHTML='<span class="erro">oargonauta.pro não respondeu. Tente de novo; a cópia em arquivo já foi baixada.</span>';bt.disabled=false;bt.textContent='Tentar de novo';}},30000);
+  var ok=false;
+  window.addEventListener('message',function on(ev){
+   if(ev.origin!==NOVO||!ev.data)return;
+   if(ev.data.astro==='pronto'){w.postMessage({astro:'dados',ls:dados.ls,idb:dados.idb},NOVO);}
+   if(ev.data.astro==='feito'){ok=true;clearTimeout(t);window.removeEventListener('message',on);
+    if(ev.data.ok){try{localStorage.setItem('astro_mudanca_feita',String(Date.now()));}catch(e){}
+     msg.innerHTML='<p class="ok">Pronto. Seus dados estão em oargonauta.pro, na janela que abriu.</p><p class="s">Os dados continuam guardados aqui também, e a cópia em arquivo foi baixada. Da próxima vez, este endereço leva você direto para lá.</p><a class="b" href="'+destino+'">Ir para oargonauta.pro</a>';}
+    else{msg.innerHTML='<p class="erro">Parte dos dados não coube em oargonauta.pro: '+String((ev.data.erros||[]).join(', ')).replace(/</g,'&lt;')+'.</p><p class="s">Nada foi apagado aqui, e a cópia em arquivo foi baixada. Guarde esse arquivo.</p><button id="bLeva">Tentar de novo</button>';
+     document.getElementById('bLeva').onclick=leva;}
+   }
+  });
+ }
+
+ (async function(){
+  if(ler('astro_mudanca_feita')){vai();return;}
+  var ls=lerLS(),idb=await lerIDB();
+  var temLS=Object.keys(ls).length>0,temIDB=idb.length>0;
+  if(!temLS&&!temIDB){vai();return;}
+  dados={ls:ls,idb:idb};
+  var n=idb.reduce(function(s,b){return s+b.stores.reduce(function(t,x){return t+x.recs.length;},0);},0);
+  msg.innerHTML='<p>Este navegador tem dados do app guardados neste endereço antigo'+(n?' (incluindo '+n+' arquivo(s) da biblioteca)':'')+'. Eles não passam sozinhos para o endereço novo.</p>'+
+   '<p class="s">O botão abaixo baixa uma cópia em arquivo e leva tudo para oargonauta.pro. O que já existir lá não é apagado: se os dois lados tiverem versões diferentes, fica valendo a mais recente e a outra é guardada como cópia.</p>'+
+   '<button id="bLeva">Levar meus dados</button><button class="sec" id="bCopia">Só baixar a cópia</button><a class="b sec" href="'+destino+'">Ir sem levar</a><p class="s" id="aviso"></p>';
+  document.getElementById('bLeva').onclick=leva;
+  document.getElementById('bCopia').onclick=function(){baixaCopia(dados);};
+ })();
+})();
+</script>
+</body>
+</html>

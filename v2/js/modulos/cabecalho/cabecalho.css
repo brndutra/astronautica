@@ -1,0 +1,123 @@
+/* Cabeçalho · igual em todos os temas, no desenho do Hotel Valhala: painel de papel com a barra trançada embaixo,
+   pílula do nível com barra de XP, pílula das ferramentas (Pergaminhos, Proa, Sanctum) e o botão de ajustes em pinho. */
+.m-cabecalho{
+  position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:8px 18px 20px;color:#2c2a26;
+  background:none; /* o fundo é o céu (.cab-ceu), que termina em nuvens */
+}
+/* a borda de baixo: o contorno das nuvens em que o céu termina, no padrão de cada tema
+   (ouro com volutas no grego, corda de bronze com rebites no nórdico, colar de faixas lápis, ouro, vermelho e verde no egípcio) */
+.m-cabecalho .cab-friso{position:absolute;left:0;right:0;bottom:0;height:18px;pointer-events:none;
+  background:var(--borda-firmamento,url("../../../img/acampamento/firmamento-borda.svg")) 0 0/var(--borda-w,48px) 18px repeat-x;
+  filter:drop-shadow(0 2px 2px rgba(30,20,10,.28)) var(--luz-tempo,);transition:filter 2s ease}
+/* cada tema tem o seu formato de borda, nas cores do casco do seu barco:
+   Acampamento: nuvens em voluta (a onda grega), em laranja e vermelho-terracota do casco da Argo, com ouro;
+   Hotel Valhala: os escudos do drakkar pendurados na borda, em madeira, aro escuro e umbo de latão;
+   Casa do Brooklyn: as pétalas do colar wesekh, em lápis, turquesa e vermelho, com contorno de ouro, como o casco da barca de Rá. */
+[data-tema="acampamento"] .m-cabecalho{--borda-firmamento:url("../../../img/acampamento/firmamento-borda.svg");--mascara-firmamento:url("../../../img/acampamento/firmamento-mascara.svg");--borda-w:48px}
+[data-tema="valhala"] .m-cabecalho{--borda-firmamento:url("../../../img/valhala/firmamento-borda.svg");--mascara-firmamento:url("../../../img/valhala/firmamento-mascara.svg");--borda-w:88px}
+[data-tema="egito"] .m-cabecalho{--borda-firmamento:url("../../../img/egito/firmamento-borda.svg");--mascara-firmamento:url("../../../img/egito/firmamento-mascara.svg");--borda-w:72px}
+
+.m-cabecalho .cab-onde{display:flex;flex-direction:column;gap:4px;min-width:0}
+.m-cabecalho .cab-onde .k{color:var(--pinho);letter-spacing:.24em}
+.m-cabecalho .cab-data{margin:0;font:400 26px/1.1 var(--titulo);white-space:nowrap}
+
+.m-cabecalho .cab-pilulas{display:flex;align-items:center;gap:10px}
+.m-cabecalho .cab-pilula{
+  display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;
+  border:1px solid var(--madeira);border-radius:3px;background:#f7f0e1;
+  box-shadow:inset 0 0 0 2px #f7f0e1,inset 0 0 0 3px color-mix(in srgb,var(--latao) 65%,transparent),0 2px 4px rgba(40,30,20,.15);
+}
+.m-cabecalho .cab-nivel b{font:400 16px/1 var(--titulo)}
+.m-cabecalho .cab-barra{width:72px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--latao) 30%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--madeira) 35%,transparent);overflow:hidden}
+.m-cabecalho .cab-barra i{display:block;height:100%;background:linear-gradient(90deg,var(--latao),#a77b35)}
+.m-cabecalho .cab-nivel small{font:500 10px var(--mono);color:#5f584d}
+.m-cabecalho .cab-moedas{display:inline-flex;align-items:center;gap:5px;padding-left:10px;border-left:1px solid color-mix(in srgb,var(--latao) 55%,transparent);font:600 14px var(--mono)}
+.m-cabecalho .cab-moedas i{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe08a,#c9932b 60%,#8a5d12)}
+
+.m-cabecalho .cab-atalhos{padding:0}
+.m-cabecalho .cab-atalhos button{display:inline-flex;align-items:center;gap:7px;height:100%;padding:0 14px;border:0;background:none;font:400 16px/1 var(--titulo)}
+.m-cabecalho .cab-atalhos button+button{border-left:1px solid color-mix(in srgb,var(--latao) 60%,transparent)}
+.m-cabecalho .cab-atalhos button:hover{background:color-mix(in srgb,var(--latao) 16%,transparent)}
+.m-cabecalho svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+.m-cabecalho .cab-ajustes{
+  display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border:1px solid var(--pinho-escuro);border-radius:3px;
+  background:var(--pinho);color:#f6efdc;font:400 16px/1 var(--titulo);
+  box-shadow:inset 0 0 0 2px var(--pinho),inset 0 0 0 3px color-mix(in srgb,var(--latao) 70%,transparent),0 2px 4px rgba(20,30,25,.3);
+}
+.m-cabecalho .cab-ajustes:hover{background:#376b5e}
+
+@media (max-width:900px){
+  .m-cabecalho{flex-wrap:wrap}
+  .m-cabecalho .cab-atalhos span,.m-cabecalho .cab-ajustes span{display:none}
+  /* no celular a data pode quebrar linha: "segunda-feira, 14 de dezembro · 11:00" passa de 390 px */
+  .m-cabecalho .cab-data{white-space:normal}
+}
+
+.m-cabecalho .cab-perfil{display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:1px solid var(--ouro);background:var(--papel);border-radius:4px;font:400 16px var(--titulo)}.m-cabecalho .cab-perfil span{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:1100px){.m-cabecalho .cab-perfil span{display:none}.m-cabecalho .cab-data{font-size:21px}}@media(max-width:600px){.m-cabecalho .cab-pilulas{flex-wrap:wrap;gap:6px}}
+.m-cabecalho{gap:10px;padding:6px 14px 20px}.m-cabecalho .cab-friso{height:18px}.m-cabecalho .cab-data{font-size:21px}.m-cabecalho .cab-pilulas{gap:7px}.m-cabecalho .cab-pilula{height:36px}.m-cabecalho .cab-nivel{gap:7px;text-align:left;padding:3px 8px;cursor:pointer}.m-cabecalho .cab-avatar{width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--latao);border-radius:50%;color:var(--pinho)}.m-cabecalho .cab-ident{display:grid;grid-template-columns:auto 48px auto;align-items:center;column-gap:5px}.m-cabecalho .cab-ident strong{grid-column:1/-1;font:400 13px/1 var(--titulo);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.m-cabecalho .cab-ident b{font-size:11px;white-space:nowrap}.m-cabecalho .cab-ident .cab-barra{width:48px;height:3px}.m-cabecalho .cab-ident small{font-size:8px}.m-cabecalho .cab-moedas{font-size:12px;padding-left:6px}.m-cabecalho .cab-atalhos{padding:0;gap:0}.m-cabecalho .cab-atalhos button{padding:0 9px;gap:5px;font-size:13px}.m-cabecalho .cab-atalhos button svg{width:14px;height:14px}.m-cabecalho .cab-atalhos button:last-child{color:var(--pinho)}.m-cabecalho .cab-nivel:focus-visible,.m-cabecalho .cab-atalhos button:focus-visible{outline:2px solid var(--pinho);outline-offset:1px}
+@media(max-width:1100px){.m-cabecalho .cab-atalhos button span{display:none}}@media(max-width:900px){.m-cabecalho .cab-pilulas{flex-wrap:wrap}}
+/* Painel Firmamento: o instrumento de ler o céu ao lado da hora, e o balão com o que ele é */
+.m-cabecalho .cab-onde{position:relative}
+.m-cabecalho .cab-instr{border:0;border-bottom:1px dotted var(--pinho);background:none;padding:0 1px;font:400 .62em/1 var(--versalete);letter-spacing:.08em;color:var(--pinho);cursor:help;vertical-align:.18em}
+.m-cabecalho .cab-instr:focus-visible{outline:2px solid var(--pinho);outline-offset:2px}
+.m-cabecalho .cab-instr-balao{position:absolute;z-index:30;top:100%;left:0;width:min(360px,80vw);margin:6px 0 0;padding:8px 12px;border:1px solid var(--madeira);border-radius:4px;background:#fbf4e2;box-shadow:0 6px 14px rgba(40,25,10,.22);font:14px/1.35 var(--serifa);color:#2c2a26}
+.m-cabecalho .cab-instr-balao b{font:400 15px var(--versalete);color:var(--pinho);margin-right:4px}
+
+/* ---------- O céu do Firmamento ----------
+   Assim como o mar tem ondas e o barco de agora, o cabeçalho tem o céu da hora: cor por turno, nuvens que correm de dia,
+   estrelas que piscam à noite e o sol ou a lua num arco, na posição da hora. Tudo atrás do conteúdo, sem toque.
+   Madrugada 0h–5h · alvorada 5h–7h · dia 7h–17h · entardecer 17h–19h · noite 19h–24h. */
+.m-cabecalho{isolation:isolate}
+.m-cabecalho[data-turno="dia"] .cab-ceu{background:linear-gradient(180deg,#d3e7f0,#e9efe4 62%,#f2e8d1)}
+.m-cabecalho[data-turno="alvorada"] .cab-ceu{background:linear-gradient(180deg,#d9c3c9,#f1d3b6 58%,#f5e6cc)}
+.m-cabecalho[data-turno="entardecer"] .cab-ceu{background:linear-gradient(180deg,#d99a82,#efc293 58%,#f3dfbd)}
+.m-cabecalho[data-turno="noite"] .cab-ceu{background:linear-gradient(180deg,#14203d,#243659 64%,#33476b)}
+.m-cabecalho[data-turno="madrugada"] .cab-ceu{background:linear-gradient(180deg,#0c142b,#1a2645 64%,#283757)}
+.m-cabecalho .cab-ceu{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;transition:background 2s ease;
+  background:linear-gradient(180deg,rgba(247,240,225,.95),rgba(239,228,204,.9));
+  /* o céu termina em nuvens: a parte de baixo segue o recorte das nuvens */
+  -webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 18px) no-repeat,var(--mascara-firmamento,url("../../../img/comum/firmamento-mascara.svg")) left bottom/var(--borda-w,120px) 18px repeat-x;
+          mask:linear-gradient(#000 0 0) top/100% calc(100% - 18px) no-repeat,var(--mascara-firmamento,url("../../../img/comum/firmamento-mascara.svg")) left bottom/var(--borda-w,120px) 18px repeat-x}
+.m-cabecalho .cab-ceu i{position:absolute;display:block}
+/* nuvens: duas faixas de nuvens claras correndo devagar, como as ondas do mar */
+.m-cabecalho .cab-nuvens{inset:0 -50% 0 0;opacity:0;transition:opacity 2s ease;animation:ceu-corre 150s linear infinite;
+  background:radial-gradient(60px 14px at 8% 38%,rgba(255,255,255,.75),transparent 70%),radial-gradient(90px 16px at 22% 62%,rgba(255,255,255,.6),transparent 70%),
+   radial-gradient(70px 13px at 41% 30%,rgba(255,255,255,.7),transparent 70%),radial-gradient(110px 18px at 58% 58%,rgba(255,255,255,.55),transparent 70%),
+   radial-gradient(64px 12px at 76% 34%,rgba(255,255,255,.7),transparent 70%),radial-gradient(96px 16px at 92% 60%,rgba(255,255,255,.55),transparent 70%)}
+.m-cabecalho:is([data-turno="dia"],[data-turno="alvorada"],[data-turno="entardecer"]) .cab-nuvens{opacity:1}
+.m-cabecalho[data-turno="entardecer"] .cab-nuvens{filter:sepia(.5) saturate(1.6) hue-rotate(-12deg)}
+@keyframes ceu-corre{to{transform:translateX(-33.3%)}}
+/* estrelas: dois campos que piscam em tempos diferentes */
+.m-cabecalho .cab-estrelas{inset:0;opacity:0;transition:opacity 2s ease;
+  background:radial-gradient(1.2px 1.2px at 12px 10px,#fff,transparent),radial-gradient(1px 1px at 58px 34px,#fff,transparent),radial-gradient(1.4px 1.4px at 96px 18px,#fffbe0,transparent),
+   radial-gradient(1px 1px at 131px 44px,#fff,transparent),radial-gradient(1.2px 1.2px at 170px 26px,#dfe8ff,transparent);background-size:190px 60px}
+.m-cabecalho .cab-estrelas::after{content:"";position:absolute;inset:0;animation:ceu-pisca 4.5s ease-in-out infinite alternate;
+  background:radial-gradient(1.6px 1.6px at 30px 22px,#fff,transparent),radial-gradient(1.2px 1.2px at 84px 48px,#fff7d0,transparent),radial-gradient(1.5px 1.5px at 150px 12px,#fff,transparent);background-size:230px 60px}
+.m-cabecalho:is([data-turno="noite"],[data-turno="madrugada"]) .cab-estrelas{opacity:.9}
+@keyframes ceu-pisca{from{opacity:.25}to{opacity:1}}
+/* o sol ou a lua da hora, num arco de ponta a ponta */
+.m-cabecalho .cab-astro{left:var(--astro-x,50%);top:var(--astro-y,30%);width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;transition:left 60s linear,top 60s linear}
+.m-cabecalho[data-astro="sol"] .cab-astro{background:radial-gradient(circle at 40% 38%,#fff6c8,#ffd36a 55%,#f0a83a);box-shadow:0 0 14px 6px rgba(255,205,100,.55),0 0 34px 14px rgba(255,220,150,.3)}
+.m-cabecalho[data-turno="entardecer"] .cab-astro{background:radial-gradient(circle at 40% 38%,#ffe1b0,#ff9f5a 60%,#e2643a);box-shadow:0 0 16px 7px rgba(255,140,80,.5)}
+.m-cabecalho[data-astro="lua"] .cab-astro{background:radial-gradient(circle at 38% 36%,#fbf8ec,#e7e2cf 60%,#c9c3ad);box-shadow:inset -6px -2px 0 0 rgba(20,30,60,.55),0 0 12px 3px rgba(230,236,255,.35)}
+/* à noite, o que fica direto sobre o céu passa a claro; as pílulas mantêm o papel */
+.m-cabecalho:is([data-turno="noite"],[data-turno="madrugada"]) .cab-onde{color:#f1e9d6}
+.m-cabecalho:is([data-turno="noite"],[data-turno="madrugada"]) .cab-onde .k,
+.m-cabecalho:is([data-turno="noite"],[data-turno="madrugada"]) .cab-instr{color:#a9dcc8;border-bottom-color:#a9dcc8}
+@media (prefers-reduced-motion:reduce){.m-cabecalho .cab-nuvens,.m-cabecalho .cab-estrelas::after{animation:none}.m-cabecalho .cab-astro{transition:none}}
+
+/* ---------- Visual céu (Ajustes › fundo › Céu, em teste) ----------
+   A página inteira já é céu (módulo ceu): o cabeçalho não desenha céu próprio nem a borda de nuvens recortada.
+   Vira uma barra translúcida sobre o céu, com uma linha fina de luz embaixo; o texto acompanha o turno. */
+[data-visual="ceu"] .m-cabecalho .cab-ceu,[data-visual="ceu"] .m-cabecalho .cab-friso{display:none}
+[data-visual="ceu"] .m-cabecalho{padding-bottom:10px;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.14));
+  -webkit-backdrop-filter:blur(10px) saturate(1.15);backdrop-filter:blur(10px) saturate(1.15);
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.55),0 6px 18px -12px rgba(20,40,70,.45)}
+[data-visual="ceu"] .m-cabecalho .cab-onde{color:#183049}
+[data-visual="ceu"] .m-cabecalho .cab-onde .k,[data-visual="ceu"] .m-cabecalho .cab-instr{color:#1f4f66;border-bottom-color:#1f4f66}
+[data-visual="ceu"] .m-cabecalho:is([data-turno="noite"],[data-turno="madrugada"]){background:linear-gradient(180deg,rgba(10,18,40,.42),rgba(10,18,40,.2));box-shadow:inset 0 -1px 0 rgba(200,215,255,.22),0 6px 18px -12px rgba(0,0,0,.6)}
+[data-visual="ceu"] .m-cabecalho:is([data-turno="noite"],[data-turno="madrugada"]) .cab-onde{color:#eef2fb}
+[data-visual="ceu"] .m-cabecalho:is([data-turno="noite"],[data-turno="madrugada"]) .cab-onde .k,
+[data-visual="ceu"] .m-cabecalho:is([data-turno="noite"],[data-turno="madrugada"]) .cab-instr{color:#bfe3f0;border-bottom-color:#bfe3f0}

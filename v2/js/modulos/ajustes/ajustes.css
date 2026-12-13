@@ -1,0 +1,20 @@
+.m-ajustes .k{margin:0 0 10px;color:var(--pinho)}
+.m-ajustes .aj-temas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.m-ajustes .aj-tema{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 10px;border:1px solid color-mix(in srgb,var(--madeira) 50%,transparent);border-radius:3px;background:#f7f0e1;color:#2c2a26}
+.m-ajustes .aj-tema[aria-checked="true"]{border-color:var(--pinho);box-shadow:0 0 0 2px var(--pinho),inset 0 0 0 3px #f7f0e1,inset 0 0 0 4px color-mix(in srgb,var(--latao) 70%,transparent)}
+.m-ajustes .aj-tema b{font:400 16px/1.15 var(--titulo);text-align:center}
+.m-ajustes .aj-tema i{width:100%;height:46px;border-radius:3px;background:0 50%/auto 100% no-repeat}
+.m-ajustes .aj-acampamento i{background-image:url("../../../img/acampamento/argo-vela-leme-orn.svg");background-position:center}
+.m-ajustes .aj-valhala i{background-image:url("../../../img/valhala/dk-vela-tyr-topo.svg");background-position:center}
+.m-ajustes .aj-egito i{background-image:url("../../../img/egito/ra-vela-leme-topo.svg");background-position:center}
+
+.m-ajustes .aj-tema[aria-pressed="true"]{outline:2px solid var(--pinho);outline-offset:2px;background:#f7f0e1}
+
+/* Versão original: resumo da importação */
+.m-ajustes .aj-orig-tab{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px}
+.m-ajustes .aj-orig-tab th,.m-ajustes .aj-orig-tab td{padding:4px 8px;border-bottom:1px solid color-mix(in srgb,var(--madeira) 30%,transparent);text-align:left}
+.m-ajustes .aj-orig-tab td{text-align:right;font-variant-numeric:tabular-nums;width:5.5em}
+.m-ajustes .aj-orig h4{margin:12px 0 6px}
+.m-ajustes .aj-orig-fica{margin:0 0 10px;padding-left:18px;font-size:14px}
+.m-ajustes .aj-orig-fica small,.m-ajustes .aj-orig-nota{opacity:.75}
+.m-ajustes .aj-compromissos{flex-direction:column;align-items:flex-start;gap:6px}

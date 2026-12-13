@@ -1,0 +1,101 @@
+/* ===== O antigo Dossiê agora é composto por subseções da Ficha ===== */
+#fo .fi-dossie-integrado{
+ box-sizing:border-box!important;min-width:0!important;max-width:100%!important;
+ margin:10px 0!important;overflow-wrap:anywhere;
+}
+#fo .fi-dossie-integrado :is(div,section,article,aside,table,form,fieldset,ul,ol,li){box-sizing:border-box;min-width:0;max-width:100%}
+#fo .fi-dossie-integrado :is(input,textarea,select){box-sizing:border-box;max-width:100%;min-width:0}
+#fo .fi-dossie-integrado :is(p,li,dd,dt,label){overflow-wrap:anywhere}
+#fo .fi-dossie-integrado :is(button){max-width:100%;white-space:normal;overflow-wrap:anywhere}
+
+/* Subseções recolhíveis: mantêm o conteúdo e os controles, sem criar novas abas. */
+#fo .fi-dossie-grupo{
+ display:block!important;width:100%;max-width:100%;min-width:0;
+ padding:9px 0 0!important;margin:13px 0!important;
+ border:0!important;border-top:1px solid var(--fo-linha,rgba(120,85,45,.38))!important;
+ border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+#fo .fi-dossie-grupo>summary{
+ display:flex!important;align-items:baseline!important;flex-wrap:wrap!important;gap:5px 10px!important;
+ padding:3px 0 4px!important;margin:0!important;cursor:pointer;list-style:none!important;
+ color:var(--fo-ac,#9a4a30)!important;
+}
+#fo .fi-dossie-grupo>summary::-webkit-details-marker{display:none!important}
+#fo .fi-dossie-grupo>summary::before{
+ content:"+";display:inline-grid;place-items:center;flex:0 0 18px;width:18px;height:18px;
+ border:1px solid var(--fo-linha,rgba(120,85,45,.38));border-radius:50%;
+ color:var(--fo-ac,#9a4a30);font:12px/1 Georgia,serif;
+}
+#fo .fi-dossie-grupo[open]>summary::before{content:"−"}
+#fo .fi-dossie-grupo>summary>span{
+ color:var(--fo-ac,#9a4a30);font:700 14px/1.25 Georgia,serif;letter-spacing:.02em;
+}
+#fo .fi-dossie-grupo>summary>small{
+ color:#8a6f55;font:italic 11px/1.3 Georgia,serif;
+}
+#fo .fi-dossie-grupo>summary:focus-visible{outline:2px solid var(--fo-ac);outline-offset:3px}
+#fo .fi-dossie-body{min-width:0;max-width:100%;padding:10px 0 2px!important}
+#fo .fi-dossie-body>.fi-dossie-integrado{margin:8px 0!important}
+#fo .fi-dossie-body :is(.card,.monitor,.narr,.band,.eco,.diag,.krypt){max-width:100%!important;min-width:0!important}
+
+/* Fogo interno: painel operacional organizado em coluna, com indicadores compactos. */
+#fo .fi-dossie-body .band,
+#fo .fi-dossie-body.band{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+#fo .fi-dossie-body .tiles,
+#fo .fi-dossie-body.tiles{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+#fo .fi-dossie-body .tile{min-width:0!important}
+#fo .fi-dossie-body .eco,
+#fo .fi-dossie-body .diag,
+#fo .fi-dossie-body.eco,
+#fo .fi-dossie-body.diag{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+#fo .fi-dossie-body .log,
+#fo .fi-dossie-body.log{max-height:230px!important;overflow:auto!important;overscroll-behavior:contain}
+#fo .fi-dossie-body :is(.frm,.acts,.op3,.two){grid-template-columns:minmax(0,1fr)!important}
+
+/* Dons e técnicas permanecem como conteúdo principal da página Dons, não como modal. */
+#fo #h-sec.fichap,
+#fo #h-sec.fichap.on{
+ display:block!important;position:relative!important;inset:auto!important;z-index:auto!important;
+ width:auto!important;height:auto!important;min-width:0!important;max-width:100%!important;
+ max-height:none!important;overflow:visible!important;transform:none!important;
+ margin:14px 0 0!important;padding:12px 0 0!important;
+ border:0!important;border-top:1px solid var(--fo-linha,rgba(120,85,45,.38))!important;
+ border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+#fo #h-sec .fpcab{
+ position:static!important;top:auto!important;z-index:auto!important;
+ display:flex!important;align-items:baseline!important;flex-wrap:wrap!important;gap:6px 10px!important;
+ margin:0 0 10px!important;padding:0 0 8px!important;
+ border:0!important;border-bottom:1px solid var(--fo-linha,rgba(120,85,45,.38))!important;
+ background:transparent!important;
+}
+#fo #h-sec .fpcab .k9{color:var(--fo-ac)!important}
+#fo #h-sec .fpcab .fpsub{color:#8a6f55!important}
+#fo #h-sec .fpcab .fpx{display:none!important}
+#fo #h-sec .fpbloco{margin:10px 0!important}
+#fo #h-sec .fpbloco .card{max-width:100%!important}
+#fo #h-sec .band{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+
+/* Ponto fraco: o mostrador de carga repete o painel Fogo interno; mantém-se o aterramento e os controles de drenos. */
+#fo #fi-dossie-ponto .live .hdr,
+#fo #fi-dossie-ponto #lv-pw{display:none!important}
+#fo #fi-dossie-ponto .live{margin-top:8px!important}
+
+/* Bestiário recolhível na página de campo. */
+#fo #fi-bestiario{margin-top:14px!important}
+#fo #fi-bestiario>summary>span{font:700 15px/1.2 Georgia,serif!important}
+#fo #fi-bestiario .bt{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+#fo #fi-bestiario .bt-col{min-width:0!important}
+#fo #fi-bestiario .bt-g{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+#fo #fi-bestiario .bt-c{min-width:0!important;height:76px!important;padding:6px!important}
+#fo #fi-bestiario .bt-reg li{grid-template-columns:34px minmax(0,1fr) auto!important;gap:6px!important}
+#fo #fi-bestiario .bt-det{min-width:0!important;overflow-wrap:anywhere}
+
+@media(max-width:880px){
+ #fo .fi-dossie-integrado{margin:8px 0!important}
+ #fo .fi-dossie-body .tiles,
+ #fo .fi-dossie-body.tiles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #fo #fi-bestiario .bt-g{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #fo #fi-bestiario .bt-reg li{grid-template-columns:30px minmax(0,1fr)!important}
+ #fo #fi-bestiario .bt-reg li small:last-child{grid-column:2}
+}

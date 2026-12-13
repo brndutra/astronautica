@@ -1,0 +1,105 @@
+/* ======================= Templo · Saúde (app 86) =======================
+   No papel do templo, com os mesmos painéis creme da antiga Enfermaria (63): borda fina, cantos redondos,
+   rótulos na cor da placa do tema (--placa-k). A faixa do topo junta os atalhos e as medições fixadas;
+   embaixo do Índice e dos P·01–05 entram três colunas: Medições, Dieta e Treinos. */
+#painel-dir [data-pane="enf"]{--sd-t:#2a2116;--sd-s:#6b5a44;--sd-l:rgba(150,115,60,.3);--sd-p:#fffdf6;--sd-p2:#fbf3df;--sd-k:var(--placa-k,#8a5a14);--sd-bom:#2f6f4e;--sd-mau:#a8412f}
+/* no templo o nome da aba já está no sumário e na faixa do topo: o cabeçalho grande sai */
+html body.ct-painel #painel-dir.central [data-pane="enf"].sd-on>.pd-cab{display:none!important}
+.sd-fix,.sd-grade{color:var(--sd-t);font:400 13px/1.35 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.sd-fix button,.sd-grade button{font:inherit;color:inherit;cursor:pointer;width:auto;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;text-align:center;padding:0 8px;min-height:0}
+.sd-fix input,.sd-fix select,.sd-grade input,.sd-grade select,.sd-grade textarea{font:inherit;color:var(--sd-t);box-sizing:border-box;border:1px solid rgba(90,63,44,.32);border-radius:7px;background:var(--sd-p);padding:0 7px;height:28px;min-width:0;margin:0}
+.sd-grade textarea{height:auto;padding:6px 8px;resize:vertical;width:100%;line-height:1.4}
+.k5.sd-k,.sd-h .k5{color:var(--sd-k)!important}
+/* ---------- faixa do topo ---------- */
+.sd-fix{margin:0 0 12px;padding:10px 12px;background:var(--sd-p2);border:1px solid var(--sd-l);border-radius:14px}
+.sd-topo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 8px}
+.sd-nome{display:flex;flex-direction:column;line-height:1.05}
+.sd-nome small{font:600 9.5px var(--mono,ui-monospace,monospace);letter-spacing:.14em;text-transform:uppercase;color:var(--sd-k)}
+.sd-nome b{font:600 22px Georgia,serif}
+.sd-ir{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.sd-ir button{height:26px;border:1px solid var(--sd-l);border-radius:13px;background:var(--sd-p);font-size:12px}
+.sd-ir button:hover{border-color:var(--sd-k);color:var(--sd-k)}
+.sd-fxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.sd-fx{display:grid;grid-template-columns:minmax(0,1fr) 100px;grid-template-areas:"h h" "v c" "p p" "f f";column-gap:8px;padding:8px 10px;background:var(--sd-p);border:1px solid var(--sd-l);border-radius:10px;min-width:0}
+.sd-fx header{grid-area:h;display:flex;justify-content:space-between;align-items:center;font:600 10px var(--mono,ui-monospace,monospace);letter-spacing:.1em;text-transform:uppercase;color:var(--sd-k)}
+.sd-fx-v{grid-area:v;display:flex;align-items:baseline;gap:4px;min-width:0;white-space:nowrap}
+.sd-fx-v b{font:600 24px/1.1 Georgia,serif}.sd-fx-v small{color:var(--sd-s)}
+.sd-fx-v em,.sd-t td.bom,.sd-t td.mau{font-style:normal;font-size:12px}
+.sd-fix .bom,.sd-grade .bom{color:var(--sd-bom)!important}.sd-fix .mau,.sd-grade .mau{color:var(--sd-mau)!important}
+.sd-curva{grid-area:c;width:100px;height:28px;align-self:center}
+.sd-curva path{fill:none;stroke:var(--sd-k);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.sd-curva path.sd-c0{stroke:rgba(150,115,60,.3);stroke-dasharray:3 3}
+.sd-curva circle{fill:var(--sd-k)}
+.sd-fx-p{grid-area:p;font-size:11px;color:var(--sd-s);margin:2px 0 6px}
+.sd-fx-f{grid-area:f;display:flex;gap:4px}.sd-fx-f input{flex:1;height:26px}
+.sd-fx-f button{height:26px;border:1px solid var(--sd-k);border-radius:7px;background:var(--sd-k);color:#fffaf0!important;font-weight:600}
+.sd-estrela{border:0!important;background:none!important;padding:0 2px!important;font-size:15px;line-height:1;color:rgba(120,90,40,.5)!important}
+.sd-estrela.on{color:var(--sd-k)!important}
+.sd-vz{margin:2px 0;color:var(--sd-s);font-size:12px}
+/* ---------- três colunas ---------- */
+.sd-grade{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.1fr) minmax(0,1fr);gap:12px;margin:0 0 12px;align-items:start}
+.sd-card{background:var(--sd-p2);border:1px solid var(--sd-l);border-radius:14px;padding:12px 14px;min-width:0;scroll-margin-top:12px}
+.sd-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px;flex-wrap:wrap}
+.sd-h small{color:var(--sd-s);font-size:12px}
+.sd-t{width:100%;border-collapse:collapse;table-layout:auto}
+.sd-t th{font:600 9.5px var(--mono,ui-monospace,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--sd-s);text-align:left;padding:0 4px 4px;border-bottom:1px solid var(--sd-l)}
+.sd-t td{padding:3px 4px;border-bottom:1px solid rgba(150,115,60,.14);vertical-align:middle;white-space:nowrap}
+.sd-t .n{text-align:right}
+.sd-t tr.ab>td{background:color-mix(in srgb,var(--sd-k) 8%,transparent)}
+.sd-lk{border:0!important;background:none!important;padding:0!important;font-weight:600;color:var(--sd-t);text-decoration:underline;text-decoration-color:rgba(150,115,60,.4);text-underline-offset:3px}
+.sd-lk:hover{color:var(--sd-k)}
+.sd-in{display:flex;gap:4px;align-items:center}
+.sd-in input[name="v"]{width:58px}.sd-in input[type=date]{width:104px}
+.sd-in button,.sd-treg button,.sd-nova button{height:28px;border:1px solid var(--sd-k);border-radius:7px;background:var(--sd-k);color:#fffaf0!important;font-weight:600;white-space:nowrap}
+.sd-hist td{white-space:normal;background:color-mix(in srgb,var(--sd-k) 5%,transparent)}
+.sd-hl{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 6px}
+.sd-hl span{display:inline-flex;align-items:center;gap:4px;padding:1px 2px 1px 8px;border:1px solid var(--sd-l);border-radius:12px;background:var(--sd-p);font-size:12px}
+.sd-hl button,.sd-x{border:0!important;background:none!important;padding:0 4px!important;color:var(--sd-s);font-size:11px}
+.sd-hl button:hover,.sd-x:hover{color:var(--sd-mau)}
+.sd-ed{flex-wrap:wrap}.sd-ed input{width:90px}.sd-ed input[name="nome"]{width:130px}
+.sd-rm{height:28px;border:1px solid rgba(168,65,47,.4)!important;border-radius:7px;background:none!important;color:var(--sd-mau)!important;font-size:12px}
+.sd-nova{margin-top:8px;flex-wrap:wrap}.sd-nova input[name="nome"]{flex:1 1 180px}.sd-nova input[name="un"],.sd-nova input[name="meta"]{width:80px}
+/* dieta */
+.sd-metas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 8px}
+.sd-metas label{display:flex;flex-direction:column;gap:2px;font:600 9.5px var(--mono,ui-monospace,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--sd-s)}
+.sd-metas input{width:100%;font-family:Archivo,system-ui,sans-serif;letter-spacing:0;text-transform:none;font-size:13px}
+.sd-plano{table-layout:fixed}.sd-plano td{padding:2px}.sd-plano input{width:100%;height:26px;border-color:transparent;background:transparent}
+.sd-plano input:hover,.sd-plano input:focus{border-color:rgba(90,63,44,.32);background:var(--sd-p)}
+.sd-plano th:nth-child(1){width:82px}.sd-plano th:nth-child(2){width:21%}.sd-plano th:nth-child(4){width:54px}.sd-plano th:nth-child(5){width:46px}.sd-plano th:nth-child(6){width:20px}.sd-plano td.n input{text-align:right}
+.sd-plano tfoot td:first-child{white-space:nowrap}
+.sd-plano tfoot td{border:0;padding-top:6px;font-weight:600}.sd-plano tfoot small{font-weight:400;color:var(--sd-s)}
+.sd-tot{margin-left:10px;font-weight:400;color:var(--sd-s);font-size:12px}
+.sd-notas{display:flex;flex-direction:column;gap:3px;margin-top:8px;font:600 9.5px var(--mono,ui-monospace,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--sd-s)}
+.sd-notas textarea{font:13px/1.4 Archivo,system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.sd-rec{margin-top:8px;font-size:12.5px}.sd-rec summary{cursor:pointer;color:var(--sd-k);font-weight:600}.sd-rec ul{margin:4px 0 0;padding-left:18px}
+/* treinos */
+.sd-treg{display:grid;grid-template-columns:minmax(0,1.3fr) 60px minmax(0,1fr) auto;gap:4px;margin:0 0 4px}
+.sd-treg select{width:100%}
+.sd-prox{margin:0 0 6px;font-size:12px;color:var(--sd-s)}
+.sd-log td{font-size:12.5px}.sd-log .sd-nt{color:var(--sd-s);white-space:normal}.sd-log td:last-child{width:20px}
+.sd-fichas{display:flex;flex-direction:column;gap:4px;margin-top:10px}
+.sd-fichas details{border:1px solid var(--sd-l);border-radius:9px;background:var(--sd-p)}
+.sd-fichas summary{cursor:pointer;padding:6px 10px;font-size:13px;list-style-position:inside}
+.sd-fichas summary small{margin-left:8px;color:var(--sd-s);font-size:11.5px}
+.sd-fi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:4px;padding:0 10px 10px}
+.sd-fi textarea{grid-column:1/-1;font-size:12.5px}.sd-fi .sd-rm{justify-self:start}
+.sd-fichas>.sd-lk{align-self:flex-start;margin-top:2px}
+/* os botões e campos gerais do painel (pd2, 25) e da Enfermaria no templo (63) são mais fortes: aqui eles voltam ao desenho da planilha */
+html body #painel-dir [data-pane="enf"] :is(#sd-fix,#sd) button{min-height:0!important;padding:0 8px!important;border-radius:7px!important;width:auto!important;margin:0!important}
+html body #painel-dir [data-pane="enf"] :is(#sd-fix,#sd) :is(.sd-fx-f,.sd-in,.sd-treg,.sd-nova) button:not(.sd-rm){background:var(--sd-k)!important;border:1px solid var(--sd-k)!important;color:#fffaf0!important;height:28px!important}
+html body #painel-dir [data-pane="enf"] #sd-fix .sd-fx-f button{height:26px!important}
+html body #painel-dir [data-pane="enf"] #sd-fix .sd-ir button{background:var(--sd-p)!important;border:1px solid var(--sd-l)!important;border-radius:13px!important;height:26px!important;padding:0 10px!important}
+html body #painel-dir [data-pane="enf"] #sd-fix .sd-ir button:hover{border-color:var(--sd-k)!important;color:var(--sd-k)!important}
+html body #painel-dir [data-pane="enf"] :is(#sd-fix,#sd) :is(.sd-estrela,.sd-lk,.sd-x,.sd-hl button){background:none!important;border:0!important;padding:0 3px!important;height:auto!important}
+html body #painel-dir [data-pane="enf"] #sd .sd-rm{background:none!important;border:1px solid rgba(168,65,47,.4)!important;color:var(--sd-mau)!important;height:28px!important}
+html body #painel-dir [data-pane="enf"] :is(#sd-fix,#sd) :is(input:not([type=checkbox]),select){height:28px!important;padding:0 7px!important;border-radius:7px!important;background:var(--sd-p)!important;border:1px solid rgba(90,63,44,.32)!important;font-size:13px!important;min-height:0!important}
+html body #painel-dir [data-pane="enf"] #sd textarea{padding:6px 8px!important;border-radius:7px!important;background:var(--sd-p)!important;border:1px solid rgba(90,63,44,.32)!important;font-size:13px!important;min-height:0!important}
+html body #painel-dir [data-pane="enf"] #sd-fix .sd-fx-f input{height:26px!important}
+html body #painel-dir [data-pane="enf"] #sd .sd-plano input{height:26px!important;background:transparent!important;border-color:transparent!important;padding:0 4px!important}
+html body #painel-dir [data-pane="enf"] #sd .sd-plano input:is(:hover,:focus){background:var(--sd-p)!important;border-color:rgba(90,63,44,.32)!important}
+/* atalho "Saúde ›" nos balões do casco */
+.cr-pop .cr-saude{margin-top:6px;justify-content:flex-end}
+/* ---------- telas menores ---------- */
+@media (max-width:1400px){.sd-grade{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#sd-med{grid-column:1/-1}}
+@media (max-width:760px){.sd-grade{grid-template-columns:minmax(0,1fr)}.sd-ir{margin-left:0}.sd-fxs{grid-template-columns:minmax(0,1fr)}
+ #sd-med .sd-t{display:block;overflow-x:auto}.sd-treg{grid-template-columns:minmax(0,1fr) 60px}.sd-treg input[name="nota"]{grid-column:1/-1}.sd-metas{grid-template-columns:repeat(3,minmax(0,1fr))}}

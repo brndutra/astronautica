@@ -1,0 +1,12 @@
+/* ======================= Rastreio: cor por hábito (2026-11-30) ======================= */
+.rtg td.h input.rt-cor{-webkit-appearance:none;appearance:none;width:13px;height:13px;min-width:13px;margin:0 7px 0 0;padding:0;border:1.5px solid rgba(255,255,255,.75);border-radius:50%;
+ background:none;cursor:pointer;vertical-align:-2px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.rtg td.h input.rt-cor::-webkit-color-swatch-wrapper{padding:0}
+.rtg td.h input.rt-cor::-webkit-color-swatch{border:0;border-radius:50%}
+.rtg td.h input.rt-cor::-moz-color-swatch{border:0;border-radius:50%}
+/* células vazias com um fundo leve da cor do hábito; dias futuros mais apagados; dias passados com cursor de clique */
+html body.ci-open[data-ci-tab=plano] .rtg tr.rt-habit td.c:not(.on5){background:color-mix(in srgb,var(--rt-habit-color) 13%,transparent)!important}
+html body.ci-open[data-ci-tab=plano] .rtg tr.rt-habit td.c.fut:not(.on5){background:color-mix(in srgb,var(--rt-habit-color) 5%,transparent)!important}
+html body.ci-open[data-ci-tab=plano] .rtg tr.rt-habit td.c[data-rc]{cursor:pointer}
+html body.ci-open[data-ci-tab=plano] .rtg tr.rt-habit td.c[data-rc]:not(.on5):hover{background:color-mix(in srgb,var(--rt-habit-color) 45%,transparent)!important}
+html body.ci-open[data-ci-tab=plano] .rtg tr.rt-habit td.h .rt-habit-name{color:color-mix(in srgb,var(--rt-habit-color) 35%,#fff)}

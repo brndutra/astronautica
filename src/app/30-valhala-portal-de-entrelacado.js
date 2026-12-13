@@ -177,10 +177,11 @@ function argoMastros(){var g=document.querySelector('#modo-op .op-g');if(!g)retu
  Array.prototype.forEach.call(g.querySelectorAll(':scope > .op-templo'),function(n,i){if(i>3)return;var r=n.getBoundingClientRect();g.style.setProperty('--m'+(i+1),(r.left-R.left+r.width/2-12).toFixed(1)+'px');});}
 
 /* Rota da travessia no mar (tema grego): Clepsidra à esquerda, seis turnos em ondas, Vigia de Linceu à direita */
-function argoMarGR(){var hj=hoje(),tb=S.tb||{},a=opMin(),ini=360,fim=1440,p=Math.max(0,Math.min(100,(a-ini)/(fim-ini)*100));
+function argoMarGR(){var hj=hoje(),tb=S.tb||{},B=tbkDoDia(hj),a=opMin(),ini=360,fim=1440,p=Math.max(0,Math.min(100,(a-ini)/(fim-ini)*100));
  var hm=String(Math.floor(a/60)%24).padStart(2,'0')+':'+String(a%60).padStart(2,'0');
- var li=TD_H.map(function(H){var m0=+H*60,m1=m0+180,st=a>=m1?' passou':(a>=m0?' agora':''),tx=(tb[hj+'|'+H]||'').trim()||'livre';
-  return '<div class="rg-li'+st+'" title="'+esc(H+'–'+(+H+3)+'h · '+tdFaixaNome(H)+' · '+tx)+'"><small>'+H+'h · '+esc(tdFaixaNome(H))+(st===' agora'?' · agora':'')+'</small><span>'+esc(tx)+'</span>'+(st===' agora'?'<i>'+(document.body.classList.contains('eg')?'a barca está aqui':document.body.classList.contains('tv')?'o drakkar está aqui':'a Argo está aqui')+' · '+hm+'</i>':'')+'</div>';}).join('');
+ var li=TD_H.map(function(H){var m0=+H*60,m1=m0+180,st=a>=m1?' passou':(a>=m0?' agora':''),planned=B.filter(function(b){return b.i<m1&&b.f>m0;}).map(function(b){return b.t||'Bloco';});
+  var tx=planned.join(' · ')||(tb[hj+'|'+H]||'').trim()||'livre';
+  return '<div class="rg-li'+st+'" title="'+esc(H+'–'+(+H+3)+'h · '+tdFaixaNome(H)+' · '+tx)+'"><small>'+H+'–'+(+H+3)+'h · '+esc(tdFaixaNome(H))+(st===' agora'?' · agora':'')+'</small><span>'+esc(tx)+'</span>'+(st===' agora'?'<i>'+(document.body.classList.contains('eg')?'a barca está aqui':document.body.classList.contains('tv')?'o drakkar está aqui':'a Argo está aqui')+' · '+hm+'</i>':'')+'</div>';}).join('');
  var px=null;try{px=clepProx();}catch(e){}
  var q=px?Math.max(0,px.m-a):0,em=px?(q>=60?Math.floor(q/60)+'h'+String(q%60).padStart(2,'0'):q+' min'):'';
  return '<div class="rg-box"><span class="rg-med"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 19c3-1 4-4 6-7s4-5 8-6"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="6" r="1.6"/></svg></span><span><b>Rota da travessia</b><small>'+Math.round(p)+'% do dia · resta '+Math.round(100-p)+'%</small></span></div>'+

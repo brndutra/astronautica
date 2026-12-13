@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {semana,desloca,prioridades,alternar} from '../js/nucleo/programacao.js';
+test('semana começa na segunda e cruza mês e ano',()=>{assert.deepEqual(semana('2026-12-31'),['2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-02','2027-01-03']);assert.equal(semana('2027-01-03')[0],'2026-12-28');assert.equal(desloca('2027-01-01',-1),'2026-12-31');});
+test('prioridades conservam conclusão apenas quando texto permanece',()=>{assert.deepEqual(prioridades(['A','C',''],[{t:'A',ok:true},{t:'B',ok:true}]),[{t:'A',ok:true},{t:'C',ok:false},{t:'',ok:false}]);});
+test('hábitos não duplicam e desmarcação preserva outros',()=>{assert.deepEqual(alternar(['a'],'a',true),['a']);assert.deepEqual(alternar(['a','b'],'a',false),['b']);});

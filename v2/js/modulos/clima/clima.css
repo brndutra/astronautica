@@ -1,0 +1,79 @@
+/* Camada de clima: por cima do app, por baixo das janelas; nunca recebe cliques.
+   Regra: o clima não pode tirar visibilidade. Nada de tingir ou escurecer a tela.
+   Só elementos em movimento: gotas, flocos e véus de neblina que passam pelas bordas. Nuvens e noite não mostram nada. */
+#clima{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+#clima[hidden]{display:none}
+#clima .cl-tela,#clima .cl-raio{position:absolute;inset:0;width:100%;height:100%}
+#clima .cl-tom{display:none}
+
+/* Neblina: véus que atravessam devagar só pelo alto e pelas margens laterais; painéis, casco e mar ficam limpos. */
+#clima .cl-veu{position:absolute;left:-40%;width:180%;opacity:0;transition:opacity 1.5s ease;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 8%,transparent 30%,transparent 100%),linear-gradient(90deg,#000 0,transparent 16%,transparent 84%,#000 100%);
+          mask-image:linear-gradient(180deg,#000 0,#000 8%,transparent 30%,transparent 100%),linear-gradient(90deg,#000 0,transparent 16%,transparent 84%,#000 100%);
+  -webkit-mask-composite:source-over;mask-composite:add}
+#clima .cl-veu-1{top:0;height:100%;background:
+  radial-gradient(38% 22% at 18% 82%,rgba(246,244,238,.55),transparent 70%),
+  radial-gradient(30% 18% at 52% 92%,rgba(246,244,238,.5),transparent 70%),
+  radial-gradient(34% 20% at 84% 78%,rgba(246,244,238,.5),transparent 70%),
+  radial-gradient(26% 16% at 30% 10%,rgba(246,244,238,.4),transparent 70%),
+  radial-gradient(28% 16% at 72% 12%,rgba(246,244,238,.4),transparent 70%);
+  animation:cl-deriva 70s linear infinite}
+#clima .cl-veu-2{top:0;height:100%;background:
+  radial-gradient(32% 20% at 10% 60%,rgba(246,244,238,.48),transparent 70%),
+  radial-gradient(36% 22% at 64% 88%,rgba(246,244,238,.48),transparent 70%),
+  radial-gradient(30% 20% at 92% 40%,rgba(246,244,238,.44),transparent 70%);
+  animation:cl-deriva 110s linear infinite reverse}
+#clima[data-neblina="sim"] .cl-veu{opacity:1}
+@keyframes cl-deriva{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+
+/* Relâmpago: um clarão curto e fraco, que não apaga nada. */
+#clima .cl-raio.cl-flash{animation:cl-flash .9s ease-out}
+@keyframes cl-flash{0%{background:rgba(240,244,255,0)}6%{background:rgba(240,244,255,.14)}12%{background:rgba(240,244,255,0)}18%{background:rgba(240,244,255,.08)}100%{background:rgba(240,244,255,0)}}
+
+@media (prefers-reduced-motion:reduce){#clima .cl-veu,#clima .cl-raio.cl-flash{animation:none}}
+
+/* ---------- Ambiente do tema: luzes suaves só nos cantos (nunca no centro), mexendo devagar ----------
+   Grego: sol mediterrâneo pelo canto de cima. Nórdico: luz fria do norte no alto, em branco-azulado (sem verde). Egípcio: calor do deserto à direita. */
+#clima .cl-luz{position:absolute;inset:0;opacity:0;transition:opacity 1.5s ease;will-change:transform,opacity;mix-blend-mode:soft-light} /* luz mesclada: clareia e aquece o que está embaixo sem pintar por cima */
+#clima[data-ambiente="sim"] .cl-luz{opacity:1}
+html[data-tema="acampamento"] #clima .cl-luz{background:
+  radial-gradient(38% 42% at 0% 0%,rgba(255,196,105,.30),transparent 70%),
+  radial-gradient(26% 30% at 100% 0%,rgba(255,160,120,.14),transparent 70%);
+  animation:cl-respira 16s ease-in-out infinite alternate}
+html[data-tema="acampamento"] #clima .cl-luz-2{background:linear-gradient(115deg,transparent 30%,rgba(255,220,150,.10) 38%,transparent 46%);
+  animation:cl-varre 26s ease-in-out infinite alternate}
+html[data-tema="valhala"] #clima .cl-luz{left:-20%;right:-20%;background:
+  radial-gradient(30% 20% at 22% 0%,rgba(200,225,250,.22),transparent 72%),
+  radial-gradient(26% 18% at 48% 0%,rgba(120,200,255,.18),transparent 72%),
+  radial-gradient(30% 20% at 74% 0%,rgba(225,235,250,.2),transparent 72%);
+  animation:cl-aurora 22s ease-in-out infinite alternate}
+html[data-tema="valhala"] #clima .cl-luz-2{background:
+  radial-gradient(22% 14% at 10% 0%,rgba(215,232,252,.14),transparent 70%),
+  radial-gradient(22% 14% at 90% 0%,rgba(225,235,250,.14),transparent 70%);
+  animation:cl-respira 12s ease-in-out infinite alternate-reverse}
+html[data-tema="egito"] #clima .cl-luz{background:
+  radial-gradient(40% 44% at 100% 100%,rgba(255,150,55,.26),transparent 70%),
+  radial-gradient(32% 34% at 100% 0%,rgba(255,205,110,.18),transparent 70%);
+  animation:cl-respira 18s ease-in-out infinite alternate}
+html[data-tema="egito"] #clima .cl-luz-2{background:linear-gradient(245deg,transparent 30%,rgba(255,200,120,.09) 40%,transparent 50%);
+  animation:cl-varre 30s ease-in-out infinite alternate-reverse}
+@keyframes cl-respira{from{opacity:.65}to{opacity:1}}
+@keyframes cl-varre{from{transform:translateX(-8%)}to{transform:translateX(8%)}}
+@keyframes cl-aurora{0%{transform:translateX(-6%) scaleY(1)}50%{transform:translateX(2%) scaleY(1.25)}100%{transform:translateX(6%) scaleY(.9)}}
+@media (prefers-reduced-motion:reduce){#clima .cl-luz{animation:none}}
+
+/* ---------- Filtro do tempo: a luz da hora e do céu sobre os ornamentos ----------
+   O clima marca html[data-turno] e html[data-ceu]; daqui sai a variável --luz-tempo.
+   Cada módulo aplica a variável só nos seus ornamentos (faixas de cima e de baixo das velas, mastros e pés dos mastros,
+   ondas do mar e friso do cabeçalho). Textos, campos e o miolo das velas nunca recebem filtro. Durante o dia, sem nuvens, nada muda. */
+html[data-turno="madrugada"]{--luz-hora:brightness(.8) saturate(.72)}
+html[data-turno="alvorada"]{--luz-hora:sepia(.16) saturate(1.1) brightness(1.04)}
+html[data-turno="entardecer"]{--luz-hora:sepia(.3) saturate(1.18) brightness(.97)}
+html[data-turno="noite"]{--luz-hora:brightness(.84) saturate(.8)}
+html[data-ceu="nuvens"]{--luz-ceu:saturate(.88) brightness(.98)}
+html[data-ceu="garoa"]{--luz-ceu:saturate(.84) brightness(.96)}
+html[data-ceu="chuva"]{--luz-ceu:saturate(.78) brightness(.93)}
+html[data-ceu="tempestade"]{--luz-ceu:saturate(.7) brightness(.88) contrast(1.05)}
+html[data-ceu="neve"]{--luz-ceu:saturate(.8) brightness(1.05)}
+html[data-ceu="neblina"]{--luz-ceu:saturate(.74) contrast(.9) brightness(1.03)}
+html{--luz-tempo:var(--luz-hora,) var(--luz-ceu,)}

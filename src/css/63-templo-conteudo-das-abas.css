@@ -1,0 +1,75 @@
+/* ======================= Templo com abas laterais: o conteúdo de cada aba no novo formato (moldura no 31) =======================
+   Com o sumário à esquerda, a folha ganha a altura toda do miolo. O nome da aba já está no sumário, então o cabeçalho de
+   cada painel fica baixo e o espaço vai para o conteúdo. */
+/* sem o vão do antigo topo (pd-top com as abas e o ✕, que não aparece na central) */
+html body.ct-painel #painel-dir.pd.on.central .pd-corpo{padding:14px 20px 28px!important;scrollbar-width:thin;scrollbar-gutter:stable}
+html body.ct-painel #cx.mf .mf-bx{padding:14px 20px 24px!important;overflow:auto!important;scrollbar-width:thin}
+/* cabeçalho de cada painel: uma faixa baixa */
+html body.ct-painel #painel-dir.central .pd-cab{padding:30px 32px 20px!important;min-height:0!important}
+html body.ct-painel #painel-dir.central .pd-cab .pd-medal{width:46px!important;height:46px!important}
+html body.ct-painel #painel-dir.central .pd-cab .pd-medal svg{width:24px;height:24px}
+html body.ct-painel #painel-dir.central .pd-cab h2{font-size:25px!important;line-height:1.1!important;margin:2px 0 0!important}
+html body.ct-painel #painel-dir.central .pd-cab .pd-marca{transform:scale(.6);transform-origin:right center;opacity:.55;top:50%!important;bottom:auto!important;margin-top:-59px!important}
+/* Instruções: a gravura da Decodificação vira uma faixa baixa, e o painel de trabalho sobe */
+html body.ct-painel #painel-dir.central #fr-fx.fr.faixa{height:170px!important;min-height:0!important;max-height:170px!important;overflow:hidden!important}
+html body.ct-painel #painel-dir.central #fr-fx.fr.faixa img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 35%!important}
+/* celular: folha com respiro menor e cabeçalho em coluna */
+@media (max-width:760px){
+ html body.ct-painel #painel-dir.pd.on.central .pd-corpo{padding:10px 10px 24px!important}
+ html body.ct-painel #cx.mf .mf-bx{padding:10px!important}
+ html body.ct-painel #painel-dir.central .pd-cab{padding:28px 16px 16px!important}
+ html body.ct-painel #painel-dir.central .pd-cab h2{font-size:21px!important}
+ html body.ct-painel #painel-dir.central .pd-cab .pd-marca{display:none!important}}
+/* ---------- Finanças: a barra Mês · Previsão · Planejar · Metas fica presa no topo com fundo próprio
+   (antes ela flutuava transparente por cima da planilha). O miolo do Mês é arrumado dentro do AxisHub pelo 66. */
+html body.ct-painel #painel-dir.central #pd-fin{top:-14px!important;z-index:5;margin:0 -20px 10px!important;padding:10px 20px!important;
+ background:var(--ct-papel,#f4ead2)!important;border-bottom:1px solid rgba(90,63,44,.18);box-shadow:0 8px 12px -12px rgba(40,30,20,.5)}
+/* ---------- Instruções (Decodificação Estrutural) ---------- */
+/* gráficos do Painel: três quadros soltos, sem a moldura escura em volta */
+html body.ct-painel #painel-dir.central .lpbody .gr3{gap:12px!important;background:transparent!important;border:0!important}
+html body.ct-painel #painel-dir.central .lpbody .gr3>.gr{border:1px solid rgba(90,63,44,.22);border-radius:8px}
+/* cartões dos idiomas: grade que se ajusta à largura (sem a célula vazia escura no fim) e placa pequena ao lado do nome */
+html body.ct-painel #painel-dir.central .lcards{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important;gap:12px!important;background:transparent!important;border:0!important;padding:0!important}
+html body.ct-painel #painel-dir.central .lcards>.lc{display:grid!important;grid-template-columns:76px minmax(0,1fr);column-gap:14px;row-gap:6px;align-content:start;
+ border:1px solid rgba(90,63,44,.22)!important;border-radius:8px;padding:12px 14px!important;min-height:0!important;height:auto!important}
+html body.ct-painel #painel-dir.central .lcards>.lc>.limg{grid-column:1;grid-row:1/span 6;width:76px!important;height:100px!important;min-height:0!important;margin:0!important;align-self:start}
+html body.ct-painel #painel-dir.central .lcards>.lc>:not(.limg){grid-column:2;margin-top:0!important;margin-bottom:0!important;min-width:0}
+html body.ct-painel #painel-dir.central .lcards>.lc>.top{flex-wrap:wrap!important;align-items:baseline;gap:4px 8px;height:auto!important}
+html body.ct-painel #painel-dir.central .lcards>.lc>.top>*{max-width:100%;white-space:normal!important;overflow-wrap:anywhere}
+html body.ct-painel #painel-dir.central .lcards>.lc>.rm{justify-self:start}
+@media (max-width:760px){html body.ct-painel #painel-dir.central .lcards{grid-template-columns:minmax(0,1fr)!important}
+ html body.ct-painel #painel-dir.central .lpbody .gr3{grid-template-columns:minmax(0,1fr)!important}}
+/* celular: nada mais largo que a folha (o cabeçalho com "ir para" quebra em duas linhas) */
+@media (max-width:760px){
+ html body.ct-painel #painel-dir.central .pd-pane,html body.ct-painel #painel-dir.central .pd-pane>*,html body.ct-painel #painel-dir.central .eum>*,html body.ct-painel #painel-dir.central .eu-pg>*{min-width:0!important;max-width:100%!important;box-sizing:border-box}
+ html body.ct-painel #painel-dir.central .pd-cab{flex-wrap:wrap!important;row-gap:8px}
+ html body.ct-painel #painel-dir.central .pd-cab .eu-cab-ac{margin-left:0!important;flex:1 1 100%;max-width:100%}
+ html body.ct-painel #painel-dir.central .pd-cab .eu-cab-ac .eu-selw{max-width:100%;width:100%!important;box-sizing:border-box}}
+/* ---------- sem cabeçalho repetido: o nome da aba já está no sumário e no cabeçalho do painel ---------- */
+/* "ir para" troca entre Concurso, Instruções e Leitura, que agora são abas do sumário */
+html body.ct-painel #painel-dir.central .pd-cab .eu-cab-ac{display:none!important}
+/* Leitura: o cartão "A estante · Eumátheia" repetia o cabeçalho do painel */
+html body.ct-painel #painel-dir.central .eu-box.ler-cab{display:none!important}
+/* Concurso e Instruções: a faixa de título da seção repetia o cabeçalho (TRF3 já aparece no cartão do edital) */
+html body.ct-painel #painel-dir.central :is(#h-conc,#h-lp).sec{display:none!important}
+/* ---------- Enfermaria no papel do templo: os mesmos painéis do Manual (creme, borda fina, cantos redondos),
+   sem as gregas em cada quadro e com a cor da placa do tema nos rótulos ---------- */
+html body.ct-painel #painel-dir.central [data-pane="enf"] .ctn,
+html body.ct-painel #painel-dir.central [data-pane="enf"] .corpo>div{background:#fbf3df!important;border:1px solid rgba(150,115,60,.35)!important;border-radius:14px!important;box-shadow:none!important;padding:16px 18px!important}
+html body.ct-painel #painel-dir.central [data-pane="enf"] :is(.ctn,.corpo>div)::before,
+html body.ct-painel #painel-dir.central [data-pane="enf"] :is(.ctn,.corpo>div)::after{display:none!important}
+html body.ct-painel #painel-dir.central [data-pane="enf"] .ctn{gap:14px!important;margin-bottom:12px!important}
+html body.ct-painel #painel-dir.central [data-pane="enf"] .ctn>.idx{background:transparent!important;padding:4px 0!important;border:0!important}
+html body.ct-painel #painel-dir.central [data-pane="enf"] .ctn>.quat{background:transparent!important;gap:8px!important;padding:0!important;border:0!important}
+html body.ct-painel #painel-dir.central [data-pane="enf"] .ctn>.quat>div{background:#fffdf6!important;border:1px solid rgba(150,115,60,.3)!important;border-radius:10px!important}
+html body.ct-painel #painel-dir.central [data-pane="enf"] .corpo{gap:12px!important}
+html body.ct-painel #painel-dir.central [data-pane="enf"] :is(.k5,.eu-k){color:var(--placa-k,#8a5a14)!important}
+html body.ct-painel #painel-dir.central [data-pane="enf"] .sub2{font:400 14px var(--sans,system-ui)!important;letter-spacing:0!important;text-transform:none!important;color:#6b5a44!important}
+html body.ct-painel #painel-dir.central [data-pane="enf"] .bb4{background:rgba(150,115,60,.18)!important;border-radius:3px}
+html body.ct-painel #painel-dir.central [data-pane="enf"] .st6{background:var(--placa-k,#8a5a14)!important;color:var(--placa-bg,#f4ead2)!important;border-radius:4px}
+html body.ct-painel #painel-dir.central [data-pane="enf"] :is(input:not([type=checkbox]):not([type=radio]),select,textarea){background:#fffdf6!important;border:1px solid rgba(90,63,44,.35)!important;border-radius:8px!important;color:#2a2116!important}
+html body.ct-painel #painel-dir.central [data-pane="enf"] button:not(.pd-x){border-radius:8px!important}
+/* o cabeçalho da Finanças e da Enfermaria ganha a cor da placa do tema (antes cada painel tinha a sua) */
+html body.ct-painel #painel-dir.central :is([data-pane="enf"],[data-pane="fin"]) .pd-cab :is(.eu-k,.pd-medal,.pd-marca){color:var(--placa-k,#8a5a14)!important}
+html body.ct-painel #painel-dir.central :is([data-pane="enf"],[data-pane="fin"]) .pd-cab .pd-medal em{background:var(--placa-k,#8a5a14)!important}
+@media (max-width:760px){html body.ct-painel #painel-dir.central #pd-fin{top:-10px!important;margin:0 -10px 10px!important;padding:8px 10px!important}}
