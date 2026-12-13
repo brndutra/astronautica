@@ -177,20 +177,12 @@ button{cursor:pointer}
 @media(max-width:900px){:root{--navio-popa:0px;--navio-proa:0px;--conves-respiro:8px}}
 
 /* ---------- Ritual da manhã sob céu nublado ----------
-   O fundo todo é um céu de nuvens fechadas na luz da alvorada de cada tema, sólido:
-   véu claro cobrindo tudo, massas de nuvem por cima e as sombras de baixo delas, correndo devagar em sentidos opostos. */
-#sobreposto.m-alvorada .janela-fundo{overflow:hidden;
-  background:url("../img/comum/nublado-veu.svg") center/cover no-repeat,
-    linear-gradient(180deg,#8d8aa0 0%,#b4a2a6 40%,#d9b49a 75%,#e7c6a0 100%)}
-[data-tema="valhala"] #sobreposto.m-alvorada .janela-fundo{
-  background:url("../img/comum/nublado-veu.svg") center/cover no-repeat,
-    linear-gradient(180deg,#5d6a82 0%,#87929f 42%,#b4b4b0 78%,#cbc2ae 100%)}
-[data-tema="egito"] #sobreposto.m-alvorada .janela-fundo{
-  background:url("../img/comum/nublado-veu.svg") center/cover no-repeat,
-    linear-gradient(180deg,#8a7a8c 0%,#b8968e 40%,#dda77a 74%,#ebc187 100%)}
-#sobreposto.m-alvorada .janela-fundo::before,#sobreposto.m-alvorada .janela-fundo::after{content:"";position:absolute;top:-6%;bottom:-6%;left:-12%;width:124%;pointer-events:none}
-#sobreposto.m-alvorada .janela-fundo::before{background:url("../img/comum/nublado-sombra.svg") center/cover no-repeat;opacity:.55;animation:alv-nuvem 90s ease-in-out infinite alternate}
-#sobreposto.m-alvorada .janela-fundo::after{background:url("../img/comum/nublado-claro.svg") center/cover no-repeat;opacity:.9;animation:alv-nuvem 120s ease-in-out infinite alternate-reverse}
-[data-tema="valhala"] #sobreposto.m-alvorada .janela-fundo::after{opacity:.8}
-@keyframes alv-nuvem{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
-@media (prefers-reduced-motion:reduce){#sobreposto.m-alvorada .janela-fundo::before,#sobreposto.m-alvorada .janela-fundo::after{animation:none}}
+   Como as ondas do mar, mas de nuvens: fileiras de nuvens sobrepostas, cada uma à frente da de cima,
+   cobrindo o céu inteiro na luz da alvorada de cada tema (do alto mais fechado à luz clara embaixo), correndo devagar. Sólido. */
+#sobreposto.m-alvorada .janela-fundo{overflow:hidden;background:#8c86a3;--fileiras:url("../img/acampamento/nuvens-fileiras.svg")}
+[data-tema="valhala"] #sobreposto.m-alvorada .janela-fundo{background:#56637f;--fileiras:url("../img/valhala/nuvens-fileiras.svg")}
+[data-tema="egito"] #sobreposto.m-alvorada .janela-fundo{background:#7a6486;--fileiras:url("../img/egito/nuvens-fileiras.svg")}
+#sobreposto.m-alvorada .janela-fundo::before{content:"";position:absolute;top:0;bottom:0;left:0;width:calc(100% + 66.667vh);pointer-events:none;
+  background:var(--fileiras) 0 0/66.667vh 100% repeat-x;animation:alv-nuvens 140s linear infinite}
+@keyframes alv-nuvens{to{transform:translateX(-66.667vh)}}
+@media (prefers-reduced-motion:reduce){#sobreposto.m-alvorada .janela-fundo::before{animation:none}}
