@@ -23,45 +23,22 @@
 .m-cabecalho .cab-data{margin:0;font:400 26px/1.1 var(--titulo);white-space:nowrap}
 
 .m-cabecalho .cab-pilulas{display:flex;align-items:center;gap:10px}
-/* pílulas com formato próprio de cada tema, no material do casco do seu barco:
-   Acampamento: placa de terracota da Argo, cantos chanfrados como uma estela, filetes de ouro;
-   Hotel Valhala: tábua de madeira do drakkar com pontas em seta e rebites de bronze;
-   Casa do Brooklyn: cartucho de lápis-lazúli com aro de ouro e o nó do cartucho na ponta. */
-.m-cabecalho{--pil-metal:#e3bc66;--pil-tinta:#fff3dc;--pil-suave:#ffe2b8;--pil-pad:16px;
-  --pil-fundo:linear-gradient(180deg,#e58a45,#c45d26 55%,#a8471b);
-  --pil-forma:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);
-  --pil-deco:linear-gradient(90deg,transparent 10px,color-mix(in srgb,var(--pil-metal) 70%,transparent) 10px calc(100% - 10px),transparent calc(100% - 10px)) 0 5px/100% 1px no-repeat,
-    linear-gradient(90deg,transparent 10px,color-mix(in srgb,var(--pil-metal) 70%,transparent) 10px calc(100% - 10px),transparent calc(100% - 10px)) 0 calc(100% - 5px)/100% 1px no-repeat}
-[data-tema="valhala"] .m-cabecalho{--pil-metal:#c39549;--pil-tinta:#f6e8cc;--pil-suave:#e3cfa6;--pil-pad:26px;
-  --pil-fundo:repeating-linear-gradient(178deg,rgba(255,255,255,.05) 0 2px,transparent 2px 7px),linear-gradient(180deg,#8f6342,#6b4529 55%,#563620);
-  --pil-forma:polygon(13px 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,13px 100%,0 50%);
-  --pil-deco:radial-gradient(circle at 14px 50%,#f0cf86 0 1.6px,var(--pil-metal) 1.7px 2.8px,transparent 3px),radial-gradient(circle at calc(100% - 14px) 50%,#f0cf86 0 1.6px,var(--pil-metal) 1.7px 2.8px,transparent 3px)}
-[data-tema="egito"] .m-cabecalho{--pil-metal:#d9ae4a;--pil-tinta:#f7e7b0;--pil-suave:#e9d595;--pil-pad:18px;
-  --pil-fundo:linear-gradient(180deg,#2c62ad,#1c4685 55%,#153a72);--pil-forma:inset(0 round 19px);
-  --pil-deco:linear-gradient(var(--pil-metal),var(--pil-metal)) calc(100% - 9px) 50%/3px 60% no-repeat}
-.m-cabecalho .cab-pilulas{filter:drop-shadow(0 3px 4px rgba(30,20,10,.32))}
 .m-cabecalho .cab-pilula{
-  position:relative;isolation:isolate;display:flex;align-items:center;gap:10px;height:38px;padding:0 var(--pil-pad);
-  color:var(--pil-tinta);border:0;background:var(--pil-metal);clip-path:var(--pil-forma);
+  display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;
+  border:1px solid var(--madeira);border-radius:3px;background:#f7f0e1;
+  box-shadow:inset 0 0 0 2px #f7f0e1,inset 0 0 0 3px color-mix(in srgb,var(--latao) 65%,transparent),0 2px 4px rgba(40,30,20,.15);
 }
-.m-cabecalho .cab-pilula::before{content:"";position:absolute;inset:2px;z-index:-2;background:var(--pil-fundo);clip-path:var(--pil-forma)}
-.m-cabecalho .cab-pilula::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--pil-deco)}
-/* as pontas do formato (seta e rebites no nórdico, nó do cartucho no egípcio) ficam livres do conteúdo */
-.m-cabecalho .cab-pilula.cab-atalhos{padding:0 calc(var(--pil-pad) - 10px)}
-[data-tema="valhala"] .m-cabecalho .cab-pilula.cab-nivel{padding:0 24px}
-[data-tema="egito"] .m-cabecalho .cab-pilula.cab-nivel,[data-tema="egito"] .m-cabecalho .cab-pilula.cab-atalhos{padding-right:22px}
 .m-cabecalho .cab-nivel b{font:400 16px/1 var(--titulo)}
-.m-cabecalho .cab-barra{width:72px;height:5px;border-radius:3px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pil-metal) 45%,transparent);overflow:hidden}
-.m-cabecalho .cab-barra i{display:block;height:100%;background:linear-gradient(90deg,#f0d68a,var(--pil-metal))}
-.m-cabecalho .cab-nivel small{font:500 10px var(--mono);color:var(--pil-suave)}
-.m-cabecalho .cab-moedas{display:inline-flex;align-items:center;gap:5px;padding-left:10px;border-left:1px solid color-mix(in srgb,var(--pil-metal) 50%,transparent);font:600 14px var(--mono)}
+.m-cabecalho .cab-barra{width:72px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--latao) 30%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--madeira) 35%,transparent);overflow:hidden}
+.m-cabecalho .cab-barra i{display:block;height:100%;background:linear-gradient(90deg,var(--latao),#a77b35)}
+.m-cabecalho .cab-nivel small{font:500 10px var(--mono);color:#5f584d}
+.m-cabecalho .cab-moedas{display:inline-flex;align-items:center;gap:5px;padding-left:10px;border-left:1px solid color-mix(in srgb,var(--latao) 55%,transparent);font:600 14px var(--mono)}
 .m-cabecalho .cab-moedas i{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe08a,#c9932b 60%,#8a5d12)}
 
 .m-cabecalho .cab-atalhos{padding:0}
-.m-cabecalho .cab-atalhos{overflow:hidden}
-.m-cabecalho .cab-atalhos button{display:inline-flex;align-items:center;gap:7px;height:100%;padding:0 14px;border:0;background:none;color:inherit;font:400 16px/1 var(--titulo);transition:background .2s ease}
-.m-cabecalho .cab-atalhos button+button{border-left:1px solid color-mix(in srgb,var(--pil-metal) 45%,transparent)}
-.m-cabecalho .cab-atalhos button:hover,.m-cabecalho .cab-nivel:hover{background:rgba(255,255,255,.14)}
+.m-cabecalho .cab-atalhos button{display:inline-flex;align-items:center;gap:7px;height:100%;padding:0 14px;border:0;background:none;font:400 16px/1 var(--titulo)}
+.m-cabecalho .cab-atalhos button+button{border-left:1px solid color-mix(in srgb,var(--latao) 60%,transparent)}
+.m-cabecalho .cab-atalhos button:hover{background:color-mix(in srgb,var(--latao) 16%,transparent)}
 .m-cabecalho svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
 .m-cabecalho .cab-ajustes{
@@ -79,7 +56,7 @@
 }
 
 .m-cabecalho .cab-perfil{display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:1px solid var(--ouro);background:var(--papel);border-radius:4px;font:400 16px var(--titulo)}.m-cabecalho .cab-perfil span{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(max-width:1100px){.m-cabecalho .cab-perfil span{display:none}.m-cabecalho .cab-data{font-size:21px}}@media(max-width:600px){.m-cabecalho .cab-pilulas{flex-wrap:wrap;gap:6px}}
-.m-cabecalho{gap:10px;padding:6px 14px 20px}.m-cabecalho .cab-friso{height:18px}.m-cabecalho .cab-data{font-size:21px}.m-cabecalho .cab-pilulas{gap:7px}.m-cabecalho .cab-pilula{height:36px}.m-cabecalho .cab-nivel{gap:7px;text-align:left;padding:3px 8px;cursor:pointer}.m-cabecalho .cab-avatar{width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--pil-metal);border-radius:50%;color:var(--pil-tinta)}.m-cabecalho .cab-ident{display:grid;grid-template-columns:auto 48px auto;align-items:center;column-gap:5px}.m-cabecalho .cab-ident strong{grid-column:1/-1;font:400 13px/1 var(--titulo);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.m-cabecalho .cab-ident b{font-size:11px;white-space:nowrap}.m-cabecalho .cab-ident .cab-barra{width:48px;height:3px}.m-cabecalho .cab-ident small{font-size:8px}.m-cabecalho .cab-moedas{font-size:12px;padding-left:6px}.m-cabecalho .cab-atalhos{padding:0;gap:0}.m-cabecalho .cab-atalhos button{padding:0 9px;gap:5px;font-size:13px}.m-cabecalho .cab-atalhos button svg{width:14px;height:14px}.m-cabecalho .cab-atalhos button:last-child{color:inherit}.m-cabecalho .cab-nivel:focus-visible,.m-cabecalho .cab-atalhos button:focus-visible{outline:2px solid var(--pil-metal);outline-offset:1px}
+.m-cabecalho{gap:10px;padding:6px 14px 20px}.m-cabecalho .cab-friso{height:18px}.m-cabecalho .cab-data{font-size:21px}.m-cabecalho .cab-pilulas{gap:7px}.m-cabecalho .cab-pilula{height:36px}.m-cabecalho .cab-nivel{gap:7px;text-align:left;padding:3px 8px;cursor:pointer}.m-cabecalho .cab-avatar{width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--latao);border-radius:50%;color:var(--pinho)}.m-cabecalho .cab-ident{display:grid;grid-template-columns:auto 48px auto;align-items:center;column-gap:5px}.m-cabecalho .cab-ident strong{grid-column:1/-1;font:400 13px/1 var(--titulo);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.m-cabecalho .cab-ident b{font-size:11px;white-space:nowrap}.m-cabecalho .cab-ident .cab-barra{width:48px;height:3px}.m-cabecalho .cab-ident small{font-size:8px}.m-cabecalho .cab-moedas{font-size:12px;padding-left:6px}.m-cabecalho .cab-atalhos{padding:0;gap:0}.m-cabecalho .cab-atalhos button{padding:0 9px;gap:5px;font-size:13px}.m-cabecalho .cab-atalhos button svg{width:14px;height:14px}.m-cabecalho .cab-atalhos button:last-child{color:var(--pinho)}.m-cabecalho .cab-nivel:focus-visible,.m-cabecalho .cab-atalhos button:focus-visible{outline:2px solid var(--pinho);outline-offset:1px}
 @media(max-width:1100px){.m-cabecalho .cab-atalhos button span{display:none}}@media(max-width:900px){.m-cabecalho .cab-pilulas{flex-wrap:wrap}}
 /* Painel Firmamento: o instrumento de ler o céu ao lado da hora, e o balão com o que ele é */
 .m-cabecalho .cab-onde{position:relative}
