@@ -1,15 +1,16 @@
 /* Alvorada: o ritual da manhã, passo a passo, numa janela por cima do Posto.
    Abre sozinha de manhã (4h–12h) na primeira vez do dia (app.js) e pela faixa das 6h do mar.
    Passos: acordar (hora e sonho) · luz e água · corpo · orações · afirmações guiadas · visualização ·
-   bateria · café e missão · hora de sair. Regras e caminhos dos dados em nucleo/alvorada.js. */
+   bateria · oráculo do dia (arcano e runa) · café e missão · hora de sair. Regras e caminhos dos dados em nucleo/alvorada.js. */
 import { esc } from '../../nucleo/dom.js';
 import { hoje, hora, dataPorExtenso } from '../../nucleo/datas.js';
 import { fecharSobreposto } from '../../nucleo/modulos.js';
 import * as A from '../../nucleo/alvorada.js';
+import * as O from '../../nucleo/oraculo.js';
 
 const PASSOS = [
   ['acordar', 'Acordar'], ['luz', 'Luz e água'], ['corpo', 'Corpo'], ['oracao', 'Orações'], ['afirmacoes', 'Afirmações'],
-  ['visual', 'Visualização'], ['bateria', 'Bateria'], ['plano', 'Café e missão'], ['saida', 'Hora de sair'],
+  ['visual', 'Visualização'], ['bateria', 'Bateria'], ['oraculo', 'Oráculo'], ['plano', 'Café e missão'], ['saida', 'Hora de sair'],
 ];
 const BATERIA = ['vazia', 'baixa', 'média', 'boa', 'cheia'];
 
@@ -35,6 +36,7 @@ export default {
       if (p === 'afirmacoes') return A.proximaAfirmacao(lista(), a.ditas) === null;
       if (p === 'visual') return !!f.visual;
       if (p === 'bateria') return !!estado.ler(K('bateria'), 0);
+      if (p === 'oraculo') { const o = O.lido(estado, d); return !!(o.arcano && o.runa); }
       if (p === 'plano') return !!estado.ler(K('missao'), '');
       if (p === 'saida') return !!a.fim;
       return false;
@@ -61,6 +63,7 @@ export default {
       if (p === 'bateria') { const b = estado.ler(K('bateria'), 0);
         return '<h3>Como está a bateria hoje?</h3><p>O nível de energia fica no registro do dia.</p><div class="alv-bat" role="radiogroup" aria-label="bateria">' +
           BATERIA.map((n, k) => '<button type="button" role="radio" aria-checked="' + (b === k + 1) + '" data-bat="' + (k + 1) + '"><i style="--n:' + (k + 1) + '" aria-hidden="true"></i><span>' + n + '</span></button>').join('') + '</div>'; }
+      if (p === 'oraculo') return '<h3>Oráculo do dia</h3><p>Tire o arcano e a runa de hoje. Ficam até a meia-noite e podem inspirar a missão do dia.</p>' + O.html(estado, d);
       if (p === 'plano') return '<h3>Café e missão</h3><div class="alv-chks">' + chk('cafe', 'Café da manhã') + '</div>' +
         '<label class="alv-campo"><span class="k">missão do dia</span><b class="alv-perg">Qual é a única coisa que, feita hoje, faz o dia valer?</b><input data-missao maxlength="140" placeholder="uma frase, com um verbo no começo" value="' + esc(estado.ler(K('missao'), '')) + '"></label>';
       if (p === 'saida') { const c = cad(), s = A.saida(c.chegada, c.trajeto), at = A.situacaoSaida(hora(), s);
@@ -126,6 +129,7 @@ export default {
       const b = e.target.closest('button,[data-fechar]'); if (!b) return;
       if (b.hasAttribute('data-fechar')) { guardaCampos(); return fecharSobreposto(); }
       if (b.dataset.ir) return ir(+b.dataset.ir);
+      if (b.dataset.oraculo) { O.tirar(estado, d, b.dataset.oraculo); return desenhar(); }
       if (b.hasAttribute('data-segue')) return ir(i + 1);
       if (b.hasAttribute('data-volta')) return ir(i - 1);
       if (b.hasAttribute('data-agora')) { alvo.querySelector('[data-acordou]').value = hora(); guardaCampos(); return desenhar(); }

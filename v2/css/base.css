@@ -186,3 +186,23 @@ button{cursor:pointer}
   background:var(--fileiras) 0 0/66.667vh 100% repeat-x;animation:alv-nuvens 140s linear infinite}
 @keyframes alv-nuvens{to{transform:translateX(-66.667vh)}}
 @media (prefers-reduced-motion:reduce){#sobreposto.m-alvorada .janela-fundo::before{animation:none}}
+
+/* ---------- Oráculo do dia: arcano e runa (Ordem do Dia e Ritual da manhã) ---------- */
+.orc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.orc-carta{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 10px;text-align:left;border:1px solid var(--ouro,#c9a24f);border-radius:6px;
+  background:repeating-linear-gradient(45deg,rgba(201,162,79,.08) 0 6px,transparent 6px 12px),linear-gradient(160deg,#2c3a5c,#1c2744);color:#f4e7c9;cursor:pointer;
+  box-shadow:inset 0 0 0 2px rgba(20,28,50,.6),inset 0 0 0 3px rgba(201,162,79,.45);transition:transform .2s ease,box-shadow .2s ease}
+.orc-carta:not(.virada):hover{transform:translateY(-2px) rotate(-1deg);box-shadow:inset 0 0 0 2px rgba(20,28,50,.6),inset 0 0 0 3px rgba(232,194,122,.8),0 4px 10px rgba(30,20,10,.3)}
+.orc-carta i{flex:none;display:grid;place-items:center;width:36px;height:46px;border:1px solid rgba(232,194,122,.7);border-radius:4px;font:normal 22px/1 Georgia,serif;color:#e8c27a}
+.orc-carta span{display:flex;flex-direction:column;min-width:0;gap:1px}
+.orc-carta small{font:600 8.5px/1.2 var(--mono,monospace);letter-spacing:.14em;text-transform:uppercase;color:#d9c48f}
+.orc-carta b{font:400 15px/1.2 var(--serifa,serif)}
+.orc-carta em{font:italic 13px/1.25 var(--serifa,serif);color:#e8dcc0}
+.orc-carta.virada{cursor:default;background:linear-gradient(160deg,#fbf3df,#efe0bd);color:#2c2a26;box-shadow:inset 0 0 0 2px #fbf3df,inset 0 0 0 3px rgba(201,162,79,.6);animation:orc-vira .5s ease}
+.orc-carta.virada i{background:#2c3a5c;color:#e8c27a;border-color:#c9a24f}
+.orc-carta.virada small{color:#8a6a2e}.orc-carta.virada em{color:#5a4a36}
+.orc-carta[disabled]{opacity:1}
+@keyframes orc-vira{from{transform:rotateY(90deg)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.orc-carta{transition:none}.orc-carta.virada{animation:none}}
+@media (max-width:520px){.orc{grid-template-columns:1fr}}
+.orc.compacto .orc-carta{padding:5px 8px;gap:8px}.orc.compacto .orc-carta i{width:26px;height:34px;font-size:17px}.orc.compacto .orc-carta b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

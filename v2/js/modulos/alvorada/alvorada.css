@@ -3,7 +3,7 @@
 .m-alvorada .janela-cab{margin-bottom:0}
 
 /* trilha: um ponto por passo; o feito fica cheio, o atual ganha anel */
-.m-alvorada .alv-trilha{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(9,1fr);gap:4px;position:relative}
+.m-alvorada .alv-trilha{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(10,1fr);gap:4px;position:relative}
 .m-alvorada .alv-trilha::before{content:"";position:absolute;left:5%;right:5%;top:9px;height:1px;background:color-mix(in srgb,var(--latao) 70%,transparent)}
 .m-alvorada .alv-trilha button{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;padding:0;cursor:pointer;color:var(--tinta-suave)}
 .m-alvorada .alv-trilha i{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--ouro-escuro);background:#f7f0e1;box-sizing:border-box}
