@@ -97,12 +97,19 @@ function portico() {
     <g transform="translate(150 190)"><path d="M-30 0H30Q24 18 0 20Q-24 18-30 0Z" fill="${C.creme}"/><circle cx="-12" cy="-6" r="8" fill="${C.terra}"/><circle cx="6" cy="-8" r="9" fill="#e09a3a"/><circle cx="18" cy="-3" r="6" fill="${C.terra}"/><path d="M-4 20H4V40H-4Z" fill="${C.creme}"/><path d="M-14 40H14V46H-14Z" fill="${C.creme}"/></g></svg>`;
 }
 
+function lua() {
+  return `<svg class="cn-lua" viewBox="-60 -60 120 120" aria-hidden="true">
+    <circle r="52" fill="none" stroke="${C.creme}" stroke-width="1" opacity=".3"/><circle r="40" fill="none" stroke="${C.creme}" stroke-width="1" stroke-dasharray="3 5" opacity=".35"/>
+    <path d="M12-27.5A30 30 0 1 0 12 27.5A32 32 0 0 1 12-27.5Z" fill="${C.creme}"/>
+    <circle cx="-18" cy="-6" r="3" fill="${C.creme2}"/><circle cx="-14" cy="12" r="2" fill="${C.creme2}"/></svg>`;
+}
+
 function cena() {
-  return `<i class="cn-ceu"></i>${raios()}${sol()}
+  return `<i class="cn-ceu"></i><i class="cn-estrelas"></i>${raios()}${sol()}${lua()}
     ${brilho('22%', '9%', 1, 4)}${brilho('41%', '15%', .7, 5.5)}${brilho('63%', '8%', .9, 4.6)}${brilho('84%', '17%', .6, 6)}${brilho('93%', '30%', .8, 5)}${brilho('5%', '44%', .7, 4.2)}${brilho('96%', '55%', .6, 6.5)}
     ${nuvem('longe', '11%', .9, 210, -40)}${nuvem('perto', '4%', 1.3, 150, -95)}${nuvem('longe', '19%', .7, 260, -170)}${nuvem('perto', '24%', 1.05, 180, -20)}
     <div class="cn-voo">${andorinhas()}</div>
-    ${colunata('esq')}${colunata('dir')}${altar()}${portico()}`;
+    ${colunata('esq')}${colunata('dir')}<i class="cn-clarao"></i>${altar()}${portico()}`;
 }
 
 export default {
@@ -111,8 +118,12 @@ export default {
   montar(alvo, { tema }) {
     alvo.setAttribute('aria-hidden', 'true');
     const pinta = () => { alvo.dataset.tema = tema.atual(); alvo.innerHTML = tema.atual() === 'acampamento' ? cena() : ''; };
-    pinta();
+    /* turno da hora, nos mesmos limites do Painel Firmamento; ?turno=noite (etc.) força um turno para conferir */
+    const forcado = new URLSearchParams(location.search).get('turno');
+    const turno = () => { const h = new Date().getHours(); alvo.dataset.turno = forcado || (h < 5 ? 'madrugada' : h < 7 ? 'alvorada' : h < 17 ? 'dia' : h < 19 ? 'entardecer' : 'noite'); };
+    pinta(); turno();
+    const t = setInterval(turno, 60000);
     const solta = tema.aoTrocar(pinta);
-    return { desmontar() { solta && solta(); alvo.innerHTML = ''; } };
+    return { desmontar() { clearInterval(t); solta && solta(); alvo.innerHTML = ''; delete alvo.dataset.turno; } };
   },
 };
