@@ -175,3 +175,15 @@ button{cursor:pointer}
 [data-tema="egito"]{--navio-popa:var(--navio-proa)}
 [data-composicao="chale"]{--navio-popa:0px;--navio-proa:0px;--conves-respiro:14px}
 @media(max-width:900px){:root{--navio-popa:0px;--navio-proa:0px;--conves-respiro:8px}}
+
+/* ---------- Ritual da manhã sobre o céu ----------
+   Como o fundo de água das outras janelas, mas de céu: nuvens em traço fino repetidas sobre o céu da alvorada de cada tema, sólido. */
+#sobreposto.m-alvorada .janela-fundo{
+  background:url("../img/comum/nuvem-fundo.svg") 0 0/240px 120px repeat,radial-gradient(ellipse 90% 55% at 50% 100%,rgba(255,226,170,.45),transparent 72%),
+    linear-gradient(180deg,#56669a 0%,#9c86a2 38%,#d99d82 72%,#eebf8e 100%)}
+[data-tema="valhala"] #sobreposto.m-alvorada .janela-fundo{
+  background:url("../img/comum/nuvem-fundo.svg") 0 0/240px 120px repeat,radial-gradient(ellipse 90% 55% at 50% 100%,rgba(240,226,196,.4),transparent 72%),
+    linear-gradient(180deg,#22325a 0%,#4f6690 40%,#9aa3b0 74%,#d6c4a2 100%)}
+[data-tema="egito"] #sobreposto.m-alvorada .janela-fundo{
+  background:url("../img/comum/nuvem-fundo.svg") 0 0/240px 120px repeat,radial-gradient(ellipse 90% 55% at 50% 100%,rgba(255,206,120,.5),transparent 72%),
+    linear-gradient(180deg,#3f3768 0%,#91586a 36%,#d8803f 70%,#eeb862 100%)}
