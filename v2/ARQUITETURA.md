@@ -30,6 +30,7 @@ v2/
   js/nucleo/dom.js        criar elementos, escapar texto, carregar CSS de módulo
   js/nucleo/modulos.js    carregador: monta um módulo num lugar, com import sob demanda
   js/nucleo/migracao.js   conversão da versão original para os caminhos da v2 (só leitura na original)
+  js/nucleo/compromissos.js compromissos fixos gerados (Turma, prazos, fixos do gabinete, rotina) e agendaDoDia
   js/componentes/         peças de visual reutilizáveis (ex.: a vela que emoldura os painéis)
   js/modulos/<nome>/      um módulo: <nome>.js + <nome>.css
   img/<tema>/             imagens copiadas da versão antiga
@@ -70,6 +71,7 @@ A versão nova começa vazia. Caminhos usados até agora:
 | `dia.<AAAA-MM-DD>.fogueira` | ritual da noite: `{missao, gastos, linha, fim, xp}` (`missao` = `sim`, `parte` ou `ainda`; `linha` = id da captura do dia; `{visto:true}` se fechada sem começar) |
 | `dia.<AAAA-MM-DD>.prioridades` | três prioridades `[{t, ok}]`; a posição 0 é a primeira flecha (a Fogueira grava a de amanhã sem mexer nas outras) |
 | `dia.<AAAA-MM-DD>.roupa` | roupa do dia, escolhida na Fogueira da véspera |
+| `dia.<AAAA-MM-DD>.agenda` | blocos programados pelo usuário `[{id, t, i, f, area?}]` (Clepsidra › Programação e Ordem do Dia). A agenda **exibida** é esta lista somada aos compromissos fixos, por `agendaDoDia(estado, dia)` (`js/nucleo/compromissos.js`); os fixos são gerados e nunca gravados |
 | `areas.ativa` | área da vida ligada agora: `{a, i}` (`a` = `gab`, `tat`, `ofi`, `fam` ou `cor`; `i` = início em ms); ausente quando nenhuma está ligada |
 | `areas.seg` | trechos fechados `[{a, i, f}]` (ms); trechos com menos de 30 s não entram, com mais de 70 dias saem (`js/nucleo/areas.js`) |
 | `cadastro.afirmacoes` | `[{id, t, rep}]`; vazio = lista aprovada (`nucleo/alvorada.js`) |
@@ -81,6 +83,7 @@ A versão nova começa vazia. Caminhos usados até agora:
 | `jogador.xp` | pontos |
 | `preferencias.visual` | `papel` (padrão) ou `ceu`: a página inteira vira céu (módulo `ceu`, em teste) |
 | `preferencias.tema` | `acampamento`, `valhala` ou `egito` |
+| `preferencias.compromissos` | `{gabinete, rotina}`: liga ou desliga cada grupo de compromissos fixos na agenda (Ajustes); ausente = ligado |
 | `perfil.nome` | nome do personagem (aberto: aparece no cabeçalho e no envelope) |
 | `cofre.perfil` | ficha, direção pessoal, diário, espelho e reinos, cifrados com a senha (`js/nucleo/cofre.js`: PBKDF2 250 mil voltas + AES-GCM) |
 
@@ -109,7 +112,8 @@ Fora de `astro2`, só para a nuvem (`js/nucleo/nuvem.js`):
 | Palco das velas | pronto nos três temas (Argo, drakkar, barca de Rá) |
 | Barco (casco, popa, proa) | pronto nos três temas |
 | Casco (humor, água, sono, movimento, refeições, gastos, medicação, leitura, palavras, hábitos) | pronto, gravando |
-| Mar (rota do dia) | ondas, faixas em onda, corrente do dia e barco de agora (igual nos três temas); falta a programação e o rodapé expansível |
+| Mar (rota do dia) | ondas, faixas em onda, corrente do dia e barco de agora (igual nos três temas); faixas e "próximo" do Vigia mostram a agenda do dia (programado + fixos) e a linha "prazos de hoje"; falta o rodapé expansível |
+| Compromissos fixos | prontos: `js/nucleo/compromissos.js` (puro, testes em `tests/compromissos.test.mjs`) gera, para cada dia, as sessões da Turma Regional de MS (30/11/2026 a 10/12/2027; a de 15/12/2026 segue [VALIDAR]), os prazos de cada sessão (peço dia, designação, minutas −10, correções −7, liberação −5, votar −3, imprimir −1 útil, pós-sessão; dia não útil recua), os avulsos, Vigília, Inteligência e EGP, e a rotina pessoal desde 29/11/2026. Ids estáveis (`g-…`, `r-…`). `agendaDoDia` soma ao programado sem duplicar (mesmo id, ou mesmo título e início); prazos de dia inteiro não ocupam hora. Usado no mar, na Clepsidra (Navegação: blocos e lista de prazos; Programação: blocos tracejados só de leitura e "⚑ n prazos" no cabeçalho do dia), na Ordem do Dia (marcados "fixo", sem ×) e na figura de proa. Feriados não entram na conta |
 | Ajustes | troca de tema; Conta e nuvem (entrar, sair, estado da sincronia, cópia do conflito) |
 | Nuvem | pronta no código (`nucleo/nuvem.js`, testes em `tests/nuvem.test.mjs`); depende da migração `0005_astro2_estado.sql` aplicada no Supabase |
 | Migração da original | pronta: Ajustes › Versão original lê `arquivo-sigma-vertice-v2` e `sfp_bruno_v4` só com `getItem`, mostra o resumo (o que entra, o que já está, o que fica só na original) e, no "importar", mescla numa transação sem sobrescrever; ids estáveis `o-…`, rodar de novo não duplica. Conversão pura em `js/nucleo/migracao.js` (testes em `tests/migracao.test.mjs`); o diário cifrado da original não é lido |

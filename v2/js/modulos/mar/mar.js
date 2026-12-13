@@ -5,10 +5,13 @@
    depois, a bandeira fica na hora da chegada. Sem missão do dia (dia.<d>.missao, a mesma da Alvorada), abre um
    balão para escrevê-la; tocar na bandeira reabre o balão. O Cheguei também liga o Gabinete (nucleo/areas.js), na mesma gravação.
    A área da vida ligada aparece como a flâmula do barco de agora, na cor da área.
-   A programação do dia e o rodapé expansível entram na próxima etapa. */
+   A agenda do dia (faixas e o próximo do Vigia) vem de agendaDoDia (nucleo/compromissos.js): o programado mais os
+   compromissos fixos; os prazos de dia inteiro ficam na linha "prazos de hoje", acima das faixas, sem ocupar hora.
+   O rodapé expansível entra na próxima etapa. */
 import { esc } from '../../nucleo/dom.js';
 import { hora, hoje } from '../../nucleo/datas.js';
 import { cheguei, normalizar, area, hm } from '../../nucleo/areas.js';
+import { agendaDoDia } from '../../nucleo/compromissos.js';
 
 const FAIXAS = [
   { h: 0, nome: { acampamento: 'Madrugada', valhala: 'Madrugada', egito: 'Madrugada' } },
@@ -67,15 +70,17 @@ export default {
     }
     function desenhar() {
       const d = new Date(), min = d.getHours() * 60 + d.getMinutes();
-      const pct = (min / 1440) * 100, atual = Math.floor(d.getHours() / 3);const agenda=estado.ler('dia.'+hoje()+'.agenda',[]).sort((a,b)=>a.i.localeCompare(b.i)),prox=agenda.find(a=>a.i>hora(d));const minuto=t=>{const [h,m]=t.split(':').map(Number);return h*60+m;};
+      const pct = (min / 1440) * 100, atual = Math.floor(d.getHours() / 3);const {blocos:agenda,prazos}=agendaDoDia(estado,hoje()),prox=agenda.find(a=>a.i>hora(d));const minuto=t=>{const [h,m]=t.split(':').map(Number);return h*60+m;};
+      const naFaixa=f=>agenda.filter(a=>minuto(a.i)<(f.h+3)*60&&minuto(a.f)>f.h*60);
       alvo.innerHTML = `<i class="mar-espuma" aria-hidden="true"></i>
         <button type="button" data-clepsidra class="mar-caixa"><i class="mar-ic mar-bussola" aria-hidden="true"></i>
           <span><b>Clepsidra · abrir</b><small>${Math.round(pct)}% do dia · resta ${100 - Math.round(pct)}%</small></span></button>
-        <div class="mar-rota">
+        <div class="mar-rota">${prazos.length?`
+          <p class="mar-prazos" title="${esc(prazos.map(p=>p.t).join('\n'))}">${BANDEIRA}<small>prazos de hoje</small><span>${esc(prazos.map(p=>p.t).join(' · '))}</span></p>`:''}
           <ol class="mar-faixas">${FAIXAS.map((f, i) => `
             <li class="${i < atual ? 'passou' : i === atual ? 'agora' : 'vem'}">
               ${f.h === 6 ? `<button type="button" class="mar-alv" data-alvorada title="ritual da manhã"><small>${String(f.h).padStart(2, '0')}h · ${esc(tema.porTema(f.nome))}${estado.ler('dia.' + hoje() + '.alvorada.fim', '') ? ' ✓' : ' ↗'}</small></button>` : f.h === 21 ? `<button type="button" class="mar-alv" data-fogueira title="ritual da noite"><small>21h · ${esc(tema.porTema(f.nome))}${estado.ler('dia.' + hoje() + '.fogueira.fim', '') ? ' ✓' : ' ↗'}</small></button>` : `<small>${String(f.h).padStart(2, '0')}h · ${esc(tema.porTema(f.nome))}</small>`}
-              <span>${esc(agenda.filter(a=>minuto(a.i)<(f.h+3)*60&&minuto(a.f)>f.h*60).map(a=>a.t).join(' · ')||'livre')}</span>
+              <span title="${esc(naFaixa(f).map(a=>a.i+'–'+a.f+' · '+a.t).join('\n'))}">${esc(naFaixa(f).map(a=>a.t).join(' · ')||'livre')}</span>
             </li>`).join('')}</ol>
           <div class="mar-corrente" style="--agora:${pct.toFixed(2)}%">
             <i class="mar-barco" title="agora, ${hora(d)}"></i>${flamula()}${marco(pct)}
@@ -93,7 +98,7 @@ export default {
     alvo.addEventListener('keydown', e => { if (!e.target.matches('.mar-balao [data-missao]')) return; if (e.key === 'Enter') { e.preventDefault(); fechaBalao(true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fechaBalao(false); } }, { signal: ac.signal });
     desenhar();
     const t = setInterval(redesenha, 60000);
-    const sai = tema.aoTrocar(redesenha),s2=estado.ouvir('dia',redesenha),s3=estado.ouvir('areas',redesenha);
-    return { desmontar() { ac.abort();clearInterval(t); sai();s2();s3(); } };
+    const sai = tema.aoTrocar(redesenha),s2=estado.ouvir('dia',redesenha),s3=estado.ouvir('areas',redesenha),s4=estado.ouvir('preferencias.compromissos',redesenha);
+    return { desmontar() { ac.abort();clearInterval(t); sai();s2();s3();s4(); } };
   },
 };

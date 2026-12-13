@@ -17,3 +17,4 @@
 .m-ajustes .aj-orig h4{margin:12px 0 6px}
 .m-ajustes .aj-orig-fica{margin:0 0 10px;padding-left:18px;font-size:14px}
 .m-ajustes .aj-orig-fica small,.m-ajustes .aj-orig-nota{opacity:.75}
+.m-ajustes .aj-compromissos{flex-direction:column;align-items:flex-start;gap:6px}

@@ -1,9 +1,11 @@
 /* Clepsidra · Programação: a grade semanal (segunda a domingo). Cada bloco é um item da agenda do dia
    (dia.<d>.agenda: {id, t, i, f, area}). Tocar num horário vazio abre o formulário já com a hora;
-   tocar num bloco abre o mesmo formulário para editar ou excluir. */
+   tocar num bloco abre o mesmo formulário para editar ou excluir. Os compromissos fixos (nucleo/compromissos.js)
+   entram como blocos tracejados, só de leitura; os prazos de dia inteiro aparecem como "⚑ n prazos" no cabeçalho do dia. */
 import { esc } from '../../../nucleo/dom.js';
 import { hoje } from '../../../nucleo/datas.js';
 import { semana } from '../../../nucleo/programacao.js';
+import { agendaDoDia } from '../../../nucleo/compromissos.js';
 import { min, hhmm, agoraMin, AREAS, corDaArea, MARCOS } from './comum.js';
 
 export const INICIO = 5 * 60, FIM = 24 * 60, PX = 46; /* a grade vai das 05h às 24h, 46 px por hora */
@@ -28,17 +30,20 @@ export function programacao({ estado, tema, dia, editor }) {
   const eixo = horas.map(h => { const m = MARCOS.find(x => x.h === h);
     return `<span class="mn-eixo-h${m ? ' marco' : ''}" style="top:${y(h * 60)}px">${m ? `<b>◆ ${String(h).padStart(2, '0')}:00</b><small>${esc(tema.porTema(m.nome))}</small>` : String(h).padStart(2, '0')}</span>`; }).join('');
   const colunas = dias.map((d, c) => {
-    const A = [...estado.ler('dia.' + d + '.agenda', [])].sort((a, b) => a.i.localeCompare(b.i));
+    const A = agendaDoDia(estado, d).blocos;
     const fim = d < hj;
+    const pos = (a, h) => `top:${y(min(a.i))}px;height:${Math.max(18, (Math.min(FIM, min(a.f)) - Math.max(INICIO, min(a.i))) / 60 * PX - 2).toFixed(1)}px;--area:${corDaArea(a.area)}`;
     return `<div class="mn-dia-col${d === hj ? ' hoje' : ''}${fim ? ' passado' : ''}" data-mn-col="${c}" data-mn-dia-col="${d}">
-      ${A.map(a => `<button type="button" class="mn-gbloco" data-mn-bloco="${esc(a.id)}" data-mn-dia="${d}" style="top:${y(min(a.i))}px;height:${Math.max(18, (Math.min(FIM, min(a.f)) - Math.max(INICIO, min(a.i))) / 60 * PX - 2).toFixed(1)}px;--area:${corDaArea(a.area)}"><b>${esc(a.i)}</b> ${esc(a.t)}</button>`).join('')}
+      ${A.map(a => a.gerado
+        ? `<div class="mn-gbloco gerado" style="${pos(a)}" title="${esc(a.i + '–' + a.f + ' · ' + a.t + (a.loc ? ' · ' + a.loc : '') + ' · fixo (' + (a.tipo === 'gabinete' ? 'gabinete' : 'rotina pessoal') + ')')}"><b>${esc(a.i)}</b> ${esc(a.t)}</div>`
+        : `<button type="button" class="mn-gbloco" data-mn-bloco="${esc(a.id)}" data-mn-dia="${d}" style="${pos(a)}"><b>${esc(a.i)}</b> ${esc(a.t)}</button>`).join('')}
       ${d === hj && agora >= INICIO ? `<i class="mn-gagora" style="top:${y(agora)}px"></i>` : ''}
     </div>`;
   }).join('');
   const cabs = dias.map((d, c) => {
-    const n = estado.ler('dia.' + d + '.agenda', []).length;
+    const n = estado.ler('dia.' + d + '.agenda', []).length, P = agendaDoDia(estado, d).prazos;
     return `<div class="mn-dia-cab${d === hj ? ' hoje' : ''}"><small>${ROT[c]}${d === hj ? ' · hoje' : ''}</small><b>${Number(d.slice(8))}</b>
-      <em>${n ? n + (n === 1 ? ' bloco' : ' blocos') : '&nbsp;'}</em><button type="button" class="mn-btn mn-incluir-dia${d === hj ? ' ouro' : ''}" data-mn-novo="${d}" data-mn-col="${c}">+ incluir</button></div>`;
+      <em>${n ? n + (n === 1 ? ' bloco' : ' blocos') : '&nbsp;'}</em>${P.length ? `<span class="mn-cab-prazos" title="${esc(P.map(p => p.t).join('\n'))}">⚑ ${P.length} ${P.length === 1 ? 'prazo' : 'prazos'}</span>` : ''}<button type="button" class="mn-btn mn-incluir-dia${d === hj ? ' ouro' : ''}" data-mn-novo="${d}" data-mn-col="${c}">+ incluir</button></div>`;
   }).join('');
 
   return `<section class="mn-painel mn-programacao" aria-label="Programação da semana">

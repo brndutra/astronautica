@@ -4,7 +4,7 @@
    · partes/rastreio.js    hábitos diários no mês e hábitos semanais
    · partes/programacao.js a grade semanal de blocos
    Abas, como no original: "Rastreio" mostra Navegação + Rastreio lado a lado; "Programação" mostra a grade.
-   Dados: dia.<d>.agenda, dia.<d>.focos, dia.<d>.habitos, dia.<d>.chegada, dia.<d>.missao,
+   Dados: dia.<d>.agenda (somada aos compromissos fixos por agendaDoDia, nucleo/compromissos.js), dia.<d>.focos, dia.<d>.habitos, dia.<d>.chegada, dia.<d>.missao,
    cadastro.habitos, cadastro.habitosSemanais, semana.<segunda>.habitos. */
 import { esc } from '../../nucleo/dom.js';
 import { hoje } from '../../nucleo/datas.js';
@@ -117,7 +117,7 @@ export default {
     alvo.addEventListener('keydown', e => { if (e.key === 'Escape' && editor) { e.stopPropagation(); e.preventDefault(); editor = null; pinta(); } }, { capture: true, signal: ac.signal });
 
     const repinta = () => { if (!ocupado()) pinta(); };
-    const saidas = [estado.ouvir('dia', repinta), estado.ouvir('cadastro', repinta), estado.ouvir('semana', repinta)];
+    const saidas = [estado.ouvir('dia', repinta), estado.ouvir('cadastro', repinta), estado.ouvir('semana', repinta), estado.ouvir('preferencias.compromissos', repinta)];
     const relogio = setInterval(repinta, 60000);
     pinta();
     return { desmontar() { ac.abort(); saidas.forEach(s => s()); clearInterval(relogio); } };

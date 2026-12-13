@@ -4,6 +4,7 @@
    Nada sai do aparelho. A conversa do dia fica em estado "conversa.<dia>". */
 import { esc } from '../../nucleo/dom.js';
 import { hoje, hora } from '../../nucleo/datas.js';
+import { agendaDoDia } from '../../nucleo/compromissos.js';
 
 const FIGURA = {
   acampamento: { nome: 'Argo', sub: 'a proa que fala, do carvalho de Dodona', trata: 'capitão' },
@@ -50,7 +51,7 @@ export default {
       if (/^prioridade/.test(q))
         return P.length ? P.map((p, i) => `${i + 1}. ${p.ok ? '✓' : '○'} ${p.t}`).join('\n') : 'Nenhuma prioridade traçada hoje. Toque na cornucópia, no javali ou no disco de Hathor para escrever a primeira.';
       if (/^(próximo|proximo|agenda)/.test(q)) {
-        const agora = hora(), A = (D.agenda || []).filter(a => a.f > agora).sort((a, b) => a.i.localeCompare(b.i));
+        const agora = hora(), A = agendaDoDia(estado, hoje()).blocos.filter(a => a.f > agora);
         return A.length ? `Próximo: ${A[0].t}, das ${A[0].i} às ${A[0].f}.` : 'Nada mais na agenda de hoje.';
       }
       if (/^foco/.test(q)) {
